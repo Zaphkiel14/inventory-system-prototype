@@ -13,7 +13,7 @@ Design: emerald (#047857) sticker inside a yellow (#FACC15) border that sits
 inside $width × $height, so the outer size never changes. The header holds the
 seal and, in one text column (headerTextWidthFor) centred as a block, the white
 agency lines and the entity name (1–2 lines), all bold at the one size from
-headerNameLines(). The small yellow PROPERTY TAG box (three plain, right-aligned
+headerNameLines(). The small yellow PROPERTY TAG box (three plain, left-aligned
 lines of one size) is pinned to the top-right corner, out of the header flow,
 beside lines 1–2. Each field has a yellow
 label and a white value box; all value boxes start at the same x.
@@ -86,7 +86,7 @@ never adds a third line and nothing leaves its box.
         </table>
 
         {{-- PROPERTY TAG box: pinned top-right, out of the header flow, beside lines 1–2 --}}
-        <div style="position: absolute; top: {{ $mm(Fitter::SIDE_MM) }}; right: {{ $mm(Fitter::SIDE_MM) }}; background-color: {{ $yellow }}; color: #000; text-align: right; font-size: {{ $pt(3.4) }}; padding: {{ $mm(0.25) }} {{ $mm(0.6) }}; line-height: 1.1; white-space: nowrap;">
+        <div style="position: absolute; top: {{ $mm(Fitter::SIDE_MM) }}; right: {{ $mm(Fitter::SIDE_MM) }}; background-color: {{ $yellow }}; color: #000; text-align: left; font-size: {{ $pt(3.4) }}; padding: {{ $mm(0.25) }} {{ $mm(0.6) }}; line-height: 1.1; white-space: nowrap;">
             <div>PROPERTY TAG</div>
             <div>Rev 0</div>
             <div>21 November 2022</div>

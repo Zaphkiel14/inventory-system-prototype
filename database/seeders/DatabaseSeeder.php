@@ -40,6 +40,10 @@ class DatabaseSeeder extends Seeder
             StockReceiptsSeeder::class,
             InventoryBatchesSeeder::class,
             InventoryAdjustmentsSeeder::class,
+            // After the stock seeders, so random deliveries never pick up
+            // property items at costs outside their class.
+            PropertyItemsSeeder::class,
+            RequisitionsSeeder::class,
         ]));
 
         // Store each item's current status so the first real stock movement
