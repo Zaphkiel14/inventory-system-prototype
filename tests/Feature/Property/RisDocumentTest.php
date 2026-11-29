@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PaperSize;
 use App\Livewire\Requisitions\Issuances;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
@@ -7,6 +8,7 @@ use App\Models\Requisitions;
 use App\Models\StockIssuances;
 use App\Models\User;
 use App\Services\Property\RisDocument;
+use App\Services\Property\RisPanelSplitter;
 use Livewire\Livewire;
 
 it('derives Stock Available from what was released and what usable stock covers', function (int $released, int $outstanding, int $usable, string $expected) {
@@ -119,6 +121,134 @@ it('streams the RIS as an inline PDF', function () {
         ->assertOk()
         ->assertHeader('Content-Type', 'application/pdf')
         ->assertHeader('Content-Disposition', 'inline; filename=RIS-26102455.pdf');
+});
+
+it('streams the RIS of a pending requisition with no RIS number, named after its request number', function () {
+    $this->actingAs(User::factory()->create());
+    $requisition = Requisitions::factory()->pending()
+        ->withLine(InventoryItems::factory()->create(), 2)
+        ->create(['request_number' => 'REQ-2026-0001']);
+
+    $this->get(route('requisitions.ris', $requisition))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf')
+        ->assertHeader('Content-Disposition', 'inline; filename=RIS-req-2026-0001.pdf');
+});
+
+it('prints the RIS on landscape paper', function () {
+    $this->actingAs(User::factory()->create());
+    $requisition = Requisitions::factory()->approved()
+        ->withLine(InventoryItems::factory()->create(), 2)
+        ->create();
+
+    $response = $this->get(route('requisitions.ris', $requisition));
+
+    preg_match('#/MediaBox \[([^\]]+)\]#', $response->getContent(), $mediaBox);
+
+    // A4 landscape is 841.89 × 595.28 pt (width before height).
+    expect($mediaBox[1] ?? null)->toBe('0.000 0.000 841.890 595.280');
+});
+
+it('fits a short requisition on a single half-sheet panel', function () {
+    $requisition = Requisitions::factory()->approved()
+        ->withLine(InventoryItems::factory()->create(), 2)
+        ->withLine(InventoryItems::factory()->create(), 5)
+        ->create();
+
+    $document = RisDocument::for($requisition);
+
+    expect($document['panels'])->toHaveCount(1)
+        ->and($document['panels'][0])
+        ->number->toBe(1)
+        ->count->toBe(1)
+        ->is_last->toBeTrue()
+        ->lines->toBe($document['lines']);
+});
+
+it('continues an overflowing requisition on further panels without splitting or reordering lines', function (int $lineCount, int $nameLength) {
+    $factory = Requisitions::factory()->approved();
+    foreach (range(1, $lineCount) as $i) {
+        $name = str_pad("Item {$i} ", $nameLength, 'x');
+        $factory = $factory->withLine(InventoryItems::factory()->create(['name' => $name]), $i);
+    }
+    $requisition = $factory->create();
+
+    $document = RisDocument::for($requisition);
+
+    $count = count($document['panels']);
+    expect($count)->toBeGreaterThan(1)
+        ->and(array_column($document['panels'], 'number'))->toBe(range(1, $count))
+        ->and(array_unique(array_column($document['panels'], 'count')))->toBe([$count])
+        ->and(array_column($document['panels'], 'is_last'))->toBe([...array_fill(0, $count - 1, false), true])
+        ->and(array_merge(...array_column($document['panels'], 'lines')))->toBe($document['lines']);
+
+    foreach ($document['panels'] as $panel) {
+        expect($panel['lines'])->not->toBeEmpty();
+    }
+})->with([
+    'many short lines' => [40, 20],
+    'a few lines with long descriptions' => [12, 220],
+]);
+
+it('leaves at least one blank row on the last panel for NOTHING FOLLOWS when the lines fill a panel', function (int $offsetFromCapacity) {
+    $shortLine = ['stock_no' => 'INV-0001', 'unit' => 'pc', 'description' => 'Short item', 'quantity' => 1, 'stock_available' => 'Yes', 'issue_qty' => 0, 'remarks' => null, 'units' => []];
+    $linesPerPanel = intdiv(
+        RisPanelSplitter::itemAreaHeight(PaperSize::A4),
+        RisPanelSplitter::lineHeight($shortLine, RisPanelSplitter::panelWidth(PaperSize::A4)),
+    );
+    $factory = Requisitions::factory()->approved();
+    foreach (range(1, $linesPerPanel + $offsetFromCapacity) as $i) {
+        $factory = $factory->withLine(InventoryItems::factory()->create(['item_code' => sprintf('INV-%04d', $i), 'name' => "Short item {$i}"]), 1);
+    }
+    $requisition = $factory->create();
+
+    $document = RisDocument::for($requisition);
+
+    $panels = $document['panels'];
+    expect(array_column($panels, 'blank_rows'))->each->toBeGreaterThanOrEqual(0)
+        ->and(end($panels)['blank_rows'])->toBeGreaterThanOrEqual(1)
+        ->and(array_merge(...array_column($panels, 'lines')))->toBe($document['lines']);
+
+    foreach ($panels as $panel) {
+        expect($panel['lines'])->not->toBeEmpty();
+    }
+})->with([
+    'one line short of a full panel' => [-1],
+    'exactly a full panel' => [0],
+    'one line past a full panel' => [1],
+]);
+
+it('gives a requisition with no lines a single panel with room for NOTHING FOLLOWS', function () {
+    $requisition = Requisitions::factory()->approved()->create();
+
+    $panels = RisDocument::for($requisition)['panels'];
+
+    expect($panels)->toHaveCount(1)
+        ->and($panels[0])
+        ->lines->toBe([])
+        ->is_last->toBeTrue()
+        ->blank_rows->toBeGreaterThanOrEqual(1);
+});
+
+it('renders the header and page number on every panel and NOTHING FOLLOWS only once', function () {
+    $factory = Requisitions::factory()->approved();
+    foreach (range(1, 40) as $i) {
+        $factory = $factory->withLine(InventoryItems::factory()->create(), 1);
+    }
+    $data = RisDocument::for($factory->create());
+    $panelCount = count($data['panels']);
+
+    $html = view('pdf.ris', $data)->render();
+
+    expect($panelCount)->toBeGreaterThan(1)
+        ->and(substr_count($html, 'REQUISITION AND ISSUE SLIP'))->toBe($panelCount)
+        ->and(substr_count($html, '*** NOTHING FOLLOWS ***'))->toBe(1)
+        ->and($html)->not->toMatch('/<td[^>]*colspan="8"[^>]*>\s*\*\*\* NOTHING FOLLOWS/');
+
+    foreach (range(1, $panelCount) as $page) {
+        expect($html)->toContain("Page {$page} of {$panelCount}");
+    }
+    expect($html)->not->toContain('Page '.($panelCount + 1).' of');
 });
 
 it('redirects a guest to the login page instead of serving the RIS', function () {

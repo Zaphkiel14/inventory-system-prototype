@@ -1170,21 +1170,21 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/approvals.blade.php": {
-    "mtime": 1795914110.893015,
-    "seen": 1795914360.6760986,
-    "ast_hash": "10eec02b351582b950a7ca48ed3ac8be",
+    "mtime": 1795919401.121739,
+    "seen": 1795919459.9369478,
+    "ast_hash": "531d0837f9859fa9e7a483493859cf14",
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/issuances.blade.php": {
-    "mtime": 1795914110.894578,
-    "seen": 1795914360.6760995,
-    "ast_hash": "2b0adfe8afa3ac049a3bbf52940d768b",
+    "mtime": 1795919401.2502933,
+    "seen": 1795919459.93695,
+    "ast_hash": "d2d2307b3bbb20d54930802d6f8b8848",
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/requests.blade.php": {
-    "mtime": 1795914065.169561,
-    "seen": 1795914360.6761053,
-    "ast_hash": "401c215a78b6fac99363caadbe1ed20f",
+    "mtime": 1795919400.999934,
+    "seen": 1795919459.9369617,
+    "ast_hash": "19ed7caef255cbabe6d4a3d1eb163d06",
     "semantic_hash": ""
   },
   "resources/views/livewire/settings/appearance.blade.php": {
@@ -2190,9 +2190,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Property/RisPdfController.php": {
-    "mtime": 1795750123.2368522,
-    "seen": 1795750486.5371978,
-    "ast_hash": "2eec43384254e1ce392319ceea79b471",
+    "mtime": 1795919348.2022505,
+    "seen": 1795919459.9362812,
+    "ast_hash": "86b0ddaf36813220e1dcfecbf6b85347",
     "semantic_hash": ""
   },
   "app/Models/IssuedPropertyUnits.php": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "app/Services/Property/RisDocument.php": {
-    "mtime": 1795917125.2752764,
-    "seen": 1795917186.1620777,
-    "ast_hash": "bd70b8624f16291ec106dd8a885543ee",
+    "mtime": 1795920751.946361,
+    "seen": 1795920829.7979414,
+    "ast_hash": "5217199e7cfe7091dbc7de09d245f8cd",
     "semantic_hash": ""
   },
   "app/Support/DocumentLogo.php": {
@@ -2244,9 +2244,9 @@
     "semantic_hash": ""
   },
   "resources/views/pdf/ris.blade.php": {
-    "mtime": 1795917503.8239715,
-    "seen": 1795917525.7572281,
-    "ast_hash": "c0b8f7b8365495adb0fb3b2b45367aaf",
+    "mtime": 1795929162.4829,
+    "seen": 1795929399.2390041,
+    "ast_hash": "d3c94a397b59a7d8301cc69899f4f089",
     "semantic_hash": ""
   },
   "app/Models/PropertyDocumentLines.php": {
@@ -2334,9 +2334,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Property/RisDocumentTest.php": {
-    "mtime": 1795750813.2732968,
-    "seen": 1795750921.0804565,
-    "ast_hash": "fe7d0a6e12c01e5251ba0b720e27b06c",
+    "mtime": 1795920380.5899792,
+    "seen": 1795920494.0607977,
+    "ast_hash": "aca735c55995e98ea9eaae4b31e9544f",
     "semantic_hash": ""
   },
   "tests/Feature/Requisitions/PropertyIssuanceTest.php": {
@@ -2709,6 +2709,18 @@
     "mtime": 1795917105.2903218,
     "seen": 1795917186.1634293,
     "ast_hash": "26f6ee6c1d0247265d204994ac030e0a",
+    "semantic_hash": ""
+  },
+  "app/Services/Property/RisPanelSplitter.php": {
+    "mtime": 1795929057.7870326,
+    "seen": 1795929135.6509986,
+    "ast_hash": "d148a12d1e027c406884282b32b527c6",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Requisitions/RisPrintLinkTest.php": {
+    "mtime": 1795919322.3692994,
+    "seen": 1795919459.9371681,
+    "ast_hash": "653a51bda208ab640af421f62f375676",
     "semantic_hash": ""
   },
   "package-lock.json": {

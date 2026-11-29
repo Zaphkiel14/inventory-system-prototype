@@ -16,6 +16,13 @@ use Carbon\CarbonInterface;
  * Stock Available is derived from system stock, never entered: "Yes" when
  * something was released, or when usable stock covers what is still
  * outstanding.
+ *
+ * `panels` splits the same lines into the half-sheet panels of the landscape
+ * printout (see RisPanelSplitter); `lines` keeps the full list, and
+ * `item_area_pt` is each panel's fixed item-box height.
+ *
+ * @phpstan-import-type RisLine from RisPanelSplitter
+ * @phpstan-import-type RisPanel from RisPanelSplitter
  */
 class RisDocument
 {
@@ -24,7 +31,9 @@ class RisDocument
      *     entity_name: string, entity_address: string, logo: ?string, logo_left: ?string, logo_right: ?string,
      *     fund_cluster: ?string, division: ?string, office: ?string, rc_code: ?string,
      *     ris_number: ?string, ris_date: ?CarbonInterface, purpose: string,
-     *     lines: array<int, array{stock_no: string, unit: string, description: string, quantity: int, stock_available: string, issue_qty: int, remarks: ?string, units: array<int, array{brand: ?string, model: ?string, serial_number: ?string}>}>,
+     *     lines: array<int, RisLine>,
+     *     panels: non-empty-list<RisPanel>,
+     *     item_area_pt: int,
      *     requested_by: array{name: ?string, designation: ?string, date: ?CarbonInterface},
      *     approved_by: array{name: ?string, designation: ?string, date: ?CarbonInterface},
      *     issued_by: array{name: ?string, designation: ?string, date: ?CarbonInterface},
@@ -76,6 +85,7 @@ class RisDocument
         ])->values()->all();
 
         $latestIssuance = $requisition->stockIssuances->first();
+        $paperSize = PropertySettings::paperSize();
 
         return [
             'entity_name' => PropertySettings::entityName(),
@@ -91,6 +101,8 @@ class RisDocument
             'ris_date' => $requisition->approved_on ?? $requisition->submitted_at,
             'purpose' => (string) $requisition->purpose,
             'lines' => $lines,
+            'panels' => RisPanelSplitter::split($lines, $paperSize),
+            'item_area_pt' => RisPanelSplitter::itemAreaHeight($paperSize),
             'requested_by' => [
                 'name' => $requisition->requester_name,
                 'designation' => $requisition->requester_position,
@@ -111,7 +123,7 @@ class RisDocument
                 'designation' => $latestIssuance?->received_by_designation,
                 'date' => $latestIssuance?->released_at,
             ],
-            'paper_size' => PropertySettings::paperSize()->value,
+            'paper_size' => $paperSize->value,
         ];
     }
 

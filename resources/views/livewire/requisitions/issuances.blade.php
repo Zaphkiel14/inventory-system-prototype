@@ -105,13 +105,12 @@
                     </flux:table.cell>
 
                     <flux:table.cell align="end" class="whitespace-nowrap">
-                        @if (filled($request->ris_number))
-                            <flux:tooltip content="Print RIS {{ $request->ris_number }}">
-                                <flux:button size="xs" variant="ghost" icon="printer" target="_blank"
-                                    :href="route('requisitions.ris', $request)"
-                                    aria-label="Print RIS {{ $request->ris_number }}" />
-                            </flux:tooltip>
-                        @endif
+                        @php $risLabel = filled($request->ris_number) ? 'Print RIS '.$request->ris_number : 'Print RIS for '.$request->request_number; @endphp
+                        <flux:tooltip :content="$risLabel">
+                            <flux:button size="xs" variant="ghost" icon="printer" target="_blank"
+                                :href="route('requisitions.ris', $request)"
+                                :aria-label="$risLabel" />
+                        </flux:tooltip>
 
                         @if ($releasable)
                             <flux:button size="xs" variant="primary" icon="truck" x-on:click="$flux.modal('release-request').show(); $wire.open({{ $request->id }})">

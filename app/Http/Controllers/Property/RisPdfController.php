@@ -10,8 +10,10 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 /**
- * Streams a requisition's RIS (Appendix 63) inline, on the paper size from
- * the property settings, with "Page x of y" in the footer.
+ * Streams a requisition's RIS (Appendix 63) inline, on a landscape sheet of
+ * the paper size from the property settings. Each half of the sheet is one
+ * panel, and the view prints the panel's own "Page x of y". Any requisition
+ * prints, approved or not; the filename falls back to the request number.
  */
 class RisPdfController extends Controller
 {
@@ -19,19 +21,7 @@ class RisPdfController extends Controller
     {
         $data = RisDocument::for($requisition);
 
-        $pdf = Pdf::loadView('pdf.ris', $data)->setPaper($data['paper_size'], 'portrait');
-
-        $pdf->render();
-        $dompdf = $pdf->getDomPDF();
-        $canvas = $dompdf->getCanvas();
-        $canvas->page_text(
-            $canvas->get_width() - 90,
-            $canvas->get_height() - 28,
-            'Page {PAGE_NUM} of {PAGE_COUNT}',
-            $dompdf->getFontMetrics()->getFont('DejaVu Sans'),
-            8,
-            [0.42, 0.45, 0.5],
-        );
+        $pdf = Pdf::loadView('pdf.ris', $data)->setPaper($data['paper_size'], 'landscape');
 
         $number = Str::slug($requisition->ris_number ?? $requisition->request_number);
 
