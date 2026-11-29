@@ -5,7 +5,7 @@
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        <form method="POST" action="{{ route('password.email') }}" class="flex flex-col gap-6">
+        <form method="POST" x-data="{ submitting: false }" x-on:submit="submitting = true" x-on:pageshow.window="submitting = false" action="{{ route('password.email') }}" class="flex flex-col gap-6">
             @csrf
 
             <!-- Email Address -->
@@ -18,7 +18,7 @@
                 placeholder="email@example.com"
             />
 
-            <flux:button variant="primary" type="submit" class="w-full" data-test="email-password-reset-link-button">
+            <flux:button variant="primary" type="submit" x-bind:disabled="submitting" class="w-full" data-test="email-password-reset-link-button">
                 {{ __('Email password reset link') }}
             </flux:button>
         </form>

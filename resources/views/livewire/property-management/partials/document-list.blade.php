@@ -18,13 +18,13 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
             @if ($isIcs)
                 @foreach ($this->icsClassOptions as $class => $label)
                     <flux:button size="sm" icon="plus" :variant="$loop->first ? 'primary' : 'filled'"
-                        x-on:click="$dispatch('create-property-document', { type: 'ics', icsClass: @js($class) })">
+                        x-on:click="$flux.modal('property-document-editor').show(); $dispatch('create-property-document', { type: 'ics', icsClass: @js($class) })">
                         New {{ strtoupper($class) }} ICS
                     </flux:button>
                 @endforeach
             @else
                 <flux:button size="sm" icon="plus" variant="primary"
-                    x-on:click="$dispatch('create-property-document', { type: 'par', icsClass: null })">
+                    x-on:click="$flux.modal('property-document-editor').show(); $dispatch('create-property-document', { type: 'par', icsClass: null })">
                     New PAR
                 </flux:button>
             @endif
@@ -61,7 +61,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
         <div class="mb-4">
             <flux:badge color="sky" size="sm">
                 From issuance #{{ $issuance }}
-                <flux:badge.close wire:click="clearIssuance" aria-label="Show all documents" />
+                <flux:badge.close class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="clearIssuance" aria-label="Show all documents" />
             </flux:badge>
         </div>
     @endif
@@ -173,7 +173,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
                         @endif
 
                         <flux:button size="xs" variant="ghost" icon="pencil-square"
-                            x-on:click="$dispatch('edit-property-document', { id: {{ $document->id }} })">
+                            x-on:click="$flux.modal('property-document-editor').show(); $dispatch('edit-property-document', { id: {{ $document->id }} })">
                             {{ $document->isFinalized() ? 'Open' : 'Edit' }}
                         </flux:button>
                     </flux:table.cell>

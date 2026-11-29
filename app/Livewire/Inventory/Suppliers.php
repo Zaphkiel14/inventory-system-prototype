@@ -31,16 +31,24 @@ class Suppliers extends Component
     #[Url(except: 'all')]
     public string $status = 'all';
 
+    /** Columns the list can be sorted by; anything else falls back to name. */
+    private const SORTABLE = [
+        'name',
+        'contact_person',
+        'is_active',
+        'stock_receipts_count',
+        'stock_receipts_max_received_date',
+    ];
+
     public string $sortBy = 'name';
 
-    /** @var 'asc'|'desc' */
     public string $sortDirection = 'asc';
 
     public int $perPage = 10;
 
     public function sort(string $column): void
     {
-        if (! in_array($column, ['name', 'contact_person', 'is_active', 'stock_receipts_count', 'stock_receipts_max_received_date'], true)) {
+        if (! in_array($column, self::SORTABLE, true)) {
             return;
         }
 
@@ -130,7 +138,7 @@ class Suppliers extends Component
                         ->orWhere('email', 'like', "%{$this->search}%");
                 });
             })
-            ->orderBy($this->sortBy, $this->sortDirection)
+            ->orderBy($this->sortColumn(), $this->sortDirection === 'desc' ? 'desc' : 'asc')
             ->orderBy('id')
             ->paginate($this->perPage);
     }
@@ -143,6 +151,14 @@ class Suppliers extends Component
     public function placeholder(array $params = []): View
     {
         return view('livewire.inventory.placeholders.suppliers');
+    }
+
+    /**
+     * The sort column, limited to SORTABLE (sortBy is client-writable).
+     */
+    protected function sortColumn(): string
+    {
+        return in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'name';
     }
 
     public function render(): View

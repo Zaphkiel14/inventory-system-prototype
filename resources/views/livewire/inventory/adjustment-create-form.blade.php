@@ -103,9 +103,8 @@
                     <flux:button variant="ghost" type="button">Cancel</flux:button>
                 </flux:modal.close>
 
-                <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="save">
-                    <span wire:loading.remove wire:target="save">Record Adjustment</span>
-                    <span wire:loading wire:target="save">Saving...</span>
+                <flux:button type="submit" variant="primary">
+                    Record Adjustment
                 </flux:button>
             </div>
         </form>

@@ -17,7 +17,7 @@
                 {{ $category->name }}
 
                 <button type="button" wire:click.stop="removeCategory({{ $category->id }})"
-                    class="rounded-sm text-zinc-500 hover:text-red-600 dark:hover:text-red-400"
+                    class="rounded-sm text-zinc-500 hover:text-red-600 dark:hover:text-red-400 data-loading:opacity-50 data-loading:pointer-events-none"
                     aria-label="Remove {{ $category->name }}">
                     &times;
                 </button>
@@ -44,7 +44,7 @@
             @endphp
 
             <button type="button" wire:key="category-option-{{ $category->id }}"
-                wire:click="toggleCategory({{ $category->id }})" class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition
+                wire:click="toggleCategory({{ $category->id }})" class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition data-loading:opacity-50 data-loading:pointer-events-none
                            {{ $isSelected
                                 ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-white'
                                 : 'text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800'

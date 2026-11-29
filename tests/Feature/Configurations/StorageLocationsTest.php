@@ -70,3 +70,15 @@ it('refuses to delete a storage location that has batches', function () {
 
     expect(StorageLocations::find($location->id))->not->toBeNull();
 });
+
+it('still renders the list when the sort column or direction is tampered with', function (string $property, string $value) {
+    StorageLocations::factory()->create(['name' => 'Shelf A']);
+
+    Livewire::withoutLazyLoading()->test(StorageLocationsPage::class)
+        ->set($property, $value)
+        ->assertOk()
+        ->assertSee('Shelf A');
+})->with([
+    'direction' => ['sortDirection', 'desc; drop table storage_locations'],
+    'column' => ['sortBy', 'name; drop table storage_locations'],
+]);

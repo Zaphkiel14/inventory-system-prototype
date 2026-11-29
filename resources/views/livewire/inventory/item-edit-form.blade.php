@@ -1,4 +1,7 @@
 <flux:modal name="edit-item" class="md:w-[600px]">
+    <x-skeleton.modal wire:loading.block wire:target="__dispatch" :fields="6" :columns="2" label="Loading item…" />
+
+    <div wire:loading.remove wire:target="__dispatch">
     <div class="space-y-6">
 
         <div>
@@ -46,12 +49,12 @@
                     <flux:button variant="ghost" type="button">Cancel</flux:button>
                 </flux:modal.close>
 
-                <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="save">
-                    <span wire:loading.remove wire:target="save">Update Item</span>
-                    <span wire:loading wire:target="save">Saving...</span>
+                <flux:button type="submit" variant="primary">
+                    Update Item
                 </flux:button>
             </div>
 
         </form>
+    </div>
     </div>
 </flux:modal>

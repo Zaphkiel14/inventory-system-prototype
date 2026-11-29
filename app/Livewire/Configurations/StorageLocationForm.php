@@ -5,6 +5,7 @@ namespace App\Livewire\Configurations;
 use App\Livewire\Forms\StorageLocationsForm;
 use App\Models\StorageLocations;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -49,7 +50,7 @@ class StorageLocationForm extends Component
         $this->dispatch('storage-location-saved');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.configurations.storage-location-form', [
             'types' => self::TYPES,

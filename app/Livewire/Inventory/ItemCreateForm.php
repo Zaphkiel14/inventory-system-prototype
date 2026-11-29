@@ -3,8 +3,11 @@
 namespace App\Livewire\Inventory;
 
 use App\Livewire\Forms\InventoryItemsForm;
+use App\Models\InventoryCategories;
 use App\Support\InventoryCache;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -17,8 +20,9 @@ class ItemCreateForm extends Component
         $this->form = new InventoryItemsForm($this, 'form');
     }
 
+    /** @return Collection<int, InventoryCategories> */
     #[Computed]
-    public function categories()
+    public function categories(): Collection
     {
         return InventoryCache::categories()->where('is_active', true)->values();
     }
@@ -38,7 +42,7 @@ class ItemCreateForm extends Component
         $this->dispatch('inventory-item-created');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.inventory.item-create-form');
     }

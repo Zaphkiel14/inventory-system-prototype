@@ -63,6 +63,10 @@ class Breadcrumbs
         return $trail;
     }
 
+    /**
+     * @param  array<int, array{label: string, url: string, current: bool}>  $pages
+     * @return array{label: string, url: ?string, icon: ?string, pages: array<int, array{label: string, url: string, current: bool}>}
+     */
     protected static function crumb(string $label, ?string $url = null, ?string $icon = null, array $pages = []): array
     {
         return compact('label', 'url', 'icon', 'pages');

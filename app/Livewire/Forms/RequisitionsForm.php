@@ -12,6 +12,7 @@ use Closure;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
 use Throwable;
@@ -38,7 +39,12 @@ class RequisitionsForm extends Form
 
     public string $purpose = '';
 
-    /** @var array<int, array{inventory_item_id: mixed, requested_qty: mixed}> */
+    /**
+     * Line rows. `uid` is a stable key for the views' wire:key only: it is
+     * never validated or saved.
+     *
+     * @var array<int, array{uid?: string, inventory_item_id: mixed, requested_qty: mixed}>
+     */
     public array $items = [];
 
     public function initialize(): void
@@ -51,6 +57,7 @@ class RequisitionsForm extends Form
     public function addItem(): void
     {
         $this->items[] = [
+            'uid' => (string) Str::uuid(),
             'inventory_item_id' => '',
             'requested_qty' => '',
         ];
@@ -62,6 +69,22 @@ class RequisitionsForm extends Form
         $this->items = array_values($this->items);
     }
 
+    /**
+     * Rows replaced wholesale from the client may arrive without a uid; give
+     * them one so the views' wire:key stays stable.
+     */
+    public function updatedItems(): void
+    {
+        foreach ($this->items as $index => $row) {
+            if (blank($row['uid'] ?? null)) {
+                $this->items[$index]['uid'] = (string) Str::uuid();
+            }
+        }
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
     protected function rules(): array
     {
         return [
@@ -97,6 +120,9 @@ class RequisitionsForm extends Form
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     protected function messages(): array
     {
         return [
@@ -104,6 +130,9 @@ class RequisitionsForm extends Form
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     protected function validationAttributes(): array
     {
         $attributes = [
@@ -123,7 +152,13 @@ class RequisitionsForm extends Form
         return $attributes;
     }
 
-    public function validate($rules = null, $messages = [], $attributes = [])
+    /**
+     * @param  array<string, mixed>|null  $rules
+     * @param  array<string, string>  $messages
+     * @param  array<string, string>  $attributes
+     * @return array<string, mixed>
+     */
+    public function validate($rules = null, $messages = [], $attributes = []): array
     {
         // Pasted addresses often carry stray spaces, which the email rule rejects.
         $this->requester_email = trim($this->requester_email);

@@ -122,3 +122,15 @@ it('hides inactive suppliers from the receiving form', function () {
 
     expect($names)->toContain('Active Vendor')->not->toContain('Retired Vendor');
 });
+
+it('still renders the list when the sort column or direction is tampered with', function (string $property, string $value) {
+    Suppliers::factory()->create(['name' => 'Acme Medical']);
+
+    Livewire::withoutLazyLoading()->test(SuppliersPage::class)
+        ->set($property, $value)
+        ->assertOk()
+        ->assertSee('Acme Medical');
+})->with([
+    'direction' => ['sortDirection', 'desc; drop table suppliers'],
+    'column' => ['sortBy', 'name; drop table suppliers'],
+]);

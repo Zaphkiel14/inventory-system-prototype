@@ -13,9 +13,14 @@ class AdministrativeAreaService
     /**
      * The areas pinned while options()/groupedOptions() build their lists, so the
      * label lookups inside (find() per shared name) don't re-read the cache.
+     *
+     * @var Collection<int, array<mixed>>|null
      */
     protected ?Collection $areas = null;
 
+    /**
+     * @return Collection<int, array<mixed>>
+     */
     public function all(): Collection
     {
         // Cache a plain array: config/cache.php disallows unserializing
@@ -36,7 +41,7 @@ class AdministrativeAreaService
      *
      * @template TResult
      *
-     * @param  callable(Collection): TResult  $callback
+     * @param  callable(Collection<int, array<mixed>>): TResult  $callback
      * @return TResult
      */
     protected function withAreas(callable $callback): mixed
@@ -44,6 +49,12 @@ class AdministrativeAreaService
         return $callback($this->all());
     }
 
+    /**
+     * The area list from the API. Entries that aren't objects are dropped, so
+     * every area is an array keyed by field name.
+     *
+     * @return Collection<int, array<mixed>>
+     */
     protected function request(): Collection
     {
         // ADMINISTRATIVE_AREAS_API_URL is the full list endpoint
@@ -55,7 +66,11 @@ class AdministrativeAreaService
 
         $response->throw();
 
-        return collect($response->json('data', []));
+        $data = $response->json('data', []);
+
+        return collect(is_array($data) ? $data : [])
+            ->filter(fn (mixed $area): bool => is_array($area))
+            ->values();
     }
 
     /**
@@ -77,6 +92,9 @@ class AdministrativeAreaService
         return (bool) $verify;
     }
 
+    /**
+     * @return array<mixed>|null
+     */
     public function find(int $id): ?array
     {
         return $this->all()->firstWhere('id', $id);
@@ -86,8 +104,8 @@ class AdministrativeAreaService
      * The area's parent, or null for a top-level area (or a parent the API no
      * longer lists).
      *
-     * @param  array<string, mixed>  $area
-     * @return array<string, mixed>|null
+     * @param  array<mixed>  $area
+     * @return array<mixed>|null
      */
     public function parentOf(array $area): ?array
     {
@@ -98,8 +116,8 @@ class AdministrativeAreaService
      * The RIS "Division" for a picked area: its parent, or the area itself
      * when it has none. Any level is allowed.
      *
-     * @param  array<string, mixed>  $area
-     * @return array<string, mixed>
+     * @param  array<mixed>  $area
+     * @return array<mixed>
      */
     public function divisionOf(array $area): array
     {
@@ -117,6 +135,8 @@ class AdministrativeAreaService
      * Human-readable label, e.g. "Accounting Section (AS) · Section".
      * The parent is left out, except when another area has the same name:
      * "Emergency Unit (EU) · Unit · Nursing Service Division".
+     *
+     * @param  array<mixed>  $area
      */
     public function label(array $area): string
     {
@@ -144,7 +164,7 @@ class AdministrativeAreaService
      * (named after it), holding that area first and then all of its descendants,
      * indented by depth. Areas whose parent is missing from the API go in "Other".
      *
-     * @return Collection<int, array{label: string, options: Collection<int, string>}>
+     * @return Collection<int, array{label: string, options: Collection<array-key, string>}>
      */
     public function groupedOptions(): Collection
     {
@@ -152,34 +172,21 @@ class AdministrativeAreaService
     }
 
     /**
-     * @return Collection<int, array{label: string, options: Collection<int, string>}>
+     * @param  Collection<int, array<mixed>>  $areas
+     * @return Collection<int, array{label: string, options: Collection<array-key, string>}>
      */
     protected function groupAreas(Collection $areas): Collection
     {
-        $byParent = $areas->groupBy(fn (array $area) => $area['parent_id'] ?? 'root');
+        $byParent = $areas->groupBy(fn (array $area): int|string => $area['parent_id'] ?? 'root');
         $seen = [];
 
-        $flatten = function (array $area, int $depth) use (&$flatten, &$seen, $byParent): array {
-            if (isset($seen[$area['id']])) {
-                return [];
-            }
-
-            $seen[$area['id']] = true;
-
-            $rows = [$area['id'] => str_repeat('— ', $depth).$this->optionLabel($area)];
-
-            foreach ($this->sortByName($byParent->get($area['id'], collect())) as $child) {
-                $rows += $flatten($child, $depth + 1);
-            }
-
-            return $rows;
-        };
-
         $groups = $this->sortByName($byParent->get('root', collect()))
-            ->map(fn (array $root) => [
-                'label' => $this->shortLabel($root),
-                'options' => collect($flatten($root, 0)),
-            ]);
+            ->map(function (array $root) use ($byParent, &$seen) {
+                return [
+                    'label' => $this->shortLabel($root),
+                    'options' => collect($this->flattenArea($root, 0, $byParent, $seen)),
+                ];
+            });
 
         $orphans = $this->sortByName($areas->reject(fn (array $area) => isset($seen[$area['id']])));
 
@@ -194,10 +201,37 @@ class AdministrativeAreaService
     }
 
     /**
+     * An area and then its descendants (depth-first, by name) as
+     * [id => label indented by depth]. Areas already in $seen are skipped, so
+     * a cycle in the API data can't loop forever.
+     *
+     * @param  array<mixed>  $area
+     * @param  Collection<array-key, Collection<int, array<mixed>>>  $byParent
+     * @param  array<array-key, bool>  $seen
+     * @return array<array-key, string>
+     */
+    protected function flattenArea(array $area, int $depth, Collection $byParent, array &$seen): array
+    {
+        if (isset($seen[$area['id']])) {
+            return [];
+        }
+
+        $seen[$area['id']] = true;
+
+        $rows = [$area['id'] => str_repeat('— ', $depth).$this->optionLabel($area)];
+
+        foreach ($this->sortByName($byParent->get($area['id'], collect())) as $child) {
+            $rows += $this->flattenArea($child, $depth + 1, $byParent, $seen);
+        }
+
+        return $rows;
+    }
+
+    /**
      * Name with abbreviation, e.g. "Accounting Section (AS)"; the group supplies the
      * parent context. Also the label snapshotted for RIS Division/Office.
      *
-     * @param  array<string, mixed>  $area
+     * @param  array<mixed>  $area
      */
     public function shortLabel(array $area): string
     {
@@ -208,7 +242,7 @@ class AdministrativeAreaService
      * A picker option: the short label, plus the parent when the name is shared,
      * so the selected value stays unambiguous once the dropdown closes.
      *
-     * @param  array<string, mixed>  $area
+     * @param  array<mixed>  $area
      */
     protected function optionLabel(array $area): string
     {
@@ -220,7 +254,7 @@ class AdministrativeAreaService
     /**
      * The parent's name, but only when another area has the same name.
      *
-     * @param  array<string, mixed>  $area
+     * @param  array<mixed>  $area
      */
     protected function parentSuffix(array $area): ?string
     {
@@ -246,11 +280,18 @@ class AdministrativeAreaService
         return mb_strtolower(trim($name));
     }
 
+    /**
+     * @param  Collection<int, array<mixed>>  $areas
+     * @return Collection<int, array<mixed>>
+     */
     protected function sortByName(Collection $areas): Collection
     {
         return $areas->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
     }
 
+    /**
+     * @return Collection<int, array<mixed>>
+     */
     public function children(?int $parentId): Collection
     {
         return $this->all()
@@ -258,6 +299,9 @@ class AdministrativeAreaService
             ->values();
     }
 
+    /**
+     * @return Collection<int, array<mixed>>
+     */
     public function byType(string $type): Collection
     {
         return $this->all()
@@ -265,6 +309,11 @@ class AdministrativeAreaService
             ->values();
     }
 
+    /**
+     * Areas nested under their parents (each with a `children` collection).
+     *
+     * @return Collection<int, array<mixed>>
+     */
     public function tree(): Collection
     {
         $areas = $this->all();
@@ -272,23 +321,35 @@ class AdministrativeAreaService
         return $this->buildTree($areas, null);
     }
 
+    /**
+     * @param  Collection<int, array<mixed>>  $areas
+     * @return Collection<int, array<mixed>>
+     */
     protected function buildTree(
         Collection $areas,
         ?int $parentId
     ): Collection {
         return $areas
             ->where('parent_id', $parentId)
-            ->map(function ($area) use ($areas) {
-                $area['children'] = $this->buildTree(
-                    $areas,
-                    $area['id']
-                );
-
-                return $area;
-            })
+            ->map(fn (array $area) => $this->withChildren($area, $areas))
             ->values();
     }
 
+    /**
+     * @param  array<mixed>  $area
+     * @param  Collection<int, array<mixed>>  $areas
+     * @return array<mixed>
+     */
+    protected function withChildren(array $area, Collection $areas): array
+    {
+        $area['children'] = $this->buildTree($areas, $area['id']);
+
+        return $area;
+    }
+
+    /**
+     * @return Collection<int, array<mixed>>
+     */
     public function refresh(): Collection
     {
         Cache::forget(self::CACHE_KEY);

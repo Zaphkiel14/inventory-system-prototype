@@ -1,4 +1,7 @@
 <flux:modal name="storage-location-form" class="md:w-[500px]">
+    <x-skeleton.modal wire:loading.block wire:target="__dispatch" :fields="2" label="Loading storage location…" />
+
+    <div wire:loading.remove wire:target="__dispatch">
     <div class="space-y-6">
         <div>
             <flux:heading size="lg">
@@ -21,11 +24,11 @@
                     <flux:button variant="ghost" type="button">Cancel</flux:button>
                 </flux:modal.close>
 
-                <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="save">
-                    <span wire:loading.remove wire:target="save">Save</span>
-                    <span wire:loading wire:target="save">Saving...</span>
+                <flux:button type="submit" variant="primary">
+                    Save
                 </flux:button>
             </div>
         </form>
+    </div>
     </div>
 </flux:modal>

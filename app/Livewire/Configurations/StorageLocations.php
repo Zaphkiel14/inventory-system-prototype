@@ -4,6 +4,7 @@ namespace App\Livewire\Configurations;
 
 use App\Models\StorageLocations as StorageLocation;
 use Flux\Flux;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
@@ -24,6 +25,13 @@ class StorageLocations extends Component
 
     public string $search = '';
 
+    /** Columns the list can be sorted by; anything else falls back to name. */
+    private const SORTABLE = [
+        'name',
+        'type',
+        'inventory_batches_count',
+    ];
+
     public string $sortBy = 'name';
 
     public string $sortDirection = 'asc';
@@ -32,7 +40,7 @@ class StorageLocations extends Component
 
     public function sort(string $column): void
     {
-        if (! in_array($column, ['name', 'type', 'inventory_batches_count'], true)) {
+        if (! in_array($column, self::SORTABLE, true)) {
             return;
         }
 
@@ -82,8 +90,9 @@ class StorageLocations extends Component
         );
     }
 
+    /** @return LengthAwarePaginator<int, StorageLocation> */
     #[Computed]
-    public function locations()
+    public function locations(): LengthAwarePaginator
     {
         return StorageLocation::query()
             ->withCount('inventoryBatches')
@@ -93,7 +102,7 @@ class StorageLocations extends Component
                         ->orWhere('type', 'like', "%{$this->search}%");
                 });
             })
-            ->orderBy($this->sortBy, $this->sortDirection)
+            ->orderBy($this->sortColumn(), $this->sortDirection === 'desc' ? 'desc' : 'asc')
             ->paginate($this->perPage);
     }
 
@@ -105,6 +114,14 @@ class StorageLocations extends Component
     public function placeholder(array $params = []): View
     {
         return view('livewire.configurations.placeholders.storage-locations');
+    }
+
+    /**
+     * The sort column, limited to SORTABLE (sortBy is client-writable).
+     */
+    protected function sortColumn(): string
+    {
+        return in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'name';
     }
 
     public function render(): View

@@ -141,10 +141,12 @@ class Requisitions extends Model
     /**
      * Who asked for this: the name typed on the public form, falling back to
      * the linked account.
+     *
+     * @return Attribute<string, string>
      */
     protected function requesterName(): Attribute
     {
-        return Attribute::get(fn (?string $value) => filled($value) ? $value : ($this->requester?->name ?? '—'));
+        return Attribute::get(fn (?string $value) => filled($value) ? $value : ($this->requester->name ?? '—'));
     }
 
     public function isCancellableBy(?User $user): bool

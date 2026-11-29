@@ -52,7 +52,7 @@
                     @if ($this->receiptFilter?->supplier)
                         · {{ $this->receiptFilter->supplier->name }}
                     @endif
-                    <flux:badge.close wire:click="clearReceipt" aria-label="Show all receipts" />
+                    <flux:badge.close class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="clearReceipt" aria-label="Show all receipts" />
                 </flux:badge>
             </div>
         @endif
@@ -65,7 +65,7 @@
                     @if ($this->batchFilter?->inventoryItem)
                         · {{ $this->batchFilter->inventoryItem->name }}
                     @endif
-                    <flux:badge.close wire:click="clearBatch" aria-label="Show all batches" />
+                    <flux:badge.close class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="clearBatch" aria-label="Show all batches" />
                 </flux:badge>
             </div>
         @endif

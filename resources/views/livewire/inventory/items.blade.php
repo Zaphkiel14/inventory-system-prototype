@@ -19,7 +19,8 @@
 
         </div>
     </div>
-    <flux:table :paginate="$this->items">
+    <flux:table :paginate="$this->items" class="transition-opacity"
+        wire:loading.delay.class="opacity-60" wire:target="search,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns >
             <flux:table.column >
                 Item Code
@@ -96,11 +97,11 @@
                             aria-label="Actions for {{ $item->name }}" />
 
                         <flux:menu>
-                            <flux:menu.item icon="eye" wire:click="view({{ $item->id }})">
+                            <flux:menu.item icon="eye" x-on:click="$flux.modal('view-item').show(); $wire.view({{ $item->id }})">
                                 View
                             </flux:menu.item>
                             <flux:menu.item icon="pencil-square"
-                                wire:click="$dispatch('edit-inventory-item', { itemId: {{ $item->id }} })">
+                                x-on:click="$flux.modal('edit-item').show(); $dispatch('edit-inventory-item', { itemId: {{ $item->id }} })">
                                 Edit
                             </flux:menu.item>
                         </flux:menu>
@@ -129,6 +130,9 @@
 
     {{-- Item details (read-only) --}}
     <flux:modal name="view-item" class="w-[640px] max-w-[95vw]">
+        <x-skeleton.modal wire:loading.block wire:target="view" :fields="6" :columns="2" label="Loading item details…" />
+
+        <div wire:loading.remove wire:target="view">
         @if ($viewed = $this->viewing)
             @php
                 $available = (int) ($viewed->available_qty ?? 0);
@@ -136,7 +140,7 @@
                 $free = max(0, $available - $committed);
             @endphp
 
-            <div class="space-y-6">
+            <div class="space-y-6" wire:key="view-item-{{ $viewed->id }}" wire:transition>
                 {{-- Header --}}
                 <div class="pr-8">
                     <flux:text size="sm">{{ $viewed->item_code }}</flux:text>
@@ -234,6 +238,7 @@
                 </div>
             </div>
         @endif
+        </div>
     </flux:modal>
 
 </flux:card>

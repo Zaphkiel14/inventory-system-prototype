@@ -1,5 +1,8 @@
 <div>
     <flux:modal name="property-document-editor" class="w-[1200px] max-w-[95vw]" wire:close="close">
+        <x-skeleton.modal wire:loading.block wire:target="__dispatch" :fields="6" :columns="2" :table="3" label="Loading document…" />
+
+        <div wire:loading.remove wire:target="__dispatch">
         @if ($form->type !== '')
             @php
                 $isIcs = $form->type === \App\Enums\PropertyDocumentType::Ics->value;
@@ -84,7 +87,7 @@
                 </div>
 
                 @if ($form->patternMismatch())
-                    <div class="space-y-3">
+                    <div class="space-y-3" wire:key="document-pattern-override" wire:transition>
                         <flux:callout icon="exclamation-triangle" color="amber">
                             <flux:callout.heading>{{ $typeLabel }} No. doesn't match the usual pattern</flux:callout.heading>
                             <flux:callout.text>
@@ -141,7 +144,7 @@
                             $lineClass = \App\Enums\PropertyClass::tryFrom((string) ($classes[$i] ?? ''));
                         @endphp
 
-                        <div wire:key="document-line-{{ $line['id'] ?? 'new' }}-{{ $i }}"
+                        <div wire:key="document-line-{{ filled($line['id'] ?? null) ? $line['id'] : 'new-'.$i }}" wire:transition
                             class="space-y-3 rounded-lg border border-zinc-200 p-4 dark:border-white/10">
                             <div class="flex flex-wrap items-center gap-2">
                                 <flux:text variant="strong" class="font-medium">Line {{ $loop->iteration }}</flux:text>
@@ -244,6 +247,7 @@
                                 <flux:input x-model="reason" label="Reason" placeholder="At least 5 characters" />
 
                                 <flux:button variant="filled" icon="arrow-path"
+                                    loading wire:target="changeStatus"
                                     x-bind:disabled="busy || status === '' || reason.trim().length < 5"
                                     x-on:click="busy = true; $wire.changeStatus(status, reason).finally(() => busy = false)">
                                     Change status
@@ -262,7 +266,7 @@
                     <div>
                         @if ($document && ! $finalized)
                             <flux:button variant="ghost" icon="trash" class="text-red-500 hover:text-red-600"
-                                wire:click="deleteDraft" wire:loading.attr="disabled" wire:target="deleteDraft"
+                                wire:click="deleteDraft"
                                 wire:confirm="Delete this draft {{ $typeLabel }}? Its issued units go back to waiting for a document.">
                                 Delete draft
                             </flux:button>
@@ -276,17 +280,18 @@
                         @endif
                     </div>
 
-                    <div class="flex flex-wrap gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div wire:dirty>
+                            <flux:badge size="sm" color="amber" icon="pencil-square">Unsaved changes</flux:badge>
+                        </div>
                         <flux:modal.close>
                             <flux:button variant="ghost">{{ $finalized ? 'Close' : 'Cancel' }}</flux:button>
                         </flux:modal.close>
 
                         @if ($finalized)
-                            <flux:button variant="primary" icon="check" wire:click="save"
-                                wire:loading.attr="disabled" wire:target="save">Save correction</flux:button>
+                            <flux:button variant="primary" icon="check" wire:click="save">Save correction</flux:button>
                         @else
-                            <flux:button variant="filled" wire:click="save"
-                                wire:loading.attr="disabled" wire:target="save">Save draft</flux:button>
+                            <flux:button variant="filled" wire:click="save">Save draft</flux:button>
                             <flux:modal.trigger name="confirm-finalize-document">
                                 <flux:button variant="primary" icon="lock-closed">Finalize</flux:button>
                             </flux:modal.trigger>
@@ -295,6 +300,7 @@
                 </div>
             </div>
         @endif
+        </div>
     </flux:modal>
 
     {{-- Finalize confirmation (opens on top of the editor) --}}
@@ -330,7 +336,6 @@
                     </flux:modal.close>
 
                     <flux:button variant="primary" icon="lock-closed" wire:click="finalize"
-                        wire:loading.attr="disabled" wire:target="finalize"
                         x-on:click="$flux.modal('confirm-finalize-document').close()">
                         Finalize
                     </flux:button>

@@ -19,11 +19,11 @@ use Livewire\Form;
  */
 class InventoryAdjustmentsForm extends Form
 {
-    public $batch_id = '';
+    public int|string|null $batch_id = '';
 
     public string $type = '';
 
-    public $quantity = '';
+    public int|string|null $quantity = '';
 
     public string $reason = '';
 
@@ -62,6 +62,9 @@ class InventoryAdjustmentsForm extends Form
         return [$previous, $new - $previous, $new];
     }
 
+    /**
+     * @return array<string, array<int, mixed>>
+     */
     protected function rules(): array
     {
         return [
@@ -78,6 +81,9 @@ class InventoryAdjustmentsForm extends Form
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     protected function validationAttributes(): array
     {
         return [

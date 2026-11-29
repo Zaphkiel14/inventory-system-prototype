@@ -25,6 +25,17 @@ class Items extends Component
 
     public string $search = '';
 
+    /** Columns the list can be sorted by; anything else falls back to name. */
+    private const SORTABLE = [
+        'item_code',
+        'name',
+        'unit',
+        'requires_expiry',
+        'minimum_stock',
+        'reorder_level',
+        'is_active',
+    ];
+
     public string $sortBy = 'name';
 
     public string $sortDirection = 'asc';
@@ -33,17 +44,7 @@ class Items extends Component
 
     public function sort(string $column): void
     {
-        $allowedColumns = [
-            'item_code',
-            'name',
-            'unit',
-            'requires_expiry',
-            'minimum_stock',
-            'reorder_level',
-            'is_active',
-        ];
-
-        if (! in_array($column, $allowedColumns, true)) {
+        if (! in_array($column, self::SORTABLE, true)) {
             return;
         }
 
@@ -120,7 +121,7 @@ class Items extends Component
                         ->orWhere('name', 'like', "%{$this->search}%");
                 });
             })
-            ->orderBy($this->sortBy, $this->sortDirection)
+            ->orderBy($this->sortColumn(), $this->sortDirection === 'desc' ? 'desc' : 'asc')
             ->paginate($this->perPage);
     }
 
@@ -132,6 +133,14 @@ class Items extends Component
     public function placeholder(array $params = []): View
     {
         return view('livewire.inventory.placeholders.items');
+    }
+
+    /**
+     * The sort column, limited to SORTABLE (sortBy is client-writable).
+     */
+    protected function sortColumn(): string
+    {
+        return in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'name';
     }
 
     public function render(): View

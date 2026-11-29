@@ -19,7 +19,7 @@
                 <flux:select.option value="inactive">Inactive</flux:select.option>
             </flux:select>
 
-            <flux:button size="sm" icon="plus" x-on:click="$dispatch('add-supplier')">
+            <flux:button size="sm" icon="plus" x-on:click="$flux.modal('supplier-form').show(); $dispatch('add-supplier')">
                 Add Supplier
             </flux:button>
         </div>
@@ -95,7 +95,7 @@
 
                                 <flux:menu>
                                     <flux:menu.item icon="pencil-square"
-                                        x-on:click="$dispatch('edit-supplier', { id: {{ $supplier->id }} })">
+                                        x-on:click="$flux.modal('supplier-form').show(); $dispatch('edit-supplier', { id: {{ $supplier->id }} })">
                                         Edit
                                     </flux:menu.item>
 

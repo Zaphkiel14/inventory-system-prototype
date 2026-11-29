@@ -17,14 +17,14 @@
     </flux:card>
 
     @if ($searched && ! $this->requisition)
-        <flux:callout icon="question-mark-circle" variant="secondary">
+        <flux:callout wire:key="track-not-found" wire:transition icon="question-mark-circle" variant="secondary">
             <flux:callout.heading>{{ __('No request found for that tracking number') }}</flux:callout.heading>
             <flux:callout.text>{{ __('Check the number and try again.') }}</flux:callout.text>
         </flux:callout>
     @endif
 
     @if ($request = $this->requisition)
-        <flux:card class="space-y-6">
+        <flux:card wire:key="track-result-{{ $request->id }}" wire:transition class="space-y-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <flux:heading size="lg" class="font-mono">{{ $request->tracking_code }}</flux:heading>

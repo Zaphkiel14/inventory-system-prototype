@@ -50,7 +50,7 @@
             @endphp
             <button type="button" wire:click="filterStatus('{{ $key }}')" aria-pressed="{{ $active ? 'true' : 'false' }}"
                 @class([
-                    'rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                    'rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent data-loading:opacity-60 data-loading:pointer-events-none',
                     "ring-2 $ring" => $active,
                 ])>
                 <flux:card size="sm" class="flex h-full flex-col gap-2 hover:bg-zinc-50 dark:hover:bg-white/5">
@@ -273,9 +273,8 @@
                     <flux:button variant="ghost" type="button">Cancel</flux:button>
                 </flux:modal.close>
 
-                <flux:button type="submit" variant="danger" wire:loading.attr="disabled" wire:target="writeOff">
-                    <span wire:loading.remove wire:target="writeOff">Write off</span>
-                    <span wire:loading wire:target="writeOff">Writing off...</span>
+                <flux:button type="submit" variant="danger">
+                    Write off
                 </flux:button>
             </div>
         </form>

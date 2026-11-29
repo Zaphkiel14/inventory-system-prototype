@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
@@ -44,7 +45,7 @@ class PublicPortal extends Component
         $this->tab = 'track';
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.public-portal');
     }

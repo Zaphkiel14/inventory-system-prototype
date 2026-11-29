@@ -116,8 +116,8 @@ class StockMetrics
                 $item->shortfall = max(0, $item->reorder_level - (int) $item->available_qty);
             }))
             ->sortBy([
-                fn ($a, $b) => StockStatus::from($a->health)->urgency() <=> StockStatus::from($b->health)->urgency(),
-                fn ($a, $b) => $b->shortfall <=> $a->shortfall,
+                fn (InventoryItems $a, InventoryItems $b) => StockStatus::from($a->health)->urgency() <=> StockStatus::from($b->health)->urgency(),
+                fn (InventoryItems $a, InventoryItems $b) => $b->shortfall <=> $a->shortfall,
             ])
             ->values();
     }

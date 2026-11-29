@@ -57,7 +57,12 @@ enum StockStatus: string
      */
     public function urgency(): int
     {
-        return array_search($this, self::cases(), true);
+        return match ($this) {
+            self::Out => 0,
+            self::Critical => 1,
+            self::Reorder => 2,
+            self::Healthy => 3,
+        };
     }
 
     /**

@@ -26,6 +26,7 @@
 
                 <x-slot name="actions">
                     <flux:button size="sm" variant="primary" icon="document-plus"
+                        loading wire:target="draftPropertyDocuments"
                         x-bind:disabled="drafting || ! issuanceId"
                         x-on:click="drafting = true; $wire.draftPropertyDocuments(issuanceId).finally(() => drafting = false)">
                         Create ICS / PAR
@@ -113,11 +114,11 @@
                         @endif
 
                         @if ($releasable)
-                            <flux:button size="xs" variant="primary" icon="truck" wire:click="open({{ $request->id }})">
+                            <flux:button size="xs" variant="primary" icon="truck" x-on:click="$flux.modal('release-request').show(); $wire.open({{ $request->id }})">
                                 Release
                             </flux:button>
                         @else
-                            <flux:button size="xs" variant="ghost" icon="eye" wire:click="open({{ $request->id }})">
+                            <flux:button size="xs" variant="ghost" icon="eye" x-on:click="$flux.modal('release-request').show(); $wire.open({{ $request->id }})">
                                 View
                             </flux:button>
                         @endif
@@ -143,10 +144,13 @@
 
     {{-- Release / history modal --}}
     <flux:modal name="release-request" class="w-[1100px] max-w-[95vw]" wire:close="dismissRelease">
+        <x-skeleton.modal wire:loading.block wire:target="open" :fields="2" :columns="2" :table="4" label="Loading request…" />
+
+        <div wire:loading.remove wire:target="open">
         @if ($releasing = $this->releasing)
             @php $releasable = in_array($releasing->status, \App\Livewire\Forms\IssuancesForm::RELEASABLE, true); @endphp
 
-            <div class="space-y-6">
+            <div class="space-y-6" wire:key="release-request-{{ $releasing->id }}" wire:transition>
                 <div class="pr-8">
                     <div class="flex flex-wrap items-center gap-2">
                         <flux:heading size="lg">{{ $releasing->request_number }}</flux:heading>
@@ -242,7 +246,7 @@
                                                 @endforeach
 
                                                 @if ($plan['shortfall'] > 0)
-                                                    <flux:text size="sm" color="red">
+                                                    <flux:text size="sm" color="red" wire:transition>
                                                         Short by {{ number_format($plan['shortfall']) }}
                                                     </flux:text>
                                                 @endif
@@ -425,6 +429,7 @@
                 @endunless
             </div>
         @endif
+        </div>
     </flux:modal>
 
     {{-- Release confirmation (opens on top of the release modal) --}}

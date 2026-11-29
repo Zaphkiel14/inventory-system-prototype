@@ -3,9 +3,12 @@
 namespace App\Livewire\Inventory;
 
 use App\Livewire\Forms\InventoryItemsForm;
+use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
 use App\Support\InventoryCache;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -25,8 +28,9 @@ class ItemEditForm extends Component
         Flux::modal('edit-item')->show();
     }
 
+    /** @return Collection<int, InventoryCategories> */
     #[Computed]
-    public function categories()
+    public function categories(): Collection
     {
         return InventoryCache::categories()->where('is_active', true)->values();
     }
@@ -46,7 +50,7 @@ class ItemEditForm extends Component
         $this->dispatch('inventory-item-updated');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.inventory.item-edit-form');
     }

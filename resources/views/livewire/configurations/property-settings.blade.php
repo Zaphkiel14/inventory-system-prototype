@@ -104,10 +104,12 @@
                 </div>
             </flux:fieldset>
 
-            <div class="flex justify-end border-t border-zinc-200 pt-4 dark:border-zinc-700">
-                <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="save">
-                    <span wire:loading.remove wire:target="save">Save Settings</span>
-                    <span wire:loading wire:target="save">Saving...</span>
+            <div class="flex items-center justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">
+                <div wire:dirty class="me-auto">
+                    <flux:badge size="sm" color="amber" icon="pencil-square">Unsaved changes</flux:badge>
+                </div>
+                <flux:button type="submit" variant="primary">
+                    Save Settings
                 </flux:button>
             </div>
         </form>

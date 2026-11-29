@@ -30,7 +30,7 @@ use Throwable;
  * @property-read Collection<int, array{on_hand: int, committed: int, free: int}> $stock
  * @property-read bool $approverMatchesRequester
  * @property-read bool $risPatternMismatch
- * @property-read Collection<int, array{label: string, options: Collection<int, string>}> $areaGroups
+ * @property-read Collection<int, array{label: string, options: Collection<array-key, string>}> $areaGroups
  */
 #[Defer]
 class Approvals extends Component
@@ -214,7 +214,7 @@ class Approvals extends Component
      * Division/Office choices: every administrative area at any level, grouped
      * by top-level area. Empty when the API is unreachable.
      *
-     * @return Collection<int, array{label: string, options: Collection<int, string>}>
+     * @return Collection<int, array{label: string, options: Collection<array-key, string>}>
      */
     #[Computed]
     public function areaGroups(): Collection

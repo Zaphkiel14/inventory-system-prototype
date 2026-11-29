@@ -115,11 +115,17 @@ class InventoryAdjustmentsFactory extends Factory
         };
     }
 
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
     protected function batch(array $attributes): InventoryBatches
     {
-        return InventoryBatches::query()->findOrFail($attributes['batch_id']);
+        return InventoryBatches::query()->whereKey($attributes['batch_id'])->firstOrFail();
     }
 
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
     protected function typeValue(array $attributes): string
     {
         $type = $attributes['type'];

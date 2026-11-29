@@ -81,7 +81,7 @@
                             </flux:tooltip>
                         @endif
 
-                        <flux:button size="xs" variant="ghost" icon="eye" wire:click="view({{ $request->id }})">
+                        <flux:button size="xs" variant="ghost" icon="eye" x-on:click="$flux.modal('view-request').show(); $wire.view({{ $request->id }})">
                             View
                         </flux:button>
 
@@ -112,8 +112,11 @@
 
     {{-- Request details --}}
     <flux:modal name="view-request" class="w-[900px] max-w-[95vw]" wire:close="closeView">
+        <x-skeleton.modal wire:loading.block wire:target="view" :fields="4" :columns="2" :table="3" label="Loading request…" />
+
+        <div wire:loading.remove wire:target="view">
         @if ($viewing = $this->viewing)
-            <div class="space-y-6">
+            <div class="space-y-6" wire:key="view-request-{{ $viewing->id }}" wire:transition>
                 <div class="pr-8">
                     <div class="flex flex-wrap items-center gap-2">
                         <flux:heading size="lg">{{ $viewing->request_number }}</flux:heading>
@@ -204,5 +207,6 @@
                 </div>
             </div>
         @endif
+        </div>
     </flux:modal>
 </flux:card>

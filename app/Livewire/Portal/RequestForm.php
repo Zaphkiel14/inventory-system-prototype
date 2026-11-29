@@ -3,8 +3,11 @@
 namespace App\Livewire\Portal;
 
 use App\Livewire\Forms\RequisitionsForm;
+use App\Models\InventoryItems;
 use App\Services\AdministrativeAreas\AdministrativeAreaService;
 use App\Support\InventoryCache;
+use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -38,6 +41,7 @@ class RequestForm extends Component
         $this->form->initialize();
     }
 
+    /** @return Collection<int, InventoryItems> */
     #[Computed]
     public function inventoryItems(): Collection
     {
@@ -67,7 +71,7 @@ class RequestForm extends Component
      * The same designations grouped by parent for the select's option groups.
      * Only rendered once areaOptions loaded, so an empty list on failure is fine.
      *
-     * @return Collection<int, array{label: string, options: Collection<int, string>}>
+     * @return Collection<int, array{label: string, options: Collection<array-key, string>}>
      */
     #[Computed]
     public function areaGroups(): Collection
@@ -132,6 +136,12 @@ class RequestForm extends Component
         $this->notifyEmail = filled($this->form->requester_email) ? $this->form->requester_email : null;
         $this->step = 'done';
 
+        Flux::toast(
+            text: "Request {$requisition->request_number} submitted.",
+            heading: 'Success',
+            variant: 'success'
+        );
+
         $this->form->initialize();
         unset($this->inventoryItems);
     }
@@ -148,7 +158,7 @@ class RequestForm extends Component
         $this->step = 'form';
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.portal.request-form');
     }

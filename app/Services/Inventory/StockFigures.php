@@ -46,9 +46,9 @@ class StockFigures
                 ->select(['inventory_items.id', 'inventory_items.minimum_stock', 'inventory_items.reorder_level'])
                 ->withAvailableQty()
                 ->withCommittedQty()
-                ->withCount(['inventoryBatches as usable_batches' => fn (Builder $q) => $q->usable()])
-                ->withMin(['inventoryBatches as next_expiry' => fn (Builder $q) => $q->usable()], 'expiration_date')
-                ->withSum(['inventoryBatches as expired_qty' => fn (Builder $q) => $q->expired()], 'remaining_qty')
+                ->withCount(['inventoryBatches as usable_batches' => fn ($q) => $q->usable()])
+                ->withMin(['inventoryBatches as next_expiry' => fn ($q) => $q->usable()], 'expiration_date')
+                ->withSum(['inventoryBatches as expired_qty' => fn ($q) => $q->expired()], 'remaining_qty')
                 ->withSum(['inventoryTransactions as issued_recent' => fn (Builder $q) => $q
                     ->where('type', InventoryTransactionType::Issuance)
                     ->where('created_at', '>=', now()->subDays(self::USAGE_DAYS))], 'quantity')

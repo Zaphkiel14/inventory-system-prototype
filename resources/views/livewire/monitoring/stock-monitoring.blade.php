@@ -42,7 +42,7 @@
             @endphp
             <button type="button" wire:click="filterStatus('{{ $case->value }}')" aria-pressed="{{ $active ? 'true' : 'false' }}"
                 @class([
-                    'rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                    'rounded-xl text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent data-loading:opacity-60 data-loading:pointer-events-none',
                     'ring-2 '.$tile['ring'] => $active,
                 ])>
                 <flux:card size="sm" class="flex h-full flex-col gap-2 hover:bg-zinc-50 dark:hover:bg-white/5">
@@ -204,7 +204,7 @@
                             {{-- Always rendered, hidden until opened: x-intersect never fires on a display:none row,
                                  so a detail only loads the first time its row is shown (or at once for ?expanded=). --}}
                             <flux:table.row wire:key="detail-{{ $item->id }}" id="detail-{{ $item->id }}"
-                                x-show="$wire.expanded === {{ $item->id }}" :style="$isOpen ? null : 'display: none'">
+                                x-show="$wire.expanded === {{ $item->id }}" x-transition.opacity.duration.150ms :style="$isOpen ? null : 'display: none'">
                                 <flux:table.cell colspan="9" class="bg-zinc-50 p-0! dark:bg-white/[0.03]">
                                     <livewire:monitoring.stock-detail :item-id="$item->id" lazy :key="'stock-detail-'.$item->id" />
                                 </flux:table.cell>

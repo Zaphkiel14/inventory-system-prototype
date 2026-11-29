@@ -3,6 +3,7 @@
 namespace App\Livewire\Portal;
 
 use App\Models\Requisitions;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
@@ -71,7 +72,7 @@ class TrackRequest extends Component
             : null;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.portal.track-request');
     }

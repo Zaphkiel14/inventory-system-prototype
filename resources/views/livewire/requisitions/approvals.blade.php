@@ -96,11 +96,11 @@
 
                         @if ($request->status === \App\Enums\RequisitionStatus::Pending)
                             <flux:button size="xs" variant="primary" icon="clipboard-document-check"
-                                wire:click="review({{ $request->id }})">
+                                x-on:click="$flux.modal('review-request').show(); $wire.review({{ $request->id }})">
                                 Review
                             </flux:button>
                         @else
-                            <flux:button size="xs" variant="ghost" icon="eye" wire:click="review({{ $request->id }})">
+                            <flux:button size="xs" variant="ghost" icon="eye" x-on:click="$flux.modal('review-request').show(); $wire.review({{ $request->id }})">
                                 View
                             </flux:button>
                         @endif
@@ -126,13 +126,16 @@
 
     {{-- Review / decision modal --}}
     <flux:modal name="review-request" class="w-[1000px] max-w-[95vw]" wire:close="dismissReview">
+        <x-skeleton.modal wire:loading.block wire:target="review" :fields="4" :columns="2" :table="3" label="Loading request…" />
+
+        <div wire:loading.remove wire:target="review">
         @if ($reviewing = $this->reviewing)
             @php
                 $pending = $reviewing->status === \App\Enums\RequisitionStatus::Pending;
                 $decision = $reviewing->latestApproval;
             @endphp
 
-            <div class="space-y-6">
+            <div class="space-y-6" wire:key="review-request-{{ $reviewing->id }}" wire:transition>
                 <div class="pr-8">
                     <div class="flex flex-wrap items-center gap-2">
                         <flux:heading size="lg">{{ $reviewing->request_number }}</flux:heading>
@@ -251,6 +254,7 @@
                             </div>
 
                             @if ($this->risPatternMismatch)
+                                <div class="space-y-3" wire:key="ris-pattern-override" wire:transition>
                                 <flux:callout icon="exclamation-triangle" color="amber">
                                     <flux:callout.heading>RIS No. doesn't match the usual pattern</flux:callout.heading>
                                     <flux:callout.text>
@@ -261,6 +265,7 @@
 
                                 <flux:textarea wire:model="form.pattern_override_reason" label="Override reason" rows="2"
                                     placeholder="Why this RIS No. is correct as typed" />
+                                </div>
                             @endif
 
                             @if ($this->areaGroups->isEmpty())
@@ -332,5 +337,6 @@
                 @endif
             </div>
         @endif
+        </div>
     </flux:modal>
 </flux:card>

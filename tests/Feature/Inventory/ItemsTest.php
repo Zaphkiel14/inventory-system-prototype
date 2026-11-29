@@ -31,7 +31,7 @@ beforeEach(function () {
 test('the item menu offers a view action', function () {
     Livewire::withoutLazyLoading()->test(Items::class)
         ->assertSee('View')
-        ->assertSeeHtml('wire:click="view('.$this->item->id.')"');
+        ->assertSeeHtml('$wire.view('.$this->item->id.')"');
 });
 
 test('viewing an item opens a modal with all its details and categories', function () {
@@ -66,3 +66,13 @@ test('edit from the details modal hands the item to the edit modal', function ()
         ->assertDispatched('modal-close', name: 'view-item')
         ->assertDispatched('edit-inventory-item', itemId: $this->item->id);
 });
+
+test('a tampered sort column or direction still renders the item list', function (string $property, string $value) {
+    Livewire::withoutLazyLoading()->test(Items::class)
+        ->set($property, $value)
+        ->assertOk()
+        ->assertSee('Bond Paper A4');
+})->with([
+    'direction' => ['sortDirection', 'desc; drop table inventory_items'],
+    'column' => ['sortBy', 'name; drop table inventory_items'],
+]);

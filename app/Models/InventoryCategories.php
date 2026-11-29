@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use App\Support\InventoryCache;
+use Database\Factories\InventoryCategoriesFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class InventoryCategories extends Model
 {
+    /** @use HasFactory<InventoryCategoriesFactory> */
     use HasFactory;
 
     protected static function booted(): void
@@ -24,6 +26,9 @@ class InventoryCategories extends Model
         'is_active',
     ];
 
+    /**
+     * @return BelongsToMany<InventoryItems, $this>
+     */
     public function inventoryItems(): BelongsToMany
     {
         return $this->belongsToMany(

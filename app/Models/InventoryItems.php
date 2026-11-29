@@ -15,6 +15,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property StockStatus|null $stock_status last known status, compared against to send stock alerts
+ * @property int|null $available_qty usable stock, added by withAvailableQty() or StockFigures::decorate()
+ * @property int|null $committed_qty approved-but-unissued stock, added by withCommittedQty() or StockFigures::decorate()
+ * @property int $usable_batches added by StockFigures::decorate()
+ * @property string|null $next_expiry added by StockFigures::decorate()
+ * @property int|null $expired_qty added by StockFigures::decorate()
+ * @property int|null $issued_recent added by StockFigures::decorate()
+ * @property string|null $last_received_at added by StockFigures::decorate()
+ * @property int $available added by StockFigures::decorate()
+ * @property int $committed added by StockFigures::decorate()
+ * @property int $free added by StockFigures::decorate()
+ * @property int $expired added by StockFigures::decorate()
+ * @property float $value added by StockFigures::decorate()
+ * @property float $daily_usage added by StockFigures::decorate()
+ * @property int|null $cover_days added by StockFigures::decorate()
+ * @property string $health StockStatus value, added by StockMetrics::reorderItems()
+ * @property int $shortfall added by StockMetrics::reorderItems()
  */
 class InventoryItems extends Model
 {
@@ -97,7 +113,7 @@ class InventoryItems extends Model
     public function scopeWithAvailableQty(Builder $query): void
     {
         $query->withSum(
-            ['inventoryBatches as available_qty' => fn (Builder $q) => $q->usable()],
+            ['inventoryBatches as available_qty' => fn ($q) => $q->usable()],
             'remaining_qty',
         );
     }

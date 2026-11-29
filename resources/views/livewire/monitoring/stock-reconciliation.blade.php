@@ -25,9 +25,8 @@
                 </flux:text>
             </div>
 
-            <flux:button size="sm" icon="document-arrow-down" wire:click="exportPdf" wire:loading.attr="disabled" wire:target="exportPdf">
-                <span wire:loading.remove wire:target="exportPdf">Export PDF</span>
-                <span wire:loading wire:target="exportPdf">Preparing…</span>
+            <flux:button size="sm" icon="document-arrow-down" wire:click="exportPdf">
+                Export PDF
             </flux:button>
         </div>
     </flux:card>
@@ -201,7 +200,7 @@
 
                                         <flux:menu>
                                             @if ($row['exception_count'] > 0)
-                                                <flux:menu.item icon="exclamation-triangle" wire:click="showExceptions({{ $row['item_id'] }})">
+                                                <flux:menu.item icon="exclamation-triangle" class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="showExceptions({{ $row['item_id'] }})">
                                                     View exceptions ({{ $row['exception_count'] }})
                                                 </flux:menu.item>
                                             @endif

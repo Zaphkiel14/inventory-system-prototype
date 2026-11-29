@@ -14,6 +14,7 @@ use App\Services\Inventory\DeliveryProgress;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -21,7 +22,7 @@ use Livewire\Form;
 
 class StockReceiptsForm extends Form
 {
-    public $supplier_id = '';
+    public int|string|null $supplier_id = '';
 
     public string $purchase_order_number = '';
 
@@ -40,7 +41,12 @@ class StockReceiptsForm extends Form
     /** Set when this delivery follows up an open partial delivery (the root receipt). */
     public ?int $parent_receipt_id = null;
 
-    /** @var array<int, array<string, mixed>> */
+    /**
+     * Line rows. `uid` is a stable key for the views' wire:key only: it is
+     * never validated or saved.
+     *
+     * @var array<int, array<string, mixed>>
+     */
     public array $items = [];
 
     public function initialize(): void
@@ -94,6 +100,7 @@ class StockReceiptsForm extends Form
     public function addItem(): void
     {
         $this->items[] = [
+            'uid' => (string) Str::uuid(),
             'inventory_item_id' => '',
             'storage_location_id' => '',
             'batch_number' => '',
@@ -112,6 +119,22 @@ class StockReceiptsForm extends Form
         $this->items = array_values($this->items);
     }
 
+    /**
+     * Rows replaced wholesale from the client may arrive without a uid; give
+     * them one so the views' wire:key stays stable.
+     */
+    public function updatedItems(): void
+    {
+        foreach ($this->items as $index => $row) {
+            if (blank($row['uid'] ?? null)) {
+                $this->items[$index]['uid'] = (string) Str::uuid();
+            }
+        }
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
     protected function rules(): array
     {
         $requiresExpiry = InventoryItems::query()
@@ -174,6 +197,9 @@ class StockReceiptsForm extends Form
         return $rules;
     }
 
+    /**
+     * @return array<string, string>
+     */
     protected function validationAttributes(): array
     {
         $attributes = [];

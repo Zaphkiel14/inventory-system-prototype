@@ -3,19 +3,23 @@
 namespace App\Livewire\Inventory;
 
 use App\Models\InventoryCategories;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Modelable;
 use Livewire\Component;
 
 class CategoryMultiSelect extends Component
 {
+    /** @var array<int, int|string> selected category ids */
     #[Modelable]
     public array $value = [];
 
     public string $search = '';
 
+    /** @return Collection<int, InventoryCategories> */
     #[Computed]
-    public function categories()
+    public function categories(): Collection
     {
         return InventoryCategories::query()
             ->where('is_active', true)
@@ -27,8 +31,9 @@ class CategoryMultiSelect extends Component
             ->get();
     }
 
+    /** @return Collection<int, InventoryCategories> */
     #[Computed]
-    public function selectedCategories()
+    public function selectedCategories(): Collection
     {
         return InventoryCategories::query()
             ->whereIn('id', $this->value)
@@ -66,7 +71,7 @@ class CategoryMultiSelect extends Component
         );
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.inventory.category-multi-select');
     }

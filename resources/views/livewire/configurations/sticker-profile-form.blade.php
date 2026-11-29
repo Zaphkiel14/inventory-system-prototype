@@ -1,5 +1,8 @@
 <div>
     <flux:modal name="sticker-profile-form" class="w-[1000px] max-w-[95vw]">
+        <x-skeleton.modal wire:loading.block wire:target="__dispatch" :fields="8" :columns="2" label="Loading sticker profile…" />
+
+        <div wire:loading.remove wire:target="__dispatch">
         @php
             $fits = $this->layoutFits;
             $slots = $this->previewSlots;
@@ -140,17 +143,20 @@
                     @endunless
                 </div>
 
-                <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4 lg:col-span-2 dark:border-zinc-700">
+                <div class="flex items-center justify-end gap-2 border-t border-zinc-200 pt-4 lg:col-span-2 dark:border-zinc-700">
+                    <div wire:dirty class="me-auto">
+                        <flux:badge size="sm" color="amber" icon="pencil-square">Unsaved changes</flux:badge>
+                    </div>
                     <flux:modal.close>
                         <flux:button variant="ghost" type="button">Cancel</flux:button>
                     </flux:modal.close>
 
-                    <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="save">
-                        <span wire:loading.remove wire:target="save">Save Profile</span>
-                        <span wire:loading wire:target="save">Saving...</span>
+                    <flux:button type="submit" variant="primary">
+                        Save Profile
                     </flux:button>
                 </div>
             </form>
+        </div>
         </div>
     </flux:modal>
 </div>

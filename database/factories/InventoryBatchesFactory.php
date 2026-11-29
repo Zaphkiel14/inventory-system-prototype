@@ -6,6 +6,7 @@ use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\StockReceipts;
 use App\Models\StorageLocations;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
@@ -80,13 +81,19 @@ class InventoryBatchesFactory extends Factory
         ]);
     }
 
-    protected function receivedAt(array $attributes): Carbon
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function receivedAt(array $attributes): CarbonInterface
     {
         $date = StockReceipts::query()->whereKey($attributes['stock_receipt_id'])->value('received_date');
 
         return $date ? Carbon::parse($date) : now();
     }
 
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
     protected function requiresExpiry(array $attributes): bool
     {
         return (bool) InventoryItems::query()

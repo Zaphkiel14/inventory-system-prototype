@@ -10,12 +10,13 @@
             <flux:input class="max-w-64" icon="magnifying-glass" size="sm" placeholder="Search storage locations"
                 wire:model.live.debounce.500ms="search" />
 
-            <flux:button size="sm" icon="plus" x-on:click="$dispatch('add-storage-location')">
+            <flux:button size="sm" icon="plus" x-on:click="$flux.modal('storage-location-form').show(); $dispatch('add-storage-location')">
                 Add Storage Location
             </flux:button>
         </div>
 
-        <flux:table :paginate="$this->locations">
+        <flux:table :paginate="$this->locations" class="transition-opacity"
+            wire:loading.delay.class="opacity-60" wire:target="search,sort,delete,gotoPage,nextPage,previousPage,setPage">
             <flux:table.columns>
                 <flux:table.column sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
                     wire:click="sort('name')">
@@ -49,7 +50,7 @@
                         <flux:table.cell>
                             <div class="flex justify-end gap-1">
                                 <flux:button variant="ghost" size="sm" icon="pencil-square" inset="top bottom"
-                                    x-on:click="$dispatch('edit-storage-location', { id: {{ $location->id }} })"
+                                    x-on:click="$flux.modal('storage-location-form').show(); $dispatch('edit-storage-location', { id: {{ $location->id }} })"
                                     aria-label="Edit {{ $location->name }}" />
 
                                 <flux:button variant="ghost" size="sm" icon="trash" inset="top bottom"

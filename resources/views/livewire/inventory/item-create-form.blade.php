@@ -67,14 +67,8 @@
                     </flux:button>
                 </flux:modal.close>
 
-                <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="save">
-                    <span wire:loading.remove wire:target="save">
-                        Save Item
-                    </span>
-
-                    <span wire:loading wire:target="save">
-                        Saving...
-                    </span>
+                <flux:button type="submit" variant="primary">
+                    Save Item
                 </flux:button>
 
             </div>

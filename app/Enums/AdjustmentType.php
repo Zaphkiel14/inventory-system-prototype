@@ -37,6 +37,8 @@ enum AdjustmentType: string
      *  - decrease: quantity is removed from the batch
      *  - increase: quantity is added back to the batch
      *  - set:      quantity is the actual physical count
+     *
+     * @return 'decrease'|'increase'|'set'
      */
     public function direction(): string
     {

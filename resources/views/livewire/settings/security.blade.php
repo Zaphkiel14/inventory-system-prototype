@@ -112,7 +112,7 @@
                     </div>
 
                     @if ($showVerificationStep)
-                        <div class="space-y-6">
+                        <div class="space-y-6" wire:key="two-factor-verify-step" wire:transition>
                             <div
                                 class="flex flex-col items-center space-y-3 justify-center"
                                 x-data

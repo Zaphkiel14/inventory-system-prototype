@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\InventoryCache;
 use Carbon\CarbonImmutable;
+use Database\Factories\InventoryBatchesFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class InventoryBatches extends Model
 {
+    /** @use HasFactory<InventoryBatchesFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -42,16 +44,25 @@ class InventoryBatches extends Model
         static::deleted(fn () => InventoryCache::bumpLedger());
     }
 
+    /**
+     * @return BelongsTo<InventoryItems, $this>
+     */
     public function inventoryItem(): BelongsTo
     {
         return $this->belongsTo(InventoryItems::class, 'inventory_item_id');
     }
 
+    /**
+     * @return BelongsTo<StockReceipts, $this>
+     */
     public function stockReceipt(): BelongsTo
     {
         return $this->belongsTo(StockReceipts::class, 'stock_receipt_id');
     }
 
+    /**
+     * @return BelongsTo<StorageLocations, $this>
+     */
     public function storageLocation(): BelongsTo
     {
         return $this->belongsTo(StorageLocations::class, 'storage_location_id');
@@ -63,6 +74,8 @@ class InventoryBatches extends Model
      * Expiry filters compare the raw column (no whereDate) so the index can be
      * used. Stored values may be "Y-m-d" or "Y-m-d 00:00:00", so bounds are
      * always written as ">= day" / "< day", which match both formats.
+     *
+     * @param  Builder<self>  $query
      */
     public function scopeUsable(Builder $query): void
     {
@@ -74,6 +87,8 @@ class InventoryBatches extends Model
 
     /**
      * Batches past their expiry date that still hold stock (needs write-off).
+     *
+     * @param  Builder<self>  $query
      */
     public function scopeExpired(Builder $query): void
     {
@@ -84,6 +99,8 @@ class InventoryBatches extends Model
 
     /**
      * Batches with stock that expire between today and $days from now (inclusive).
+     *
+     * @param  Builder<self>  $query
      */
     public function scopeExpiringWithin(Builder $query, int $days): void
     {
@@ -93,6 +110,9 @@ class InventoryBatches extends Model
             ->where('expiration_date', '<', today()->addDays($days + 1)->toDateString());
     }
 
+    /**
+     * @return HasMany<InventoryAdjustments, $this>
+     */
     public function inventoryAdjustments(): HasMany
     {
         return $this->hasMany(InventoryAdjustments::class, 'batch_id');

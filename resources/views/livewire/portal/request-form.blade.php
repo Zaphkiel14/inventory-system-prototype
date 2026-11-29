@@ -1,7 +1,7 @@
 <div>
     @if ($step === 'done')
         {{-- Submitted: hand over the tracking code --}}
-        <flux:card class="space-y-6">
+        <flux:card wire:key="portal-step-done" wire:transition class="space-y-6">
             <flux:callout icon="check-circle" color="green">
                 <flux:callout.heading>{{ __('Request submitted') }}</flux:callout.heading>
                 <flux:callout.text>
@@ -36,7 +36,7 @@
             $areaLabel = $this->areaOptions?->get((int) $form->administrative_area_id) ?? '—';
         @endphp
 
-        <flux:card class="space-y-6">
+        <flux:card wire:key="portal-step-review" wire:transition class="space-y-6">
             <div>
                 <flux:heading size="lg">{{ __('Review your request') }}</flux:heading>
                 <flux:text class="mt-1">{{ __('Check everything below. Nothing is sent until you confirm.') }}</flux:text>
@@ -111,7 +111,7 @@
 
     @else
         {{-- Request details and item lines --}}
-        <flux:card>
+        <flux:card wire:key="portal-step-form" wire:transition>
             <form wire:submit="review" class="space-y-6">
                 <div>
                     <flux:heading size="lg">{{ __('New request') }}</flux:heading>
@@ -168,7 +168,7 @@
                             $requested = (int) $row['requested_qty'];
                         @endphp
 
-                        <flux:card size="sm" wire:key="request-line-{{ $i }}" class="space-y-3">
+                        <flux:card size="sm" wire:key="request-line-{{ $row['uid'] ?? 'index-'.$i }}" wire:transition class="space-y-3">
                             <div class="flex items-start gap-3">
                                 <div class="grid flex-1 gap-4 sm:grid-cols-[1fr_10rem]">
                                     <x-searchable-select wire:model.live="form.items.{{ $i }}.inventory_item_id"

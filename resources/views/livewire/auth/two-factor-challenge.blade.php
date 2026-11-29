@@ -43,7 +43,7 @@
                 />
             </div>
 
-            <form method="POST" action="{{ route('two-factor.login.store') }}">
+            <form method="POST" x-data="{ submitting: false }" x-on:submit="submitting = true" x-on:pageshow.window="submitting = false" action="{{ route('two-factor.login.store') }}">
                 @csrf
 
                 <div class="space-y-5 text-center">
@@ -81,7 +81,7 @@
 
                     <flux:button
                         variant="primary"
-                        type="submit"
+                        type="submit" x-bind:disabled="submitting"
                         class="w-full"
                     >
                         {{ __('Continue') }}

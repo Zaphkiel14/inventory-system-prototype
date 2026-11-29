@@ -7,12 +7,13 @@
         :subheading="__('Sticker sheet layouts in millimetres, used to print property tags')">
 
         <div class="mb-4 flex items-center justify-end gap-2">
-            <flux:button size="sm" icon="plus" x-on:click="$dispatch('add-sticker-profile')">
+            <flux:button size="sm" icon="plus" x-on:click="$flux.modal('sticker-profile-form').show(); $dispatch('add-sticker-profile')">
                 Add Sticker Profile
             </flux:button>
         </div>
 
-        <flux:table>
+        <flux:table class="transition-opacity"
+            wire:loading.delay.class="opacity-60" wire:target="makeDefault,delete">
             <flux:table.columns>
                 <flux:table.column>Name</flux:table.column>
                 <flux:table.column>Page</flux:table.column>
@@ -58,7 +59,7 @@
                                 @endunless
 
                                 <flux:button variant="ghost" size="sm" icon="pencil-square" inset="top bottom"
-                                    x-on:click="$dispatch('edit-sticker-profile', { id: {{ $profile->id }} })"
+                                    x-on:click="$flux.modal('sticker-profile-form').show(); $dispatch('edit-sticker-profile', { id: {{ $profile->id }} })"
                                     aria-label="Edit {{ $profile->name }}" />
 
                                 <flux:button variant="ghost" size="sm" icon="trash" inset="top bottom"

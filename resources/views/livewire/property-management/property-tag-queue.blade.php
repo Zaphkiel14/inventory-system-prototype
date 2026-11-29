@@ -57,7 +57,7 @@
                 <flux:button size="xs" variant="ghost" wire:click="selectPage">Select page</flux:button>
                 <flux:button size="xs" variant="ghost" wire:click="selectAllMatching">Select all matching</flux:button>
                 @if ($selectedIds !== [])
-                    <flux:button size="xs" variant="ghost" icon="x-mark" wire:click="clearSelection">Clear selection</flux:button>
+                    <flux:button size="xs" variant="ghost" icon="x-mark" wire:key="clear-selection" wire:transition wire:click="clearSelection">Clear selection</flux:button>
                 @endif
             </div>
 
@@ -195,12 +195,13 @@
                 </div>
 
                 @if ($summary['printed'] > 0)
-                    <flux:textarea wire:model="reprintReason" label="Reprint reason" rows="2"
-                        description="{{ $summary['printed'] }} of the selected tags were printed before. Say why they're being reprinted; it's logged." />
+                    <div wire:key="reprint-reason" wire:transition>
+                        <flux:textarea wire:model="reprintReason" label="Reprint reason" rows="2"
+                            description="{{ $summary['printed'] }} of the selected tags were printed before. Say why they're being reprinted; it's logged." />
+                    </div>
                 @endif
 
                 <flux:button variant="primary" icon="printer" class="w-full" wire:click="preview"
-                    wire:loading.attr="disabled" wire:target="preview"
                     :disabled="$summary['count'] === 0">
                     Preview &amp; print
                 </flux:button>
@@ -217,14 +218,12 @@
                     <flux:label>Blank stickers</flux:label>
                     <div class="flex items-start gap-2">
                         <flux:input type="number" min="1" max="200" wire:model="blankCount" class="w-24" aria-label="Number of blank stickers" />
-                        <flux:button variant="filled" icon="document" wire:click="printBlank"
-                            wire:loading.attr="disabled" wire:target="printBlank">Print blank stickers</flux:button>
+                        <flux:button variant="filled" icon="document" wire:click="printBlank">Print blank stickers</flux:button>
                     </div>
                     <flux:error name="blankCount" />
                 </div>
 
-                <flux:button variant="ghost" icon="viewfinder-circle" class="w-full" wire:click="printCalibration"
-                    wire:loading.attr="disabled" wire:target="printCalibration">
+                <flux:button variant="ghost" icon="viewfinder-circle" class="w-full" wire:click="printCalibration">
                     Calibration page
                 </flux:button>
             </flux:card>
@@ -238,7 +237,7 @@
         @if ($awaitingConfirmation !== [])
             @php $awaiting = $this->awaitingTags; @endphp
 
-            <div class="space-y-5" x-data="{ printed: @js(array_map('strval', $awaitingConfirmation)) }">
+            <div class="space-y-5" x-data="{ printed: @js(array_map('strval', $awaitingConfirmation)), busy: false }">
                 <div class="pr-8">
                     <flux:heading size="lg">Did these tags print correctly?</flux:heading>
                     <flux:text class="mt-1">
@@ -263,8 +262,10 @@
 
                     <div class="flex gap-2">
                         <flux:button variant="ghost" wire:click="cancelConfirmation">Not now</flux:button>
-                        <flux:button variant="primary" icon="check" x-on:click="$wire.confirmPrinted(printed)"
-                            wire:loading.attr="disabled" wire:target="confirmPrinted,cancelConfirmation">Confirm printed</flux:button>
+                        <flux:button variant="primary" icon="check"
+                            loading wire:target="confirmPrinted"
+                            x-bind:disabled="busy"
+                            x-on:click="busy = true; $wire.confirmPrinted(printed).finally(() => busy = false)">Confirm printed</flux:button>
                     </div>
                 </div>
             </div>

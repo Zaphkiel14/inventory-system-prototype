@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AdjustmentType;
+use Database\Factories\InventoryAdjustmentsFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,9 +12,12 @@ use LogicException;
 /**
  * Adjustments are an append-only audit trail: once recorded they can never be
  * edited or deleted. Mistakes are fixed by recording a new adjustment.
+ *
+ * @property AdjustmentType $type
  */
 class InventoryAdjustments extends Model
 {
+    /** @use HasFactory<InventoryAdjustmentsFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -49,11 +53,17 @@ class InventoryAdjustments extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<InventoryBatches, $this>
+     */
     public function inventoryBatch(): BelongsTo
     {
         return $this->belongsTo(InventoryBatches::class, 'batch_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function recordedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

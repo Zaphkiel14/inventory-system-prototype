@@ -4,6 +4,7 @@ namespace App\Livewire\Inventory;
 
 use App\Livewire\Forms\InventoryCategoriesForm;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class CategoryCreateForm extends Component
@@ -30,7 +31,7 @@ class CategoryCreateForm extends Component
         $this->dispatch('inventory-category-created');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.inventory.category-create-form');
     }

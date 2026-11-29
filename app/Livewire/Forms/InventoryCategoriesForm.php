@@ -19,7 +19,7 @@ class InventoryCategoriesForm extends Form
     #[Validate('required|boolean')]
     public bool $is_active = true;
 
-    public function store()
+    public function store(): void
     {
         $this->validate();
 
@@ -32,7 +32,7 @@ class InventoryCategoriesForm extends Form
         $this->reset();
     }
 
-    public function update()
+    public function update(): void
     {
         $this->validate();
 

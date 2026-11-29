@@ -84,7 +84,7 @@
                             aria-label="Actions for {{ $receipt->reference_number }}" />
 
                         <flux:menu>
-                            <flux:menu.item icon="eye" wire:click="view({{ $receipt->id }})">
+                            <flux:menu.item icon="eye" x-on:click="$flux.modal('view-receipt').show(); $wire.view({{ $receipt->id }})">
                                 View details
                             </flux:menu.item>
                             <flux:menu.item icon="cube" wire:navigate
@@ -96,12 +96,12 @@
                                 <flux:menu.separator />
                             @endif
                             @if ($receipt->isChainOpen())
-                                <flux:menu.item icon="truck" wire:click="receiveRemaining({{ $receipt->id }})">
+                                <flux:menu.item icon="truck" class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="receiveRemaining({{ $receipt->id }})">
                                     Receive remaining
                                 </flux:menu.item>
                             @endif
                             @if ($isOpenRoot)
-                                <flux:menu.item icon="x-circle" variant="danger" wire:click="confirmClose({{ $receipt->id }})">
+                                <flux:menu.item icon="x-circle" variant="danger" class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="confirmClose({{ $receipt->id }})">
                                     Close delivery…
                                 </flux:menu.item>
                             @endif
@@ -148,8 +148,14 @@
 
     {{-- Receipt details (read-only) --}}
     <flux:modal name="view-receipt" class="w-[960px] max-w-[95vw]">
+        <x-skeleton.modal wire:loading.block wire:target="view" :fields="4" :columns="2" :table="4" label="Loading receipt details…" />
+
+        <div wire:loading.remove wire:target="view">
         @if ($viewed = $this->viewing)
-            @include('livewire.inventory.partials.receipt-details', ['viewed' => $viewed])
+            <div wire:key="view-receipt-{{ $viewed->id }}" wire:transition>
+                @include('livewire.inventory.partials.receipt-details', ['viewed' => $viewed])
+            </div>
         @endif
+        </div>
     </flux:modal>
 </flux:card>

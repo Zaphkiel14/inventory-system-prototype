@@ -77,31 +77,46 @@ class InventoryAdjustmentsSeeder extends Seeder
     /**
      * Expired batches that still have stock get written off (most of them;
      * a few are left on the shelf so the expired-stock views have data).
+     *
+     * @param  Collection<int, InventoryBatches>  $batches
+     * @return Collection<int, array{batch: InventoryBatches, type: AdjustmentType}>
      */
     protected function expiryWriteOffs(Collection $batches): Collection
     {
         return $batches
-            ->filter(fn (InventoryBatches $b) => $b->expiration_date?->isPast())
+            ->filter(fn (InventoryBatches $b) => $b->expiration_date !== null && $b->expiration_date->isPast())
             ->filter(fn () => fake()->boolean(70))
             ->map(fn (InventoryBatches $b) => ['batch' => $b, 'type' => AdjustmentType::ExpiryWriteOff]);
     }
 
+    /**
+     * @param  Collection<int, InventoryBatches>  $batches
+     * @return Collection<int, array{batch: InventoryBatches, type: AdjustmentType}>
+     */
     protected function routineAdjustments(Collection $batches): Collection
     {
-        $usable = $batches->reject(fn (InventoryBatches $b) => $b->expiration_date?->isPast());
+        $usable = $batches->reject(fn (InventoryBatches $b) => $b->expiration_date !== null && $b->expiration_date->isPast());
 
         return $usable
             ->random(min($usable->count(), 15))
             ->map(fn (InventoryBatches $b) => [
                 'batch' => $b,
-                'type' => fake()->randomElement([
-                    AdjustmentType::Damage,
-                    AdjustmentType::Damage,
-                    AdjustmentType::Loss,
-                    AdjustmentType::CountCorrection,
-                    AdjustmentType::CountCorrection,
-                ]),
+                'type' => $this->routineType(),
             ]);
+    }
+
+    /**
+     * A routine adjustment type, weighted towards damage and count corrections.
+     */
+    protected function routineType(): AdjustmentType
+    {
+        return fake()->randomElement([
+            AdjustmentType::Damage,
+            AdjustmentType::Damage,
+            AdjustmentType::Loss,
+            AdjustmentType::CountCorrection,
+            AdjustmentType::CountCorrection,
+        ]);
     }
 
     protected function apply(InventoryBatches $batch, AdjustmentType $type, CarbonInterface $at, User $user): void

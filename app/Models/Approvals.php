@@ -40,11 +40,17 @@ class Approvals extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Requisitions, $this>
+     */
     public function requisition(): BelongsTo
     {
         return $this->belongsTo(Requisitions::class, 'requisition_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function decidedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

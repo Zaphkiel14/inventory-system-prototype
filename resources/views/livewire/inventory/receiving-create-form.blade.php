@@ -211,7 +211,7 @@
                             $item = $this->inventoryItems->get($row['inventory_item_id']);
                         @endphp
 
-                        <flux:card size="sm" wire:key="receipt-line-{{ $i }}" class="space-y-4">
+                        <flux:card size="sm" wire:key="receipt-line-{{ $row['uid'] ?? 'index-'.$i }}" wire:transition class="space-y-4">
 
                             <div class="flex items-center justify-between">
                                 <flux:text class="font-medium">Line {{ $i + 1 }}</flux:text>
@@ -289,15 +289,17 @@
                 @enderror
             </div>
 
-            <div class="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+            <div class="flex items-center justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+                <div wire:dirty class="me-auto">
+                    <flux:badge size="sm" color="amber" icon="pencil-square">Unsaved changes</flux:badge>
+                </div>
                 <flux:modal.close>
                     <flux:button variant="ghost" type="button">Cancel</flux:button>
                 </flux:modal.close>
 
                 <flux:button type="submit" variant="primary" wire:loading.attr="disabled"
                     wire:target="save,attachments">
-                    <span wire:loading.remove wire:target="save">Save Receipt</span>
-                    <span wire:loading wire:target="save">Saving...</span>
+                    Save Receipt
                 </flux:button>
             </div>
         </form>

@@ -26,8 +26,7 @@
 
     <table class="meta">
         <tr>
-            <td class="label" style="width: 12%;">Entity Name:</td>
-            <td class="fill" style="width: 48%;">{{ $entity_name }}</td>
+            <td class="label" style="width: 60%;"></td>
             <td class="label" style="width: 12%; padding-left: 16px;">Fund Cluster:</td>
             <td class="fill">{{ $fund_cluster }}</td>
         </tr>
@@ -59,11 +58,11 @@
             <tr>
                 <th style="width: 9%;">Stock No.</th>
                 <th style="width: 7%;">Unit</th>
-                <th style="width: 36%;">Description</th>
-                <th style="width: 8%;">Quantity</th>
-                <th style="width: 6%;">Yes</th>
-                <th style="width: 6%;">No</th>
-                <th style="width: 8%;">Quantity</th>
+                <th style="width: 40%;">Description</th>
+                <th style="width: 7%;">Quantity</th>
+                <th style="width: 5%;">Yes</th>
+                <th style="width: 5%;">No</th>
+                <th style="width: 7%;">Quantity</th>
                 <th style="width: 20%;">Remarks</th>
             </tr>
         </thead>

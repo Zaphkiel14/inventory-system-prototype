@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
@@ -262,4 +263,60 @@ it('continues the sequence across separate receipts, including codes added in be
 
     expect(receivedCodes('batch_number'))->toBe(codeSequence('BAT', [1, 2, 3, 4, 5]))
         ->and(receivedCodes('lot_number'))->toBe(codeSequence('LOT', [1, 2, 3, 4, 5]));
+});
+
+describe('line row uids', function () {
+    it('gives every line a unique uid that survives removing a middle line', function () {
+        $component = Livewire::test(ReceivingCreateForm::class)->call('addItem')->call('addItem');
+        $uids = collect($component->get('form.items'))->pluck('uid');
+
+        expect($uids)->toHaveCount(3)
+            ->and($uids->every(fn ($uid) => is_string($uid) && Str::isUuid($uid)))->toBeTrue()
+            ->and($uids->unique())->toHaveCount(3);
+
+        $component->call('removeItem', 1);
+
+        expect(collect($component->get('form.items'))->pluck('uid')->all())->toBe([$uids[0], $uids[2]]);
+    });
+
+    it('backfills a unique uid on lines set without one', function () {
+        $component = Livewire::test(ReceivingCreateForm::class)
+            ->set('form.items', [
+                ['inventory_item_id' => '', 'quantity' => ''],
+                ['inventory_item_id' => '', 'quantity' => ''],
+            ]);
+
+        $uids = collect($component->get('form.items'))->pluck('uid');
+
+        expect($uids)->toHaveCount(2)
+            ->and($uids->every(fn ($uid) => is_string($uid) && Str::isUuid($uid)))->toBeTrue()
+            ->and($uids->unique())->toHaveCount(2);
+    });
+
+    it('saves the remaining lines without persisting their uids', function () {
+        $removed = InventoryItems::factory()->create(['requires_expiry' => false, 'is_active' => true]);
+        $kept = InventoryItems::factory()->create(['requires_expiry' => false, 'is_active' => true]);
+
+        receivingForm()
+            ->call('addItem')
+            ->call('addItem')
+            ->set('form.items.1.inventory_item_id', $removed->id)
+            ->set('form.items.1.storage_location_id', $this->location->id)
+            ->set('form.items.1.quantity', 3)
+            ->set('form.items.1.unit_cost', 5)
+            ->set('form.items.2.inventory_item_id', $kept->id)
+            ->set('form.items.2.storage_location_id', $this->location->id)
+            ->set('form.items.2.quantity', 7)
+            ->set('form.items.2.unit_cost', 5)
+            ->call('removeItem', 1)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $batches = InventoryBatches::orderBy('id')->get();
+
+        expect($batches->pluck('inventory_item_id')->all())->toBe([$this->item->id, $kept->id])
+            ->and($batches->pluck('received_qty')->all())->toBe([10, 7])
+            ->and($batches->every(fn (InventoryBatches $batch) => ! array_key_exists('uid', $batch->getAttributes())))->toBeTrue()
+            ->and(array_key_exists('uid', StockReceipts::sole()->getAttributes()))->toBeFalse();
+    });
 });
