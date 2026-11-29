@@ -2514,9 +2514,9 @@
     "semantic_hash": ""
   },
   "resources/views/pdf/partials/property-tag.blade.php": {
-    "mtime": 1795756644.4732366,
-    "seen": 1795757195.188373,
-    "ast_hash": "8379001fa1b92d4fd6d1c66edbac21d9",
+    "mtime": 1795936021.5790215,
+    "seen": 1795936052.0604985,
+    "ast_hash": "cbe1070b387f96ad16bd2a4a7b9afa2e",
     "semantic_hash": ""
   },
   "tests/Feature/Monitoring/AuditLogsTest.php": {
@@ -2550,9 +2550,9 @@
     "semantic_hash": ""
   },
   "app/Services/Property/TagTextFitter.php": {
-    "mtime": 1795757208.7344756,
-    "seen": 1795757339.7427325,
-    "ast_hash": "96322950ea564b63a67a120577d3e784",
+    "mtime": 1795936025.2882504,
+    "seen": 1795936052.0601022,
+    "ast_hash": "de22462fae7cf869785250a6241e67f3",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_27_130816_add_subject_to_audit_logs_table.php": {
@@ -2568,9 +2568,9 @@
     "semantic_hash": ""
   },
   "tests/Unit/TagTextFitterTest.php": {
-    "mtime": 1795757214.0246284,
-    "seen": 1795757339.7430794,
-    "ast_hash": "91598649eb130eddb620e990f08ee439",
+    "mtime": 1795936067.8905537,
+    "seen": 1795936284.8827727,
+    "ast_hash": "b1a2cfc65014f8b74d109a689dac0915",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Property/PropertyTagPdfController.php": {
@@ -2604,9 +2604,9 @@
     "semantic_hash": ""
   },
   "app/Services/Property/PropertyTagSheet.php": {
-    "mtime": 1795756888.2232406,
-    "seen": 1795757195.1881013,
-    "ast_hash": "078b9203c10308db22eb6756b0435c4f",
+    "mtime": 1795935252.1714878,
+    "seen": 1795935271.8129513,
+    "ast_hash": "293307d8c57123d108c944b9b84a3599",
     "semantic_hash": ""
   },
   "resources/views/livewire/configurations/sticker-profile-form.blade.php": {
@@ -2652,9 +2652,9 @@
     "semantic_hash": ""
   },
   "tests/Unit/TagTextFitterGuaranteesTest.php": {
-    "mtime": 1795757101.9865289,
-    "seen": 1795757195.1884582,
-    "ast_hash": "0ca075fdd8875a2e6c9f190a614ba58f",
+    "mtime": 1795935430.204452,
+    "seen": 1795935552.5288935,
+    "ast_hash": "9f8a99a668836345c9581b20c1c9f59c",
     "semantic_hash": ""
   },
   "tests/Feature/Configurations/StickerProfilesTest.php": {
@@ -2721,6 +2721,12 @@
     "mtime": 1795919322.3692994,
     "seen": 1795919459.9371681,
     "ast_hash": "653a51bda208ab640af421f62f375676",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Property/PropertyTagSheetTest.php": {
+    "mtime": 1795936080.0545926,
+    "seen": 1795936284.8827486,
+    "ast_hash": "9c93f54cb0457c7ba14c07ecb2329451",
     "semantic_hash": ""
   },
   "package-lock.json": {

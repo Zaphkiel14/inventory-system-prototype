@@ -18,7 +18,8 @@ function fitterCapacity(float $valueWidthMm, float $sizePt): int
 }
 
 /**
- * The value column width, row height and scale of a tag, as the fitter derives them.
+ * The value column width, white box height and scale of a tag, as the fitter
+ * derives them. The box (not the row pitch) is what a value must fit inside.
  *
  * @return array{width: float, row: float, scale: float}
  */
@@ -28,7 +29,7 @@ function fitterGeometry(float $widthMm, float $heightMm): array
 
     return [
         'width' => TagTextFitter::valueWidthFor($widthMm, $scale),
-        'row' => TagTextFitter::rowHeightFor($heightMm, $scale),
+        'row' => TagTextFitter::boxHeightFor($heightMm, $scale),
         'scale' => $scale,
     ];
 }
@@ -72,7 +73,7 @@ it('never returns a value that spills out of its row', function (string $text, a
     'tiny 60 × 36' => [[60.0, 36.0]],
 ]);
 
-it('keeps two lines within the row height', function (string $text, array $tag) {
+it('keeps two lines within the value box height', function (string $text, array $tag) {
     ['row' => $row, 'scale' => $scale] = fitterGeometry(...$tag);
 
     $fit = TagTextFitter::fitForTag($text, ...$tag);
@@ -97,12 +98,12 @@ it('shrinks text that is slightly too long onto one line before wrapping it', fu
 
     expect($fit['lines'])->toBe([$text])
         ->and($fit['size_pt'])->toBeLessThan(TagTextFitter::MAX_PT)
-        ->and($fit['size_pt'])->toBeGreaterThan(fitterTwoLineMaxPt(TagTextFitter::rowHeightFor(55, 1.0), 1.0))
+        ->and($fit['size_pt'])->toBeGreaterThan(fitterTwoLineMaxPt(TagTextFitter::boxHeightFor(55, 1.0), 1.0))
         ->and(mb_strlen($text))->toBeLessThanOrEqual(fitterCapacity($width, $fit['size_pt']));
 });
 
 it('cuts text too long even at the minimum size with an ellipsis filling line two', function () {
-    $row = TagTextFitter::rowHeightFor(55, 1.0);
+    $row = TagTextFitter::boxHeightFor(55, 1.0);
     $text = trim(str_repeat('Laboratory centrifuge accessory kit ', 8));
 
     $fit = TagTextFitter::fit($text, 30.0, 1.0, $row);
@@ -116,7 +117,7 @@ it('cuts text too long even at the minimum size with an ellipsis filling line tw
 });
 
 it('hard-cuts an unbroken serial with the first line exactly as wide as the row allows', function () {
-    $row = TagTextFitter::rowHeightFor(55, 1.0);
+    $row = TagTextFitter::boxHeightFor(55, 1.0);
     $serial = str_repeat('AB12CD34EF', 5).'GH';
     $step = (new ReflectionClassConstant(TagTextFitter::class, 'STEP_PT'))->getValue();
 
@@ -134,7 +135,7 @@ it('hard-cuts an unbroken serial with the first line exactly as wide as the row 
 });
 
 it('keeps multibyte text whole and counts it by character', function (string $text, float $width) {
-    $row = TagTextFitter::rowHeightFor(55, 1.0);
+    $row = TagTextFitter::boxHeightFor(55, 1.0);
 
     $fit = TagTextFitter::fit($text, $width, 1.0, $row);
 
@@ -145,7 +146,7 @@ it('keeps multibyte text whole and counts it by character', function (string $te
         expect(mb_strlen($line))->toBeLessThanOrEqual(fitterCapacity($width, $fit['size_pt']));
     }
 })->with([
-    'a name on one line' => ['Ma. Niña Peñaflorida-Ibáñez', 58.16],
+    'a name on one line' => ['Ma. Niña Peñaflorida-Ibáñez', 55.52],
     'a name wrapped' => ['Ma. Niña Peñaflorida-Ibáñez', 15.0],
     'an Ñ serial hard-cut' => [str_repeat('ÑSN-', 15), 30.0],
 ]);

@@ -2244,8 +2244,8 @@
     "semantic_hash": ""
   },
   "resources/views/pdf/ris.blade.php": {
-    "mtime": 1795933731.0955195,
-    "seen": 1795933772.9762967,
+    "mtime": 1795934184.9021413,
+    "seen": 1795934245.0565608,
     "ast_hash": "b69f9535a226fc93522fe1f41022b3b1",
     "semantic_hash": ""
   },
@@ -2514,9 +2514,9 @@
     "semantic_hash": ""
   },
   "resources/views/pdf/partials/property-tag.blade.php": {
-    "mtime": 1795756644.4732366,
-    "seen": 1795757195.188373,
-    "ast_hash": "8379001fa1b92d4fd6d1c66edbac21d9",
+    "mtime": 1795936021.5790215,
+    "seen": 1795936052.0604985,
+    "ast_hash": "cbe1070b387f96ad16bd2a4a7b9afa2e",
     "semantic_hash": ""
   },
   "tests/Feature/Monitoring/AuditLogsTest.php": {
@@ -2550,9 +2550,9 @@
     "semantic_hash": ""
   },
   "app/Services/Property/TagTextFitter.php": {
-    "mtime": 1795757208.7344756,
-    "seen": 1795757339.7427325,
-    "ast_hash": "96322950ea564b63a67a120577d3e784",
+    "mtime": 1795936025.2882504,
+    "seen": 1795936052.0601022,
+    "ast_hash": "de22462fae7cf869785250a6241e67f3",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_27_130816_add_subject_to_audit_logs_table.php": {
@@ -2568,9 +2568,9 @@
     "semantic_hash": ""
   },
   "tests/Unit/TagTextFitterTest.php": {
-    "mtime": 1795757214.0246284,
-    "seen": 1795757339.7430794,
-    "ast_hash": "91598649eb130eddb620e990f08ee439",
+    "mtime": 1795935628.5569944,
+    "seen": 1795935826.9594762,
+    "ast_hash": "31e091e5091b6718d8b575f2cf9a1a02",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Property/PropertyTagPdfController.php": {
@@ -2604,9 +2604,9 @@
     "semantic_hash": ""
   },
   "app/Services/Property/PropertyTagSheet.php": {
-    "mtime": 1795756888.2232406,
-    "seen": 1795757195.1881013,
-    "ast_hash": "078b9203c10308db22eb6756b0435c4f",
+    "mtime": 1795935252.1714878,
+    "seen": 1795935271.8129513,
+    "ast_hash": "293307d8c57123d108c944b9b84a3599",
     "semantic_hash": ""
   },
   "resources/views/livewire/configurations/sticker-profile-form.blade.php": {
@@ -2652,9 +2652,9 @@
     "semantic_hash": ""
   },
   "tests/Unit/TagTextFitterGuaranteesTest.php": {
-    "mtime": 1795757101.9865289,
-    "seen": 1795757195.1884582,
-    "ast_hash": "0ca075fdd8875a2e6c9f190a614ba58f",
+    "mtime": 1795935430.204452,
+    "seen": 1795935552.5288935,
+    "ast_hash": "9f8a99a668836345c9581b20c1c9f59c",
     "semantic_hash": ""
   },
   "tests/Feature/Configurations/StickerProfilesTest.php": {
@@ -2723,16 +2723,10 @@
     "ast_hash": "653a51bda208ab640af421f62f375676",
     "semantic_hash": ""
   },
-  "public/gbtrghsc_logo_print2.png": {
-    "mtime": 1795917105.2903218,
-    "seen": 1795932438.7844718,
-    "ast_hash": "26f6ee6c1d0247265d204994ac030e0a",
-    "semantic_hash": ""
-  },
-  "tests/Feature/Scratch/RisStressScratchTest.php": {
-    "mtime": 1795933818.063512,
-    "seen": 1795933854.9435997,
-    "ast_hash": "5301f885813a9b5e57920f859c646ea1",
+  "tests/Feature/Property/PropertyTagSheetTest.php": {
+    "mtime": 1795935419.3466792,
+    "seen": 1795935552.5288403,
+    "ast_hash": "fed44b6ed82b439c75323ab46293625f",
     "semantic_hash": ""
   },
   "package-lock.json": {

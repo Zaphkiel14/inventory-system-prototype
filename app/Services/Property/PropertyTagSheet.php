@@ -98,7 +98,7 @@ class PropertyTagSheet
             'profile' => $profile,
             'sheets' => $sheets,
             'blank' => $blank,
-            'logo' => DocumentLogo::dataUri(),
+            'logo' => DocumentLogo::dataUri(DocumentLogo::RIS_LEFT),
             'entity_name' => PropertySettings::entityName(),
         ];
     }
