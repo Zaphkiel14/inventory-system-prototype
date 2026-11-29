@@ -16,14 +16,10 @@
 <meta charset="utf-8">
 <title>Inventory Custodian Slip {{ $document_number }}</title>
 @include('pdf.partials.property-form-styles')
+@include('pdf.partials.ics-styles')
 </head>
 <body>
-    @include('pdf.partials.property-form-head', [
-        'appendix' => 'Appendix 59',
-        'revision' => 'Rev 0 · 17 Sept 2018',
-        'title' => 'INVENTORY CUSTODIAN SLIP',
-        'numberLabel' => 'ICS No.:',
-    ])
+    @include('pdf.partials.ics-head')
 
     <table class="grid">
         <thead>
@@ -63,7 +59,7 @@
         </tbody>
     </table>
 
-    @include('pdf.partials.property-signatures', [
+    @include('pdf.partials.ics-signatures', [
         'columns' => [
             'Received from:' => $from ?? [],
             'Received by:' => $to ?? [],

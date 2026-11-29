@@ -17,7 +17,7 @@ class PropertyDocumentPrint
 {
     /**
      * @return array{
-     *     logo: ?string, entity_name: string, entity_address: string,
+     *     logo: ?string, seal: ?string, entity_name: string, entity_address: string,
      *     fund_cluster: ?string, document_number: ?string, document_date: CarbonInterface,
      *     show_total: bool, is_draft: bool,
      *     lines: list<array{quantity: int, unit: ?string, unit_cost: string, total_cost: string, item_name: string, item_type: ?string, brand: ?string, model: ?string, serial_number: ?string, property_number: ?string, estimated_useful_life_years: ?int, date_acquired: ?CarbonInterface}>,
@@ -46,6 +46,7 @@ class PropertyDocumentPrint
 
         return [
             'logo' => DocumentLogo::dataUri(),
+            'seal' => DocumentLogo::dataUri(DocumentLogo::RIS_LEFT),
             'entity_name' => PropertySettings::entityName(),
             'entity_address' => PropertySettings::entityAddress(),
             'fund_cluster' => $document->fund_cluster,
