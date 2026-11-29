@@ -2202,15 +2202,15 @@
     "semantic_hash": ""
   },
   "app/Services/Property/RisDocument.php": {
-    "mtime": 1795750363.1363263,
-    "seen": 1795750486.5372965,
-    "ast_hash": "7c9cdd9309796e32900b19d2b627f326",
+    "mtime": 1795917125.2752764,
+    "seen": 1795917186.1620777,
+    "ast_hash": "bd70b8624f16291ec106dd8a885543ee",
     "semantic_hash": ""
   },
   "app/Support/DocumentLogo.php": {
-    "mtime": 1795750123.150963,
-    "seen": 1795750486.537299,
-    "ast_hash": "e16b5c1a9d003489847babf4569d3813",
+    "mtime": 1795917119.529897,
+    "seen": 1795917186.1620915,
+    "ast_hash": "4d778c8e7462e407740efb6bc5f947d8",
     "semantic_hash": ""
   },
   "database/factories/IssuedPropertyUnitsFactory.php": {
@@ -2244,9 +2244,9 @@
     "semantic_hash": ""
   },
   "resources/views/pdf/ris.blade.php": {
-    "mtime": 1795912694.3515148,
-    "seen": 1795912818.9992182,
-    "ast_hash": "c14816b8c81da9749c29438e373d3d00",
+    "mtime": 1795917503.8239715,
+    "seen": 1795917525.7572281,
+    "ast_hash": "c0b8f7b8365495adb0fb3b2b45367aaf",
     "semantic_hash": ""
   },
   "app/Models/PropertyDocumentLines.php": {
@@ -2703,6 +2703,12 @@
     "mtime": 1795915218.042626,
     "seen": 1795915432.488554,
     "ast_hash": "2bdbd5709dc04225e56a474ca71e7b1d",
+    "semantic_hash": ""
+  },
+  "public/gbtrghsc_logo_print.png": {
+    "mtime": 1795917105.2903218,
+    "seen": 1795917186.1634293,
+    "ast_hash": "26f6ee6c1d0247265d204994ac030e0a",
     "semantic_hash": ""
   },
   "package-lock.json": {

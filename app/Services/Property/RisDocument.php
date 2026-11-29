@@ -21,7 +21,7 @@ class RisDocument
 {
     /**
      * @return array{
-     *     entity_name: string, entity_address: string, logo: ?string,
+     *     entity_name: string, entity_address: string, logo: ?string, logo_left: ?string, logo_right: ?string,
      *     fund_cluster: ?string, division: ?string, office: ?string, rc_code: ?string,
      *     ris_number: ?string, ris_date: ?CarbonInterface, purpose: string,
      *     lines: array<int, array{stock_no: string, unit: string, description: string, quantity: int, stock_available: string, issue_qty: int, remarks: ?string, units: array<int, array{brand: ?string, model: ?string, serial_number: ?string}>}>,
@@ -81,6 +81,8 @@ class RisDocument
             'entity_name' => PropertySettings::entityName(),
             'entity_address' => PropertySettings::entityAddress(),
             'logo' => DocumentLogo::dataUri(),
+            'logo_left' => DocumentLogo::dataUri(DocumentLogo::RIS_LEFT),
+            'logo_right' => DocumentLogo::dataUri(DocumentLogo::RIS_RIGHT),
             'fund_cluster' => $requisition->fund_cluster,
             'division' => $requisition->division,
             'office' => $requisition->office,

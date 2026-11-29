@@ -3,23 +3,40 @@
 namespace App\Support;
 
 /**
- * The hospital logo for printed documents (RIS, ICS, PAR, tags), as a data
- * URI so dompdf can draw it without fetching anything.
+ * Logos for printed documents (RIS, ICS, PAR, tags), as data URIs so dompdf
+ * can draw them without fetching anything.
  */
 final class DocumentLogo
 {
-    /**
-     * `data:image/png;base64,…` of public/{MailLogo::PATH}, or null when the
-     * file is missing.
-     */
-    public static function dataUri(): ?string
-    {
-        $path = public_path(MailLogo::PATH);
+    /** The GBTRGHSC seal, downscaled to 600 x 600 for print (the original is 9000 x 9000). */
+    public const RIS_LEFT = 'gbtrghsc_logo_print.png';
 
-        if (! is_file($path) || ($contents = file_get_contents($path)) === false) {
+    /** The Bagong Pilipinas logo. */
+    public const RIS_RIGHT = 'bagong_pilipinas_logo.png';
+
+    /**
+     * `data:{mime};base64,…` of a file in public/ (default: the hospital logo
+     * at MailLogo::PATH), or null when the file is missing.
+     */
+    public static function dataUri(?string $path = null): ?string
+    {
+        $file = public_path($path ?? MailLogo::PATH);
+
+        if (! is_file($file) || ($contents = file_get_contents($file)) === false) {
             return null;
         }
 
-        return 'data:image/png;base64,'.base64_encode($contents);
+        return 'data:'.self::mimeType($file).';base64,'.base64_encode($contents);
+    }
+
+    private static function mimeType(string $file): string
+    {
+        return match (strtolower(pathinfo($file, PATHINFO_EXTENSION))) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            'webp' => 'image/webp',
+            default => 'image/png',
+        };
     }
 }
