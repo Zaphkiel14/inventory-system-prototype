@@ -9,7 +9,62 @@ use App\Models\StockIssuances;
 use App\Models\User;
 use App\Services\Property\RisDocument;
 use App\Services\Property\RisPanelSplitter;
+use App\Support\PropertySettings;
+use Illuminate\Support\Collection;
 use Livewire\Livewire;
+
+/**
+ * An approved, issued RIS with 48 one-line items whose header and footer text
+ * is long enough to wrap: signatory names and designations, Purpose, Division,
+ * Office and (optionally) the entity name.
+ */
+function risWithHeaderAndFooterText(bool $long, ?Collection $items = null): Requisitions
+{
+    $text = fn (string $short, string $longText): string => $long ? $longText : $short;
+    $items ??= risOverflowItems();
+
+    $factory = Requisitions::factory()->approved();
+    foreach ($items as $item) {
+        $factory = $factory->withLine($item, 1);
+    }
+
+    $requisition = $factory->create([
+        'requester_name' => $text('Jane Cruz', 'Dr. Maria Concepcion Dela Cruz-Santos Villanueva'),
+        'requester_position' => $text('Nurse II', 'Supervising Administrative Officer and Head of Nursing Supplies'),
+        'purpose' => $text('Ward supplies', str_repeat('For the replenishment of ward supplies of the Emergency Department during the holiday surge. ', 2)),
+        'division' => $text('NSD', 'Nursing Service Division (NSD) - Emergency, Trauma and Critical Care Services Cluster'),
+        'office' => $text('EU', 'Emergency Unit (EU) - Adult and Pediatric Trauma and Resuscitation Section'),
+        'approved_by_name' => $text('Mark Reyes', 'Dr. Francisco Emmanuel Bartolome-Macaraeg Jr.'),
+        'approved_by_designation' => $text('Chief', 'Chief Administrative Officer, Hospital Operations and Patient Support Services'),
+    ]);
+
+    StockIssuances::factory()->for($requisition, 'requisition')->create([
+        'released_by' => $text('Sam Lee', 'Ma. Teresita Guadalupe Evangelista-Dimaculangan'),
+        'released_by_designation' => $text('Supply Officer', 'Supply Officer III, Materials Management and Property Section'),
+        'received_by' => $text('Juan Ong', 'Engr. Juan Carlos Alessandro Pangilinan-Concepcion'),
+        'received_by_designation' => $text('Nurse I', 'Nurse I, Emergency Department Night Shift Ward Supplies Custodian'),
+    ]);
+
+    return $requisition->fresh();
+}
+
+/**
+ * The 48 short, one-line items of risWithHeaderAndFooterText().
+ *
+ * @return Collection<int, InventoryItems>
+ */
+function risOverflowItems(): Collection
+{
+    return collect(range(1, 48))->map(fn (int $i) => InventoryItems::factory()->create(['item_code' => sprintf('OVF-%04d', $i), 'name' => "Short item {$i}"]));
+}
+
+/**
+ * Pages in a rendered PDF, counted from its page objects ("/Type /Page", not "/Pages").
+ */
+function pdfPageCount(string $pdf): int
+{
+    return preg_match_all('#/Type\s*/Page(?![a-zA-Z])#', $pdf);
+}
 
 it('derives Stock Available from what was released and what usable stock covers', function (int $released, int $outstanding, int $usable, string $expected) {
     expect(RisDocument::stockAvailable($released, $outstanding, $usable))->toBe($expected);
@@ -255,4 +310,30 @@ it('redirects a guest to the login page instead of serving the RIS', function ()
     $requisition = Requisitions::factory()->approved()->create();
 
     $this->get(route('requisitions.ris', $requisition))->assertRedirect(route('login'));
+});
+
+it('keeps a RIS with long wrapping header and footer text on one sheet per two panels', function (PaperSize $paperSize) {
+    $this->actingAs(User::factory()->create());
+    PropertySettings::setPaperSize($paperSize);
+    PropertySettings::setEntityName('Gov. Benjamin T. Romualdez General Hospital and Schistosomiasis Center - Department of Health Eastern Visayas');
+    $requisition = risWithHeaderAndFooterText(long: true);
+
+    $panelCount = count(RisDocument::for($requisition)['panels']);
+    $response = $this->get(route('requisitions.ris', $requisition))->assertOk();
+
+    expect($panelCount)->toBeGreaterThan(2)
+        ->and(pdfPageCount($response->getContent()))->toBe((int) ceil($panelCount / 2));
+})->with([
+    'A4' => [PaperSize::A4],
+    'Letter' => [PaperSize::Letter],
+]);
+
+it('shrinks the item area when header and footer text wraps', function () {
+    $items = risOverflowItems();
+    $short = RisDocument::for(risWithHeaderAndFooterText(long: false, items: $items));
+    $long = RisDocument::for(risWithHeaderAndFooterText(long: true, items: $items));
+
+    expect($long['item_area_pt'])->toBeLessThan($short['item_area_pt'])
+        ->and(count($long['panels']))->toBeGreaterThanOrEqual(count($short['panels']))
+        ->and(array_merge(...array_column($long['panels'], 'lines')))->toBe($long['lines']);
 });

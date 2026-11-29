@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "app/Services/Property/RisDocument.php": {
-    "mtime": 1795919380.2245803,
-    "seen": 1795919459.9364994,
-    "ast_hash": "4595aac554e534dc694d3d819ac5c999",
+    "mtime": 1795933325.791282,
+    "seen": 1795933535.328737,
+    "ast_hash": "71477ff538f4641c16359bc9ae75de6f",
     "semantic_hash": ""
   },
   "app/Support/DocumentLogo.php": {
@@ -2244,9 +2244,9 @@
     "semantic_hash": ""
   },
   "resources/views/pdf/ris.blade.php": {
-    "mtime": 1795920634.3386104,
-    "seen": 1795920637.5925605,
-    "ast_hash": "759e2dc86b88beb0b90b4c18fe9f431e",
+    "mtime": 1795933731.0955195,
+    "seen": 1795933772.9762967,
+    "ast_hash": "b69f9535a226fc93522fe1f41022b3b1",
     "semantic_hash": ""
   },
   "app/Models/PropertyDocumentLines.php": {
@@ -2334,9 +2334,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Property/RisDocumentTest.php": {
-    "mtime": 1795920380.5899792,
-    "seen": 1795920494.0607977,
-    "ast_hash": "aca735c55995e98ea9eaae4b31e9544f",
+    "mtime": 1795933292.6393678,
+    "seen": 1795933535.3291178,
+    "ast_hash": "3d3b25e071b6488a975e26eaefa28b32",
     "semantic_hash": ""
   },
   "tests/Feature/Requisitions/PropertyIssuanceTest.php": {
@@ -2706,21 +2706,33 @@
     "semantic_hash": ""
   },
   "public/gbtrghsc_logo_print.png": {
-    "mtime": 1795917105.2903218,
-    "seen": 1795917186.1634293,
-    "ast_hash": "26f6ee6c1d0247265d204994ac030e0a",
+    "mtime": 1795930310.1988678,
+    "seen": 1795932438.7844694,
+    "ast_hash": "1dfbf3d4fd3a82131856f2e1c8aa2983",
     "semantic_hash": ""
   },
   "app/Services/Property/RisPanelSplitter.php": {
-    "mtime": 1795920406.599079,
-    "seen": 1795920494.060108,
-    "ast_hash": "e756ac7ac16a863813128d12d26796df",
+    "mtime": 1795933779.1344976,
+    "seen": 1795933854.9431322,
+    "ast_hash": "d71197e4eae8f39dc81bdea93903c6c8",
     "semantic_hash": ""
   },
   "tests/Feature/Requisitions/RisPrintLinkTest.php": {
     "mtime": 1795919322.3692994,
     "seen": 1795919459.9371681,
     "ast_hash": "653a51bda208ab640af421f62f375676",
+    "semantic_hash": ""
+  },
+  "public/gbtrghsc_logo_print2.png": {
+    "mtime": 1795917105.2903218,
+    "seen": 1795932438.7844718,
+    "ast_hash": "26f6ee6c1d0247265d204994ac030e0a",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Scratch/RisStressScratchTest.php": {
+    "mtime": 1795933818.063512,
+    "seen": 1795933854.9435997,
+    "ast_hash": "5301f885813a9b5e57920f859c646ea1",
     "semantic_hash": ""
   },
   "package-lock.json": {

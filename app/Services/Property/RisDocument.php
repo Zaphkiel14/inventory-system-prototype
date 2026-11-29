@@ -19,7 +19,9 @@ use Carbon\CarbonInterface;
  *
  * `panels` splits the same lines into the half-sheet panels of the landscape
  * printout (see RisPanelSplitter); `lines` keeps the full list, and
- * `item_area_pt` is each panel's fixed item-box height.
+ * `item_area_pt` is each panel's fixed item-box height: the sheet less the
+ * header and footer, measured with the wrapped lines of this document's own
+ * header and footer text.
  *
  * @phpstan-import-type RisLine from RisPanelSplitter
  * @phpstan-import-type RisPanel from RisPanelSplitter
@@ -86,9 +88,26 @@ class RisDocument
 
         $latestIssuance = $requisition->stockIssuances->first();
         $paperSize = PropertySettings::paperSize();
+        $entityName = PropertySettings::entityName();
+
+        $frameExtra = RisPanelSplitter::frameExtraHeight([
+            'entity_name' => $entityName,
+            'division' => $requisition->division,
+            'rc_code' => $requisition->rc_code,
+            'office' => $requisition->office,
+            'ris_number' => $requisition->ris_number,
+            'purpose' => (string) $requisition->purpose,
+            'signatories' => [
+                ['name' => $requisition->requester_name, 'designation' => $requisition->requester_position],
+                ['name' => $requisition->approved_by_name, 'designation' => $requisition->approved_by_designation],
+                ['name' => $latestIssuance?->released_by, 'designation' => $latestIssuance?->released_by_designation],
+                ['name' => $latestIssuance?->received_by, 'designation' => $latestIssuance?->received_by_designation],
+            ],
+        ], $paperSize);
+        $itemArea = RisPanelSplitter::itemAreaHeight($paperSize, $frameExtra);
 
         return [
-            'entity_name' => PropertySettings::entityName(),
+            'entity_name' => $entityName,
             'entity_address' => PropertySettings::entityAddress(),
             'logo' => DocumentLogo::dataUri(),
             'logo_left' => DocumentLogo::dataUri(DocumentLogo::RIS_LEFT),
@@ -101,8 +120,8 @@ class RisDocument
             'ris_date' => $requisition->approved_on ?? $requisition->submitted_at,
             'purpose' => (string) $requisition->purpose,
             'lines' => $lines,
-            'panels' => RisPanelSplitter::split($lines, $paperSize),
-            'item_area_pt' => RisPanelSplitter::itemAreaHeight($paperSize),
+            'panels' => RisPanelSplitter::split($lines, $paperSize, $itemArea),
+            'item_area_pt' => $itemArea,
             'requested_by' => [
                 'name' => $requisition->requester_name,
                 'designation' => $requisition->requester_position,

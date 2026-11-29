@@ -54,19 +54,26 @@
 
     table.ris-top td { border: 1px solid #000; padding: 2pt 3pt; vertical-align: middle; }
 
-    /* Letterhead: left logo | title, entity name, caption | right logo + form box */
-    table.ris-top td.ris-head-cell { padding: 4pt 4pt 3pt 4pt; }
+    /*
+     * Letterhead: one table, left logo | heading | right logo + form box. Its first row holds only the title,
+     * in the heading column, so the title shares the entity name's centre whatever the column widths.
+     */
+    table.ris-top td.ris-head-cell { padding: 3pt 4pt 3pt 4pt; }
     table.ris-head td { border: none; padding: 0; vertical-align: middle; }
-    table.ris-head td.ris-logo { width: 15%; }
-    table.ris-head td.ris-logo-right { width: 12%; text-align: right; padding-right: 4pt; }
-    table.ris-head td.ris-formbox-cell { width: 13%; }
-    .ris-logo-img { height: 30pt; width: auto; }
+    table.ris-head td.ris-logo { width: 15%; padding-left: 16pt;}
+    table.ris-head td.ris-logo-right { width: 13%; text-align: right; padding-right: 5pt; }
+    table.ris-head td.ris-formbox-cell { width: 10%; }
+    .ris-logo-img { height: 41pt; width: auto; }
     .ris-heading { text-align: center; }
-    .ris-title { font-size: 9.5pt; font-weight: bold; letter-spacing: 0.4pt; }
-    .ris-entity { margin-top: 3pt; font-size: 7.5pt; font-weight: bold; text-transform: uppercase; }
+    /*
+     * The title is wider than the heading column. A zero-width block centred in the column keeps the title from
+     * widening it, and dompdf centres the overflowing nowrap line on that point, so both sides overflow equally.
+     */
+    .ris-title { width: 0; margin: 0 auto; white-space: nowrap; font-size: 14pt; font-weight: bold; letter-spacing: 0.4pt; line-height: 1.5; }
+    .ris-entity { margin-top: -2pt; font-size: 10pt; font-weight: bold; text-transform: uppercase; line-height: 1.2;}
     .ris-entity span { border-bottom: 1px solid #000; padding: 0 6pt 1pt 6pt; }
     .ris-caption { margin-top: 1pt; font-size: 5.5pt; font-style: italic; }
-    .ris-formbox { border: 1px solid #000; padding: 1pt 2pt; text-align: left; font-size: 4.5pt; line-height: 1.3; }
+    .ris-formbox { border: 1px solid #000; padding: 0.5pt 1pt; text-align: left; font-size: 5pt; line-height: 1; }
     table.ris-top td.ris-head-cell { border-bottom: none; }
     table.ris-top td.ris-fund { border-top: none; border-bottom: none; }
     table.ris-top table.ris-fund-row td { border: none; padding: 0; height: 10pt; vertical-align: bottom; }
@@ -125,13 +132,18 @@
                                         <td class="ris-head-cell">
                                             <table class="ris-head">
                                                 <tr>
+                                                    <td class="ris-logo"></td>
+                                                    <td class="ris-heading"><div class="ris-title">REQUISITION AND ISSUE SLIP</div></td>
+                                                    <td class="ris-logo-right"></td>
+                                                    <td class="ris-formbox-cell"></td>
+                                                </tr>
+                                                <tr>
                                                     <td class="ris-logo">
                                                         @if (filled($logo_left ?? null))
                                                             <img src="{{ $logo_left }}" alt="" class="ris-logo-img">
                                                         @endif
                                                     </td>
                                                     <td class="ris-heading">
-                                                        <div class="ris-title">REQUISITION AND ISSUE SLIP</div>
                                                         <div class="ris-entity"><span>{{ $entity_name }}</span></div>
                                                         <div class="ris-caption">Entity Name</div>
                                                     </td>
