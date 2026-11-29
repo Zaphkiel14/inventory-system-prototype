@@ -14,7 +14,8 @@ use Illuminate\Support\Collection;
 class TransactionReferences
 {
     /**
-     * Look up the document behind each entry, one query per document type.
+     * Look up the document behind each entry, one query per document type
+     * (the supplier and the request number come in by join, not a second query).
      * Keys are "{reference_type}:{reference_id}".
      *
      * @param  Collection<int, InventoryTransactions>  $transactions
@@ -26,21 +27,29 @@ class TransactionReferences
         $out = [];
 
         if ($receipts = $ids->get(StockReceipts::class)) {
-            StockReceipts::with('supplier:id,name')->whereKey($receipts)->get()
-                ->each(function (StockReceipts $r) use (&$out) {
+            StockReceipts::query()
+                ->leftJoin('suppliers', 'suppliers.id', '=', 'stock_receipts.supplier_id')
+                ->whereIn('stock_receipts.id', $receipts)
+                ->toBase()
+                ->get(['stock_receipts.id', 'stock_receipts.reference_number', 'stock_receipts.is_donation', 'stock_receipts.purchase_order_number', 'suppliers.name as supplier_name'])
+                ->each(function (object $r) use (&$out) {
                     $out[StockReceipts::class.':'.$r->id] = [
                         'label' => $r->reference_number,
-                        'detail' => collect([$r->is_donation ? 'Donation' : null, $r->supplier->name, $r->purchase_order_number ? 'PO '.$r->purchase_order_number : null])->filter()->join(' · '),
+                        'detail' => collect([$r->is_donation ? 'Donation' : null, $r->supplier_name, $r->purchase_order_number ? 'PO '.$r->purchase_order_number : null])->filter()->join(' · '),
                     ];
                 });
         }
 
         if ($issuances = $ids->get(StockIssuances::class)) {
-            StockIssuances::with('requisition:id,request_number')->whereKey($issuances)->get()
-                ->each(function (StockIssuances $i) use (&$out) {
+            StockIssuances::query()
+                ->leftJoin('requisitions', 'requisitions.id', '=', 'stock_issuances.requisition_id')
+                ->whereIn('stock_issuances.id', $issuances)
+                ->toBase()
+                ->get(['stock_issuances.id', 'stock_issuances.issuance_number', 'stock_issuances.received_by', 'requisitions.request_number'])
+                ->each(function (object $i) use (&$out) {
                     $out[StockIssuances::class.':'.$i->id] = [
                         'label' => $i->issuance_number,
-                        'detail' => collect([$i->requisition?->request_number, $i->received_by ? 'to '.$i->received_by : null])->filter()->join(' · '),
+                        'detail' => collect([$i->request_number, $i->received_by ? 'to '.$i->received_by : null])->filter()->join(' · '),
                     ];
                 });
         }

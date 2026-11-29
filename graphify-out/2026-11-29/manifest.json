@@ -78,9 +78,9 @@
     "semantic_hash": "4644ad5fef45333671f2123d03165848"
   },
   "app/Livewire/Configurations/StorageLocations.php": {
-    "mtime": 1795914576.8397894,
-    "seen": 1795914763.4380782,
-    "ast_hash": "54d73f57761765b6d5777f7318be8270",
+    "mtime": 1795915197.316313,
+    "seen": 1795915432.4878473,
+    "ast_hash": "47b743e595c76e06f2d26ca351a7a3a8",
     "semantic_hash": ""
   },
   "app/Livewire/Forms/ApprovalsForm.php": {
@@ -107,12 +107,6 @@
     "ast_hash": "260977f723b778f1e0e7c7eb1e8133c6",
     "semantic_hash": ""
   },
-  "app/Livewire/Forms/InventoryTransactionsForm.php": {
-    "mtime": 1795914512.584628,
-    "seen": 1795914763.438088,
-    "ast_hash": "5c90fa3e4687c66eb51a2986bbc30a34",
-    "semantic_hash": ""
-  },
   "app/Livewire/Forms/IssuancesForm.php": {
     "mtime": 1795757939.9640749,
     "seen": 1795758219.0990984,
@@ -120,15 +114,15 @@
     "semantic_hash": ""
   },
   "app/Livewire/Forms/RequisitionsForm.php": {
-    "mtime": 1795914512.56735,
-    "seen": 1795914763.4380958,
-    "ast_hash": "c4998f71dbfeadcbbc1781f290acf543",
+    "mtime": 1795915280.528225,
+    "seen": 1795915432.487867,
+    "ast_hash": "087ffcc792c06e695b1a180d4a6c3f52",
     "semantic_hash": ""
   },
   "app/Livewire/Forms/StockReceiptsForm.php": {
-    "mtime": 1795914519.1734197,
-    "seen": 1795914763.4380994,
-    "ast_hash": "3dff6483d89ead83b9533808556fc8ad",
+    "mtime": 1795915280.528225,
+    "seen": 1795915432.4878714,
+    "ast_hash": "4f36db98979580b7d5e1f532f0f5487a",
     "semantic_hash": ""
   },
   "app/Livewire/Inventory/AdjustmentCreateForm.php": {
@@ -144,9 +138,9 @@
     "semantic_hash": ""
   },
   "app/Livewire/Inventory/Categories.php": {
-    "mtime": 1795914547.3651433,
-    "seen": 1795914763.4381092,
-    "ast_hash": "9794d8df8af5b6779bcf527838222a6e",
+    "mtime": 1795915202.0038693,
+    "seen": 1795915432.4878812,
+    "ast_hash": "2764f19856a26227ef1ec13bca7673e3",
     "semantic_hash": ""
   },
   "app/Livewire/Inventory/CategoryCreateForm.php": {
@@ -174,9 +168,9 @@
     "semantic_hash": ""
   },
   "app/Livewire/Inventory/Items.php": {
-    "mtime": 1795914547.3632116,
-    "seen": 1795914763.438115,
-    "ast_hash": "25a876ccc7ada0325c99671aae38c0d3",
+    "mtime": 1795915201.9932964,
+    "seen": 1795915432.4878907,
+    "ast_hash": "71795246ddf900d25ac2a5ce02e24d09",
     "semantic_hash": ""
   },
   "app/Livewire/Inventory/Receiving.php": {
@@ -1512,9 +1506,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Configurations/StorageLocationsTest.php": {
-    "mtime": 1795682355.751729,
-    "seen": 1795740217.206836,
-    "ast_hash": "2e3039f88e16c2ca27075e7f65654149",
+    "mtime": 1795915207.9057655,
+    "seen": 1795915432.4885414,
+    "ast_hash": "6142f59ad9e6d657201b9ab558fdbc26",
     "semantic_hash": ""
   },
   "tests/Feature/Requisitions/TrackRequestTest.php": {
@@ -1548,9 +1542,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Portal/RequestEmailNotificationsTest.php": {
-    "mtime": 1795912797.2458909,
-    "seen": 1795912818.9992702,
-    "ast_hash": "d0db98c3e5fc2567ebbe857684caa042",
+    "mtime": 1795915409.6361754,
+    "seen": 1795915432.4885886,
+    "ast_hash": "fcbcaf828cdf5a421578fc6ef9f5a71e",
     "semantic_hash": ""
   },
   "tests/Feature/Requisitions/StatusNotificationsTest.php": {
@@ -1644,9 +1638,9 @@
     "semantic_hash": ""
   },
   "app/Livewire/Inventory/Suppliers.php": {
-    "mtime": 1795682355.386633,
-    "seen": 1795740217.2065694,
-    "ast_hash": "68716231e84d1967efcbab988167b566",
+    "mtime": 1795915197.318337,
+    "seen": 1795915432.4879007,
+    "ast_hash": "4938028a0028ef17361e096587c76932",
     "semantic_hash": ""
   },
   "resources/views/livewire/inventory/supplier-form.blade.php": {
@@ -1662,9 +1656,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/SuppliersTest.php": {
-    "mtime": 1795682355.7832396,
-    "seen": 1795740217.2068489,
-    "ast_hash": "f21102e0783fc1f5f864e1ede2246666",
+    "mtime": 1795915409.052124,
+    "seen": 1795915432.4885693,
+    "ast_hash": "11cd64feb6bdfff4e6476a2b0d98f3a2",
     "semantic_hash": ""
   },
   "app/Console/Commands/CheckStockStatus.php": {
@@ -1698,9 +1692,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/ReceivingTest.php": {
-    "mtime": 1795737824.7943685,
-    "seen": 1795740217.2068458,
-    "ast_hash": "11d8e88dfef22bd4f0275a0c89173d4e",
+    "mtime": 1795915409.5559733,
+    "seen": 1795915432.488564,
+    "ast_hash": "47cbf2f839c6d756e430b32016b21000",
     "semantic_hash": ""
   },
   "resources/js/datetime-picker.js": {
@@ -1764,9 +1758,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/ItemsTest.php": {
-    "mtime": 1795914465.7448678,
-    "seen": 1795914486.3210402,
-    "ast_hash": "a878104f7111fdc68351b569243900b3",
+    "mtime": 1795915207.8446813,
+    "seen": 1795915432.4885607,
+    "ast_hash": "a97b7bce0062d12edd2c83327af5d150",
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/StocksTest.php": {
@@ -2703,6 +2697,12 @@
     "mtime": 1700362076.0,
     "seen": 1795914360.6762273,
     "ast_hash": "dc2126ddb2d13d8270297426555211e1",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Inventory/CategoriesTest.php": {
+    "mtime": 1795915218.042626,
+    "seen": 1795915432.488554,
+    "ast_hash": "2bdbd5709dc04225e56a474ca71e7b1d",
     "semantic_hash": ""
   },
   "package-lock.json": {
