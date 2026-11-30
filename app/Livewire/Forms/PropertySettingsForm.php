@@ -29,7 +29,8 @@ class PropertySettingsForm extends Form
 
     public string $paper_size = '';
 
-    public int $renewal_years = 3;
+    /** int once loaded; '' or junk from the input arrives as is, a cleared input as null (kept across requests on a form object); validated, then cast. */
+    public int|string|null $renewal_years = 3;
 
     public string $ris_pattern = '';
 
@@ -117,7 +118,7 @@ class PropertySettingsForm extends Form
             PropertySettings::setSplvThreshold($this->splv_threshold);
             PropertySettings::setIcsTagging(IcsTagging::from($this->ics_tagging));
             PropertySettings::setPaperSize(PaperSize::from($this->paper_size));
-            PropertySettings::setRenewalYears($this->renewal_years);
+            PropertySettings::setRenewalYears((int) $this->renewal_years);
             PropertySettings::setRisPattern($this->ris_pattern);
             PropertySettings::setIcsPattern($this->ics_pattern);
             PropertySettings::setParPattern($this->par_pattern);
@@ -140,9 +141,18 @@ class PropertySettingsForm extends Form
         };
     }
 
+    /**
+     * A bare pattern (no /…/ delimiters; PropertySettings adds them) that compiles.
+     */
     private function validPattern(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
+            if (is_string($value) && preg_match('#^/.*/[a-zA-Z]*$#s', $value) === 1) {
+                $fail('Enter the :attribute without the surrounding slashes, e.g. ^SPLV-\d{4}$.');
+
+                return;
+            }
+
             if (is_string($value) && ! PropertySettings::isValidPattern($value)) {
                 $fail('The :attribute is not a valid regular expression.');
             }

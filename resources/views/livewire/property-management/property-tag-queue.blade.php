@@ -6,6 +6,7 @@
         $grid = $this->profileGrid;
         $columns = max(1, (int) $grid['columns']);
         $perSheet = $columns * max(0, (int) $grid['rows']);
+        $start = (int) $startSlot;
         $selectedIds = array_map('intval', $selected);
         $hasFilters = $search !== '' || $status !== 'pending' || $documentType !== '' || $fundCluster !== '' || $office !== '' || $from !== '' || $to !== '';
     @endphp
@@ -19,7 +20,7 @@
 
     <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         {{-- Queue --}}
-        <div class="min-w-0 space-y-4">
+        <div class="min-w-0 space-y-4" x-on:tag-selection-changed.debounce.400ms="$wire.$commit()">
             <div class="space-y-2">
                 <div class="flex flex-col gap-2 md:flex-row md:items-center">
                     <div class="md:flex-1">
@@ -49,16 +50,16 @@
                 </div>
             </div>
 
-            {{-- Selection bar --}}
+            {{-- Selection bar. The selection is owned by the browser (deferred wire:model) so quick ticks never get
+                 morphed away; the count and Clear button read it live, and the print summary refreshes after a pause. --}}
             <div class="flex flex-wrap items-center gap-2">
                 <flux:text size="sm">
-                    <span class="font-medium text-zinc-800 dark:text-white">{{ number_format(count($selectedIds)) }}</span> selected
+                    <span class="font-medium text-zinc-800 dark:text-white" x-text="$wire.selected.length.toLocaleString()">{{ number_format(count($selectedIds)) }}</span> selected
                 </flux:text>
                 <flux:button size="xs" variant="ghost" wire:click="selectPage">Select page</flux:button>
                 <flux:button size="xs" variant="ghost" wire:click="selectAllMatching">Select all matching</flux:button>
-                @if ($selectedIds !== [])
-                    <flux:button size="xs" variant="ghost" icon="x-mark" wire:key="clear-selection" wire:transition wire:click="clearSelection">Clear selection</flux:button>
-                @endif
+                <flux:button size="xs" variant="ghost" icon="x-mark" wire:click="clearSelection"
+                    x-show="$wire.selected.length > 0" x-cloak>Clear selection</flux:button>
             </div>
 
             <flux:error name="selected" />
@@ -83,7 +84,8 @@
 
                         <flux:table.row :key="'tag-'.$tag->id">
                             <flux:table.cell>
-                                <flux:checkbox wire:model.live="selected" value="{{ $tag->id }}"
+                                <flux:checkbox wire:model="selected" value="{{ $tag->id }}"
+                                    x-on:change="$dispatch('tag-selection-changed')"
                                     aria-label="Select tag {{ $content['property_number'] ?? $tag->id }}" />
                             </flux:table.cell>
 
@@ -165,11 +167,11 @@
                             role="radiogroup" aria-label="Start slot">
                             @for ($slot = 1; $slot <= $perSheet; $slot++)
                                 <flux:button size="xs" wire:key="slot-{{ $slot }}"
-                                    :variant="$slot === $startSlot ? 'primary' : ($slot < $startSlot ? 'subtle' : 'filled')"
-                                    class="w-full tabular-nums {{ $slot < $startSlot ? 'line-through opacity-60' : '' }}"
+                                    :variant="$slot === $start ? 'primary' : ($slot < $start ? 'subtle' : 'filled')"
+                                    class="w-full tabular-nums {{ $slot < $start ? 'line-through opacity-60' : '' }}"
                                     wire:click="$set('startSlot', {{ $slot }})"
-                                    role="radio" aria-checked="{{ $slot === $startSlot ? 'true' : 'false' }}"
-                                    aria-label="Slot {{ $slot }}{{ $slot < $startSlot ? ' (already used)' : '' }}">
+                                    role="radio" aria-checked="{{ $slot === $start ? 'true' : 'false' }}"
+                                    aria-label="Slot {{ $slot }}{{ $slot < $start ? ' (already used)' : '' }}">
                                     {{ $slot }}
                                 </flux:button>
                             @endfor
@@ -202,7 +204,7 @@
                 @endif
 
                 <flux:button variant="primary" icon="printer" class="w-full" wire:click="preview"
-                    :disabled="$summary['count'] === 0">
+                    x-bind:disabled="$wire.selected.length === 0">
                     Preview &amp; print
                 </flux:button>
 

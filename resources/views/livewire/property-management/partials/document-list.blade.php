@@ -18,7 +18,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
             @if ($isIcs)
                 @foreach ($this->icsClassOptions as $class => $label)
                     <flux:button size="sm" icon="plus" :variant="$loop->first ? 'primary' : 'filled'"
-                        x-on:click="$flux.modal('property-document-editor').show(); $dispatch('create-property-document', { type: 'ics', icsClass: @js($class) })">
+                        x-on:click="$flux.modal('property-document-editor').show(); $dispatch('create-property-document', { type: 'ics', icsClass: {{ \Illuminate\Support\Js::from($class) }} })">
                         New {{ strtoupper($class) }} ICS
                     </flux:button>
                 @endforeach

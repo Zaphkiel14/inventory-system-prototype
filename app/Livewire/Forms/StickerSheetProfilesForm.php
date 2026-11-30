@@ -4,6 +4,7 @@ namespace App\Livewire\Forms;
 
 use App\Models\StickerSheetProfiles;
 use App\Services\Property\TagSheetLayout;
+use Closure;
 use Illuminate\Validation\ValidationException;
 use Livewire\Form;
 
@@ -14,6 +15,9 @@ use Livewire\Form;
  */
 class StickerSheetProfilesForm extends Form
 {
+    /** Page and tag sizes, which must be greater than 0. */
+    public const DIMENSION_FIELDS = ['page_width_mm', 'page_height_mm', 'tag_width_mm', 'tag_height_mm'];
+
     /** The mm fields that must be ≥ 0 (offsets are checked separately). */
     public const SIZE_FIELDS = [
         'page_width_mm', 'page_height_mm', 'tag_width_mm', 'tag_height_mm',
@@ -28,9 +32,11 @@ class StickerSheetProfilesForm extends Form
 
     public string $page_height_mm = '';
 
-    public int $columns = 1;
+    /** int once loaded; '' or junk from the input arrives as is, a cleared input as null (kept across requests on a form object); validated, then cast. */
+    public int|string|null $columns = 1;
 
-    public int $rows = 1;
+    /** int once loaded; '' or junk from the input arrives as is, a cleared input as null (kept across requests on a form object); validated, then cast. */
+    public int|string|null $rows = 1;
 
     public string $tag_width_mm = '';
 
@@ -80,7 +86,7 @@ class StickerSheetProfilesForm extends Form
     protected function rules(): array
     {
         $rules = [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'max:100', $this->uniqueName()],
             'columns' => ['required', 'integer', 'min:1', 'max:20'],
             'rows' => ['required', 'integer', 'min:1', 'max:20'],
             'offset_x_mm' => ['required', 'numeric', 'decimal:0,2', 'min:-20', 'max:20'],
@@ -88,10 +94,35 @@ class StickerSheetProfilesForm extends Form
         ];
 
         foreach (self::SIZE_FIELDS as $field) {
-            $rules[$field] = ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:1000'];
+            $rules[$field] = ['required', 'numeric', 'decimal:0,2', in_array($field, self::DIMENSION_FIELDS, true) ? 'gt:0' : 'min:0', 'max:1000'];
         }
 
         return $rules;
+    }
+
+    /**
+     * Profile names are unique, ignoring case and surrounding spaces.
+     * Compared in PHP (there are only a few profiles), since SQLite's
+     * lower() folds ASCII only and would let "Ñ Sheet" / "ñ sheet" through.
+     */
+    private function uniqueName(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if (! is_string($value) || blank($value)) {
+                return;
+            }
+
+            $name = mb_strtolower(trim($value));
+
+            $taken = StickerSheetProfiles::query()
+                ->when($this->profile?->id, fn ($query, $id) => $query->whereKeyNot($id))
+                ->pluck('name')
+                ->contains(fn (string $other) => mb_strtolower(trim($other)) === $name);
+
+            if ($taken) {
+                $fail('A sticker sheet profile named "'.trim($value).'" already exists.');
+            }
+        };
     }
 
     /**
@@ -150,7 +181,7 @@ class StickerSheetProfilesForm extends Form
      */
     public function unsaved(): StickerSheetProfiles
     {
-        $profile = new StickerSheetProfiles(['name' => trim($this->name), 'columns' => $this->columns, 'rows' => $this->rows]);
+        $profile = new StickerSheetProfiles(['name' => trim($this->name), 'columns' => (int) $this->columns, 'rows' => (int) $this->rows]);
 
         foreach ([...self::SIZE_FIELDS, 'offset_x_mm', 'offset_y_mm'] as $field) {
             $profile->{$field} = number_format(is_numeric($this->{$field}) ? (float) $this->{$field} : 0, 2, '.', '');

@@ -12,6 +12,7 @@ use App\Models\StickerSheetProfiles;
 use App\Services\Property\PropertyTagContent;
 use App\Services\Property\PropertyTagSheet;
 use App\Services\Property\TagSheetLayout;
+use App\Support\Like;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
@@ -75,11 +76,25 @@ class PropertyTagQueue extends Component
 
     public ?int $profileId = null;
 
-    public int $startSlot = 1;
+    /**
+     * int once validated; may hold '', null or junk from the input until then.
+     * Untyped on purpose: Livewire drops a null on a typed component property
+     * when hydrating, which would snap a cleared input back to the default.
+     *
+     * @var int|string|null
+     */
+    public $startSlot = 1;
 
     public string $reprintReason = '';
 
-    public int $blankCount = 10;
+    /**
+     * int once validated; may hold '', null or junk from the input until then.
+     * Untyped on purpose: Livewire drops a null on a typed component property
+     * when hydrating, which would snap a cleared input back to the default.
+     *
+     * @var int|string|null
+     */
+    public $blankCount = 10;
 
     /**
      * Tag ids in the last preview, waiting for "which printed?". Locked: only
@@ -93,6 +108,31 @@ class PropertyTagQueue extends Component
     public function mount(): void
     {
         $this->profileId = StickerSheetProfiles::default()->id;
+    }
+
+    /**
+     * The untyped number fields take any scalar ('' and junk reach validation),
+     * but an array or object (only possible from a hand-made request) goes
+     * back to the default so the view can still print it. A nested update
+     * ("startSlot.0", so $key is set) means it was turned into an array.
+     */
+    public function updatedStartSlot(mixed $value, ?string $key = null): void
+    {
+        if ($this->isNotAScalarUpdate($value, $key)) {
+            $this->startSlot = 1;
+        }
+    }
+
+    public function updatedBlankCount(mixed $value, ?string $key = null): void
+    {
+        if ($this->isNotAScalarUpdate($value, $key)) {
+            $this->blankCount = 10;
+        }
+    }
+
+    private function isNotAScalarUpdate(mixed $value, ?string $key): bool
+    {
+        return $key !== null || ($value !== null && ! is_scalar($value));
     }
 
     public function updated(string $property): void
@@ -185,7 +225,7 @@ class PropertyTagQueue extends Component
         if ($reprints > 0) {
             $this->validate(
                 ['reprintReason' => ['required', 'string', 'min:5', 'max:1000']],
-                ['reprintReason.required' => "{$reprints} of the selected tags were printed before. Give a reason for reprinting them."],
+                ['reprintReason.required' => ($reprints === 1 ? '1 of the selected tags was' : "{$reprints} of the selected tags were").' printed before. Give a reason for reprinting them.'],
                 ['reprintReason' => 'reprint reason'],
             );
         }
@@ -193,7 +233,7 @@ class PropertyTagQueue extends Component
         $this->awaitingConfirmation = $ids;
         unset($this->awaitingTags);
 
-        $this->dispatch('open-pdf', url: PropertyTagPdfController::sheetUrl($profile, $ids, $this->startSlot));
+        $this->dispatch('open-pdf', url: PropertyTagPdfController::sheetUrl($profile, $ids, (int) $this->startSlot));
     }
 
     /**
@@ -263,9 +303,11 @@ class PropertyTagQueue extends Component
         $this->validate(['blankCount' => ['required', 'integer', 'min:1', 'max:'.PropertyTagPdfController::MAX_BLANK]], attributes: ['blankCount' => 'number of blank stickers']);
         $this->validateStartSlot($profile);
 
-        $this->logSheet(TagPrintKind::Blank, $profile, "{$this->blankCount} blank ".($this->blankCount === 1 ? 'sticker' : 'stickers'));
+        $count = (int) $this->blankCount;
 
-        $this->dispatch('open-pdf', url: PropertyTagPdfController::blankUrl($profile, $this->blankCount, $this->startSlot));
+        $this->logSheet(TagPrintKind::Blank, $profile, "{$count} blank ".($count === 1 ? 'sticker' : 'stickers'));
+
+        $this->dispatch('open-pdf', url: PropertyTagPdfController::blankUrl($profile, $count, (int) $this->startSlot));
     }
 
     public function printCalibration(): void
@@ -352,7 +394,7 @@ class PropertyTagQueue extends Component
         $ids = $this->selectedIds();
         $count = count($ids);
         $perSheet = max(1, $this->slotsPerSheet);
-        $start = min(max(1, $this->startSlot), $perSheet);
+        $start = min(max(1, (int) $this->startSlot), $perSheet);
 
         return [
             'count' => $count,
@@ -368,7 +410,7 @@ class PropertyTagQueue extends Component
      */
     protected function query(): Builder
     {
-        $term = '%'.trim($this->search).'%';
+        $term = Like::contains($this->search);
 
         return PropertyTags::query()
             ->select('property_tags.*')
@@ -377,16 +419,16 @@ class PropertyTagQueue extends Component
             ->leftJoin('requisitions', 'requisitions.id', '=', 'documents.requisition_id')
             ->when(PropertyTagStatus::tryFrom($this->status), fn (Builder $query, PropertyTagStatus $status) => $query->where('property_tags.status', $status))
             ->when(PropertyDocumentType::tryFrom($this->documentType), fn (Builder $query, PropertyDocumentType $type) => $query->where('documents.type', $type))
-            ->when(trim($this->fundCluster) !== '', fn (Builder $query) => $query->where('documents.fund_cluster', 'like', '%'.trim($this->fundCluster).'%'))
-            ->when(trim($this->office) !== '', fn (Builder $query) => $query->where('requisitions.office', 'like', '%'.trim($this->office).'%'))
+            ->when(trim($this->fundCluster) !== '', fn (Builder $query) => $query->whereRaw(Like::clause('documents.fund_cluster'), [Like::contains($this->fundCluster)]))
+            ->when(trim($this->office) !== '', fn (Builder $query) => $query->whereRaw(Like::clause('requisitions.office'), [Like::contains($this->office)]))
             ->when($this->validDate($this->from), fn (Builder $query) => $query->whereDate('documents.document_date', '>=', $this->from))
             ->when($this->validDate($this->to), fn (Builder $query) => $query->whereDate('documents.document_date', '<=', $this->to))
             ->when(trim($this->search) !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
-                ->where('lines.property_number', 'like', $term)
-                ->orWhere('lines.item_name', 'like', $term)
-                ->orWhere('lines.serial_number', 'like', $term)
-                ->orWhere('documents.to_name', 'like', $term)
-                ->orWhere('documents.document_number', 'like', $term)))
+                ->whereRaw(Like::clause('lines.property_number'), [$term])
+                ->whereRaw(Like::clause('lines.item_name'), [$term], 'or')
+                ->whereRaw(Like::clause('lines.serial_number'), [$term], 'or')
+                ->whereRaw(Like::clause('documents.to_name'), [$term], 'or')
+                ->whereRaw(Like::clause('documents.document_number'), [$term], 'or')))
             ->orderBy('documents.document_date')
             ->orderBy('documents.id')
             ->orderBy('lines.id');

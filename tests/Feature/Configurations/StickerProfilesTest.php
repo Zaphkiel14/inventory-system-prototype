@@ -76,11 +76,58 @@ it('rejects invalid profile fields', function (string $field, mixed $value, stri
     'no name' => ['name', '', 'The name field is required.'],
     'no columns' => ['columns', 0, 'The columns field must be at least 1.'],
     'too many rows' => ['rows', 21, 'The rows field must not be greater than 20.'],
-    'a negative tag width' => ['tag_width_mm', '-1', 'The tag width field must be at least 0.'],
+    'a negative tag width' => ['tag_width_mm', '-1', 'The tag width field must be greater than 0.'],
+    'a zero tag width' => ['tag_width_mm', '0', 'The tag width field must be greater than 0.'],
+    'a zero tag height' => ['tag_height_mm', '0', 'The tag height field must be greater than 0.'],
+    'blank columns' => ['columns', '', 'The columns field is required.'],
+    'blank rows' => ['rows', '', 'The rows field is required.'],
     'three decimals' => ['page_width_mm', '215.905', 'The page width field must have 0-2 decimal places.'],
     'an offset past 20 mm' => ['offset_x_mm', '20.01', 'The horizontal offset field must not be greater than 20.'],
     'an offset past -20 mm' => ['offset_y_mm', '-20.01', 'The vertical offset field must be at least -20.'],
 ]);
+
+it('rejects a name another profile has, ignoring case and spaces', function (string $name) {
+    $default = StickerSheetProfiles::default();
+    $count = StickerSheetProfiles::count();
+
+    newStickerProfile()->set('form.name', $name)->call('save')
+        ->assertHasErrors(['form.name' => 'A sticker sheet profile named "'.trim($name).'" already exists.']);
+
+    expect(StickerSheetProfiles::count())->toBe($count)
+        ->and(mb_strtolower($default->name))->toBe(mb_strtolower(trim($name)));
+})->with([
+    'the same name' => ['A4 · 2 × 5'],
+    'another case with a trailing space' => ['a4 · 2 × 5 '],
+]);
+
+it('keeps a profile\'s own name when it is edited', function () {
+    $profile = StickerSheetProfiles::factory()->create(['name' => 'Letter 3 × 8']);
+
+    Livewire::test(StickerProfileForm::class)
+        ->call('edit', $profile->id)
+        ->set('form.name', 'letter 3 × 8')
+        ->set('form.offset_x_mm', '0.75')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($profile->fresh()->only('name', 'offset_x_mm'))->toBe(['name' => 'letter 3 × 8', 'offset_x_mm' => '0.75']);
+});
+
+it('folds non-ASCII letters when comparing names', function () {
+    $profile = StickerSheetProfiles::factory()->create(['name' => 'Ñ Sheet']);
+
+    newStickerProfile()->set('form.name', ' ñ sheet ')->call('save')
+        ->assertHasErrors(['form.name' => 'A sticker sheet profile named "ñ sheet" already exists.']);
+
+    Livewire::test(StickerProfileForm::class)
+        ->call('edit', $profile->id)
+        ->set('form.name', 'ñ SHEET')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($profile->fresh()->name)->toBe('ñ SHEET')
+        ->and(StickerSheetProfiles::query()->where('name', 'Letter 3 × 8')->exists())->toBeFalse();
+});
 
 it('rejects a layout that does not fit the page', function () {
     $page = newStickerProfile()

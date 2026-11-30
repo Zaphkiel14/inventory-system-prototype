@@ -346,3 +346,11 @@ test('viewing a request shows the requester details and every quantity stage', f
         ->assertSeeInOrder(['Juan Dela Cruz', $requisition->tracking_code, 'Maria Santos', 'Accounting Section'])
         ->assertSeeInOrder(['A4 Copy Paper', '80', '50', '40', '15', '25']);
 });
+
+test('the copy button writes the JSON-quoted tracking code to the clipboard', function () {
+    $component = submitRequest([[$this->paper, 5]]);
+    $code = Requisitions::sole()->tracking_code;
+
+    expect($component->html())->toContain("navigator.clipboard.writeText('{$code}')")
+        ->not->toContain('@js(');
+});

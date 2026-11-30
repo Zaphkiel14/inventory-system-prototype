@@ -328,9 +328,13 @@ class PropertyDocumentForm extends Form
         return is_numeric($cost) && (float) $cost > 0 ? app(PropertyClassifier::class)->classifyCost((string) $cost) : null;
     }
 
-    public function documentType(): PropertyDocumentType
+    /**
+     * Null when the form holds no document (e.g. after close() reset it), so
+     * validation answers with a field error instead of throwing.
+     */
+    public function documentType(): ?PropertyDocumentType
     {
-        return PropertyDocumentType::from($this->type);
+        return PropertyDocumentType::tryFrom($this->type);
     }
 
     public function icsClass(): ?PropertyClass
@@ -349,11 +353,13 @@ class PropertyDocumentForm extends Form
      */
     public function patternMismatch(): bool
     {
-        if (blank($this->document_number)) {
+        $type = $this->documentType();
+
+        if ($type === null || blank($this->document_number)) {
             return false;
         }
 
-        $pattern = $this->documentType() === PropertyDocumentType::Ics
+        $pattern = $type === PropertyDocumentType::Ics
             ? PropertySettings::icsPattern()
             : PropertySettings::parPattern();
 
@@ -401,15 +407,15 @@ class PropertyDocumentForm extends Form
                 : ['nullable', 'prohibited'],
             'document_number' => [
                 $required, 'string', 'max:255',
-                Rule::unique('property_documents', 'document_number')
+                ...($type !== null ? [Rule::unique('property_documents', 'document_number')
                     ->where('type', $type->value)
-                    ->ignore($this->document_id),
+                    ->ignore($this->document_id)] : []),
                 ...($full ? [$this->matchesPattern()] : []),
                 ...($full && $type === PropertyDocumentType::Ics ? [$this->matchesIcsPrefix()] : []),
             ],
             'pattern_override_reason' => ['nullable', 'string', 'min:5', 'max:1000'],
             'fund_cluster' => [$required, 'string', 'max:255'],
-            'document_date' => ['required', 'date'],
+            'document_date' => ['required', 'date', ...($full ? ['before_or_equal:today'] : [])],
             'iar_number' => ['nullable', 'string', 'max:255'],
             'from_name' => [$required, 'string', 'max:255'],
             'from_position' => [$required, 'string', 'max:255'],
@@ -443,7 +449,7 @@ class PropertyDocumentForm extends Form
             $rules["lines.{$i}.model"] = ['nullable', 'string', 'max:255'];
             $rules["lines.{$i}.serial_number"] = [
                 'nullable', 'string', 'max:255',
-                ...($full ? [$this->serialMeansSingleUnit($i)] : []),
+                ...($full ? [$this->serialMeansSingleUnit($i), $this->uniqueSerialInDocument($i)] : []),
             ];
             $rules["lines.{$i}.property_number"] = [
                 $full ? 'required' : 'nullable', 'string', 'max:255',
@@ -451,7 +457,10 @@ class PropertyDocumentForm extends Form
                 $this->uniquePropertyNumber($i),
             ];
             $rules["lines.{$i}.estimated_useful_life_years"] = [$full && $isIcs ? 'required' : 'nullable', 'integer', 'min:1', 'max:100'];
-            $rules["lines.{$i}.date_acquired"] = [$full ? 'required' : 'nullable', 'date'];
+            $rules["lines.{$i}.date_acquired"] = [
+                $full ? 'required' : 'nullable', 'date',
+                ...($full ? ['before_or_equal:today', $this->acquiredByDocumentDate()] : []),
+            ];
         }
 
         return $rules;
@@ -533,7 +542,13 @@ class PropertyDocumentForm extends Form
             $amount = '₱'.number_format((float) $value, 2);
             $ppe = '₱'.number_format((float) PropertySettings::ppeThreshold(), 2);
 
-            if ($this->documentType() === PropertyDocumentType::Par) {
+            $type = $this->documentType();
+
+            if ($type === null) {
+                return;
+            }
+
+            if ($type === PropertyDocumentType::Par) {
                 if ($class !== PropertyClass::Ppe) {
                     $fail("{$amount} is below the PPE threshold ({$ppe}), so it is {$this->classCode($class)}. Record it on an ICS instead.");
                 }
@@ -556,6 +571,77 @@ class PropertyDocumentForm extends Form
                 $fail('A line with a serial number must have a quantity of 1.');
             }
         };
+    }
+
+    /**
+     * A serial appears once per item on a document, ignoring case and
+     * surrounding spaces (SN-1 and sn-1 clash). Serials are unique per item
+     * only (as on IssuedPropertyUnits), so a fan and a chair may both be
+     * 0001. Lines are the same item when both carry an inventory_item_id and
+     * it matches; otherwise when their descriptions match.
+     */
+    private function uniqueSerialInDocument(int $index): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($index): void {
+            if (! is_string($value) || blank($value)) {
+                return;
+            }
+
+            $serial = mb_strtolower(trim($value));
+            $current = $this->lines[$index] ?? [];
+
+            $repeated = collect($this->lines)->contains(fn (array $line, int $i) => $i !== $index
+                && is_string($line['serial_number'] ?? null)
+                && mb_strtolower(trim($line['serial_number'])) === $serial
+                && $this->sameItem($current, $line));
+
+            if ($repeated) {
+                $fail('The :attribute '.trim($value).' is used on another line of this document.');
+            }
+        };
+    }
+
+    /**
+     * Whether two lines hold the same item: by inventory_item_id when both
+     * have one, else by description (case and surrounding spaces ignored).
+     *
+     * @param  array<string, mixed>  $a
+     * @param  array<string, mixed>  $b
+     */
+    private function sameItem(array $a, array $b): bool
+    {
+        if (filled($a['inventory_item_id'] ?? null) && filled($b['inventory_item_id'] ?? null)) {
+            return (int) $a['inventory_item_id'] === (int) $b['inventory_item_id'];
+        }
+
+        $name = fn (array $line): string => is_string($line['item_name'] ?? null) ? mb_strtolower(trim($line['item_name'])) : '';
+
+        return $name($a) === $name($b);
+    }
+
+    /**
+     * Property can't be acquired after the document recording it. Skipped
+     * while either date isn't valid (the date rules report that).
+     */
+    private function acquiredByDocumentDate(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $acquired = $this->parseDate($value);
+            $documentDate = $this->parseDate($this->document_date);
+
+            if ($acquired !== null && $documentDate !== null && $acquired->gt($documentDate)) {
+                $fail("The :attribute can't be after the document date.");
+            }
+        };
+    }
+
+    private function parseDate(mixed $value): ?CarbonImmutable
+    {
+        if (! is_string($value) || blank($value) || strtotime($value) === false) {
+            return null;
+        }
+
+        return CarbonImmutable::parse($value)->startOfDay();
     }
 
     private function notBarePrefix(): Closure

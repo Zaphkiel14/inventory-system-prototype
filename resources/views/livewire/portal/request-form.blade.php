@@ -15,7 +15,7 @@
                     <span class="font-mono text-2xl font-semibold tracking-wider text-zinc-800 dark:text-white"
                         data-test="tracking-code">{{ $trackingCode }}</span>
                     <flux:button size="sm" variant="ghost" icon="clipboard" :aria-label="__('Copy tracking number')"
-                        x-on:click="navigator.clipboard.writeText(@js($trackingCode)); copied = true; setTimeout(() => copied = false, 2000)" />
+                        x-on:click="navigator.clipboard.writeText({{ \Illuminate\Support\Js::from($trackingCode) }}); copied = true; setTimeout(() => copied = false, 2000)" />
                 </div>
                 <flux:text size="sm" x-show="copied" x-cloak>{{ __('Copied!') }}</flux:text>
                 <flux:text size="sm">{{ __('Reference: :number', ['number' => $requestNumber]) }}</flux:text>

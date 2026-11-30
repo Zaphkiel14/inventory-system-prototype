@@ -5,6 +5,7 @@ namespace App\Livewire\PropertyManagement;
 use App\Enums\PropertyDocumentStatus;
 use App\Enums\PropertyDocumentType;
 use App\Models\PropertyDocuments;
+use App\Support\Like;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -120,19 +121,19 @@ abstract class PropertyDocumentList extends Component
                 ->whereDate('renewal_due_on', '<=', today()->addDays(self::RENEWAL_WINDOW_DAYS)))
             ->when($this->issuance, fn (Builder $query, int $issuance) => $query->where('stock_issuance_id', $issuance))
             ->when(trim($this->search) !== '', function (Builder $query) {
-                $term = '%'.trim($this->search).'%';
+                $term = Like::contains($this->search);
 
                 $query->where(fn (Builder $query) => $query
-                    ->where('document_number', 'like', $term)
-                    ->orWhere('to_name', 'like', $term)
-                    ->orWhere('fund_cluster', 'like', $term)
+                    ->whereRaw(Like::clause('document_number'), [$term])
+                    ->whereRaw(Like::clause('to_name'), [$term], 'or')
+                    ->whereRaw(Like::clause('fund_cluster'), [$term], 'or')
                     ->orWhereHas('lines', fn (Builder $q) => $q
-                        ->where('property_number', 'like', $term)
-                        ->orWhere('serial_number', 'like', $term)
-                        ->orWhere('item_name', 'like', $term))
+                        ->whereRaw(Like::clause('property_number'), [$term])
+                        ->whereRaw(Like::clause('serial_number'), [$term], 'or')
+                        ->whereRaw(Like::clause('item_name'), [$term], 'or'))
                     ->orWhereHas('requisition', fn (Builder $q) => $q
-                        ->where('office', 'like', $term)
-                        ->orWhere('ris_number', 'like', $term)));
+                        ->whereRaw(Like::clause('office'), [$term])
+                        ->whereRaw(Like::clause('ris_number'), [$term], 'or')));
             })
             ->orderBy($sortBy, $direction)
             ->orderBy('id', $direction)

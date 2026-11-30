@@ -102,6 +102,33 @@ describe('the queue', function () {
         'up to a date' => ['to', '2026-11-10', ['fan']],
     ]);
 
+    it('treats % and _ in a filter as literal characters', function (string $filter, string $value, array $expected) {
+        $requisition = Requisitions::factory()->approved()->create(['office' => 'Ward_3 (100% occupancy)']);
+        $tags = [
+            'literal' => queuedTag(
+                ['to_name' => 'Jane Requester', 'fund_cluster' => '01_Regular 100%', 'requisition_id' => $requisition->id],
+                ['property_number' => 'LV2026-0001', 'item_name' => 'Fan 100% copper_wire'],
+            ),
+            'plain' => queuedTag(
+                ['to_name' => 'Pedro Penduko', 'fund_cluster' => '05 - Trust Fund'],
+                ['property_number' => 'LV2026-0002', 'item_name' => 'Office Chair'],
+            ),
+        ];
+
+        $listed = tagQueue()->set($filter, $value)->instance()->tags->getCollection()
+            ->map(fn (PropertyTags $tag) => array_search($tag->id, array_map(fn (PropertyTags $t) => $t->id, $tags), true))
+            ->all();
+
+        expect($listed)->toBe($expected);
+    })->with([
+        'search %' => ['search', '%', ['literal']],
+        'search _' => ['search', '_', ['literal']],
+        'fund cluster %' => ['fundCluster', '%', ['literal']],
+        'fund cluster _' => ['fundCluster', '_', ['literal']],
+        'office %' => ['office', '%', ['literal']],
+        'office _' => ['office', '_', ['literal']],
+    ]);
+
     it('renders the queue page', function () {
         queuedTag();
 
@@ -150,6 +177,16 @@ describe('selection', function () {
     it('summarises an empty selection as nothing to print', function () {
         tagQueue()->assertSet('selectedSummary', ['count' => 0, 'printed' => 0, 'sheets' => 0]);
     });
+
+    it('still renders the summary while the starting slot is cleared', function () {
+        $tag = queuedTag();
+
+        tagQueue()
+            ->set('selected', [$tag->id])
+            ->set('startSlot', '')
+            ->assertOk()
+            ->assertSet('selectedSummary', ['count' => 1, 'printed' => 0, 'sheets' => 1]);
+    });
 });
 
 describe('preview', function () {
@@ -188,7 +225,7 @@ describe('preview', function () {
         'over 200 selected' => [fn (Testable $page) => $page->set('selected', range(1, PropertyTagQueue::MAX_SELECTION + 1)), 'selected', 'Print at most 200 tags at a time.'],
         'starting slot 0' => [fn (Testable $page, $tag) => $page->set('selected', [$tag->id])->set('startSlot', 0), 'startSlot', 'The starting slot field must be at least 1.'],
         'starting slot past the sheet' => [fn (Testable $page, $tag) => $page->set('selected', [$tag->id])->set('startSlot', 11), 'startSlot', 'The starting slot field must not be greater than 10.'],
-        'a reprint without a reason' => [fn (Testable $page, $tag, $printed) => $page->set('selected', [$tag->id, $printed->id]), 'reprintReason', '1 of the selected tags were printed before. Give a reason for reprinting them.'],
+        'a reprint without a reason' => [fn (Testable $page, $tag, $printed) => $page->set('selected', [$tag->id, $printed->id]), 'reprintReason', '1 of the selected tags was printed before. Give a reason for reprinting them.'],
         'a reprint reason that is too short' => [fn (Testable $page, $tag, $printed) => $page->set('selected', [$printed->id])->set('reprintReason', 'torn'), 'reprintReason', 'The reprint reason field must be at least 5 characters.'],
     ]);
 });
@@ -312,6 +349,39 @@ describe('blank and calibration sheets', function () {
     })->with([
         'none' => [0, 'The number of blank stickers field must be at least 1.'],
         'over 200' => [201, 'The number of blank stickers field must not be greater than 200.'],
+    ]);
+
+    it('keeps a cleared count or starting slot cleared until the next click', function (string $field, string $message) {
+        tagQueue()->set($field, '')->call('printBlank')
+            ->assertHasErrors([$field => $message])
+            ->assertNotDispatched('open-pdf');
+
+        expect(PropertyTagPrints::count())->toBe(0);
+    })->with([
+        'blank count' => ['blankCount', 'The number of blank stickers field is required.'],
+        'starting slot' => ['startSlot', 'The starting slot field is required.'],
+    ]);
+
+    it('resets a starting slot or blank count sent as a list to its default', function (string $field, array $value, int $default) {
+        tagQueue()->set($field, $value)->assertSet($field, $default)->assertOk();
+    })->with([
+        'starting slot' => ['startSlot', [1, 2], 1],
+        'blank count' => ['blankCount', ['x'], 10],
+    ]);
+
+    it('answers a blank or non-numeric count or starting slot with a field error', function (string $field, string $value, string $message) {
+        // Sent with the click in one request, as a deferred wire:model does: Livewire
+        // restores a typed property's default when null is hydrated on a later request.
+        tagQueue()->update(calls: [['method' => 'printBlank', 'params' => [], 'path' => '']], updates: [$field => $value])
+            ->assertHasErrors([$field => $message])
+            ->assertNotDispatched('open-pdf');
+
+        expect(PropertyTagPrints::count())->toBe(0);
+    })->with([
+        'no blank count' => ['blankCount', '', 'The number of blank stickers field is required.'],
+        'a word for the blank count' => ['blankCount', 'abc', 'The number of blank stickers field must be an integer.'],
+        'no starting slot' => ['startSlot', '', 'The starting slot field is required.'],
+        'a word for the starting slot' => ['startSlot', 'abc', 'The starting slot field must be an integer.'],
     ]);
 
     it('logs the calibration page and opens it', function () {

@@ -6,10 +6,16 @@ use App\Enums\PropertyDocumentStatus;
 use App\Events\PropertyDocumentFinalized;
 use App\Livewire\PropertyManagement\PropertyDocumentEditor;
 use App\Models\AuditLogs;
+use App\Models\InventoryBatches;
+use App\Models\InventoryItems;
 use App\Models\IssuedPropertyUnits;
 use App\Models\PropertyDocumentLines;
 use App\Models\PropertyDocuments;
+use App\Models\RequisitionItems;
+use App\Models\StockIssuanceBatches;
+use App\Models\StockIssuanceItems;
 use App\Models\User;
+use App\Services\Property\PropertyDocumentDrafter;
 use App\Support\PropertySettings;
 use Illuminate\Support\Facades\Event;
 use Livewire\Features\SupportTesting\Testable;
@@ -163,6 +169,29 @@ describe('drafts', function () {
             ->call('save')
             ->assertHasErrors(['form.lines.0.property_number' => 'The inventory item no. (line 1) lv2026-0001 is already on another ICS or PAR.']);
     });
+
+    it('saves a draft dated in the future, since the date rules apply on finalize', function () {
+        docLine(docEditor('ics', 'splv'), 0, ['date_acquired' => '2026-12-15'])
+            ->set('form.document_date', '2026-12-01')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(PropertyDocuments::sole()->document_date->toDateString())->toBe('2026-12-01');
+    });
+});
+
+describe('a closed editor', function () {
+    it('answers a save with field errors instead of crashing', function () {
+        docEditor('ics', 'splv')
+            ->call('close')
+            ->call('save')
+            ->assertHasErrors(['form.type', 'form.lines'])
+            ->set('form.lines.0.unit_cost', '5')
+            ->call('save')
+            ->assertHasErrors(['form.type', 'form.lines.0.item_name']);
+
+        expect(PropertyDocuments::count())->toBe(0);
+    });
 });
 
 describe('finalize', function () {
@@ -281,6 +310,128 @@ describe('finalize', function () {
             ->assertHasErrors(['form.lines.1.property_number' => 'The inventory item no. (line 2) lv2026-0001 is used on another line of this document.']);
     });
 
+    it('refuses a serial number repeated on the same document, ignoring case and spaces', function () {
+        $page = docLine(docHeader(docEditor('ics', 'splv'), 'SPLV-2026-11-001'), 0, ['serial_number' => 'SN-1'])->call('addLine');
+
+        docLine($page, 1, ['serial_number' => ' sn-1 '])
+            ->call('finalize')
+            ->assertHasErrors([
+                'form.lines.0.serial_number' => 'The serial number (line 1) SN-1 is used on another line of this document.',
+                'form.lines.1.serial_number' => 'The serial number (line 2) sn-1 is used on another line of this document.',
+            ]);
+
+        expect(PropertyDocuments::count())->toBe(0);
+    });
+
+    it('checks repeated serials only between lines of the same item', function (array $first, array $second, bool $clashes) {
+        $page = docLine(docHeader(docEditor('ics', 'splv'), 'SPLV-2026-11-001'), 0, $first)->call('addLine');
+        $page = docLine($page, 1, $second)->call('finalize');
+
+        if ($clashes) {
+            $page->assertHasErrors(['form.lines.0.serial_number', 'form.lines.1.serial_number']);
+            expect(PropertyDocuments::count())->toBe(0);
+        } else {
+            $page->assertHasNoErrors();
+            expect(PropertyDocuments::sole()->status)->toBe(PropertyDocumentStatus::Active);
+        }
+    })->with([
+        'the same description in another case and with spaces' => [['item_name' => 'Electric Fan', 'serial_number' => '0001'], ['item_name' => ' electric FAN ', 'serial_number' => '0001'], true],
+        'different descriptions' => [['item_name' => 'Electric Fan', 'serial_number' => '0001'], ['item_name' => 'Wall Clock', 'serial_number' => '0001'], false],
+    ]);
+
+    it('refuses a serial repeated on two saved lines of the same inventory item, ignoring case', function () {
+        $item = InventoryItems::factory()->property()->create();
+        $document = PropertyDocuments::factory()->ics(PropertyClass::Splv)->create();
+        PropertyDocumentLines::factory()->count(2)->for($document, 'document')->create(['inventory_item_id' => $item->id]);
+
+        $page = docHeader(editDocument($document), 'SPLV-2026-11-001');
+        docLine(docLine($page, 0, ['item_name' => 'Fan', 'serial_number' => 'SN-1']), 1, ['item_name' => 'Other name', 'serial_number' => 'sn-1'])
+            ->call('finalize')
+            ->assertHasErrors([
+                'form.lines.0.serial_number' => 'The serial number (line 1) SN-1 is used on another line of this document.',
+                'form.lines.1.serial_number' => 'The serial number (line 2) sn-1 is used on another line of this document.',
+            ]);
+
+        expect($document->fresh()->status)->toBe(PropertyDocumentStatus::Draft);
+    });
+
+    it('finalizes an issuance ICS whose two different items share a serial', function () {
+        $fan = IssuedPropertyUnits::factory()->ofClass(PropertyClass::Splv)->create(['serial_number' => '0001']);
+        $issuance = $fan->stockIssuanceBatch->stockIssuanceItem->stockIssuance;
+
+        $clock = InventoryItems::factory()->property()->create();
+        $batch = InventoryBatches::factory()->create(['inventory_item_id' => $clock->id, 'unit_cost' => '1196.11']);
+        $line = RequisitionItems::factory()->create(['requisition_id' => $issuance->requisition_id, 'inventory_item_id' => $clock->id, 'requested_qty' => 1, 'approved_qty' => 1, 'released_qty' => 1]);
+        $issuanceItem = StockIssuanceItems::create(['stock_issuance_id' => $issuance->id, 'requisition_item_id' => $line->id, 'released_qty' => 1]);
+        $draw = StockIssuanceBatches::create(['stock_issuance_item_id' => $issuanceItem->id, 'batch_id' => $batch->id, 'quantity' => 1]);
+        IssuedPropertyUnits::factory()->ofClass(PropertyClass::Splv)->create(['inventory_item_id' => $clock->id, 'stock_issuance_batch_id' => $draw->id, 'serial_number' => '0001']);
+
+        $document = app(PropertyDocumentDrafter::class)->forIssuance($issuance)->sole();
+        expect($document->lines()->pluck('serial_number')->all())->toBe(['0001', '0001']);
+
+        docHeader(editDocument($document), 'SPLV-2026-11-001')
+            ->set('form.lines.0.property_number', 'LV2026-0001')
+            ->set('form.lines.0.estimated_useful_life_years', 5)
+            ->set('form.lines.1.property_number', 'LV2026-0002')
+            ->set('form.lines.1.estimated_useful_life_years', 5)
+            ->call('finalize')
+            ->assertHasNoErrors();
+
+        expect($document->fresh()->status)->toBe(PropertyDocumentStatus::Active);
+    });
+
+    it('refuses a document dated after today', function () {
+        docLine(docHeader(docEditor('ics', 'splv'), 'SPLV-2026-11-001'), 0)
+            ->set('form.document_date', '2026-11-28')
+            ->call('finalize')
+            ->assertHasErrors(['form.document_date' => 'The date field must be a date before or equal to today.']);
+
+        expect(PropertyDocuments::count())->toBe(0);
+    });
+
+    it('refuses property acquired after the document date or after today', function (string $documentDate, string $acquired) {
+        docLine(docHeader(docEditor('ics', 'splv'), 'SPLV-2026-11-001'), 0)->call('addLine')
+            ->tap(fn (Testable $page) => docLine($page, 1, ['date_acquired' => $acquired]))
+            ->set('form.document_date', $documentDate)
+            ->call('finalize')
+            ->assertHasErrors(['form.lines.1.date_acquired'])
+            ->assertHasNoErrors(['form.lines.0.date_acquired']);
+
+        expect(PropertyDocuments::count())->toBe(0);
+    })->with([
+        'after the document date' => ['2026-11-20', '2026-11-21'],
+        'after today' => ['2026-11-27', '2026-11-28'],
+    ]);
+
+    it('names the line whose acquisition date is after the document date', function () {
+        $page = docLine(docHeader(docEditor('ics', 'splv'), 'SPLV-2026-11-001'), 0, ['date_acquired' => '2026-11-21'])
+            ->set('form.document_date', '2026-11-20')
+            ->call('finalize');
+
+        expect($page->errors()->get('form.lines.0.date_acquired'))->toContain('The date acquired (line 1) can\'t be after the document date.');
+    });
+
+    it('accepts property acquired on the document date', function () {
+        docLine(docHeader(docEditor('ics', 'splv'), 'SPLV-2026-11-001'), 0, ['date_acquired' => '2026-11-27'])
+            ->call('finalize')
+            ->assertHasNoErrors();
+    });
+
+    it('finalizes a document drafted from an issuance', function () {
+        $unit = IssuedPropertyUnits::factory()->ofClass(PropertyClass::Splv)->create();
+        $document = app(PropertyDocumentDrafter::class)
+            ->forIssuance($unit->stockIssuanceBatch->stockIssuanceItem->stockIssuance)
+            ->sole();
+
+        docHeader(editDocument($document), 'SPLV-2026-11-001')
+            ->set('form.lines.0.property_number', 'LV2026-0001')
+            ->set('form.lines.0.estimated_useful_life_years', 5)
+            ->call('finalize')
+            ->assertHasNoErrors();
+
+        expect($document->fresh()->status)->toBe(PropertyDocumentStatus::Active);
+    });
+
     it('accepts costs that belong on the document', function (string $type, ?string $class, string $number, string $cost, string $propertyNumber) {
         docLine(docHeader(docEditor($type, $class), $number), 0, ['unit_cost' => $cost, 'property_number' => $propertyNumber])
             ->call('finalize')
@@ -365,6 +516,18 @@ describe('after finalizing', function () {
             ->and($log->auditable->is($document))->toBeTrue()
             ->and($log->changes())->toBe(['to_name' => ['Jane Requester', 'Juan Receiver']])
             ->and($log->reason)->toBe('Wrong accountable person typed');
+    });
+
+    it('refuses a correction that moves the document date past today', function () {
+        $document = finalizedIcs();
+
+        editDocument($document)
+            ->set('form.document_date', '2026-11-28')
+            ->set('form.change_reason', 'Wrong date typed')
+            ->call('save')
+            ->assertHasErrors(['form.document_date']);
+
+        expect($document->fresh()->document_date->toDateString())->toBe('2026-11-27');
     });
 
     it('refuses to delete a finalized document', function () {

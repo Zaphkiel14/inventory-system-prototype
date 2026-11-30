@@ -139,3 +139,21 @@ it('shows only the documents drafted from the issuance in the address', function
 
     expect(listedNumbers($page->call('clearIssuance')))->toHaveCount(5);
 });
+
+it('treats % and _ in the search as literal characters', function (string $term, array $expected) {
+    listFixture();
+    PropertyDocuments::factory()->ics(PropertyClass::Splv)->finalized()->create(['document_number' => 'SPLV-2026-11-006', 'to_name' => 'Ana_Reyes', 'fund_cluster' => '100% Grant']);
+
+    expect(listedNumbers(Livewire::test(InventoryCustodianSlips::class)->set('search', $term)))->toBe($expected);
+})->with([
+    '%' => ['%', ['SPLV-2026-11-006']],
+    '_' => ['_', ['SPLV-2026-11-006']],
+]);
+
+it('renders the New SPLV and SPHV ICS buttons with their class as JSON', function () {
+    $html = Livewire::test(InventoryCustodianSlips::class)->html();
+
+    expect($html)->toContain("icsClass: 'splv'")
+        ->toContain("icsClass: 'sphv'")
+        ->not->toContain('@js(');
+});

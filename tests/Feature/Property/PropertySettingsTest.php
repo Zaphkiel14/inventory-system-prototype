@@ -83,6 +83,10 @@ it('rejects invalid settings and saves nothing', function (string $field, mixed 
     'unknown paper size' => ['paper_size', 'tabloid', 'The selected paper size is invalid.'],
     'renewal period of zero years' => ['renewal_years', 0, 'The renewal period field must be at least 1.'],
     'renewal period over 50 years' => ['renewal_years', 51, 'The renewal period field must not be greater than 50.'],
+    'no renewal period' => ['renewal_years', '', 'The renewal period field is required.'],
+    'a null renewal period' => ['renewal_years', null, 'The renewal period field is required.'],
+    'renewal period that is a word' => ['renewal_years', 'abc', 'The renewal period field must be an integer.'],
+    'ICS pattern with slashes' => ['ics_pattern', '/^x$/', 'Enter the ICS number pattern without the surrounding slashes, e.g. ^SPLV-\d{4}$.'],
     'RIS pattern that does not compile' => ['ris_pattern', '(abc', 'The RIS number pattern is not a valid regular expression.'],
     'ICS pattern that does not compile' => ['ics_pattern', '[0-9', 'The ICS number pattern is not a valid regular expression.'],
     'PAR pattern that does not compile' => ['par_pattern', '*PAR', 'The PAR number pattern is not a valid regular expression.'],
@@ -96,4 +100,13 @@ it('rejects a PPE threshold lowered to the SPLV threshold', function () {
         ->assertNotDispatched('property-settings-saved');
 
     $this->assertDatabaseCount('settings', 0);
+});
+
+it('accepts a pattern given without slashes', function () {
+    Livewire::test(PropertySettingsPage::class)
+        ->set('form.ics_pattern', '^x$')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(PropertySettings::icsPattern())->toBe('^x$');
 });
