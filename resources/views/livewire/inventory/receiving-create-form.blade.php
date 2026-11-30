@@ -38,9 +38,7 @@
 
             {{-- Receipt details --}}
             @if ($isFollowUp)
-                @error('form.supplier_id')
-                    <flux:text class="text-red-500">{{ $message }}</flux:text>
-                @enderror
+                <flux:error name="form.supplier_id" />
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <flux:input wire:model="form.reference_number" label="Reference Number"
@@ -50,7 +48,7 @@
                 </div>
             @else
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <flux:radio.group wire:model.live="receiptType" label="Receipt type" variant="segmented">
+                    <flux:radio.group wire:model.live="receiptType" label="Receipt Type" variant="segmented">
                         <flux:radio value="purchase" label="Purchase" />
                         <flux:radio value="donation" label="Donation" />
                     </flux:radio.group>
@@ -60,9 +58,7 @@
                         <flux:radio :value="\App\Enums\ReceiptStatus::Partial->value" label="Partial" />
                     </flux:radio.group>
                 </div>
-                @error('form.is_donation')
-                    <flux:text class="text-red-500">{{ $message }}</flux:text>
-                @enderror
+                <flux:error name="form.is_donation" />
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <flux:select wire:model="form.supplier_id" label="Supplier" placeholder="Select supplier">
@@ -74,16 +70,14 @@
                     <flux:input wire:model="form.reference_number" label="Reference Number"
                         placeholder="Delivery receipt / invoice no." />
 
-                    <flux:input wire:model="form.purchase_order_number" label="PO Number (optional)" />
+                    <flux:input wire:model="form.purchase_order_number" label="PO Number" badge="Optional" />
 
                     <x-datetime-picker wire:model="form.received_date" label="Received Date & Time" />
                     <x-datetime-picker wire:model="form.delivery_date" label="Delivery Date & Time" />
                 </div>
             @endif
 
-            @error('form.items')
-                <flux:text class="text-red-500">{{ $message }}</flux:text>
-            @enderror
+            <flux:error name="form.items" :deep="false" />
 
             @if ($isFollowUp)
                 {{-- Follow-up: one table of what is outstanding and what arrives now --}}
@@ -94,10 +88,10 @@
                         <flux:table.columns>
                             <flux:table.column>Item</flux:table.column>
                             <flux:table.column align="end">Ordered</flux:table.column>
-                            <flux:table.column align="end">Received so far</flux:table.column>
+                            <flux:table.column align="end">Received So Far</flux:table.column>
                             <flux:table.column align="end">Outstanding</flux:table.column>
-                            <flux:table.column align="end">Receiving now</flux:table.column>
-                            <flux:table.column align="end">After this delivery</flux:table.column>
+                            <flux:table.column align="end">Receiving Now</flux:table.column>
+                            <flux:table.column align="end">After This Delivery</flux:table.column>
                         </flux:table.columns>
 
                         <flux:table.rows>
@@ -143,20 +137,27 @@
                                                 @endforeach
                                             </flux:select>
 
-                                            <flux:input size="sm" type="number" min="0" step="0.01"
-                                                wire:model="form.items.{{ $i }}.unit_cost" label="Unit Cost" />
+                                            <flux:field>
+                                                <flux:label>Unit Cost</flux:label>
+                                                <flux:input.group>
+                                                    <flux:input.group.prefix size="sm">₱</flux:input.group.prefix>
+                                                    <flux:input size="sm" type="number" min="0" step="0.01"
+                                                        wire:model="form.items.{{ $i }}.unit_cost" placeholder="0.00" />
+                                                </flux:input.group>
+                                                <flux:error name="form.items.{{ $i }}.unit_cost" />
+                                            </flux:field>
 
                                             <flux:input size="sm" wire:model="form.items.{{ $i }}.batch_number"
-                                                label="Batch No. (optional)" placeholder="Auto-generated if blank" />
+                                                label="Batch No." badge="Optional" placeholder="Auto-generated if blank" />
 
                                             <flux:input size="sm" wire:model="form.items.{{ $i }}.lot_number"
-                                                label="Lot No. (optional)" placeholder="Auto-generated if blank" />
+                                                label="Lot No." badge="Optional" placeholder="Auto-generated if blank" />
 
                                             <x-date-picker wire:model="form.items.{{ $i }}.manufactured_date"
-                                                label="Manufactured" clearable />
+                                                label="Manufactured" badge="Optional" clearable />
 
                                             <x-date-picker wire:model="form.items.{{ $i }}.expiration_date"
-                                                label="Expiration{{ $item?->requires_expiry ? '' : ' (optional)' }}"
+                                                label="Expiration" :badge="$item?->requires_expiry ? null : 'Optional'"
                                                 :disabled="$item && ! $item->requires_expiry" align="end" clearable />
                                         </div>
                                     </flux:table.cell>
@@ -239,10 +240,10 @@
                                     @endforeach
                                 </flux:select>
 
-                                <flux:input wire:model="form.items.{{ $i }}.batch_number" label="Batch No. (optional)"
+                                <flux:input wire:model="form.items.{{ $i }}.batch_number" label="Batch No." badge="Optional"
                                     placeholder="Auto-generated if blank" />
 
-                                <flux:input wire:model="form.items.{{ $i }}.lot_number" label="Lot No. (optional)"
+                                <flux:input wire:model="form.items.{{ $i }}.lot_number" label="Lot No." badge="Optional"
                                     placeholder="Auto-generated if blank" />
 
                                 @if ($isPartial)
@@ -254,14 +255,21 @@
                                     wire:model="form.items.{{ $i }}.quantity"
                                     label="{{ $isPartial ? 'Received Now' : 'Quantity' }}{{ $item ? ' ('.$item->unit.')' : '' }}" />
 
-                                <flux:input type="number" min="0" step="0.01"
-                                    wire:model="form.items.{{ $i }}.unit_cost" label="Unit Cost" />
+                                <flux:field>
+                                    <flux:label>Unit Cost</flux:label>
+                                    <flux:input.group>
+                                        <flux:input.group.prefix>₱</flux:input.group.prefix>
+                                        <flux:input type="number" min="0" step="0.01"
+                                            wire:model="form.items.{{ $i }}.unit_cost" placeholder="0.00" />
+                                    </flux:input.group>
+                                    <flux:error name="form.items.{{ $i }}.unit_cost" />
+                                </flux:field>
 
                                 <x-date-picker wire:model="form.items.{{ $i }}.manufactured_date"
-                                    label="Manufactured" clearable />
+                                    label="Manufactured" badge="Optional" clearable />
 
                                 <x-date-picker wire:model="form.items.{{ $i }}.expiration_date"
-                                    label="Expiration{{ $item?->requires_expiry ? '' : ' (optional)' }}"
+                                    label="Expiration" :badge="$item?->requires_expiry ? null : 'Optional'"
                                     :disabled="$item && ! $item->requires_expiry" align="end" clearable />
                             </div>
                         </flux:card>
@@ -274,19 +282,13 @@
             {{-- Attachments --}}
             <div class="space-y-3">
                 @if ($isFollowUp)
-                    <flux:input type="file" wire:model="attachments" label="Add more files (optional)" multiple
+                    <flux:input type="file" wire:model="attachments" label="Add More Files" badge="Optional" multiple
                         description="Files from {{ $root?->reference_number }} are reused for this delivery. Add any new delivery receipt or invoice." />
                 @else
-                    <flux:input type="file" wire:model="attachments" label="Attachments (required)" multiple
+                    <flux:input type="file" wire:model="attachments" label="Attachments" multiple
                         description="At least one file: delivery receipt, invoice or deed of donation." />
                 @endif
-
-                @error('attachments')
-                    <flux:text class="text-red-500">{{ $message }}</flux:text>
-                @enderror
-                @error('attachments.*')
-                    <flux:text class="text-red-500">{{ $message }}</flux:text>
-                @enderror
+                {{-- The file input shows its own errors, including attachments.* --}}
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">

@@ -126,6 +126,21 @@ it('releases one property unit row per unit with the cost and class of the batch
         ->and($requisition->fresh()->status)->toBe(RequisitionStatus::Issued);
 });
 
+it('renders the unit, remarks and designation inputs in the release modal', function () {
+    propertyBatch($this->fan, 'FAN-OLD', 2, '1196.11', now()->subDay());
+    $requisition = approvedFor($this->fan, 2);
+    $line = $requisition->items->sole();
+
+    openRelease($requisition)
+        ->assertSeeHtml("wire:model=\"form.units.{$line->id}.0.brand\"")
+        ->assertSeeHtml("wire:model=\"form.units.{$line->id}.0.model\"")
+        ->assertSeeHtml("wire:model=\"form.units.{$line->id}.0.serial_number\"")
+        ->assertSeeHtml("wire:model=\"form.units.{$line->id}.1.serial_number\"")
+        ->assertSeeHtml("wire:model=\"form.issue_remarks.{$line->id}\"")
+        ->assertSeeHtml('wire:model="form.received_by_designation"')
+        ->assertSeeHtml('wire:model="form.released_by_designation"');
+});
+
 it('never plans or issues property units from an expired batch', function () {
     $this->fan->update(['requires_expiry' => true]);
     $expired = propertyBatch($this->fan, 'FAN-EXP', 10, '1196.11', now()->subDays(30), today()->subDay());

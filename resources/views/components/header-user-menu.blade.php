@@ -1,6 +1,7 @@
 <flux:dropdown position="bottom" align="end" {{ $attributes }}>
+    {{-- On phones show just the avatar; the menu still names the user --}}
     <flux:profile :name="auth()->user()->name" :initials="auth()->user()->initials()"
-        icon:trailing="chevron-down" data-test="header-menu-button" />
+        icon:trailing="chevron-down" data-test="header-menu-button" class="max-sm:[&>span]:hidden" />
 
     <flux:menu>
         <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">

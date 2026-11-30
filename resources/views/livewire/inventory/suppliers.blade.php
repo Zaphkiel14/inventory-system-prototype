@@ -8,12 +8,12 @@
     {{-- Toolbar --}}
     <div class="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
         <div class="md:flex-1">
-            <flux:input icon="magnifying-glass" size="sm" placeholder="Search name, contact person, phone, email"
+            <flux:input aria-label="Search suppliers" icon="magnifying-glass" size="sm" placeholder="Search name, contact person, phone, email"
                 wire:model.live.debounce.500ms="search" />
         </div>
 
         <div class="flex items-center gap-2">
-            <flux:select size="sm" class="md:w-48" wire:model.live="status">
+            <flux:select aria-label="Filter by status" size="sm" class="md:w-48" wire:model.live="status">
                 <flux:select.option value="all">All statuses</flux:select.option>
                 <flux:select.option value="active">Active</flux:select.option>
                 <flux:select.option value="inactive">Inactive</flux:select.option>

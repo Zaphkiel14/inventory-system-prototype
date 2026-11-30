@@ -5,7 +5,7 @@
     @include('partials.configuration-heading')
 
     <x-configurations.layout :heading="__('Storage Locations')"
-        :subheading="__('Add/Update storage locations for easy logging of items')">
+        :subheading="__('Rooms, shelves and bins where stock is kept.')">
 
         <flux:skeleton.group animate="pulse">
             <div class="mb-4 flex items-center justify-between gap-2" aria-hidden="true">

@@ -37,7 +37,7 @@
             </div>
 
             {{-- Boolean Flags --}}
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-2 items-start gap-4">
 
                 <flux:checkbox wire:model="form.requires_expiry" label="Requires Expiry"
                     description="Item has an expiration date." />
@@ -48,12 +48,12 @@
 
             {{-- Property --}}
             <div class="space-y-4">
-                <flux:switch wire:model="form.is_property" label="Is property (equipment / semi-expendable)"
+                <flux:switch wire:model="form.is_property" label="Is Property (Equipment / Semi-Expendable)"
                     description="Issued units go on an ICS or PAR instead of being consumed." align="left" />
 
                 <div x-cloak x-show="$wire.form.is_property">
                     <flux:input wire:model="form.default_useful_life_years" type="number" min="1" max="100"
-                        label="Default useful life (years)" placeholder="e.g. 5"
+                        label="Default Useful Life (Years)" placeholder="e.g. 5"
                         description="Pre-filled on this item's ICS and PAR lines." />
                 </div>
             </div>

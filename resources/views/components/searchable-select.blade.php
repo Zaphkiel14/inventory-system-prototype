@@ -8,11 +8,14 @@ Usage:
 <x-searchable-select wire:model="form.area_id" label="Designation" :options="$areas" />
 
 Options: a [value => label] map, or a list of ['value' => ..., 'label' => ...].
-Props: label, description, placeholder, empty-message, disabled.
+Props: label, badge, description, description:trailing, placeholder, empty-message, disabled.
 --}}
+@php $descriptionTrailing = $attributes->pluck('description:trailing'); @endphp
+
 @props([
     'options' => [],
     'label' => null,
+    'badge' => null,
     'description' => null,
     'placeholder' => 'Select...',
     'emptyMessage' => 'No results found.',
@@ -35,7 +38,7 @@ Props: label, description, placeholder, empty-message, disabled.
 
 <flux:field {{ $attributes->whereDoesntStartWith('wire:model') }}>
     @if ($label)
-        <flux:label>{{ $label }}</flux:label>
+        <flux:label :badge="$badge">{{ $label }}</flux:label>
     @endif
 
     @if ($description)
@@ -131,5 +134,9 @@ Props: label, description, placeholder, empty-message, disabled.
 
     @if ($name)
         <flux:error :name="$name" />
+    @endif
+
+    @if ($descriptionTrailing)
+        <flux:description>{{ $descriptionTrailing }}</flux:description>
     @endif
 </flux:field>

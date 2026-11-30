@@ -26,7 +26,7 @@
 
             <flux:switch
                 wire:model="notify_stock_alerts"
-                :label="__('Email me stock alerts')"
+                :label="__('Email Me Stock Alerts')"
                 :description="__('Get an email when an item drops to Reorder, Critical or Out of stock.')"
             />
 

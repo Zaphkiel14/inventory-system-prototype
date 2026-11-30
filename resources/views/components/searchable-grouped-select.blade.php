@@ -13,11 +13,14 @@ Prefix an option label with "— " per nesting level (e.g. "— Accounting Secti
 to indent it under its parent; the prefix is stripped and turned into padding.
 Searching matches option labels and group names (a group-name match shows the
 whole group); groups with no matches are hidden.
-Props: label, description, placeholder, empty-message, disabled.
+Props: label, badge, description, description:trailing, placeholder, empty-message, disabled.
 --}}
+@php $descriptionTrailing = $attributes->pluck('description:trailing'); @endphp
+
 @props([
     'groups' => [],
     'label' => null,
+    'badge' => null,
     'description' => null,
     'placeholder' => 'Select...',
     'emptyMessage' => 'No results found.',
@@ -52,7 +55,7 @@ Props: label, description, placeholder, empty-message, disabled.
 
 <flux:field {{ $attributes->whereDoesntStartWith('wire:model') }}>
     @if ($label)
-        <flux:label>{{ $label }}</flux:label>
+        <flux:label :badge="$badge">{{ $label }}</flux:label>
     @endif
 
     @if ($description)
@@ -175,5 +178,9 @@ Props: label, description, placeholder, empty-message, disabled.
 
     @if ($name)
         <flux:error :name="$name" />
+    @endif
+
+    @if ($descriptionTrailing)
+        <flux:description>{{ $descriptionTrailing }}</flux:description>
     @endif
 </flux:field>

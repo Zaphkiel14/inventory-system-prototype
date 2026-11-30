@@ -25,7 +25,7 @@ class InventoryCategoriesForm extends Form
 
         InventoryCategories::create([
             'name' => $this->name,
-            'description' => $this->description,
+            'description' => $this->normalizedDescription(),
             'is_active' => $this->is_active,
         ]);
 
@@ -38,8 +38,19 @@ class InventoryCategoriesForm extends Form
 
         $this->inventoryCategory->update([
             'name' => $this->name,
-            'description' => $this->description,
+            'description' => $this->normalizedDescription(),
             'is_active' => $this->is_active,
         ]);
+    }
+
+    /**
+     * The description as stored: trimmed, and null when left blank (a
+     * cleared textarea posts '' rather than null).
+     */
+    private function normalizedDescription(): ?string
+    {
+        $description = trim((string) $this->description);
+
+        return $description === '' ? null : $description;
     }
 }

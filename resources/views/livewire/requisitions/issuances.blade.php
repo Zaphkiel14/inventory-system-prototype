@@ -44,12 +44,12 @@
     {{-- Toolbar --}}
     <div class="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
         <div class="md:flex-1">
-            <flux:input icon="magnifying-glass" size="sm"
+            <flux:input aria-label="Search requests and issuances" icon="magnifying-glass" size="sm"
                 placeholder="Search request no., issuance no., purpose, item, requester, receiver"
                 wire:model.live.debounce.500ms="search" />
         </div>
 
-        <flux:select size="sm" class="md:w-48" wire:model.live="status">
+        <flux:select aria-label="Filter by status" size="sm" class="md:w-48" wire:model.live="status">
             <flux:select.option value="releasable">Ready to release</flux:select.option>
             @foreach ($this->stages() as $option)
                 <flux:select.option value="{{ $option->value }}">{{ $option->label() }}</flux:select.option>
@@ -184,7 +184,6 @@
                             <flux:table.column align="end">On Hand</flux:table.column>
                             <flux:table.column align="end" class="w-36">Release Now</flux:table.column>
                             <flux:table.column>Drawn From</flux:table.column>
-                            <flux:table.column class="w-48">Remarks</flux:table.column>
                         @endif
                     </flux:table.columns>
 
@@ -196,8 +195,8 @@
                             @endphp
 
                             <flux:table.row :key="'release-line-'.$line->id">
-                                <flux:table.cell>
-                                    <div class="flex items-center gap-2">
+                                <flux:table.cell class="min-w-40 whitespace-normal">
+                                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                                         <flux:text variant="strong" class="font-medium">{{ $item?->name ?? '—' }}</flux:text>
                                         @if ($item)
                                             <flux:badge size="sm" color="zinc">{{ \App\Services\Inventory\BatchAllocator::methodFor($item) }}</flux:badge>
@@ -231,7 +230,7 @@
                                         @endif
                                     </flux:table.cell>
 
-                                    <flux:table.cell class="min-w-56">
+                                    <flux:table.cell class="min-w-44 whitespace-normal">
                                         @if ($plan)
                                             <div class="space-y-1">
                                                 @foreach ($plan['allocations'] as $allocation)
@@ -254,100 +253,167 @@
                                             <flux:text inline size="sm">—</flux:text>
                                         @endif
                                     </flux:table.cell>
-
-                                    <flux:table.cell>
-                                        <flux:input size="sm" wire:model="form.issue_remarks.{{ $line->id }}"
-                                            placeholder="Optional"
-                                            aria-label="RIS remarks for {{ $item?->name }}" />
-                                    </flux:table.cell>
                                 @endif
                             </flux:table.row>
 
-                            {{-- Property units: one row per physical unit in the planned release --}}
-                            @if ($releasable)
-                                @php
-                                    $unitRows = $form->units[$line->id] ?? [];
-                                    $lineError = $errors->first('form.units.'.$line->id);
-                                @endphp
-
-                                @if ($unitRows !== [] || $lineError)
-                                    <flux:table.row :key="'release-units-'.$line->id">
-                                        <flux:table.cell colspan="9" class="bg-zinc-50 dark:bg-white/5">
-                                            <div class="space-y-3 py-1">
-                                                @if ($lineError)
-                                                    <flux:callout icon="exclamation-triangle" color="red">
-                                                        <flux:callout.heading>{{ $item?->name }}: stock changed</flux:callout.heading>
-                                                        <flux:callout.text>{{ $lineError }}</flux:callout.text>
-                                                    </flux:callout>
-                                                @endif
-
-                                                @if ($unitRows !== [])
-                                                    <flux:text size="sm">
-                                                        Brand, model and serial for each unit of {{ $item?->name }}.
-                                                        These go on the ICS or PAR.
-                                                    </flux:text>
-
-                                                    @foreach ($unitRows as $i => $unit)
-                                                        @php $class = \App\Enums\PropertyClass::tryFrom((string) ($unit['property_class'] ?? '')); @endphp
-
-                                                        <div wire:key="unit-{{ $line->id }}-{{ $i }}"
-                                                            class="grid items-start gap-2 sm:grid-cols-3 lg:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,14rem)]">
-                                                            {{-- Below lg: unit, cost and class share one line above the three inputs --}}
-                                                            <div class="flex flex-wrap items-center gap-x-2 pt-1 sm:col-span-3 lg:col-span-1 lg:block">
-                                                                <flux:text size="sm" variant="strong">Unit {{ $i + 1 }}</flux:text>
-                                                                <flux:text size="sm" class="tabular-nums">
-                                                                    ₱{{ number_format((float) ($unit['unit_cost'] ?? 0), 2) }}
-                                                                </flux:text>
-                                                                @if ($class)
-                                                                    <flux:badge size="sm" :color="$class->color()" class="lg:hidden">{{ $class->label() }}</flux:badge>
-                                                                @endif
-                                                            </div>
-
-                                                            <flux:input size="sm" placeholder="Brand"
-                                                                wire:model="form.units.{{ $line->id }}.{{ $i }}.brand"
-                                                                aria-label="Brand, unit {{ $i + 1 }} of {{ $item?->name }}" />
-
-                                                            <flux:input size="sm" placeholder="Model"
-                                                                wire:model="form.units.{{ $line->id }}.{{ $i }}.model"
-                                                                aria-label="Model, unit {{ $i + 1 }} of {{ $item?->name }}" />
-
-                                                            <flux:input size="sm" placeholder="Serial no." class:input="font-mono"
-                                                                wire:model="form.units.{{ $line->id }}.{{ $i }}.serial_number"
-                                                                aria-label="Serial number, unit {{ $i + 1 }} of {{ $item?->name }}" />
-
-                                                            <div class="hidden pt-1 lg:block">
-                                                                @if ($class)
-                                                                    <flux:badge size="sm" :color="$class->color()">{{ $class->label() }}</flux:badge>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                    @endforeach
-                                                @endif
-                                            </div>
-                                        </flux:table.cell>
-                                    </flux:table.row>
-                                @endif
-                            @endif
                         @endforeach
                     </flux:table.rows>
                 </flux:table>
 
+                {{-- Line details, outside the table so nothing here is forced onto one line:
+                     RIS remarks per line, then brand, model and serial per physical unit of property items --}}
+                @if ($releasable)
+                    <div class="space-y-3">
+                        <div>
+                            <flux:heading>Line details</flux:heading>
+                            <flux:text size="sm">
+                                RIS remarks for each line. Property items also need the brand, model and serial of
+                                each unit; these go on the ICS or PAR.
+                            </flux:text>
+                        </div>
+
+                        @foreach ($releasing->items as $line)
+                            @php
+                                $item = $line->inventoryItem;
+                                $unitRows = $form->units[$line->id] ?? [];
+                                $lineError = $errors->first('form.units.'.$line->id);
+                            @endphp
+
+                            <div wire:key="release-units-{{ $line->id }}"
+                                class="min-w-0 space-y-3 rounded-lg border border-zinc-200 p-4 dark:border-white/10">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <flux:text variant="strong" class="font-medium">{{ $item?->name ?? '—' }}</flux:text>
+                                    @if ($unitRows !== [])
+                                        <flux:badge size="sm" color="zinc">
+                                            {{ count($unitRows) }} {{ \Illuminate\Support\Str::plural('unit', count($unitRows)) }} to release
+                                        </flux:badge>
+                                    @endif
+                                </div>
+
+                                <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                                    <flux:label class="shrink-0">RIS Remarks</flux:label>
+                                    <flux:input size="sm" class="sm:max-w-md" wire:model="form.issue_remarks.{{ $line->id }}"
+                                        placeholder="Optional"
+                                        aria-label="RIS remarks for {{ $item?->name }}" />
+                                </div>
+
+                                @if ($lineError)
+                                    <flux:callout icon="exclamation-triangle" color="red">
+                                        <flux:callout.heading>{{ $item?->name }}: stock changed</flux:callout.heading>
+                                        <flux:callout.text>{{ $lineError }}</flux:callout.text>
+                                    </flux:callout>
+                                @endif
+
+                                @if ($unitRows !== [])
+                                    <div class="space-y-2">
+                                        @foreach ($unitRows as $i => $unit)
+                                            @php $class = \App\Enums\PropertyClass::tryFrom((string) ($unit['property_class'] ?? '')); @endphp
+
+                                            <div wire:key="unit-{{ $line->id }}-{{ $i }}"
+                                                class="space-y-2 rounded-md bg-zinc-50 p-3 dark:bg-white/5">
+                                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                                    <flux:text size="sm" variant="strong">Unit {{ $i + 1 }}</flux:text>
+                                                    <flux:text size="sm" class="tabular-nums">
+                                                        ₱{{ number_format((float) ($unit['unit_cost'] ?? 0), 2) }}
+                                                    </flux:text>
+                                                    @if ($class)
+                                                        <flux:badge size="sm" :color="$class->color()">{{ $class->label() }}</flux:badge>
+                                                    @endif
+                                                </div>
+
+                                                <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                                                    <flux:input size="sm" placeholder="Brand"
+                                                        wire:model="form.units.{{ $line->id }}.{{ $i }}.brand"
+                                                        aria-label="Brand, unit {{ $i + 1 }} of {{ $item?->name }}" />
+
+                                                    <flux:input size="sm" placeholder="Model"
+                                                        wire:model="form.units.{{ $line->id }}.{{ $i }}.model"
+                                                        aria-label="Model, unit {{ $i + 1 }} of {{ $item?->name }}" />
+
+                                                    <flux:input size="sm" placeholder="Serial no." class:input="font-mono"
+                                                        wire:model="form.units.{{ $line->id }}.{{ $i }}.serial_number"
+                                                        aria-label="Serial number, unit {{ $i + 1 }} of {{ $item?->name }}" />
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                {{-- Previous issuances: collapsed while releasing, so the release form and its footer come last --}}
+                @if ($releasing->stockIssuances->isNotEmpty())
+                    <details wire:ignore.self @if (! $releasable) open @endif
+                        class="group rounded-lg border border-zinc-200 dark:border-zinc-700">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-zinc-800 dark:text-white [&::-webkit-details-marker]:hidden">
+                            Issuance History ({{ $releasing->stockIssuances->count() }})
+                            <flux:icon name="chevron-down" variant="micro" class="text-zinc-400 transition-transform group-open:rotate-180" />
+                        </summary>
+
+                        <div class="space-y-3 border-t border-zinc-200 p-4 dark:border-zinc-700">
+                            @foreach ($releasing->stockIssuances as $issuance)
+                                <flux:card size="sm" wire:key="issuance-{{ $issuance->id }}" class="space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <flux:text variant="strong" class="font-medium">{{ $issuance->issuance_number }}</flux:text>
+                                        <flux:text size="sm">
+                                            {{ $issuance->released_at?->format('M d, Y h:i A') }}
+                                            · Released by {{ $issuance->released_by ?: '—' }}
+                                            · Received by {{ $issuance->received_by ?: '—' }}
+                                        </flux:text>
+                                    </div>
+
+                                    <flux:table>
+                                        <flux:table.columns>
+                                            <flux:table.column>Item</flux:table.column>
+                                            <flux:table.column align="end">Released</flux:table.column>
+                                            <flux:table.column>Batches</flux:table.column>
+                                        </flux:table.columns>
+                                        <flux:table.rows>
+                                            @foreach ($issuance->stockIssuanceItems as $issued)
+                                                <flux:table.row :key="'issued-'.$issued->id">
+                                                    <flux:table.cell>{{ $issued->requisitionItem?->inventoryItem?->name ?? '—' }}</flux:table.cell>
+                                                    <flux:table.cell align="end" variant="strong">{{ number_format($issued->released_qty) }}</flux:table.cell>
+                                                    <flux:table.cell>
+                                                        @foreach ($issued->batches as $drawn)
+                                                            <flux:text size="sm">
+                                                                {{ number_format($drawn->quantity) }} from
+                                                                {{ $drawn->inventoryBatch?->batch_number ?? '—' }}
+                                                                · Lot {{ $drawn->inventoryBatch?->lot_number ?? '—' }}
+                                                                @if ($drawn->inventoryBatch?->expiration_date)
+                                                                    · exp {{ $drawn->inventoryBatch->expiration_date->format('M d, Y') }}
+                                                                @endif
+                                                            </flux:text>
+                                                        @endforeach
+                                                    </flux:table.cell>
+                                                </flux:table.row>
+                                            @endforeach
+                                        </flux:table.rows>
+                                    </flux:table>
+
+                                    @if ($issuance->remarks)
+                                        <flux:text size="sm">{{ $issuance->remarks }}</flux:text>
+                                    @endif
+                                </flux:card>
+                            @endforeach
+                        </div>
+                    </details>
+                @endif
+
                 @if ($releasable)
                     <flux:error name="form.release" :deep="false" />
 
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="space-y-4">
-                            <flux:input wire:model="form.received_by" label="Received By"
-                                description="Person collecting the items." />
-                            <flux:input wire:model="form.received_by_designation" label="Received By Designation"
-                                placeholder="e.g. Nurse III" />
-                        </div>
-                        <div class="space-y-4">
-                            <flux:input :value="auth()->user()?->name" label="Released By" readonly
-                                description="Recorded as the signed-in user." />
-                            <flux:input wire:model="form.released_by_designation" label="Released By Designation"
-                                placeholder="e.g. Supply Officer II" />
-                        </div>
+                    {{-- Row by row on sm+ so the designations line up; received pair first on phones --}}
+                    <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                        <flux:input wire:model="form.received_by" label="Received By"
+                            placeholder="Person collecting the items" />
+                        <flux:input :value="auth()->user()?->name" label="Released By" readonly
+                            description:trailing="Recorded as the signed-in user." field:class="order-1 sm:order-none" />
+                        <flux:input wire:model="form.received_by_designation" label="Received By Designation"
+                            placeholder="e.g. Nurse III" />
+                        <flux:input wire:model="form.released_by_designation" label="Released By Designation"
+                            placeholder="e.g. Supply Officer II" field:class="order-2 sm:order-none" />
                     </div>
 
                     <flux:textarea wire:model="form.remarks" label="Remarks" rows="2" placeholder="Optional" />
@@ -362,60 +428,6 @@
                         <flux:button variant="primary" icon="truck" wire:click="confirmRelease">
                             Release Items
                         </flux:button>
-                    </div>
-                @endif
-
-                {{-- Previous issuances --}}
-                @if ($releasing->stockIssuances->isNotEmpty())
-                    <flux:separator variant="subtle" />
-
-                    <div class="space-y-3">
-                        <flux:heading>Issuance History</flux:heading>
-
-                        @foreach ($releasing->stockIssuances as $issuance)
-                            <flux:card size="sm" wire:key="issuance-{{ $issuance->id }}" class="space-y-3">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <flux:text variant="strong" class="font-medium">{{ $issuance->issuance_number }}</flux:text>
-                                    <flux:text size="sm">
-                                        {{ $issuance->released_at?->format('M d, Y h:i A') }}
-                                        · Released by {{ $issuance->released_by ?: '—' }}
-                                        · Received by {{ $issuance->received_by ?: '—' }}
-                                    </flux:text>
-                                </div>
-
-                                <flux:table>
-                                    <flux:table.columns>
-                                        <flux:table.column>Item</flux:table.column>
-                                        <flux:table.column align="end">Released</flux:table.column>
-                                        <flux:table.column>Batches</flux:table.column>
-                                    </flux:table.columns>
-                                    <flux:table.rows>
-                                        @foreach ($issuance->stockIssuanceItems as $issued)
-                                            <flux:table.row :key="'issued-'.$issued->id">
-                                                <flux:table.cell>{{ $issued->requisitionItem?->inventoryItem?->name ?? '—' }}</flux:table.cell>
-                                                <flux:table.cell align="end" variant="strong">{{ number_format($issued->released_qty) }}</flux:table.cell>
-                                                <flux:table.cell>
-                                                    @foreach ($issued->batches as $drawn)
-                                                        <flux:text size="sm">
-                                                            {{ number_format($drawn->quantity) }} from
-                                                            {{ $drawn->inventoryBatch?->batch_number ?? '—' }}
-                                                            · Lot {{ $drawn->inventoryBatch?->lot_number ?? '—' }}
-                                                            @if ($drawn->inventoryBatch?->expiration_date)
-                                                                · exp {{ $drawn->inventoryBatch->expiration_date->format('M d, Y') }}
-                                                            @endif
-                                                        </flux:text>
-                                                    @endforeach
-                                                </flux:table.cell>
-                                            </flux:table.row>
-                                        @endforeach
-                                    </flux:table.rows>
-                                </flux:table>
-
-                                @if ($issuance->remarks)
-                                    <flux:text size="sm">{{ $issuance->remarks }}</flux:text>
-                                @endif
-                            </flux:card>
-                        @endforeach
                     </div>
                 @endif
 

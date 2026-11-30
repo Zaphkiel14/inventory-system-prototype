@@ -20,7 +20,7 @@
     <div class="flex flex-col gap-6">
 
         {{-- Summary tiles --}}
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
             @foreach (['Stock value on hand', 'Units received', 'Units issued', 'Net adjustments', 'Items needing reorder', 'Expiring in 30 days'] as $label)
                 <flux:card size="sm" class="flex flex-col gap-2">
                     <flux:skeleton.group animate="pulse" class="flex flex-col gap-2">
@@ -36,14 +36,14 @@
         </div>
 
         {{-- Movement + stock health --}}
-        <div class="grid gap-4 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <x-skeleton.chart class="lg:col-span-2" height="h-72" heading="Stock movement" :action="false" />
             <x-skeleton.chart height="h-72" heading="Stock health" description="Active items by usable stock vs. thresholds"
                 :action="false" donut />
         </div>
 
         {{-- Receiving + value by location --}}
-        <div class="grid gap-4 lg:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <x-skeleton.chart height="h-60" heading="Receiving by supplier" description="Value of stock received in this period"
                 :action="false" />
             <x-skeleton.chart height="h-60" heading="Stock value by location" description="Usable stock currently on hand"
@@ -51,7 +51,7 @@
         </div>
 
         {{-- Issued items + adjustments + requisitions --}}
-        <div class="grid gap-4 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <x-skeleton.chart height="h-64" heading="Top issued items" description="Most units released in this period"
                 :action="false" />
             <x-skeleton.chart height="h-64" heading="Adjustments by type" description="Number of adjustments recorded"

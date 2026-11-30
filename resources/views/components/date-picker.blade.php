@@ -11,7 +11,7 @@ Usage:
 
 The value is "YYYY-MM-DD", the same format <input type="date"> sends.
 
-Props: label, description, placeholder, min, max, clearable, disabled,
+Props: label, badge, description, description:trailing, placeholder, min, max, clearable, disabled,
 week-start (0 = Sunday), size ("sm"), align ("end"), plus aria-label when
 there is no label.
 --}}

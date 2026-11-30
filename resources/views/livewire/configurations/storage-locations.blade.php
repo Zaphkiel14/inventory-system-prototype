@@ -1,13 +1,13 @@
 <section class="w-full">
     @include('partials.configuration-heading')
 
-    <flux:heading level="2" class="sr-only">{{ __('Storage Location') }}</flux:heading>
+    <flux:heading level="2" class="sr-only">{{ __('Storage Locations') }}</flux:heading>
 
     <x-configurations.layout :heading="__('Storage Locations')"
-        :subheading=" __('Add/Update storage locations for easy logging of items')">
+        :subheading=" __('Rooms, shelves and bins where stock is kept.')">
 
         <div class="flex items-center justify-between gap-2 mb-4">
-            <flux:input class="max-w-64" icon="magnifying-glass" size="sm" placeholder="Search storage locations"
+            <flux:input aria-label="Search storage locations" class="max-w-64" icon="magnifying-glass" size="sm" placeholder="Search storage locations"
                 wire:model.live.debounce.500ms="search" />
 
             <flux:button size="sm" icon="plus" x-on:click="$flux.modal('storage-location-form').show(); $dispatch('add-storage-location')">
@@ -47,18 +47,26 @@
 
                         <flux:table.cell>{{ $location->inventory_batches_count }}</flux:table.cell>
 
-                        <flux:table.cell>
-                            <div class="flex justify-end gap-1">
-                                <flux:button variant="ghost" size="sm" icon="pencil-square" inset="top bottom"
-                                    x-on:click="$flux.modal('storage-location-form').show(); $dispatch('edit-storage-location', { id: {{ $location->id }} })"
-                                    aria-label="Edit {{ $location->name }}" />
+                        <flux:table.cell align="end">
+                            <flux:dropdown position="bottom" align="end">
+                                <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" inset="top bottom"
+                                    aria-label="Actions for {{ $location->name }}" />
 
-                                <flux:button variant="ghost" size="sm" icon="trash" inset="top bottom"
-                                    class="text-red-500 hover:text-red-600"
-                                    wire:click="delete({{ $location->id }})"
-                                    wire:confirm="Delete {{ $location->name }}? This cannot be undone."
-                                    aria-label="Delete {{ $location->name }}" />
-                            </div>
+                                <flux:menu>
+                                    <flux:menu.item icon="pencil-square"
+                                        x-on:click="$flux.modal('storage-location-form').show(); $dispatch('edit-storage-location', { id: {{ $location->id }} })">
+                                        Edit
+                                    </flux:menu.item>
+
+                                    <flux:menu.separator />
+
+                                    <flux:menu.item icon="trash" variant="danger"
+                                        wire:click="delete({{ $location->id }})"
+                                        wire:confirm="Delete {{ $location->name }}? This cannot be undone.">
+                                        Delete
+                                    </flux:menu.item>
+                                </flux:menu>
+                            </flux:dropdown>
                         </flux:table.cell>
                     </flux:table.row>
                 @empty

@@ -584,9 +584,9 @@ describe('receipt modal and list UI', function () {
 
         Livewire::test(ReceivingCreateForm::class)
             ->call('followUp', $root->id)
-            ->assertSee('Received so far')
-            ->assertSee('Receiving now')
-            ->assertSee('After this delivery')
+            ->assertSee('Received So Far')
+            ->assertSee('Receiving Now')
+            ->assertSee('After This Delivery')
             ->assertSee('Previous deliveries (1)')
             ->assertSee($root->reference_number)
             ->assertSeeHtml('wire:model="form.items.0.batch_number"')

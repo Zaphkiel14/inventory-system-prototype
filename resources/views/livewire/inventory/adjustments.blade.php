@@ -10,12 +10,12 @@
     {{-- Toolbar --}}
     <div class="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
         <div class="md:flex-1">
-            <flux:input icon="magnifying-glass" size="sm" placeholder="Search item, batch, lot, reason, names"
+            <flux:input aria-label="Search adjustments" icon="magnifying-glass" size="sm" placeholder="Search item, batch, lot, reason, names"
                 wire:model.live.debounce.500ms="search" />
         </div>
 
         <div class="flex items-center gap-2">
-            <flux:select size="sm" class="md:w-48" wire:model.live="type">
+            <flux:select aria-label="Filter by adjustment type" size="sm" class="md:w-48" wire:model.live="type">
                 <flux:select.option value="">All types</flux:select.option>
                 @foreach (\App\Enums\AdjustmentType::cases() as $option)
                     <flux:select.option value="{{ $option->value }}">{{ $option->label() }}</flux:select.option>

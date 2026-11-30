@@ -31,7 +31,7 @@
     </flux:card>
 
     {{-- Totals for the current filters --}}
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([
             ['Entries', number_format($totals['entries']), 'queue-list', null],
             ['Units in', '+'.number_format($totals['in']), 'arrow-down-tray', 'text-emerald-600 dark:text-emerald-400'],
@@ -53,7 +53,7 @@
         <div class="mb-4 space-y-3">
             <div class="flex flex-col gap-2 lg:flex-row lg:items-center">
                 <div class="lg:flex-1">
-                    <flux:input icon="magnifying-glass" size="sm"
+                    <flux:input aria-label="Search transactions" icon="magnifying-glass" size="sm"
                         placeholder="Search item, batch, lot, delivery, PO, issuance or request no."
                         wire:model.live.debounce.500ms="search" />
                 </div>
@@ -113,7 +113,7 @@
                         <flux:table.column>Type</flux:table.column>
                         <flux:table.column>Item / Batch</flux:table.column>
                         <flux:table.column align="end">Quantity</flux:table.column>
-                        <flux:table.column align="end">Balance after</flux:table.column>
+                        <flux:table.column align="end">Balance After</flux:table.column>
                         <flux:table.column>Reference</flux:table.column>
                         <flux:table.column>Recorded by</flux:table.column>
                     </flux:table.columns>

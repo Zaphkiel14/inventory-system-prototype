@@ -40,20 +40,20 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
     {{-- Toolbar --}}
     <div class="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
         <div class="md:flex-1">
-            <flux:input icon="magnifying-glass" size="sm"
+            <flux:input aria-label="Search documents" icon="magnifying-glass" size="sm"
                 placeholder="Search {{ $numberLabel }}, property no., serial, item, accountable person, office, RIS no., fund cluster"
                 wire:model.live.debounce.500ms="search" />
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-            <flux:select size="sm" class="md:w-44" wire:model.live="status">
+            <flux:select aria-label="Filter by status" size="sm" class="md:w-44" wire:model.live="status">
                 <flux:select.option value="">All statuses</flux:select.option>
                 @foreach ($this->statusOptions as $value => $label)
                     <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
                 @endforeach
             </flux:select>
 
-            <flux:switch wire:model.live="renewalDue" label="Renewal due within 30 days" align="left" />
+            <flux:switch wire:model.live="renewalDue" label="Renewal Due Within 30 Days" align="left" />
         </div>
     </div>
 
@@ -164,18 +164,23 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
                     </flux:table.cell>
 
                     <flux:table.cell align="end" class="whitespace-nowrap">
-                        @if (filled($document->document_number))
-                            <flux:tooltip content="Print {{ $document->document_number }}">
-                                <flux:button size="xs" variant="ghost" icon="printer" target="_blank"
-                                    :href="route('property-management.documents.pdf', $document)"
-                                    aria-label="Print {{ $document->document_number }}" />
-                            </flux:tooltip>
-                        @endif
+                        {{-- Fixed slots so print and open line up on every row, with or without a number --}}
+                        <div class="ms-auto grid w-max grid-cols-[1.5rem_4.5rem] items-center gap-1">
+                            @if (filled($document->document_number))
+                                <flux:tooltip content="Print {{ $document->document_number }}">
+                                    <flux:button size="xs" variant="ghost" icon="printer" target="_blank"
+                                        :href="route('property-management.documents.pdf', $document)"
+                                        aria-label="Print {{ $document->document_number }}" />
+                                </flux:tooltip>
+                            @else
+                                <span aria-hidden="true"></span>
+                            @endif
 
-                        <flux:button size="xs" variant="ghost" icon="pencil-square"
-                            x-on:click="$flux.modal('property-document-editor').show(); $dispatch('edit-property-document', { id: {{ $document->id }} })">
-                            {{ $document->isFinalized() ? 'Open' : 'Edit' }}
-                        </flux:button>
+                            <flux:button size="xs" variant="ghost" icon="pencil-square" class="w-full justify-start"
+                                x-on:click="$flux.modal('property-document-editor').show(); $dispatch('edit-property-document', { id: {{ $document->id }} })">
+                                {{ $document->isFinalized() ? 'Open' : 'Edit' }}
+                            </flux:button>
+                        </div>
                     </flux:table.cell>
                 </flux:table.row>
             @empty

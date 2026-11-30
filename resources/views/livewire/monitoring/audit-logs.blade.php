@@ -27,7 +27,7 @@
     <div class="mb-4 space-y-2">
         <div class="flex flex-col gap-2 md:flex-row md:items-center">
             <div class="md:flex-1">
-                <flux:input icon="magnifying-glass" size="sm" placeholder="Search user, document / property / RIS no., reason"
+                <flux:input aria-label="Search audit log" icon="magnifying-glass" size="sm" placeholder="Search user, document / property / RIS no., reason"
                     wire:model.live.debounce.500ms="search" />
             </div>
 

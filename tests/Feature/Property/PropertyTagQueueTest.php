@@ -75,7 +75,7 @@ describe('the queue', function () {
                 ['document_number' => 'SPLV-2026-11-002', 'to_name' => 'Pedro Penduko', 'fund_cluster' => '05 - Trust Fund', 'document_date' => '2026-11-20'],
                 ['property_number' => 'LV2026-0002', 'item_name' => 'Office Chair', 'serial_number' => 'SN-CH-9'],
             ),
-            'printed' => queuedTag(['document_date' => '2026-11-15'], ['property_number' => 'LV2026-0003', 'item_name' => 'Wall Clock'], printed: 1),
+            'printed' => queuedTag(['document_number' => 'SPLV-2026-11-003', 'document_date' => '2026-11-15'], ['property_number' => 'LV2026-0003', 'item_name' => 'Wall Clock'], printed: 1),
         ];
         $tags['fridge'] = PropertyTags::factory()->for(PropertyDocumentLines::factory()->for(
             PropertyDocuments::factory()->par()->finalized()->create(['document_date' => '2026-11-25', 'to_name' => 'Ana Reyes']),

@@ -17,7 +17,7 @@
     </flux:card>
 
     {{-- KPIs (the live page adds an "Unverified" tile only for past periods) --}}
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         @foreach (['Items checked', 'Balanced', 'Short', 'Overflow', 'Exceptions'] as $label)
             <flux:card size="sm" class="flex flex-col gap-2">
                 <flux:skeleton.group animate="pulse" class="flex flex-col gap-2">

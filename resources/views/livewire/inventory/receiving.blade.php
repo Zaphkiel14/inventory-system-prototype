@@ -1,13 +1,13 @@
 <flux:card variant="default">
 
-    <div class="flex items-center justify-between gap-4 mb-4">
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
             <flux:heading size="xl" level="2">Receiving Inventory Stock</flux:heading>
             <flux:text class="mt-1">Manage incoming inventory item batches.</flux:text>
         </div>
 
-        <div class="flex items-center gap-2">
-            <flux:input class="w-64" icon="magnifying-glass" size="sm" placeholder="Search receipts"
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <flux:input aria-label="Search receipts" class="w-full sm:w-64" icon="magnifying-glass" size="sm" placeholder="Search receipts"
                 wire:model.live.debounce.500ms="search" />
             <flux:select class="w-40" size="sm" wire:model.live="type" aria-label="Receipt type">
                 <flux:select.option value="">All receipts</flux:select.option>

@@ -121,15 +121,12 @@
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <flux:input wire:model="form.requester_name" :label="__('Your name')" autocomplete="name" />
-                    <flux:input wire:model="form.supervisor_name" :label="__('Immediate supervisor\'s name')" />
+                    <flux:input wire:model="form.requester_name" :label="__('Your Name')" autocomplete="name" />
+                    <flux:input wire:model="form.supervisor_name" :label="__('Immediate Supervisor\'s Name')" />
                 </div>
 
                 <flux:field>
-                    <div class="flex items-center gap-2">
-                        <flux:label>{{ __('Email') }}</flux:label>
-                        <flux:badge size="sm">{{ __('Optional') }}</flux:badge>
-                    </div>
+                    <flux:label :badge="__('Optional')">{{ __('Email') }}</flux:label>
                     <flux:input type="email" wire:model="form.requester_email" autocomplete="email"
                         placeholder="you@example.com" />
                     <flux:description>{{ __("We'll email you when the status of this request changes.") }}</flux:description>

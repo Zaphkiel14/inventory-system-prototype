@@ -8,12 +8,15 @@ Usage:
     :options="$this->categories->pluck('name', 'id')" />
 
 Options: a [value => label] map, or a list of ['value' => ..., 'label' => ...].
-Props: label, description, placeholder, search-placeholder, empty-message,
+Props: label, badge, description, description:trailing, placeholder, search-placeholder, empty-message,
 max, clearable, searchable, disabled. Works with wire:model(.live).
 --}}
+@php $descriptionTrailing = $attributes->pluck('description:trailing'); @endphp
+
 @props([
 'options' => [],
 'label' => null,
+'badge' => null,
 'description' => null,
 'placeholder' => 'Select...',
 'searchPlaceholder' => 'Search...',
@@ -308,7 +311,7 @@ $hasError = $name && $errors->has($name);
 
 <flux:field {{ $attributes->whereDoesntStartWith('wire:model') }}>
     @if ($label)
-    <flux:label>{{ $label }}</flux:label>
+    <flux:label :badge="$badge">{{ $label }}</flux:label>
     @endif
 
     @if ($description)
@@ -452,5 +455,9 @@ $hasError = $name && $errors->has($name);
 
     @if ($name)
     <flux:error :name="$name" />
+    @endif
+
+    @if ($descriptionTrailing)
+    <flux:description>{{ $descriptionTrailing }}</flux:description>
     @endif
 </flux:field>

@@ -88,8 +88,8 @@ class PropertyDocumentLines extends Model
 
     /**
      * The prefix an ICS property number starts with: LV for SPLV, HV for
-     * SPHV; none for PAR. Pre-filled in the form, never stored on its own
-     * (property_number is unique, so drafts keep it empty).
+     * SPHV; none for PAR. Never stored on its own (property_number is
+     * unique, so drafts keep it empty).
      */
     public static function propertyNumberPrefix(?PropertyClass $icsClass): string
     {
@@ -98,6 +98,17 @@ class PropertyDocumentLines extends Model
             PropertyClass::Sphv => 'HV',
             default => '',
         };
+    }
+
+    /**
+     * The prefix with its separator ("LV-", "HV-", or "" for PAR), as the
+     * editor shows it beside the field and the form joins it on save.
+     */
+    public static function propertyNumberLead(?PropertyClass $icsClass): string
+    {
+        $prefix = self::propertyNumberPrefix($icsClass);
+
+        return $prefix === '' ? '' : "{$prefix}-";
     }
 
     /**

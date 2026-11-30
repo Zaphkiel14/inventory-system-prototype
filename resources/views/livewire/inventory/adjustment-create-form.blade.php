@@ -10,7 +10,7 @@
 
         <form wire:submit="save" class="space-y-6">
 
-            <div class="grid items-start gap-4 sm:grid-cols-2">
+            <div class="space-y-4">
                 <flux:select wire:model.live="form.type" label="Adjustment Type" placeholder="Select type">
                     @foreach (\App\Enums\AdjustmentType::cases() as $type)
                         <flux:select.option value="{{ $type->value }}">{{ $type->label() }}</flux:select.option>
@@ -19,26 +19,33 @@
 
                 @php $batchOptions = $this->batches; @endphp
 
-                <div class="flex flex-col gap-2">
-                    <flux:select wire:model.live="form.batch_id" label="Batch" placeholder="Select batch"
-                        :disabled="$batchOptions->isEmpty()">
-                        @foreach ($batchOptions as $batch)
-                            <flux:select.option value="{{ $batch->id }}" wire:key="batch-option-{{ $batch->id }}">
-                                {{ $batch->batch_number ?? 'No batch no.' }} — {{ $batch->inventoryItem?->name }}
-                                ({{ number_format($batch->remaining_qty) }} left)
-                            </flux:select.option>
-                        @endforeach
-                    </flux:select>
+                {{-- Full row: the search sits above the list it filters (server-side, newest 50) --}}
+                <flux:field>
+                    <flux:label>Batch</flux:label>
 
-                    <flux:input size="sm" icon="magnifying-glass" placeholder="Search batch, lot or item…"
-                        aria-label="Search batches" wire:model.live.debounce.300ms="batchSearch" />
+                    <div class="space-y-2">
+                        <flux:input size="sm" icon="magnifying-glass" placeholder="Search batch, lot or item…"
+                            aria-label="Search batches" wire:model.live.debounce.300ms="batchSearch" />
+
+                        <flux:select wire:model.live="form.batch_id" aria-label="Batch" placeholder="Select batch"
+                            :disabled="$batchOptions->isEmpty()">
+                            @foreach ($batchOptions as $batch)
+                                <flux:select.option value="{{ $batch->id }}" wire:key="batch-option-{{ $batch->id }}">
+                                    {{ $batch->batch_number ?? 'No batch no.' }} — {{ $batch->inventoryItem?->name }}
+                                    ({{ number_format($batch->remaining_qty) }} left)
+                                </flux:select.option>
+                            @endforeach
+                        </flux:select>
+                    </div>
+
+                    <flux:error name="form.batch_id" />
 
                     @if ($batchOptions->isEmpty())
-                        <flux:text size="sm">No batches match.</flux:text>
+                        <flux:description>No batches match.</flux:description>
                     @elseif ($this->hasMoreBatches)
-                        <flux:text size="sm">Showing the 50 newest matches — refine your search.</flux:text>
+                        <flux:description>Showing the 50 newest matches — refine your search.</flux:description>
                     @endif
-                </div>
+                </flux:field>
             </div>
 
             @if ($this->selectedBatch)

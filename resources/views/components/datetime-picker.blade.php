@@ -12,7 +12,8 @@ The value is "YYYY-MM-DDTHH:mm" ("YYYY-MM-DD" with :time="false"), the same
 format <input type="datetime-local"> sends. "Today" and "Now" follow the app
 timezone (config('app.timezone')).
 
-Props: label, description, placeholder, min, max (date or date-time strings),
+Props: label, badge (e.g. "Optional"), description (above the field),
+description:trailing (below the field), placeholder, min, max (date or date-time strings),
 minute-step, time (show the time fields, default true), clearable, disabled,
 week-start (0 = Sunday), size ("sm" for filter bars), align ("end" opens the
 panel from the right edge, for fields near the right of the screen).
@@ -20,8 +21,11 @@ Without a label, pass aria-label so screen readers can name the field.
 
 For dates only, use <x-date-picker>, which wraps this component.
 --}}
+@php $descriptionTrailing = $attributes->pluck('description:trailing'); @endphp
+
 @props([
     'label' => null,
+    'badge' => null,
     'description' => null,
     'placeholder' => null,
     'min' => null,
@@ -56,7 +60,7 @@ For dates only, use <x-date-picker>, which wraps this component.
 
 <flux:field {{ $attributes->whereDoesntStartWith('wire:model')->except('aria-label') }}>
     @if ($label)
-        <flux:label>{{ $label }}</flux:label>
+        <flux:label :badge="$badge">{{ $label }}</flux:label>
     @endif
 
     @if ($description)
@@ -221,5 +225,9 @@ For dates only, use <x-date-picker>, which wraps this component.
 
     @if ($name)
         <flux:error :name="$name" />
+    @endif
+
+    @if ($descriptionTrailing)
+        <flux:description>{{ $descriptionTrailing }}</flux:description>
     @endif
 </flux:field>

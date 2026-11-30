@@ -32,7 +32,7 @@
     </flux:card>
 
     {{-- Status tiles (click to filter) --}}
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach (StockStatus::cases() as $case)
             @php
                 $tile = $tiles[$case->value];
@@ -68,7 +68,7 @@
     <flux:card>
         <div class="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center">
             <div class="lg:flex-1">
-                <flux:input icon="magnifying-glass" size="sm" placeholder="Search item name or code"
+                <flux:input aria-label="Search items" icon="magnifying-glass" size="sm" placeholder="Search item name or code"
                     wire:model.live.debounce.500ms="search" />
             </div>
 
@@ -107,12 +107,12 @@
                         <flux:table.column class="w-8"><span class="sr-only">Expand</span></flux:table.column>
                         <flux:table.column>Item</flux:table.column>
                         <flux:table.column>Status</flux:table.column>
-                        <flux:table.column class="min-w-40">Usable stock</flux:table.column>
+                        <flux:table.column class="min-w-40">Usable Stock</flux:table.column>
                         <flux:table.column align="end">Committed</flux:table.column>
                         <flux:table.column align="end">Free</flux:table.column>
-                        <flux:table.column align="end">Usage / day</flux:table.column>
-                        <flux:table.column align="end">Days of cover</flux:table.column>
-                        <flux:table.column>Next expiry</flux:table.column>
+                        <flux:table.column align="end">Usage / Day</flux:table.column>
+                        <flux:table.column align="end">Days of Cover</flux:table.column>
+                        <flux:table.column>Next Expiry</flux:table.column>
                     </flux:table.columns>
 
                     <flux:table.rows>

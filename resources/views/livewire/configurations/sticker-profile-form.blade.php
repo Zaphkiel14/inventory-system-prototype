@@ -53,7 +53,7 @@
                     @foreach ($sections as $legend => $fields)
                         <flux:fieldset>
                             <flux:legend>{{ $legend }}</flux:legend>
-                            <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="grid items-start gap-4 sm:grid-cols-2">
                                 @foreach ($fields as $input)
                                     <flux:field>
                                         <flux:label>{{ $input['label'] }}</flux:label>
@@ -72,7 +72,7 @@
                     @endforeach
 
                     <flux:fieldset>
-                        <flux:legend>Calibration offsets</flux:legend>
+                        <flux:legend>Calibration Offsets</flux:legend>
                         <flux:description>
                             Print the calibration page, measure how far the outlines are from the sticker edges, and enter that here.
                             Positive X moves right, positive Y moves down (−20 to 20 mm).
@@ -152,7 +152,7 @@
                     </flux:modal.close>
 
                     <flux:button type="submit" variant="primary">
-                        Save Profile
+                        {{ $form->profile ? 'Save changes' : 'Save Profile' }}
                     </flux:button>
                 </div>
             </form>

@@ -130,7 +130,7 @@
             ];
         @endphp
 
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
             @foreach ($tiles as $tile)
                 <flux:card size="sm" class="flex flex-col gap-2">
                     <div class="flex items-center justify-between gap-2">
@@ -156,7 +156,7 @@
         </div>
 
         {{-- Movement + stock health --}}
-        <div class="grid gap-4 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <flux:card class="lg:col-span-2">
                 <div class="mb-4 flex items-start justify-between gap-4">
                     <div>
@@ -202,7 +202,7 @@
         </div>
 
         {{-- Receiving + value by location --}}
-        <div class="grid gap-4 lg:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <flux:card>
                 <flux:heading>Receiving by supplier</flux:heading>
                 <flux:text size="sm" class="mb-4">Value of stock received in this period</flux:text>
@@ -255,7 +255,7 @@
         </div>
 
         {{-- Issued items + adjustments + requisitions --}}
-        <div class="grid gap-4 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <flux:card>
                 <flux:heading>Top issued items</flux:heading>
                 <flux:text size="sm" class="mb-4">Most units released in this period</flux:text>
@@ -338,11 +338,11 @@
                     <flux:table.columns>
                         <flux:table.column>Item</flux:table.column>
                         <flux:table.column>Status</flux:table.column>
-                        <flux:table.column align="end">Usable stock</flux:table.column>
+                        <flux:table.column align="end">Usable Stock</flux:table.column>
                         <flux:table.column align="end">Minimum</flux:table.column>
-                        <flux:table.column align="end">Reorder level</flux:table.column>
+                        <flux:table.column align="end">Reorder Level</flux:table.column>
                         <flux:table.column align="end">Shortfall</flux:table.column>
-                        <flux:table.column>Last received</flux:table.column>
+                        <flux:table.column>Last Received</flux:table.column>
                     </flux:table.columns>
 
                     <flux:table.rows>

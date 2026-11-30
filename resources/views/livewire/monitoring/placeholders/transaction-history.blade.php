@@ -18,7 +18,7 @@
     </flux:card>
 
     {{-- Totals --}}
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach (['Entries', 'Units in', 'Units out', 'Net change'] as $label)
             <flux:card size="sm" class="flex flex-col gap-2">
                 <flux:skeleton.group animate="pulse" class="flex flex-col gap-2">

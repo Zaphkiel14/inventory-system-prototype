@@ -1,15 +1,13 @@
 <flux:card>
 
-    <div class="flex items-center justify-between gap-4 mb-4">
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
             <flux:heading size="xl" level="2">Inventory Categories</flux:heading>
             <flux:text class="mt-1">Manage your inventory Categories.</flux:text>
         </div>
 
-        <div class="flex items-center gap-2">
-
-
-            <flux:input class="w-64" icon="magnifying-glass" size="sm" placeholder="Search Categories"
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <flux:input aria-label="Search categories" class="w-full sm:w-64" icon="magnifying-glass" size="sm" placeholder="Search Categories"
                 wire:model.live.debounce.500ms="search" />
             <flux:modal.trigger name="create-category">
                 <flux:button size="sm" icon="plus">Add Category</flux:button>

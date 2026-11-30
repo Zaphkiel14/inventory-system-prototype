@@ -32,7 +32,7 @@
     </flux:card>
 
     {{-- KPIs --}}
-    <div @class(['grid gap-4 sm:grid-cols-2', 'xl:grid-cols-5' => $totals['unverified'] === 0, 'xl:grid-cols-6' => $totals['unverified'] > 0])>
+    <div @class(['grid grid-cols-1 gap-4 sm:grid-cols-2', 'xl:grid-cols-5' => $totals['unverified'] === 0, 'xl:grid-cols-6' => $totals['unverified'] > 0])>
         @foreach ([
             ['Items checked', $totals['items'], 'clipboard-document-check', null],
             ['Balanced', $totals['balanced'], 'check-circle', 'text-emerald-600 dark:text-emerald-400'],
@@ -60,7 +60,7 @@
         <div class="space-y-3">
             <div class="flex flex-col gap-2 lg:flex-row lg:items-center">
                 <div class="lg:flex-1">
-                    <flux:input icon="magnifying-glass" size="sm" placeholder="Search item"
+                    <flux:input aria-label="Search items" icon="magnifying-glass" size="sm" placeholder="Search item"
                         wire:model.live.debounce.300ms="search" />
                 </div>
 

@@ -24,7 +24,7 @@
             <div class="space-y-2">
                 <div class="flex flex-col gap-2 md:flex-row md:items-center">
                     <div class="md:flex-1">
-                        <flux:input icon="magnifying-glass" size="sm" placeholder="Search property no., item, serial, accountable person, document no."
+                        <flux:input aria-label="Search tags" icon="magnifying-glass" size="sm" placeholder="Search property no., item, serial, accountable person, document no."
                             wire:model.live.debounce.500ms="search" />
                     </div>
 
@@ -145,10 +145,10 @@
 
                 <flux:field>
                     <div class="flex items-center justify-between">
-                        <flux:label>Sticker sheet</flux:label>
+                        <flux:label>Sticker Sheet</flux:label>
                         <flux:link :href="route('configurations.sticker-profiles')" wire:navigate.hover class="text-sm">Manage</flux:link>
                     </div>
-                    <flux:select wire:model.live="profileId">
+                    <flux:select aria-label="Sticker sheet" wire:model.live="profileId">
                         @foreach ($this->profiles as $id => $name)
                             <flux:select.option value="{{ $id }}">{{ $name }}</flux:select.option>
                         @endforeach
@@ -158,7 +158,7 @@
 
                 {{-- Start slot: the sheet grid, click the first free sticker --}}
                 <flux:field>
-                    <flux:label>Start at slot {{ $startSlot }}</flux:label>
+                    <flux:label>Start at Slot {{ $startSlot }}</flux:label>
                     <flux:description>Click the first unused sticker on the sheet.</flux:description>
 
                     @if ($perSheet > 0)
@@ -198,7 +198,7 @@
 
                 @if ($summary['printed'] > 0)
                     <div wire:key="reprint-reason" wire:transition>
-                        <flux:textarea wire:model="reprintReason" label="Reprint reason" rows="2"
+                        <flux:textarea wire:model="reprintReason" label="Reprint Reason" rows="2"
                             description="{{ $summary['printed'] }} of the selected tags were printed before. Say why they're being reprinted; it's logged." />
                     </div>
                 @endif
@@ -217,7 +217,7 @@
                 <flux:separator variant="subtle" />
 
                 <div class="space-y-2">
-                    <flux:label>Blank stickers</flux:label>
+                    <flux:label>Blank Stickers</flux:label>
                     <div class="flex items-start gap-2">
                         <flux:input type="number" min="1" max="200" wire:model="blankCount" class="w-24" aria-label="Number of blank stickers" />
                         <flux:button variant="filled" icon="document" wire:click="printBlank">Print blank stickers</flux:button>

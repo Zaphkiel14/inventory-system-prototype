@@ -41,7 +41,7 @@
     </flux:card>
 
     {{-- Summary tiles (click to filter) --}}
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($tiles as $key => $tile)
             @php
                 $data = $summary[$key];
@@ -103,7 +103,7 @@
         {{-- Toolbar --}}
         <div class="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center">
             <div class="lg:flex-1">
-                <flux:input icon="magnifying-glass" size="sm" placeholder="Search item, code, batch or lot"
+                <flux:input aria-label="Search batches" icon="magnifying-glass" size="sm" placeholder="Search item, code, batch or lot"
                     wire:model.live.debounce.500ms="search" />
             </div>
 
@@ -263,7 +263,7 @@
 
             <flux:textarea wire:model="reason" label="Reason" rows="2" />
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <flux:input wire:model="requestedBy" label="Requested By" />
                 <flux:input wire:model="approvedBy" label="Approved By" placeholder="Name of approver" />
             </div>

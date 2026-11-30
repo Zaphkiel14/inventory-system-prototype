@@ -39,7 +39,7 @@
             @endphp
 
             <div>
-                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     @foreach ($this->tiles as $tile)
                         @php $hot = $tile['value'] > 0; $text = $toneText[$tile['tone']] ?? $toneText['amber']; @endphp
                         <a href="{{ $tile['href'] }}" wire:navigate wire:key="tile-{{ $loop->index }}"
@@ -65,7 +65,7 @@
         {{-- Requisition queue + stock health --}}
         @island(name: 'queue-health', defer: true)
             @placeholder
-                <div class="grid gap-4 lg:grid-cols-3">
+                <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
                     <x-skeleton.table :rows="5" :columns="5" class="lg:col-span-2"
                         heading="Requisition queue" description="Oldest requests waiting for approval or release" />
                     <x-skeleton.chart height="h-64" donut :action="false"
@@ -84,7 +84,7 @@
                 $healthRows = $this->healthRows;
             @endphp
 
-            <div class="grid gap-4 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <flux:card class="lg:col-span-2">
                     <div class="mb-4 flex items-start justify-between gap-4">
                         <div>
@@ -156,7 +156,7 @@
         {{-- Low stock + expiring soon --}}
         @island(name: 'lists', lazy: true)
             @placeholder
-                <div class="grid gap-4 lg:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     <x-skeleton.list-card :rows="5" heading="Low stock"
                         description="Items at or below their reorder level, most urgent first" />
                     <x-skeleton.list-card :rows="5" heading="Expiring soon"
@@ -164,7 +164,7 @@
                 </div>
             @endplaceholder
 
-            <div class="grid gap-4 lg:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <flux:card>
                     <div class="mb-4 flex items-start justify-between gap-4">
                         <div>

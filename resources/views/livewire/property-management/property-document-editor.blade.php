@@ -13,6 +13,8 @@
                 $typeLabel = $isIcs ? 'ICS' : 'PAR';
                 $numberExample = $isIcs ? (($icsClass?->value === 'sphv' ? 'SPHV' : 'SPLV').'-2026-10-062') : '2026-01-003';
                 $fromHeading = $isIcs ? 'Received from' : 'Issued by';
+                $propertyNumberLead = $form->propertyNumberLead();
+                $propertyNumberExample = now()->format('Y-m').'-0001';
             @endphp
 
             <div class="space-y-6"
@@ -75,8 +77,7 @@
                 {{-- Document --}}
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <flux:input wire:model.blur="form.document_number" label="{{ $typeLabel }} No."
-                        class:input="font-mono" placeholder="{{ $numberExample }}"
-                        description="Example: {{ $numberExample }}" />
+                        class:input="font-mono" placeholder="{{ $numberExample }}" />
 
                     <flux:input wire:model="form.fund_cluster" label="Fund Cluster"
                         placeholder="e.g. 05 - Internally Generated Funds" />
@@ -104,7 +105,8 @@
                 <div class="grid gap-4 md:grid-cols-2">
                     <flux:fieldset class="rounded-lg border border-zinc-200 p-4 dark:border-white/10">
                         <flux:legend>{{ $fromHeading }}</flux:legend>
-                        <div class="space-y-3">
+                        <flux:description>The person issuing the property.</flux:description>
+                        <div class="mt-3 space-y-3">
                             <flux:input wire:model="form.from_name" label="Name" />
                             <div class="grid gap-3 sm:grid-cols-2">
                                 <flux:input wire:model="form.from_position" label="Position/Office" />
@@ -154,7 +156,9 @@
                                 @endif
 
                                 @if ($fromIssuance)
-                                    <flux:badge size="sm" color="zinc" icon="truck">From issuance</flux:badge>
+                                    <flux:tooltip content="Quantity, unit and unit cost come from the issued unit and can't be changed here.">
+                                        <flux:badge size="sm" color="zinc" icon="truck">From issuance</flux:badge>
+                                    </flux:tooltip>
                                 @endif
 
                                 <div class="ms-auto flex items-center gap-3">
@@ -192,21 +196,35 @@
 
                             <div class="grid gap-3 sm:grid-cols-2 {{ $isIcs ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }}">
                                 <flux:input wire:model.live.debounce.400ms="form.lines.{{ $i }}.quantity" type="number" min="1"
-                                    label="Quantity" :readonly="$fromIssuance" />
-                                <flux:input wire:model="form.lines.{{ $i }}.unit" label="Unit" placeholder="unit" :readonly="$fromIssuance" />
+                                    label="Quantity" :readonly="$fromIssuance" :icon:trailing="$fromIssuance ? 'lock-closed' : null" />
+                                <flux:input wire:model="form.lines.{{ $i }}.unit" label="Unit" placeholder="unit"
+                                    :readonly="$fromIssuance" :icon:trailing="$fromIssuance ? 'lock-closed' : null" />
 
                                 <flux:field>
                                     <flux:label>Unit cost</flux:label>
                                     <flux:input.group>
                                         <flux:input.group.prefix>₱</flux:input.group.prefix>
                                         <flux:input wire:model.live.debounce.400ms="form.lines.{{ $i }}.unit_cost" inputmode="decimal"
-                                            placeholder="0.00" :readonly="$fromIssuance" />
+                                            placeholder="0.00" :readonly="$fromIssuance" :icon:trailing="$fromIssuance ? 'lock-closed' : null" />
                                     </flux:input.group>
                                     <flux:error name="form.lines.{{ $i }}.unit_cost" />
                                 </flux:field>
 
-                                <flux:input wire:model="form.lines.{{ $i }}.property_number"
-                                    label="{{ $isIcs ? 'Inventory Item No.' : 'Property Number' }}" class:input="font-mono" />
+                                @if ($propertyNumberLead !== '')
+                                    <flux:field>
+                                        <flux:label>{{ $isIcs ? 'Inventory Item No.' : 'Property Number' }}</flux:label>
+                                        <flux:input.group>
+                                            <flux:input.group.prefix class="font-mono">{{ $propertyNumberLead }}</flux:input.group.prefix>
+                                            <flux:input wire:model="form.lines.{{ $i }}.property_number" class:input="font-mono"
+                                                placeholder="{{ $propertyNumberExample }}" />
+                                        </flux:input.group>
+                                        <flux:error name="form.lines.{{ $i }}.property_number" />
+                                    </flux:field>
+                                @else
+                                    <flux:input wire:model="form.lines.{{ $i }}.property_number"
+                                        label="{{ $isIcs ? 'Inventory Item No.' : 'Property Number' }}" class:input="font-mono"
+                                        placeholder="{{ $propertyNumberExample }}" />
+                                @endif
 
                                 @if ($isIcs)
                                     <flux:input wire:model="form.lines.{{ $i }}.estimated_useful_life_years" type="number" min="1"

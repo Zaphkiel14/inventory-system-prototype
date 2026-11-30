@@ -5,25 +5,20 @@
         <div>
             <flux:heading size="lg">Inventory Category</flux:heading>
             <flux:text class="mt-1">
-                Add a new inventory category and add its description.
+                Add a new inventory category to group your items.
             </flux:text>
         </div>
 
         {{-- Form --}}
         <form wire:submit="save" class="space-y-4">
-
-
-
-            {{-- Category Name --}}
             <flux:input wire:model="form.name" label="Category Name" placeholder="Enter category name" required />
 
+            <flux:textarea wire:model="form.description" label="Description" badge="Optional" />
 
-            <flux:textarea label="Description" placeholder="" wire:model="form.description" required />
-            <flux:checkbox wire:model="form.is_active" label="Active" description="Item is available for use." />
+            <flux:checkbox wire:model="form.is_active" label="Active" description="Category can be assigned to items." />
 
             {{-- Footer --}}
             <div class="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">
-
                 <flux:modal.close>
                     <flux:button variant="ghost" type="button">
                         Cancel
@@ -31,11 +26,9 @@
                 </flux:modal.close>
 
                 <flux:button type="submit" variant="primary">
-                    Save Item
+                    Save Category
                 </flux:button>
-
             </div>
-
         </form>
     </div>
 </flux:modal>

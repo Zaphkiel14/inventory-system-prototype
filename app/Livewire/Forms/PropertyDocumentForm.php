@@ -108,7 +108,7 @@ class PropertyDocumentForm extends Form
         $this->resetValidation();
 
         $document->loadMissing(['lines' => fn ($query) => $query->orderBy('id')]);
-        $prefix = PropertyDocumentLines::propertyNumberPrefix($document->ics_class);
+        $lead = PropertyDocumentLines::propertyNumberLead($document->ics_class);
 
         $this->document_id = $document->id;
         $this->type = $document->type->value;
@@ -136,8 +136,8 @@ class PropertyDocumentForm extends Form
             'brand' => $line->brand,
             'model' => $line->model,
             'serial_number' => $line->serial_number,
-            // Prefix shown in the form only; never stored on its own.
-            'property_number' => filled($line->property_number) ? $line->property_number : $prefix,
+            // The LV-/HV- lead is shown beside the field, so the form holds only the rest.
+            'property_number' => self::withoutLead($line->property_number, $lead),
             'estimated_useful_life_years' => $line->estimated_useful_life_years,
             'date_acquired' => $line->date_acquired?->format('Y-m-d'),
         ])->values()->all();
@@ -162,7 +162,7 @@ class PropertyDocumentForm extends Form
             'brand' => '',
             'model' => '',
             'serial_number' => '',
-            'property_number' => PropertyDocumentLines::propertyNumberPrefix($this->icsClass()),
+            'property_number' => '',
             'estimated_useful_life_years' => null,
             'date_acquired' => '',
         ];
@@ -342,6 +342,15 @@ class PropertyDocumentForm extends Form
         return PropertyClass::tryFrom($this->ics_class);
     }
 
+    /**
+     * What the editor shows beside each line's property number field:
+     * "LV-" (SPLV ICS), "HV-" (SPHV ICS) or "" (PAR). Joined on save.
+     */
+    public function propertyNumberLead(): string
+    {
+        return PropertyDocumentLines::propertyNumberLead($this->icsClass());
+    }
+
     public function document(): ?PropertyDocuments
     {
         return $this->document_id ? PropertyDocuments::query()->find($this->document_id) : null;
@@ -452,7 +461,7 @@ class PropertyDocumentForm extends Form
                 ...($full ? [$this->serialMeansSingleUnit($i), $this->uniqueSerialInDocument($i)] : []),
             ];
             $rules["lines.{$i}.property_number"] = [
-                $full ? 'required' : 'nullable', 'string', 'max:255',
+                $full ? 'required' : 'nullable', 'string', 'max:'.(255 - mb_strlen($this->propertyNumberLead())),
                 ...($full ? [$this->notBarePrefix()] : []),
                 $this->uniquePropertyNumber($i),
             ];
@@ -647,7 +656,7 @@ class PropertyDocumentForm extends Form
     private function notBarePrefix(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
-            if (is_string($value) && in_array(strtoupper(trim($value)), ['LV', 'HV'], true)) {
+            if ($this->clean($value) !== null && $this->storedPropertyNumber($value) === null) {
                 $fail('Complete the :attribute; it is only the prefix.');
             }
         };
@@ -844,14 +853,41 @@ class PropertyDocumentForm extends Form
     }
 
     /**
-     * The value stored for a property number: trimmed, and null when empty
-     * or only the LV/HV prefix.
+     * The value stored for a property number: the lead ("LV-", "HV-", or
+     * none for PAR) joined to what was typed. Null when empty or only a
+     * prefix. A value already starting with LV or HV is kept as typed, so
+     * "LV-2026-11-0001" typed in full isn't doubled.
      */
     protected function storedPropertyNumber(mixed $value): ?string
     {
         $value = $this->clean($value);
 
-        return $value === null || in_array(strtoupper($value), ['LV', 'HV'], true) ? null : $value;
+        if ($value === null || in_array(strtoupper(rtrim($value, '- ')), ['', 'LV', 'HV'], true)) {
+            return null;
+        }
+
+        $lead = $this->propertyNumberLead();
+
+        if ($lead === '' || preg_match('/^(LV|HV)(?![a-z])/i', $value) === 1) {
+            return $value;
+        }
+
+        $rest = ltrim($value, '- ');
+
+        return $rest === '' ? null : $lead.$rest;
+    }
+
+    /**
+     * A stored property number as the form holds it: without its lead, so
+     * joining it back on save gives the same value.
+     */
+    private static function withoutLead(?string $stored, string $lead): string
+    {
+        if ($stored === null) {
+            return '';
+        }
+
+        return $lead !== '' && str_starts_with($stored, $lead) ? substr($stored, strlen($lead)) : $stored;
     }
 
     protected function clean(mixed $value): ?string

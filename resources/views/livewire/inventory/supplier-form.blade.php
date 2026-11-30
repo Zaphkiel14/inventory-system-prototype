@@ -11,11 +11,11 @@
         </div>
 
         <form wire:submit="save" class="space-y-4">
-            <flux:input wire:model="form.name" label="Supplier name" placeholder="e.g. MedSupply Trading Corp." required />
+            <flux:input wire:model="form.name" label="Supplier Name" placeholder="e.g. MedSupply Trading Corp." required />
 
             <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="form.contact_person" label="Contact person" placeholder="e.g. Juan Dela Cruz" />
-                <flux:input wire:model="form.contact" label="Contact number" placeholder="e.g. 0917 123 4567" />
+                <flux:input wire:model="form.contact_person" label="Contact Person" placeholder="e.g. Juan Dela Cruz" />
+                <flux:input wire:model="form.contact" label="Contact Number" placeholder="e.g. 0917 123 4567" />
             </div>
 
             <flux:input wire:model="form.email" type="email" label="Email" placeholder="orders@supplier.com" />
@@ -34,7 +34,7 @@
                 </flux:modal.close>
 
                 <flux:button type="submit" variant="primary">
-                    Save
+                    {{ $form->supplier ? 'Save changes' : 'Save Supplier' }}
                 </flux:button>
             </div>
         </form>

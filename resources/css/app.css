@@ -67,6 +67,12 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
+/* Make the table's scroll area the containing block, so absolutely positioned children
+   (e.g. sr-only column labels) are clipped by it instead of widening the page on phones. */
+ui-table-scroll-area {
+    position: relative;
+}
+
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */

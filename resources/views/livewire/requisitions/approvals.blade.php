@@ -15,11 +15,11 @@
     {{-- Toolbar --}}
     <div class="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
         <div class="md:flex-1">
-            <flux:input icon="magnifying-glass" size="sm" placeholder="Search request no., purpose, item, requester"
+            <flux:input aria-label="Search requests" icon="magnifying-glass" size="sm" placeholder="Search request no., purpose, item, requester"
                 wire:model.live.debounce.500ms="search" />
         </div>
 
-        <flux:select size="sm" class="md:w-48" wire:model.live="status">
+        <flux:select aria-label="Filter by status" size="sm" class="md:w-48" wire:model.live="status">
             <flux:select.option value="">All statuses</flux:select.option>
             @foreach (\App\Enums\RequisitionStatus::cases() as $option)
                 <flux:select.option value="{{ $option->value }}">{{ $option->label() }}</flux:select.option>
@@ -246,7 +246,7 @@
                         <div class="mt-4 space-y-4">
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <flux:input wire:model.blur="form.ris_number" label="RIS No." class:input="font-mono"
-                                    placeholder="26102455" description="Example: 26102455" />
+                                    placeholder="e.g. 26102455" />
 
                                 <flux:input wire:model="form.fund_cluster" label="Fund Cluster"
                                     placeholder="e.g. 05 - Internally Generated Funds" />
@@ -262,7 +262,7 @@
                                     </flux:callout.text>
                                 </flux:callout>
 
-                                <flux:textarea wire:model="form.pattern_override_reason" label="Override reason" rows="2"
+                                <flux:textarea wire:model="form.pattern_override_reason" label="Override Reason" rows="2"
                                     placeholder="Why this RIS No. is correct as typed" />
                                 </div>
                             @endif
@@ -276,7 +276,7 @@
                                 </flux:callout>
                             @endif
 
-                            <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
                                 <x-searchable-grouped-select wire:model="form.division_area_id" label="Division"
                                     :groups="$this->areaGroups" placeholder="Select an area..."
                                     empty-message="No areas found." :disabled="$this->areaGroups->isEmpty()" />
@@ -284,18 +284,17 @@
                                 <x-searchable-grouped-select wire:model.live="form.office_area_id" label="Office"
                                     :groups="$this->areaGroups" placeholder="Select an area..."
                                     empty-message="No areas found." :disabled="$this->areaGroups->isEmpty()" />
+
+                                <flux:input wire:model="form.rc_code" label="Responsibility Center Code" badge="Optional"
+                                    description:trailing="Suggested from this office's last RIS when there is one." />
                             </div>
 
-                            <flux:input wire:model="form.rc_code" label="Responsibility Center Code" badge="Optional"
-                                description="Suggested from this office's last RIS when there is one."
-                                class="sm:max-w-xs" />
-
                             <div class="grid gap-4 sm:grid-cols-3">
-                                <flux:input wire:model.blur="form.approved_by_name" label="Approved by" />
+                                <flux:input wire:model.blur="form.approved_by_name" label="Approved By" />
 
                                 <flux:input wire:model="form.approved_by_designation" label="Designation" />
 
-                                <x-date-picker wire:model="form.approved_on" label="Date approved" />
+                                <x-date-picker wire:model="form.approved_on" label="Date Approved" />
                             </div>
 
                             @if ($this->approverMatchesRequester)

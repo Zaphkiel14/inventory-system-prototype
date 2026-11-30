@@ -25,7 +25,7 @@
                 </flux:modal.close>
 
                 <flux:button type="submit" variant="primary">
-                    Save
+                    {{ $form->storageLocation ? 'Save changes' : 'Save Storage Location' }}
                 </flux:button>
             </div>
         </form>

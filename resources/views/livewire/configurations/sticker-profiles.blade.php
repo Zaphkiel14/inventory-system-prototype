@@ -50,24 +50,39 @@
 
                         <flux:table.cell align="end">{{ number_format((int) $profile->prints_count) }}</flux:table.cell>
 
-                        <flux:table.cell>
-                            <div class="flex justify-end gap-1">
-                                @unless ($profile->is_default)
-                                    <flux:button variant="ghost" size="sm" inset="top bottom" wire:click="makeDefault({{ $profile->id }})">
-                                        Make default
-                                    </flux:button>
-                                @endunless
+                        <flux:table.cell align="end">
+                            <flux:dropdown position="bottom" align="end">
+                                <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" inset="top bottom"
+                                    aria-label="Actions for {{ $profile->name }}" />
 
-                                <flux:button variant="ghost" size="sm" icon="pencil-square" inset="top bottom"
-                                    x-on:click="$flux.modal('sticker-profile-form').show(); $dispatch('edit-sticker-profile', { id: {{ $profile->id }} })"
-                                    aria-label="Edit {{ $profile->name }}" />
+                                <flux:menu>
+                                    <flux:menu.item icon="pencil-square"
+                                        x-on:click="$flux.modal('sticker-profile-form').show(); $dispatch('edit-sticker-profile', { id: {{ $profile->id }} })">
+                                        Edit
+                                    </flux:menu.item>
 
-                                <flux:button variant="ghost" size="sm" icon="trash" inset="top bottom"
-                                    class="text-red-500 hover:text-red-600"
-                                    wire:click="delete({{ $profile->id }})"
-                                    wire:confirm="Delete {{ $profile->name }}? This cannot be undone."
-                                    aria-label="Delete {{ $profile->name }}" />
-                            </div>
+                                    @unless ($profile->is_default)
+                                        <flux:menu.item icon="star" wire:click="makeDefault({{ $profile->id }})">
+                                            Make default
+                                        </flux:menu.item>
+                                    @endunless
+
+                                    <flux:menu.separator />
+
+                                    {{-- The server refuses both cases; say why instead of offering a delete that fails --}}
+                                    @if ($profile->is_default)
+                                        <flux:menu.item icon="trash" disabled>Can't delete the default</flux:menu.item>
+                                    @elseif ($profile->prints_count > 0)
+                                        <flux:menu.item icon="trash" disabled>Can't delete: used for prints</flux:menu.item>
+                                    @else
+                                        <flux:menu.item icon="trash" variant="danger"
+                                            wire:click="delete({{ $profile->id }})"
+                                            wire:confirm="Delete {{ $profile->name }}? This cannot be undone.">
+                                            Delete
+                                        </flux:menu.item>
+                                    @endif
+                                </flux:menu>
+                            </flux:dropdown>
                         </flux:table.cell>
                     </flux:table.row>
                 @empty

@@ -14,9 +14,9 @@
                 <flux:description>Printed on the letterhead of every property form.</flux:description>
 
                 <div class="mt-4 space-y-4">
-                    <flux:input wire:model="form.entity_name" label="Entity name" required />
+                    <flux:input wire:model="form.entity_name" label="Entity Name" required />
 
-                    <flux:textarea wire:model="form.entity_address" label="Entity address" rows="2" required />
+                    <flux:textarea wire:model="form.entity_address" label="Entity Address" rows="2" required />
                 </div>
             </flux:fieldset>
 
@@ -24,15 +24,15 @@
 
             {{-- Classification --}}
             <flux:fieldset>
-                <flux:legend>Classification thresholds</flux:legend>
+                <flux:legend>Classification Thresholds</flux:legend>
                 <flux:description>
                     Unit cost decides the class: SPLV up to the SPLV threshold, PPE from the PPE threshold up,
                     and SPHV in between.
                 </flux:description>
 
-                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="mt-4 grid items-start gap-4 sm:grid-cols-2">
                     <flux:field>
-                        <flux:label>SPLV threshold</flux:label>
+                        <flux:label>SPLV Threshold</flux:label>
                         <flux:input.group>
                             <flux:input.group.prefix>₱</flux:input.group.prefix>
                             <flux:input wire:model="form.splv_threshold" inputmode="decimal" placeholder="5000.00"
@@ -43,7 +43,7 @@
                     </flux:field>
 
                     <flux:field>
-                        <flux:label>PPE threshold</flux:label>
+                        <flux:label>PPE Threshold</flux:label>
                         <flux:input.group>
                             <flux:input.group.prefix>₱</flux:input.group.prefix>
                             <flux:input wire:model="form.ppe_threshold" inputmode="decimal" placeholder="50000.00"
@@ -59,26 +59,26 @@
 
             {{-- Documents --}}
             <flux:fieldset>
-                <flux:legend>Documents and tags</flux:legend>
+                <flux:legend>Documents and Tags</flux:legend>
 
-                <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                    <flux:select wire:model="form.ics_tagging" label="ICS tagging"
-                        description="Which ICS items get a property tag. PAR items are always tagged.">
+                <div class="mt-4 grid items-start gap-4 sm:grid-cols-2">
+                    <flux:select wire:model="form.ics_tagging" label="ICS Tagging"
+                        description:trailing="Which ICS items get a property tag. PAR items are always tagged.">
                         @foreach ($this->icsTaggingOptions as $value => $label)
                             <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
                         @endforeach
                     </flux:select>
 
-                    <flux:select wire:model="form.paper_size" label="Paper size"
-                        description="Used for RIS, ICS and PAR printouts.">
+                    <flux:select wire:model="form.paper_size" label="Paper Size"
+                        description:trailing="Used for RIS, ICS and PAR printouts.">
                         @foreach ($this->paperSizeOptions as $value => $label)
                             <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
                         @endforeach
                     </flux:select>
 
                     <flux:input wire:model="form.renewal_years" type="number" min="1" max="50"
-                        label="Renewal period (years)"
-                        description="ICS and PAR are due for renewal this long after the document date." required />
+                        label="Renewal Period (Years)" field:class="sm:col-span-2" class="sm:max-w-xs"
+                        description:trailing="ICS and PAR are due for renewal this long after the document date." required />
                 </div>
             </flux:fieldset>
 
@@ -86,21 +86,21 @@
 
             {{-- Number patterns --}}
             <flux:fieldset>
-                <flux:legend>Control number patterns</flux:legend>
+                <flux:legend>Control Number Patterns</flux:legend>
                 <flux:description>
                     Regular expressions without delimiters. A number that doesn't match can still be saved with
                     an override reason.
                 </flux:description>
 
                 <div class="mt-4 space-y-4">
-                    <flux:input wire:model="form.ris_pattern" label="RIS number" class:input="font-mono"
-                        description="Example: 26102455" required />
+                    <flux:input wire:model="form.ris_pattern" label="RIS Number" class:input="font-mono"
+                        description:trailing="Matches e.g. 26102455" required />
 
-                    <flux:input wire:model="form.ics_pattern" label="ICS number" class:input="font-mono"
-                        description="Example: SPLV-2026-10-062" required />
+                    <flux:input wire:model="form.ics_pattern" label="ICS Number" class:input="font-mono"
+                        description:trailing="Matches e.g. SPLV-2026-10-062" required />
 
-                    <flux:input wire:model="form.par_pattern" label="PAR number" class:input="font-mono"
-                        description="Example: 2026-01-003" required />
+                    <flux:input wire:model="form.par_pattern" label="PAR Number" class:input="font-mono"
+                        description:trailing="Matches e.g. 2026-01-003" required />
                 </div>
             </flux:fieldset>
 

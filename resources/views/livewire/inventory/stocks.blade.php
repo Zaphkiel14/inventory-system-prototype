@@ -9,7 +9,7 @@
     <div class="mb-6 space-y-3">
         <div class="flex flex-col gap-2 md:flex-row md:items-center">
             <div class="md:flex-1">
-                <flux:input icon="magnifying-glass" size="sm" placeholder="Search item, category, batch, lot, ref, PO"
+                <flux:input aria-label="Search stock" icon="magnifying-glass" size="sm" placeholder="Search item, category, batch, lot, ref, PO"
                     wire:model.live.debounce.500ms="search" />
             </div>
 
@@ -21,13 +21,13 @@
                     @endforeach
                 </flux:select>
 
-                <flux:select size="sm" class="md:w-52" wire:model.live="expiry">
+                <flux:select aria-label="Filter by expiry" size="sm" class="md:w-52" wire:model.live="expiry">
                     @foreach (\App\Livewire\Inventory\Stocks::EXPIRY_FILTERS as $key => $label)
                         <flux:select.option value="{{ $key }}">{{ $label }}</flux:select.option>
                     @endforeach
                 </flux:select>
 
-                <flux:select size="sm" class="md:w-48" wire:model.live="sortBy">
+                <flux:select aria-label="Sort by" size="sm" class="md:w-48" wire:model.live="sortBy">
                     @foreach (\App\Livewire\Inventory\Stocks::SORTABLE as $key => $option)
                         <flux:select.option value="{{ $key }}">Sort: {{ $option['label'] }}</flux:select.option>
                     @endforeach
@@ -80,7 +80,7 @@
         @endif
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" wire:loading.class="opacity-60">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" wire:loading.class="opacity-60">
         @forelse ($this->batches as $batch)
             @php
                 $item = $batch->inventoryItem;
