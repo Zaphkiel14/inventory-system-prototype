@@ -212,6 +212,15 @@ export default function chart(config = {}) {
         id: `fc${++uid}`,
 
         init() {
+            // When Livewire morphs a deferred page's skeleton into the chart, Alpine runs init()
+            // before the child x-refs register, and the first $refs read caches an empty proxy.
+            // So don't touch $refs until the current morph / tree walk has finished.
+            this.$nextTick(() => {
+                if (!this._destroyed) this.setup()
+            })
+        },
+
+        setup() {
             this.readValue()
             this.readLayers()
 
@@ -246,6 +255,7 @@ export default function chart(config = {}) {
         },
 
         destroy() {
+            this._destroyed = true
             this._mo?.disconnect()
             this._offTheme?.()
             this._ro?.disconnect()

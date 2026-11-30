@@ -1,7 +1,7 @@
 # Graph Report - inventory-system-prototype  (2026-11-30)
 
 ## Corpus Check
-- 458 files · ~171,521 words
+- 458 files · ~171,577 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: (none) 19, .css 2, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 79,458 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2cabd739`
+- Built from commit: `e261d86b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -273,14 +273,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `{closure#3}()` --calls--> `PropertyDocumentLines`  [INFERRED]
   tests/Feature/Monitoring/AuditLogsDeletedRecordsTest.php → app/Models/PropertyDocumentLines.php
-- `{closure#55}()` --calls--> `PropertyDocumentLines`  [INFERRED]
-  tests/Feature/Property/PropertyDocumentEditorTest.php → app/Models/PropertyDocumentLines.php
 - `{closure#10}()` --references_constant--> `RequisitionStatus`  [EXTRACTED]
   tests/Feature/Performance/QueryBudgetTest.php → app/Enums/RequisitionStatus.php
+- `{closure#7}()` --references--> `PropertyDocuments`  [EXTRACTED]
+  tests/Feature/Property/PropertyDocumentPdfTest.php → app/Models/PropertyDocuments.php
 - `{closure#2}()` --references_constant--> `PropertyClass`  [EXTRACTED]
   database/factories/IssuedPropertyUnitsFactory.php → app/Enums/PropertyClass.php
-- `{closure#26}()` --references--> `InventoryItems`  [EXTRACTED]
-  tests/Feature/Support/InventoryCacheTest.php → app/Models/InventoryItems.php
+- `{closure#55}()` --calls--> `PropertyDocumentLines`  [INFERRED]
+  tests/Feature/Property/PropertyDocumentEditorTest.php → app/Models/PropertyDocumentLines.php
 
 ## Import Cycles
 - None detected.
@@ -852,16 +852,16 @@ Nodes (4): {closure#26}(), {closure#68}(), perfDeferredPlaceholder(), perfItemWi
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `InventoryItems` connect `InventoryItems` to `AdjustmentType`, `DonationReceivingTest.php`, `TrackRequestTest.php`, `PartialDeliveryTest.php`, `DeliveryTimelineTest.php`, `Illuminate\Database\Eloquent\Model`, `StockStatus`, `StockStatusAlertsTest.php`, `DashboardTest.php`, `Carbon\CarbonInterface`, `ExpirationMonitoringTest.php`, `App\Support\InventoryCache`, `InventoryCacheTest.php`, `App\Livewire\Inventory\Receiving`, `TransactionHistoryTest.php`, `App\Services\Inventory\DeliveryProgress`, `Livewire\Component`, `StockMetrics.php`, `App\Models\InventoryBatches`, `App\Models\InventoryItems`, `InventoryTransactionType`, `Illuminate\Database\Eloquent\Relations\HasMany`, `pdPartialForm`, `Livewire\Livewire`, `IssuancesTest.php`, `ReportsTest.php`, `StockFigures`, `App\Models\InventoryTransactions`, `StockStatusAlertsTest.php`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **What connects `resendVerificationNotification`, `partials.settings-heading`, `settings.delete-user-form` to the rest of the system?**
   _181 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ReceivingTest.php` be split into smaller, more focused modules?**
   _Cohesion score 0.1225071225071225 - nodes in this community are weakly interconnected._
-- **Why does `User` connect `User` to `AdjustmentType`, `DonationReceivingTest.php`, `TrackRequestTest.php`, `EmailVerificationTest.php`, `PartialDeliveryTest.php`, `SecurityTest.php`, `PasswordResetTest.php`, `DeliveryTimelineTest.php`, `SecurityTest.php`, `PasswordValidationRules`, `StockStatusAlertsTest.php`, `DashboardTest.php`, `Carbon\CarbonInterface`, `ExpirationMonitoringTest.php`, `App\Support\InventoryCache`, `HeaderTest.php`, `ProfileUpdateTest.php`, `TransactionHistoryTest.php`, `App\Services\Inventory\DeliveryProgress`, `App\Models\InventoryItems`, `App\Livewire\Monitoring\TransactionHistory`, `Profile`, `Livewire\Livewire`, `ReportsTest.php`, `DatetimePickerTest.php`, `StockStatusAlertsTest.php`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `RequisitionStatus` connect `RequisitionStatus` to `TransactionHistoryTest.php`, `StockStatusAlertsTest.php`, `DashboardTest.php`, `QueryBudgetTest.php`, `{closure#49}`, `App\Models\Requisitions`, `TrackRequestTest.php`, `perfSeed`, `InventoryTransactionType`, `StockStatusAlertsTest.php`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `Frontend NPM Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.07254623044096728 - nodes in this community are weakly interconnected._
-- **Why does `Issuances` connect `Issuances` to `StockStatusAlertsTest.php`, `Livewire\WithPagination`, `IssuancesTest.php`, `Livewire\Component`, `App\Models\Requisitions`, `TrackRequestTest.php`, `Illuminate\Database\Eloquent\Builder`, `App\Models\InventoryBatches`, `App\Enums\PropertyClass`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Why does `User` connect `User` to `AdjustmentType`, `DonationReceivingTest.php`, `TrackRequestTest.php`, `EmailVerificationTest.php`, `PartialDeliveryTest.php`, `SecurityTest.php`, `PasswordResetTest.php`, `DeliveryTimelineTest.php`, `SecurityTest.php`, `PasswordValidationRules`, `StockStatusAlertsTest.php`, `DashboardTest.php`, `Carbon\CarbonInterface`, `ExpirationMonitoringTest.php`, `App\Support\InventoryCache`, `HeaderTest.php`, `ProfileUpdateTest.php`, `TransactionHistoryTest.php`, `App\Services\Inventory\DeliveryProgress`, `App\Models\InventoryItems`, `App\Livewire\Monitoring\TransactionHistory`, `Profile`, `Livewire\Livewire`, `ReportsTest.php`, `DatetimePickerTest.php`, `StockStatusAlertsTest.php`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Should `AuditAction` be split into smaller, more focused modules?**
   _Cohesion score 0.07017543859649122 - nodes in this community are weakly interconnected._
