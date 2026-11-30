@@ -4,9 +4,15 @@ Only the heading is left aligned; the name, position/office and date sit
 centred on underlines with captions beneath.
 
 Expects $columns: [heading => ['name' => ?string, 'position' => ?string, 'date' => ?DateTimeInterface]].
+Optional $nameCaptions: [heading => caption] for the caption under the name
+(default "Signature Over Printed Name"), e.g. the PAR's end user and custodian.
+Optional $twoLineNameCaption (default false): reserves two lines for the name
+caption in every column so a wrapped caption doesn't push one column down.
 --}}
 @php
-    $signatureDate = fn ($value): string => $value instanceof \DateTimeInterface ? $value->format('F d, Y') : '';
+    $nameCaptions ??= [];
+    $twoLineNameCaption ??= false;
+    $signatureDate = fn ($value): string => $value instanceof \DateTimeInterface ? $value->format('F j, Y') : '';
 @endphp
 <div class="keep-together">
     <table class="ics-sign">
@@ -17,7 +23,7 @@ Expects $columns: [heading => ['name' => ?string, 'position' => ?string, 'date' 
                     <div class="ics-sign-space"></div>
 
                     <div class="ics-sign-line ics-sign-name">{{ $person['name'] ?? '' }}</div>
-                    <div class="ics-sign-caption">Signature Over Printed Name</div>
+                    <div class="ics-sign-caption{{ $twoLineNameCaption ? ' ics-sign-caption-2' : '' }}">{{ $nameCaptions[$heading] ?? 'Signature Over Printed Name' }}</div>
 
                     <div class="ics-sign-line">{{ $person['position'] ?? '' }}</div>
                     <div class="ics-sign-caption">Position/Office</div>

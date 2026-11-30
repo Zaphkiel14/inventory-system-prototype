@@ -2292,15 +2292,15 @@
     "semantic_hash": ""
   },
   "resources/views/pdf/ics.blade.php": {
-    "mtime": 1795940476.450066,
-    "seen": 1795940592.0659955,
-    "ast_hash": "5fbe728ce1af4c901b23817160888340",
+    "mtime": 1796000586.473372,
+    "seen": 1796000625.4536507,
+    "ast_hash": "0071b02013f521b050d316e450170ce0",
     "semantic_hash": ""
   },
   "resources/views/pdf/par.blade.php": {
-    "mtime": 1795750805.7878108,
-    "seen": 1795750921.0803993,
-    "ast_hash": "dbc261fc821848b41f37b29b8b3a2261",
+    "mtime": 1796001708.1674368,
+    "seen": 1796001720.9497638,
+    "ast_hash": "dd0f30ae52093575927f23bd1a583a1d",
     "semantic_hash": ""
   },
   "resources/views/pdf/partials/property-form-head.blade.php": {
@@ -2742,21 +2742,27 @@
     "semantic_hash": ""
   },
   "resources/views/pdf/partials/ics-head.blade.php": {
-    "mtime": 1795940866.8078585,
-    "seen": 1795940918.115078,
-    "ast_hash": "6e1805578699e56a3a13f9be5fa54a22",
+    "mtime": 1796000586.4581676,
+    "seen": 1796000625.453655,
+    "ast_hash": "8c91bd5ccfdb5bef1f14f479670f9433",
     "semantic_hash": ""
   },
   "resources/views/pdf/partials/ics-signatures.blade.php": {
-    "mtime": 1795940476.230423,
-    "seen": 1795940592.0659993,
-    "ast_hash": "ee8b62d16013913fcc94a1b8f62ffe58",
+    "mtime": 1796001157.1173756,
+    "seen": 1796001191.824367,
+    "ast_hash": "13ed214d1424360e0a549f8cd91e16be",
     "semantic_hash": ""
   },
   "resources/views/pdf/partials/ics-styles.blade.php": {
-    "mtime": 1795941936.3396943,
-    "seen": 1795941989.90704,
-    "ast_hash": "58820829e7fb9ed15834a96ca0ad5224",
+    "mtime": 1796001157.1110766,
+    "seen": 1796001191.8243682,
+    "ast_hash": "6716f35e70728a8eda0a91b53ab4a994",
+    "semantic_hash": ""
+  },
+  "resources/views/pdf/partials/coa-letterhead.blade.php": {
+    "mtime": 1795998552.817,
+    "seen": 1795998635.6627932,
+    "ast_hash": "85332a538b92f9d5893a773f0ddb6f71",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -44,7 +44,7 @@
                     <td class="r">{{ $peso($line['unit_cost'] ?? null) }}</td>
                     <td class="r">{{ $peso($line['total_cost'] ?? null) }}</td>
                     <td>@include('pdf.partials.property-line-description', ['line' => $line])</td>
-                    <td class="c" style="font-size: 8px;">{{ $line['property_number'] ?? '' }}</td>
+                    <td class="c">{{ $line['property_number'] ?? '' }}</td>
                     <td class="c">{{ $usefulLife($line['estimated_useful_life_years'] ?? null) }}</td>
                 </tr>
             @endforeach
