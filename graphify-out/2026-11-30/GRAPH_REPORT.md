@@ -1,7 +1,7 @@
 # Graph Report - inventory-system-prototype  (2026-11-30)
 
 ## Corpus Check
-- 460 files · ~172,293 words
+- 460 files · ~172,294 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: (none) 19, .css 2, .example 1)
 
@@ -848,16 +848,16 @@ Nodes (7): cancelConfirmation, clearSelection, preview, printBlank, printCalibra
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `User` connect `User` to `AdjustmentType`, `DonationReceivingTest.php`, `TrackRequestTest.php`, `EmailVerificationTest.php`, `PartialDeliveryTest.php`, `SecurityTest.php`, `DeliveryTimelineTest.php`, `DatetimePickerTest.php`, `SecurityTest.php`, `StockStatusAlertsTest.php`, `TransactionReferences.php`, `DashboardTest.php`, `StockStatusMonitor`, `ExpirationMonitoringTest.php`, `Illuminate\Database\Eloquent\Builder`, `HeaderTest.php`, `ProfileUpdateTest.php`, `TransactionHistoryTest.php`, `App\Services\Inventory\DeliveryProgress`, `Carbon\CarbonInterface`, `AppServiceProvider`, `InventoryCategories`, `Profile`, `ReportsTest.php`, `MailTemplatesTest.php`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **What connects `resendVerificationNotification`, `partials.settings-heading`, `settings.delete-user-form` to the rest of the system?**
   _181 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ReceivingTest.php` be split into smaller, more focused modules?**
   _Cohesion score 0.1225071225071225 - nodes in this community are weakly interconnected._
 - **Why does `InventoryItems` connect `InventoryItems` to `Illuminate\Database\Eloquent\Model`, `AdjustmentType`, `DonationReceivingTest.php`, `TrackRequestTest.php`, `PartialDeliveryTest.php`, `DeliveryTimelineTest.php`, `StockStatus`, `Illuminate\Database\Eloquent\Relations\HasMany`, `TransactionReferences.php`, `App\Services\Inventory\DeliveryProgress`, `DashboardTest.php`, `StockStatusAlertsTest.php`, `StockStatusMonitor`, `ExpirationMonitoringTest.php`, `InventoryCacheTest.php`, `TransactionHistoryTest.php`, `App\Services\Inventory\DeliveryProgress`, `Requisitions`, `Livewire\Component`, `StockMetrics.php`, `App\Livewire\Inventory\Receiving`, `InventoryCategories`, `InventoryTransactionType`, `pdPartialForm`, `IssuancesTest.php`, `ReportsTest.php`, `App\Models\InventoryItems`, `App\Models\InventoryTransactions`, `web.php`, `MailTemplatesTest.php`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `PropertyDocumentList.php` be split into smaller, more focused modules?**
   _Cohesion score 0.14736842105263157 - nodes in this community are weakly interconnected._
-- **Why does `Issuances` connect `Issuances` to `StockStatusAlertsTest.php`, `Livewire\WithPagination`, `App\Models\IssuedPropertyUnits`, `IssuancesTest.php`, `Livewire\Component`, `IssuancesForm`, `TrackRequestTest.php`, `RequisitionStatus`, `Illuminate\Database\Eloquent\Builder`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `Requisitions` connect `MailTemplatesTest.php` to `TransactionHistoryTest.php`, `Illuminate\Database\Eloquent\Model`, `StockStatusAlertsTest.php`, `Approvals`, `TransactionReferences.php`, `Requisitions`, `DashboardTest.php`, `IssuancesForm`, `TrackRequestTest.php`, `RequisitionStatus`, `Illuminate\Database\Eloquent\Builder`, `PropertyDocumentLines`, `Database\Factories\RequisitionsFactory`, `AuditLogs`, `InventoryTransactionType`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `Frontend NPM Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.07254623044096728 - nodes in this community are weakly interconnected._
