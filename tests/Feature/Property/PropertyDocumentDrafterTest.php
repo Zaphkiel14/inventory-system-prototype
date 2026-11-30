@@ -61,6 +61,13 @@ function releaseMixedFans(): StockIssuances
 
     $page->call('release')->assertHasNoErrors();
 
+    // The release drafts its documents itself; remove them (through Eloquent,
+    // so each removal is audited) to hand the drafter undrafted units.
+    PropertyDocuments::query()->with('lines')->get()->each(function (PropertyDocuments $document): void {
+        $document->lines->each->delete();
+        $document->delete();
+    });
+
     return StockIssuances::sole();
 }
 

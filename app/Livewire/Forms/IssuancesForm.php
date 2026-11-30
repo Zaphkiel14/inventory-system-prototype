@@ -14,6 +14,7 @@ use App\Models\StockIssuances;
 use App\Services\Inventory\BatchAllocator;
 use App\Services\Inventory\BatchCodeGenerator;
 use App\Services\Property\PropertyClassifier;
+use App\Services\Property\PropertyDocumentDrafter;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +32,8 @@ use Livewire\Form;
  *
  * Property items (is_property) also get one issued_property_units row per
  * released unit, carrying the brand, model and serial typed for it and the
- * cost of the batch it was drawn from.
+ * cost of the batch it was drawn from, and those units are drafted onto their
+ * ICS/PAR documents in the same transaction (PropertyDocumentDrafter).
  */
 class IssuancesForm extends Form
 {
@@ -399,6 +401,11 @@ class IssuancesForm extends Form
                     ? RequisitionStatus::Issued
                     : RequisitionStatus::PartiallyIssued,
             ]);
+
+            // Draft the ICS/PAR documents for the property units released above.
+            // Inside the release transaction, so a failed release leaves no
+            // drafts; non-property releases have no units and draft nothing.
+            app(PropertyDocumentDrafter::class)->forIssuance($issuance);
 
             return $issuance;
         });

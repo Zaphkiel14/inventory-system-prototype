@@ -7,6 +7,7 @@ use App\Enums\RequisitionStatus;
 use App\Livewire\Forms\IssuancesForm;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
+use App\Models\PropertyDocuments;
 use App\Models\Requisitions;
 use App\Models\StockIssuances;
 use App\Services\Inventory\BatchAllocator;
@@ -283,7 +284,7 @@ class Issuances extends Component
 
         $this->dispatch('stock-issued',
             issuanceId: $issuance->id,
-            pendingPropertyUnits: $issuance->pendingPropertyUnitsCount(),
+            propertyDrafts: PropertyDocuments::query()->drafts()->where('stock_issuance_id', $issuance->id)->count(),
         );
 
         $this->form->initialize();
@@ -300,9 +301,13 @@ class Issuances extends Component
     }
 
     /**
-     * Draft the ICS/PAR documents for an issuance's property units, then go to
-     * the ICS list (or the PAR list when there are no ICS drafts) filtered to
-     * that issuance. The counts are flashed as "property-documents-drafted".
+     * Open an issuance's ICS/PAR drafts: the ICS list (or the PAR list when
+     * there are no ICS drafts) filtered to that issuance, with the counts
+     * flashed as "property-documents-drafted".
+     *
+     * Release already drafts the documents, so this mostly just opens them.
+     * It still runs the (idempotent) drafter first, which tops up any units
+     * that somehow have no line yet and never duplicates existing ones.
      */
     public function draftPropertyDocuments(int $issuanceId): void
     {

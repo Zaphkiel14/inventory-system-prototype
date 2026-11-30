@@ -2,12 +2,14 @@
 
 use App\Enums\InventoryTransactionType;
 use App\Enums\PropertyClass;
+use App\Enums\PropertyDocumentType;
 use App\Enums\RequisitionStatus;
 use App\Livewire\Requisitions\Issuances;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\InventoryTransactions;
 use App\Models\IssuedPropertyUnits;
+use App\Models\PropertyDocuments;
 use App\Models\Requisitions;
 use App\Models\StockIssuances;
 use App\Models\User;
@@ -104,7 +106,7 @@ it('releases one property unit row per unit with the cost and class of the batch
         ->set("form.issue_remarks.{$line->id}", ' For the ER nurses station ')
         ->call('release')
         ->assertHasNoErrors()
-        ->assertDispatched('stock-issued', pendingPropertyUnits: 3);
+        ->assertDispatched('stock-issued', propertyDrafts: 2);
 
     expect(issuedUnits())->toBe([
         [$cheap->id, '1196.11', PropertyClass::Splv, 'Asahi', 'EF-1600', 'SN-0001'],
@@ -157,9 +159,10 @@ it('releases items that are not property without unit rows', function () {
         ->assertSet('form.units', [])
         ->call('release')
         ->assertHasNoErrors()
-        ->assertDispatched('stock-issued', pendingPropertyUnits: 0);
+        ->assertDispatched('stock-issued', propertyDrafts: 0);
 
     expect(IssuedPropertyUnits::count())->toBe(0)
+        ->and(PropertyDocuments::count())->toBe(0)
         ->and(propertyLedger($paper))->toBe([[$batch->id, -4, 6]]);
 });
 
@@ -270,4 +273,83 @@ it('says so when a release has no property units waiting for a document', functi
         ->assertRedirect(route('property-management.ics', ['issuance' => $issuance->id]));
 
     expect(session('property-documents-drafted'))->toBe('This issuance has no property units waiting for an ICS or PAR.');
+});
+
+/**
+ * Every draft document, oldest first, as [type, ICS class, issuance id, number of lines].
+ *
+ * @return list<array{0: PropertyDocumentType, 1: ?PropertyClass, 2: int, 3: int}>
+ */
+function draftedDocuments(): array
+{
+    return PropertyDocuments::query()
+        ->drafts()
+        ->withCount('lines')
+        ->orderBy('id')
+        ->get()
+        ->map(fn (PropertyDocuments $document) => [$document->type, $document->ics_class, (int) $document->stock_issuance_id, $document->lines_count])
+        ->all();
+}
+
+it('drafts the ICS and PAR as part of the release, without extra ledger rows', function () {
+    $cheap = propertyBatch($this->fan, 'FAN-OLD', 2, '1196.11', now()->subDays(5));
+    $ppe = propertyBatch($this->fan, 'FAN-PPE', 1, '78000.00', now()->subDay());
+
+    openRelease(approvedFor($this->fan, 3))
+        ->call('release')
+        ->assertHasNoErrors()
+        ->assertDispatched('stock-issued', issuanceId: StockIssuances::sole()->id, propertyDrafts: 2);
+
+    $issuance = StockIssuances::sole();
+
+    expect(draftedDocuments())->toBe([
+        [PropertyDocumentType::Ics, PropertyClass::Splv, $issuance->id, 2],
+        [PropertyDocumentType::Par, null, $issuance->id, 1],
+    ])->and($issuance->pendingPropertyUnitsCount())->toBe(0)
+        ->and(propertyLedger($this->fan))->toBe([
+            [$cheap->id, -2, 1],
+            [$ppe->id, -1, 0],
+        ])->and(InventoryTransactions::count())->toBe(2);
+});
+
+it('drafts nothing when the release fails validation', function () {
+    propertyBatch($this->fan, 'FAN-1', 1, '1196.11', now()->subDay());
+    $requisition = approvedFor($this->fan, 2);
+    $line = $requisition->items->sole();
+
+    openRelease($requisition)
+        ->set("form.release.{$line->id}", 2)
+        ->call('release')
+        ->assertHasErrors(["form.release.{$line->id}"])
+        ->assertNotDispatched('stock-issued');
+
+    expect(PropertyDocuments::count())->toBe(0)
+        ->and(StockIssuances::count())->toBe(0)
+        ->and(IssuedPropertyUnits::count())->toBe(0);
+});
+
+it('drafts each partial issuance of a requisition on its own documents', function () {
+    propertyBatch($this->fan, 'FAN-OLD', 2, '1196.11', now()->subDays(5));
+    propertyBatch($this->fan, 'FAN-PPE', 1, '78000.00', now()->subDay());
+    $requisition = approvedFor($this->fan, 3);
+    $line = $requisition->items->sole();
+
+    openRelease($requisition)
+        ->set("form.release.{$line->id}", 2)
+        ->call('release')
+        ->assertHasNoErrors()
+        ->assertDispatched('stock-issued', propertyDrafts: 1);
+
+    openRelease($requisition)
+        ->call('release')
+        ->assertHasNoErrors()
+        ->assertDispatched('stock-issued', propertyDrafts: 1);
+
+    [$first, $second] = StockIssuances::query()->orderBy('id')->pluck('id')->all();
+
+    expect($requisition->fresh()->status)->toBe(RequisitionStatus::Issued)
+        ->and(draftedDocuments())->toBe([
+            [PropertyDocumentType::Ics, PropertyClass::Splv, $first, 2],
+            [PropertyDocumentType::Par, null, $second, 1],
+        ]);
 });
