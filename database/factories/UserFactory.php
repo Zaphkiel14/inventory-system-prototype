@@ -36,6 +36,9 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'onboarding_progress' => null,
+            'onboarding_completed_at' => now(),
+            'onboarding_dismissed_at' => null,
         ];
     }
 
@@ -46,6 +49,18 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the user hasn't finished or skipped the onboarding tour.
+     */
+    public function needsOnboarding(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'onboarding_progress' => null,
+            'onboarding_completed_at' => null,
+            'onboarding_dismissed_at' => null,
         ]);
     }
 

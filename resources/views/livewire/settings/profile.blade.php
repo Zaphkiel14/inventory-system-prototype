@@ -38,5 +38,17 @@
                 <flux:button variant="primary" type="submit">{{ __('Save') }}</flux:button>
             </div>
         </form>
+
+        <flux:separator variant="subtle" class="my-8" />
+
+        <div class="space-y-3">
+            <div>
+                <flux:heading>{{ __('Onboarding guide') }}</flux:heading>
+                <flux:text class="mt-1">{{ __('Walk through every module again with demo data. Nothing you do in the guide is saved.') }}</flux:text>
+            </div>
+            <flux:button icon="academic-cap" wire:click="replayOnboarding" data-test="replay-onboarding-button">
+                {{ __('Replay onboarding') }}
+            </flux:button>
+        </div>
     </x-settings.layout>
 </section>

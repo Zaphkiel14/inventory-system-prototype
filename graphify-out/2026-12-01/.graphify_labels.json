@@ -1,5 +1,4 @@
 {
-  "2": "Frontend NPM Dependencies",
   "13": "Reports Aggregation",
   "40": "Composer Scripts",
   "44": "Composer Metadata",
@@ -11,8 +10,6 @@
   "75": "composer",
   "76": "composer (2)",
   "77": "logging",
-  "86": "table (4)",
-  "92": "table (10)",
   "99": "transaction-history.blade",
   "100": "console",
   "102": "bootstrap.blade",

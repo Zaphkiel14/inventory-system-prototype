@@ -16,6 +16,8 @@ use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Onboard\Concerns\GetsOnboarded;
+use Spatie\Onboard\Concerns\Onboardable;
 
 /**
  * @property int $id
@@ -26,6 +28,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property bool $notify_stock_alerts
  * @property bool $is_admin
  * @property bool $is_active
+ * @property list<string>|null $onboarding_progress
+ * @property CarbonImmutable|null $onboarding_completed_at
+ * @property CarbonImmutable|null $onboarding_dismissed_at
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
@@ -35,10 +40,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[Fillable(['name', 'email', 'password', 'notify_stock_alerts'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements MustVerifyEmail, Onboardable, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use GetsOnboarded, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     protected static function booted(): void
     {
@@ -64,6 +69,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'notify_stock_alerts' => 'boolean',
             'is_admin' => 'boolean',
             'is_active' => 'boolean',
+            'onboarding_progress' => 'array',
+            'onboarding_completed_at' => 'datetime',
+            'onboarding_dismissed_at' => 'datetime',
         ];
     }
 
@@ -95,6 +103,40 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Record that the user has viewed an onboarding tour step.
+     */
+    public function markOnboardingStepViewed(string $key): void
+    {
+        $progress = $this->onboarding_progress ?? [];
+
+        if (! in_array($key, $progress, true)) {
+            $progress[] = $key;
+            $this->onboarding_progress = $progress;
+            $this->save();
+        }
+    }
+
+    /**
+     * Whether the user has neither finished nor skipped the onboarding tour.
+     */
+    public function needsOnboarding(): bool
+    {
+        return $this->onboarding_completed_at === null && $this->onboarding_dismissed_at === null;
+    }
+
+    /**
+     * Clear onboarding progress so the tour starts again.
+     */
+    public function resetOnboarding(): void
+    {
+        $this->forceFill([
+            'onboarding_progress' => null,
+            'onboarding_completed_at' => null,
+            'onboarding_dismissed_at' => null,
+        ])->save();
     }
 
     /**

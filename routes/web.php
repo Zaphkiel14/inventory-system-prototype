@@ -19,6 +19,7 @@ use App\Livewire\Monitoring\Reports;
 use App\Livewire\Monitoring\StockMonitoring;
 use App\Livewire\Monitoring\StockReconciliation;
 use App\Livewire\Monitoring\TransactionHistory;
+use App\Livewire\Onboarding\Tour;
 use App\Livewire\PropertyManagement\InventoryCustodianSlips;
 use App\Livewire\PropertyManagement\PropertyAcknowledgmentReceipts;
 use App\Livewire\PropertyManagement\PropertyTagQueue;
@@ -34,6 +35,9 @@ Route::livewire('/', PublicPortal::class)->name('home');
 
 Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get('dashboard', Dashboard::class)->name('dashboard');
+
+    // Onboarding tour: read-only demo replicas of each module, fed by DemoScenario.
+    Route::get('onboarding/tour/{step}', Tour::class)->name('onboarding.tour');
 
     // Chart demo page, local development only.
     if (app()->environment('local')) {

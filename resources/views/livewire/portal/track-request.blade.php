@@ -7,7 +7,7 @@
             </div>
 
             <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
-                <div class="flex-1">
+                <div class="flex-1" data-tour="portal.tracking">
                     <flux:input wire:model="code" :placeholder="__('e.g. TRK-7F3K9Q2M')" icon="hashtag"
                         class="font-mono uppercase" :aria-label="__('Tracking number')" />
                 </div>

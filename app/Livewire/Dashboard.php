@@ -2,16 +2,19 @@
 
 namespace App\Livewire;
 
+use App\Enums\OnboardingStep;
 use App\Enums\RequisitionStatus;
 use App\Livewire\Forms\IssuancesForm;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\InventoryTransactions;
 use App\Models\Requisitions;
+use App\Models\User;
 use App\Services\Inventory\StockMetrics;
 use App\Services\Inventory\TransactionReferences;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
@@ -37,6 +40,21 @@ class Dashboard extends Component
     public const MOVEMENT_DAYS = 30;
 
     public const EXPIRY_DAYS = 30;
+
+    /**
+     * Start the onboarding tour on a user's first visit. Only the dashboard
+     * does this, and only on the initial page load, so deep links and
+     * wire:navigate elsewhere are never hijacked.
+     */
+    public function mount(): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        if ($user->needsOnboarding()) {
+            $this->redirectRoute('onboarding.tour', ['step' => OnboardingStep::visibleTo($user)[0]->value]);
+        }
+    }
 
     /* ------------------------------------------------------------------ */
     /* "Needs action" tiles */

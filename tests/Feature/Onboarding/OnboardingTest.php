@@ -1,0 +1,277 @@
+<?php
+
+use App\Enums\OnboardingStep;
+use App\Livewire\Dashboard;
+use App\Livewire\Onboarding\Checklist;
+use App\Livewire\Onboarding\Tour;
+use App\Livewire\Settings\Profile;
+use App\Livewire\Users\UserCreateForm;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Livewire\Livewire;
+
+/**
+ * The step keys a user sees, in tour order: every step except Users for a
+ * non-admin.
+ *
+ * @return list<string>
+ */
+function tourStepKeys(bool $admin): array
+{
+    return collect(OnboardingStep::cases())
+        ->reject(fn (OnboardingStep $step) => ! $admin && $step === OnboardingStep::Users)
+        ->map(fn (OnboardingStep $step) => $step->value)
+        ->values()
+        ->all();
+}
+
+/**
+ * The keys of the laravel-onboard steps a user gets, in order.
+ *
+ * @return list<string>
+ */
+function onboardStepKeys(User $user): array
+{
+    return $user->onboarding()->steps()->map(fn ($step) => $step->key)->values()->all();
+}
+
+test('a user who needs onboarding is sent from the dashboard to the first tour step', function () {
+    $user = User::factory()->needsOnboarding()->create();
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('onboarding.tour', OnboardingStep::cases()[0]));
+});
+
+test('a user invited through user management still needs onboarding', function () {
+    Livewire::actingAs(User::factory()->admin()->create())
+        ->test(UserCreateForm::class)
+        ->set('form.name', 'New Staff')
+        ->set('form.email', 'new.staff@example.com')
+        ->set('form.password', 'Str0ng!Passw0rd#2026')
+        ->set('form.password_confirmation', 'Str0ng!Passw0rd#2026')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $invited = User::where('email', 'new.staff@example.com')->firstOrFail();
+
+    expect($invited->needsOnboarding())->toBeTrue();
+
+    $this->actingAs($invited)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('onboarding.tour', OnboardingStep::Categories));
+});
+
+test('the data migration marks only users who never finished or dismissed the tour', function () {
+    $this->travelTo('2026-12-01 09:00:00');
+    $pending = User::factory()->needsOnboarding()->create(['onboarding_progress' => ['categories']]);
+    $dismissed = User::factory()->needsOnboarding()->create(['onboarding_dismissed_at' => '2026-11-20 10:00:00']);
+    $completed = User::factory()->needsOnboarding()->create(['onboarding_completed_at' => '2026-11-25 10:00:00']);
+
+    (require database_path('migrations/2026_12_01_145735_mark_existing_users_as_onboarded.php'))->up();
+
+    expect($pending->fresh())
+        ->onboarding_completed_at->toDateTimeString()->toBe('2026-12-01 09:00:00')
+        ->onboarding_dismissed_at->toBeNull()
+        ->needsOnboarding()->toBeFalse()
+        ->and($dismissed->fresh())
+        ->onboarding_completed_at->toBeNull()
+        ->onboarding_dismissed_at->toDateTimeString()->toBe('2026-11-20 10:00:00')
+        ->and($completed->fresh())
+        ->onboarding_completed_at->toDateTimeString()->toBe('2026-11-25 10:00:00');
+});
+
+test('seeded users skip the tour', function () {
+    config()->set('admin.email', 'boss@example.com');
+    config()->set('admin.password', 'Configured!Passw0rd');
+
+    $this->seed(DatabaseSeeder::class);
+
+    expect(User::count())->toBeGreaterThan(0)
+        ->and(User::all()->filter->needsOnboarding())->toBeEmpty();
+});
+
+test('the auto-start always goes to the first step, even with steps already viewed', function () {
+    $user = User::factory()->needsOnboarding()->create([
+        'onboarding_progress' => ['categories', 'suppliers', 'storage-locations'],
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('onboarding.tour', OnboardingStep::Categories));
+});
+
+test('a Livewire update on an open dashboard does not trigger the auto-start', function () {
+    $user = User::factory()->create();
+    $dashboard = Livewire::actingAs($user)->test(Dashboard::class)->assertNoRedirect();
+
+    $user->resetOnboarding();
+
+    $dashboard->call('$refresh')->assertNoRedirect();
+});
+
+test('a user who finished or skipped onboarding stays on the dashboard', function (array $state) {
+    $user = User::factory()->needsOnboarding()->create($state);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk();
+})->with([
+    'completed' => [['onboarding_completed_at' => '2026-11-30 08:00:00']],
+    'dismissed' => [['onboarding_dismissed_at' => '2026-11-30 08:00:00']],
+]);
+
+test('completing a step records it and moves to the next step', function () {
+    $user = User::factory()->needsOnboarding()->create();
+    [$first, $second] = tourStepKeys(admin: false);
+
+    Livewire::actingAs($user)
+        ->test(Tour::class, ['step' => $first])
+        ->call('complete')
+        ->assertRedirect(route('onboarding.tour', $second));
+
+    $user->refresh();
+    expect($user->onboarding_progress)->toContain($first)
+        ->and($user->onboarding_completed_at)->toBeNull()
+        ->and($user->needsOnboarding())->toBeTrue();
+});
+
+test('completing the last visible step finishes onboarding', function (bool $admin, string $lastStep) {
+    $steps = tourStepKeys($admin);
+    $user = User::factory()->needsOnboarding()->create([
+        'is_admin' => $admin,
+        'onboarding_progress' => array_slice($steps, 0, -1),
+    ]);
+
+    expect(end($steps))->toBe($lastStep);
+
+    Livewire::actingAs($user)
+        ->test(Tour::class, ['step' => $lastStep])
+        ->call('complete')
+        ->assertRedirect(route('dashboard'));
+
+    $user->refresh();
+    expect($user->onboarding_completed_at)->not->toBeNull()
+        ->and($user->onboarding()->finished())->toBeTrue()
+        ->and($user->needsOnboarding())->toBeFalse();
+})->with([
+    'non-admin ends on monitoring' => [false, 'monitoring'],
+    'admin ends on users' => [true, 'users'],
+]);
+
+test('an admin moves from monitoring to the users step', function () {
+    $user = User::factory()->admin()->needsOnboarding()->create();
+
+    Livewire::actingAs($user)
+        ->test(Tour::class, ['step' => 'monitoring'])
+        ->call('complete')
+        ->assertRedirect(route('onboarding.tour', 'users'));
+
+    expect($user->fresh()->onboarding_completed_at)->toBeNull();
+});
+
+test('skipping dismisses onboarding and returns to the dashboard', function () {
+    $user = User::factory()->needsOnboarding()->create();
+
+    Livewire::actingAs($user)
+        ->test(Tour::class, ['step' => 'receiving'])
+        ->call('skip')
+        ->assertRedirect(route('dashboard'));
+
+    $user->refresh();
+    expect($user->onboarding_dismissed_at)->not->toBeNull()
+        ->and($user->onboarding_completed_at)->toBeNull()
+        ->and($user->needsOnboarding())->toBeFalse();
+
+    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+});
+
+test('replaying onboarding clears the progress and restarts the tour', function (string $component, string $method, array $state) {
+    $user = User::factory()->needsOnboarding()->create([
+        'onboarding_progress' => ['categories', 'suppliers'],
+        ...$state,
+    ]);
+
+    Livewire::actingAs($user)->test($component)->call($method);
+
+    $user->refresh();
+    expect($user->onboarding_progress)->toBeEmpty()
+        ->and($user->onboarding_completed_at)->toBeNull()
+        ->and($user->onboarding_dismissed_at)->toBeNull()
+        ->and($user->needsOnboarding())->toBeTrue();
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('onboarding.tour', OnboardingStep::cases()[0]));
+})->with([
+    'checklist after completing' => [Checklist::class, 'replay', ['onboarding_completed_at' => '2026-11-30 08:00:00']],
+    'checklist after skipping' => [Checklist::class, 'replay', ['onboarding_dismissed_at' => '2026-11-30 08:00:00']],
+    'settings after completing' => [Profile::class, 'replayOnboarding', ['onboarding_completed_at' => '2026-11-30 08:00:00']],
+    'settings after skipping' => [Profile::class, 'replayOnboarding', ['onboarding_dismissed_at' => '2026-11-30 08:00:00']],
+]);
+
+test('the users step is only part of an admin\'s onboarding', function (bool $admin) {
+    $user = User::factory()->needsOnboarding()->create(['is_admin' => $admin]);
+
+    expect(onboardStepKeys($user))->toBe(tourStepKeys($admin));
+})->with([
+    'non-admin' => [false],
+    'admin' => [true],
+]);
+
+test('an unknown tour step is not found', function () {
+    $this->actingAs(User::factory()->create())
+        ->get('/onboarding/tour/not-a-step')
+        ->assertNotFound();
+});
+
+test('a non-admin cannot open the users step', function () {
+    $this->actingAs(User::factory()->needsOnboarding()->create())
+        ->get(route('onboarding.tour', OnboardingStep::Users))
+        ->assertNotFound();
+});
+
+test('a user who loses admin rights mid-tour cannot complete the users step', function () {
+    $user = User::factory()->admin()->needsOnboarding()->create();
+    $tour = Livewire::actingAs($user)->test(Tour::class, ['step' => 'users'])->assertOk();
+
+    $user->forceFill(['is_admin' => false])->save();
+
+    $tour->call('complete')->assertStatus(404);
+
+    expect($user->fresh()->onboarding_progress ?? [])->not->toContain('users');
+});
+
+test('guests are sent to the login page from the tour', function () {
+    $this->get(route('onboarding.tour', 'categories'))
+        ->assertRedirect(route('login'));
+});
+
+test('walking the whole tour writes no inventory, requisition or audit records and sends nothing', function () {
+    Notification::fake();
+    $user = User::factory()->admin()->needsOnboarding()->create();
+    $tables = [
+        'inventory_transactions', 'inventory_batches', 'stock_receipts', 'requisitions',
+        'inventory_adjustments', 'approvals', 'stock_issuances',
+        'property_documents', 'property_tags', 'property_tag_prints', 'audit_logs',
+    ];
+    $countRows = fn () => collect($tables)->mapWithKeys(fn (string $table) => [$table => DB::table($table)->count()])->all();
+    $before = $countRows();
+
+    foreach (tourStepKeys(admin: true) as $step) {
+        $this->actingAs($user)
+            ->get(route('onboarding.tour', $step))
+            ->assertOk();
+
+        Livewire::actingAs($user)
+            ->test(Tour::class, ['step' => $step])
+            ->call('complete')
+            ->assertHasNoErrors();
+    }
+
+    expect($countRows())->toBe($before)
+        ->and($user->fresh()->onboarding()->finished())->toBeTrue();
+    Notification::assertNothingSent();
+});

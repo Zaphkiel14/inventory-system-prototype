@@ -26,27 +26,27 @@
 
             <flux:sidebar.group expandable icon="archive-box" heading="Inventory" class="grid">
 
-                <flux:sidebar.item :href="route('inventory.stocks')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('inventory.stocks')" wire:navigate.hover data-tour="nav.stocks">
                     Inventory Stock
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('inventory.receiving')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('inventory.receiving')" wire:navigate.hover data-tour="nav.receiving">
                     Receiving
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('inventory.adjustments')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('inventory.adjustments')" wire:navigate.hover data-tour="nav.adjustments">
                     Adjustments
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('inventory.items')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('inventory.items')" wire:navigate.hover data-tour="nav.items">
                     Items
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('inventory.categories')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('inventory.categories')" wire:navigate.hover data-tour="nav.categories">
                     Categories
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('inventory.suppliers')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('inventory.suppliers')" wire:navigate.hover data-tour="nav.suppliers">
                     Suppliers
                 </flux:sidebar.item>
 
@@ -54,30 +54,30 @@
 
             <flux:sidebar.group expandable icon="document-text" heading="Requisitions" class="grid">
 
-                <flux:sidebar.item :href="route('requisitions.requests')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('requisitions.requests')" wire:navigate.hover data-tour="nav.requests">
                     Requests
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('requisitions.approvals')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('requisitions.approvals')" wire:navigate.hover data-tour="nav.approvals">
                     Approvals
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('requisitions.issuances')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('requisitions.issuances')" wire:navigate.hover data-tour="nav.issuances">
                     Issuances
                 </flux:sidebar.item>
             </flux:sidebar.group>
 
             <flux:sidebar.group expandable icon="document-text" heading="Property Management" class="grid">
 
-                <flux:sidebar.item :href="route('property-management.ics')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('property-management.ics')" wire:navigate.hover data-tour="nav.property-documents-ics">
                     Inventory Custodian Slips
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('property-management.par')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('property-management.par')" wire:navigate.hover data-tour="nav.property-documents">
                     Property Acknowledgment Receipts
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('property-management.tags')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('property-management.tags')" wire:navigate.hover data-tour="nav.property-tags">
                     Property Tags
                 </flux:sidebar.item>
 
@@ -85,19 +85,19 @@
 
             <flux:sidebar.group expandable icon="chart-bar" heading="Monitoring" class="grid">
 
-                <flux:sidebar.item :href="route('monitoring.reports')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('monitoring.reports')" wire:navigate.hover data-tour="nav.monitoring-reports">
                     Reports
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('monitoring.stock-monitoring')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('monitoring.stock-monitoring')" wire:navigate.hover data-tour="nav.monitoring">
                     Stock Monitoring
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('monitoring.expiration-monitoring')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('monitoring.expiration-monitoring')" wire:navigate.hover data-tour="nav.monitoring-expiration">
                     Expiration Monitoring
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('monitoring.transaction-history')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('monitoring.transaction-history')" wire:navigate.hover data-tour="nav.monitoring-ledger">
                     Transaction History
                 </flux:sidebar.item>
 
@@ -117,11 +117,11 @@
 
         <flux:sidebar.nav>
             @can('manage-users')
-                <flux:sidebar.item icon="users" :href="route('users.index')" wire:navigate.hover>
+                <flux:sidebar.item icon="users" :href="route('users.index')" wire:navigate.hover data-tour="nav.users">
                     {{ __('Users') }}
                 </flux:sidebar.item>
             @endcan
-            <flux:sidebar.item icon="cog-6-tooth" :href="route('configurations.storage-locations')" wire:navigate.hover>
+            <flux:sidebar.item icon="cog-6-tooth" :href="route('configurations.storage-locations')" wire:navigate.hover data-tour="nav.storage-locations">
                 {{ __('Configurations') }}
             </flux:sidebar.item>
         </flux:sidebar.nav>
@@ -137,6 +137,7 @@
         <flux:spacer />
 
         <div class="flex items-center gap-2">
+            <livewire:onboarding.checklist />
             <x-theme-toggle />
             <x-header-user-menu />
         </div>

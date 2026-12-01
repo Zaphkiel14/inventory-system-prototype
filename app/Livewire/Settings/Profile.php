@@ -4,6 +4,7 @@ namespace App\Livewire\Settings;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\OnboardingStep;
 use Flux\Flux;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Arr;
@@ -89,6 +90,20 @@ class Profile extends Component
         $user->sendEmailVerificationNotification();
 
         Flux::toast(text: __('A new verification link has been sent to your email address.'));
+    }
+
+    /**
+     * Reset the current user's onboarding and start the tour again.
+     */
+    public function replayOnboarding(): void
+    {
+        $user = Auth::user();
+
+        $user->resetOnboarding();
+
+        $this->dispatch('onboarding-replayed');
+
+        $this->redirectRoute('onboarding.tour', ['step' => OnboardingStep::visibleTo($user)[0]->value], navigate: true);
     }
 
     #[Computed]

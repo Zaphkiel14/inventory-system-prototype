@@ -77,6 +77,14 @@ return [
             ],
         ],
 
+        // The onboarding tour is one page, so the trail is Dashboard > Onboarding.
+        'onboarding' => [
+            'label' => 'Onboarding',
+            'pages' => [
+                'onboarding.tour' => 'Onboarding',
+            ],
+        ],
+
         'settings' => [
             'label' => 'Settings',
             'pages' => [

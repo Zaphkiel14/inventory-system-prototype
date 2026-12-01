@@ -120,7 +120,7 @@
                     </flux:text>
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-4 sm:grid-cols-2" data-tour="portal.requester">
                     <flux:input wire:model="form.requester_name" :label="__('Your Name')" autocomplete="name" />
                     <flux:input wire:model="form.supervisor_name" :label="__('Immediate Supervisor\'s Name')" />
                 </div>
@@ -139,19 +139,22 @@
                         <flux:callout.text>{{ __('Please try again in a few minutes.') }}</flux:callout.text>
                     </flux:callout>
                 @else
-                    <x-searchable-grouped-select wire:model="form.administrative_area_id" :label="__('Designation')"
-                        :placeholder="__('Select your designation')"
-                        :groups="$this->areaGroups" />
+                    <div data-tour="portal.designation">
+                        <x-searchable-grouped-select wire:model="form.administrative_area_id" :label="__('Designation')"
+                            :placeholder="__('Select your designation')"
+                            :groups="$this->areaGroups" />
+                    </div>
                 @endif
 
                 <flux:input wire:model="form.purpose" :label="__('Purpose')"
                     :placeholder="__('e.g. Monthly office supplies for the records section')" />
 
                 {{-- Line items --}}
-                <div class="space-y-3">
+                <div class="space-y-3" data-tour="portal.items">
                     <div class="flex items-center justify-between">
                         <flux:heading>{{ __('Items') }}</flux:heading>
-                        <flux:button size="sm" variant="ghost" icon="plus" type="button" wire:click="addItem">
+                        <flux:button size="sm" variant="ghost" icon="plus" type="button" wire:click="addItem"
+                            data-tour="portal.add-item">
                             {{ __('Add item') }}
                         </flux:button>
                     </div>
@@ -202,7 +205,7 @@
 
                 <div class="flex justify-end">
                     <flux:button type="submit" variant="primary" icon:trailing="arrow-right"
-                        :disabled="$this->areaOptions === null">
+                        :disabled="$this->areaOptions === null" data-tour="portal.submit">
                         {{ __('Review request') }}
                     </flux:button>
                 </div>
