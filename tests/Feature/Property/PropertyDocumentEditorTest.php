@@ -95,9 +95,9 @@ function editDocument(PropertyDocuments $document): Testable
 }
 
 describe('drafts', function () {
-    it('saves a draft with only the line basics and stores the LV prefix as empty', function () {
+    it('saves a draft with only the line basics and stores the LV lead as empty', function () {
         $page = docEditor('ics', 'splv')
-            ->assertSet('form.lines.0.property_number', 'LV')
+            ->assertSet('form.lines.0.property_number', '')
             ->set('form.lines.0.item_name', 'Electric Fan 16"')
             ->set('form.lines.0.unit', 'unit')
             ->set('form.lines.0.unit_cost', '1196.11')
@@ -118,13 +118,18 @@ describe('drafts', function () {
                 'property_number' => null,
             ]);
 
-        editDocument($document)->assertSet('form.lines.0.property_number', 'LV');
+        editDocument($document)->assertSet('form.lines.0.property_number', '');
     });
 
-    it('pre-fills HV on an SPHV ICS and nothing on a PAR', function () {
-        docEditor('ics', 'sphv')->assertSet('form.lines.0.property_number', 'HV');
-        docEditor('par')->assertSet('form.lines.0.property_number', '');
-    });
+    it('shows the LV-, HV- or no lead beside an empty property number', function (string $type, ?string $icsClass, string $lead) {
+        $page = docEditor($type, $icsClass)->assertSet('form.lines.0.property_number', '');
+
+        expect($page->instance()->form->propertyNumberLead())->toBe($lead);
+    })->with([
+        'SPLV ICS' => ['ics', 'splv', 'LV-'],
+        'SPHV ICS' => ['ics', 'sphv', 'HV-'],
+        'PAR' => ['par', null, ''],
+    ]);
 
     it('requires the basics on every draft line', function (string $field, mixed $value, string $message) {
         docEditor('ics', 'splv')

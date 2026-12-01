@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Services\AdministrativeAreas\AdministrativeAreaService;
 use App\Services\Inventory\StockStatusMonitor;
 use App\Support\InventoryCache;
@@ -13,6 +14,7 @@ use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Blaze\Blaze;
@@ -54,6 +56,16 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureBlaze();
         $this->configureLedgerBumps();
+        $this->configureGates();
+    }
+
+    /**
+     * Only active administrators may manage user accounts. Every other staff
+     * page stays open to any authenticated user.
+     */
+    protected function configureGates(): void
+    {
+        Gate::define('manage-users', fn (User $user): bool => $user->isAdmin());
     }
 
     /**

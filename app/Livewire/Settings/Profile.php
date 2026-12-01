@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Settings;
 
+use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use Flux\Flux;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
@@ -14,13 +16,16 @@ use Livewire\Component;
 #[Title('Profile settings')]
 class Profile extends Component
 {
-    use ProfileValidationRules;
+    use PasswordValidationRules, ProfileValidationRules;
 
     public string $name = '';
 
     public string $email = '';
 
     public bool $notify_stock_alerts = true;
+
+    /** Required only when the email changes. */
+    public string $current_password = '';
 
     /**
      * Mount the component.
@@ -43,12 +48,21 @@ class Profile extends Component
             $this->email = Str::lower($this->email);
         }
 
-        $validated = $this->validate([
-            ...$this->profileRules($user->id),
-            'notify_stock_alerts' => ['required', 'boolean'],
-        ]);
+        // Changing the sign-in email takes over the account, so it needs the
+        // current password. Name and alert changes don't.
+        $emailChanged = $this->email !== $user->email;
 
-        $user->fill($validated);
+        try {
+            $validated = $this->validate([
+                ...$this->profileRules($user->id),
+                'notify_stock_alerts' => ['required', 'boolean'],
+                ...($emailChanged ? ['current_password' => $this->currentPasswordRules()] : []),
+            ]);
+        } finally {
+            $this->reset('current_password');
+        }
+
+        $user->fill(Arr::except($validated, ['current_password']));
 
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
@@ -83,13 +97,5 @@ class Profile extends Component
         $user = Auth::user();
 
         return $user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail();
-    }
-
-    #[Computed]
-    public function showDeleteUser(): bool
-    {
-        $user = Auth::user();
-
-        return ! $user instanceof MustVerifyEmail || $user->hasVerifiedEmail();
     }
 }

@@ -8,10 +8,14 @@ use App\Services\Inventory\StockStatusMonitor;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
+
+    /** Seeded admin password outside production when ADMIN_PASSWORD is blank. */
+    private const DEV_ADMIN_PASSWORD = 'password';
 
     /**
      * Seed the application's database.
@@ -20,11 +24,7 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Vincent Eleazar Uykieng',
-            'email' => 'vincenteleazar.uykieng04@gmail.com',
-            'password' => Hash::make('testtest'),
-        ]);
+        User::factory()->admin()->create($this->adminAccount());
 
         // The migration inserts it; this keeps a default even if it was removed.
         StickerSheetProfiles::default();
@@ -49,5 +49,32 @@ class DatabaseSeeder extends Seeder
         // Store each item's current status so the first real stock movement
         // is compared against the seeded state.
         $monitor->baseline();
+    }
+
+    /**
+     * The seeded admin's details from config/admin.php (ADMIN_* env). In
+     * production a missing email or password stops the seed, so a deploy can
+     * never create an admin with a known password.
+     *
+     * @return array{name: string, email: string, password: string}
+     */
+    protected function adminAccount(): array
+    {
+        $name = config('admin.name');
+        $email = config('admin.email');
+        $password = config('admin.password');
+
+        if (app()->isProduction() && (blank($email) || blank($password))) {
+            throw new RuntimeException(
+                'Set ADMIN_EMAIL and ADMIN_PASSWORD in the environment before seeding in production.'
+            );
+        }
+
+        return [
+            'name' => filled($name) ? (string) $name : 'Inventory System Admin',
+            'email' => filled($email) ? (string) $email : 'inventory.system.admin@example.com',
+            // Dev-only fallback; production always uses ADMIN_PASSWORD.
+            'password' => Hash::make(filled($password) ? (string) $password : self::DEV_ADMIN_PASSWORD),
+        ];
     }
 }

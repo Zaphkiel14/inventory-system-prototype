@@ -68,6 +68,15 @@ return [
             ],
         ],
 
+        // Admin-only: Breadcrumbs hides pages whose route the user can't pass.
+        // A one-page section shows only the page crumb (Dashboard > Users).
+        'users' => [
+            'label' => 'Users',
+            'pages' => [
+                'users.index' => 'Users',
+            ],
+        ],
+
         'settings' => [
             'label' => 'Settings',
             'pages' => [

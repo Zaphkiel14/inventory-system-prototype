@@ -25,6 +25,31 @@ test('section pages get home, a section dropdown and the page', function () {
         ->and(collect($trail[1]['pages'])->firstWhere('current')['label'])->toBe('Adjustments');
 });
 
+test('a section with a single page gets home and the page without a dropdown', function () {
+    $trail = Breadcrumbs::for('users.index');
+
+    expect(array_column($trail, 'label'))->toBe(['Dashboard', 'Users'])
+        ->and($trail[1]['pages'])->toBeEmpty();
+});
+
+test('section dropdowns hide pages the user is not allowed to open', function () {
+    config()->set('navigation.sections.inventory.pages', [
+        ...config('navigation.sections.inventory.pages'),
+        'users.index' => 'Users',
+    ]);
+
+    $dropdownFor = function (User $user): array {
+        $this->actingAs($user);
+
+        return array_column(Breadcrumbs::for('inventory.stocks')[1]['pages'], 'label');
+    };
+
+    expect($dropdownFor(User::factory()->create()))
+        ->toContain('Inventory Stock')
+        ->not->toContain('Users')
+        ->and($dropdownFor(User::factory()->admin()->create()))->toContain('Users');
+});
+
 test('unmapped routes fall back to a readable label', function () {
     expect(array_column(Breadcrumbs::for('reports.monthly-summary'), 'label'))
         ->toBe(['Dashboard', 'Monthly Summary']);

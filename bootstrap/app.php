@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\RequirePasswordConfirmation;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +14,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Signs out deactivated users on every web request, including Fortify's
+        // own routes (2FA, verification, password confirmation) and Livewire updates.
+        $middleware->web(append: [
+            EnsureUserIsActive::class,
+        ]);
+
+        // Also blocks JSON-accepting Livewire updates once confirmation lapses.
+        $middleware->alias([
+            'password.confirm' => RequirePasswordConfirmation::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

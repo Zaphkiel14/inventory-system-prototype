@@ -15,12 +15,6 @@
                     {{ __('Log in') }}
                 </flux:button>
             @endif
-
-            @if (Route::has('register') && ! request()->routeIs('register'))
-                <flux:button :href="route('register')" variant="primary" size="sm" wire:navigate>
-                    {{ __('Register') }}
-                </flux:button>
-            @endif
         @endauth
     </div>
 </flux:header>

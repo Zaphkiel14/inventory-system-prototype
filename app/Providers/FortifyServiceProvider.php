@@ -2,19 +2,27 @@
 
 namespace App\Providers;
 
-use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
-use Illuminate\Auth\Middleware\RequirePassword;
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\RequirePasswordConfirmation;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Support\Timebox;
 use Laravel\Fortify\Fortify;
+use Laravel\Passkeys\Passkeys;
 use Livewire\Livewire;
 
 class FortifyServiceProvider extends ServiceProvider
 {
+    /** Minimum time a failed password login takes (SessionGuard uses the same). */
+    private const LOGIN_TIMEBOX_MICROSECONDS = 200_000;
+
     /**
      * Register any application services.
      */
@@ -29,28 +37,71 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureActions();
+        $this->configureAuthentication();
         $this->configureViews();
         $this->configureRateLimiting();
-        $this->configurePasswordConfirmation();
+        $this->configurePersistentMiddleware();
     }
 
     /**
-     * Require a recent password confirmation for Livewire requests from pages that require one.
+     * Re-run these on every Livewire request from a page that used them, so an
+     * open page can't keep firing actions after the password confirmation
+     * lapses, the account is deactivated or the password changed elsewhere.
      */
-    private function configurePasswordConfirmation(): void
+    private function configurePersistentMiddleware(): void
     {
         Livewire::addPersistentMiddleware([
-            RequirePassword::class,
+            RequirePasswordConfirmation::class,
+            EnsureUserIsActive::class,
+            AuthenticateSession::class,
         ]);
     }
 
     /**
-     * Configure Fortify actions.
+     * Configure Fortify actions. Accounts are created by administrators, so
+     * there is no self-registration action.
      */
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
-        Fortify::createUsersUsing(CreateNewUser::class);
+    }
+
+    /**
+     * Only active users may sign in, by password or by passkey.
+     *
+     * Unknown emails, wrong passwords and inactive accounts must take the same
+     * time, so the email lookup can't be probed: an unknown email still pays
+     * for one hash, and failures are padded by a Timebox like SessionGuard's.
+     */
+    private function configureAuthentication(): void
+    {
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            return (new Timebox)->call(function (Timebox $timebox) use ($request): ?User {
+                $password = (string) $request->input('password');
+
+                $user = User::query()
+                    ->where(Fortify::username(), (string) $request->input(Fortify::username()))
+                    ->first();
+
+                if ($user === null) {
+                    Hash::make($password);
+
+                    return null;
+                }
+
+                if (! Hash::check($password, $user->password) || ! $user->is_active) {
+                    return null;
+                }
+
+                $timebox->returnEarly();
+
+                return $user;
+            }, self::LOGIN_TIMEBOX_MICROSECONDS);
+        });
+
+        Passkeys::authorizeLoginUsing(
+            fn (Request $request, mixed $user): bool => $user instanceof User && $user->is_active,
+        );
     }
 
     /**
@@ -62,7 +113,6 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::verifyEmailView(fn () => view('livewire.auth.verify-email'));
         Fortify::twoFactorChallengeView(fn () => view('livewire.auth.two-factor-challenge'));
         Fortify::confirmPasswordView(fn () => view('livewire.auth.confirm-password'));
-        Fortify::registerView(fn () => view('livewire.auth.register'));
         Fortify::resetPasswordView(fn () => view('livewire.auth.reset-password'));
         Fortify::requestPasswordResetLinkView(fn () => view('livewire.auth.forgot-password'));
     }

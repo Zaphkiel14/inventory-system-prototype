@@ -18,6 +18,7 @@ test('profile information can be updated', function () {
     $response = Livewire::test(Profile::class)
         ->set('name', 'Test User')
         ->set('email', 'test@example.com')
+        ->set('current_password', 'password')
         ->call('updateProfileInformation');
 
     $response->assertHasNoErrors();
@@ -37,6 +38,7 @@ test('email is stored in lowercase so the user can still log in', function () {
     Livewire::test(Profile::class)
         ->set('name', 'Test User')
         ->set('email', 'Test@Example.com')
+        ->set('current_password', 'password')
         ->call('updateProfileInformation')
         ->assertHasNoErrors();
 
@@ -111,33 +113,48 @@ test('stock alert emails can be turned off and back on', function () {
     expect($user->refresh()->notify_stock_alerts)->toBeTrue();
 });
 
-test('user can delete their account', function () {
+test('changing the email needs the correct current password', function (string $currentPassword) {
+    $user = User::factory()->create(['email' => 'original@example.com']);
+
+    $this->actingAs($user);
+
+    Livewire::test(Profile::class)
+        ->set('email', 'new@example.com')
+        ->set('current_password', $currentPassword)
+        ->call('updateProfileInformation')
+        ->assertHasErrors(['current_password'])
+        ->assertSet('current_password', '');
+
+    expect($user->refresh()->email)->toBe('original@example.com');
+})->with([
+    'wrong password' => 'wrong-password',
+    'missing password' => '',
+]);
+
+test('changing only the name needs no current password', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user);
 
-    $response = Livewire::test('settings.delete-user-form')
-        ->set('password', 'password')
-        ->call('deleteUser');
+    Livewire::test(Profile::class)
+        ->set('name', 'Renamed User')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
 
-    $response
-        ->assertHasNoErrors()
-        ->assertRedirect('/');
-
-    expect($user->fresh())->toBeNull();
-    expect(auth()->check())->toBeFalse();
+    expect($user->refresh()->name)->toBe('Renamed User');
 });
 
-test('correct password must be provided to delete account', function () {
+test('the current password is cleared after a successful save', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user);
 
-    $response = Livewire::test('settings.delete-user-form')
-        ->set('password', 'wrong-password')
-        ->call('deleteUser');
+    Livewire::test(Profile::class)
+        ->set('email', 'new@example.com')
+        ->set('current_password', 'password')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors()
+        ->assertSet('current_password', '');
 
-    $response->assertHasErrors(['password']);
-
-    expect($user->fresh())->not->toBeNull();
+    expect($user->refresh()->email)->toBe('new@example.com');
 });

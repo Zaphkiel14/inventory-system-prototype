@@ -19,7 +19,8 @@ class StockReceiptsFactory extends Factory
 
     public function definition(): array
     {
-        $received = Carbon::instance(fake()->dateTimeBetween('-6 months', '-1 day'))
+        // Relative to now() so tests that travelTo() a date never get a future receipt.
+        $received = Carbon::instance(fake()->dateTimeBetween(now()->subMonths(6), now()->subDay()))
             ->setTime(fake()->numberBetween(8, 16), fake()->randomElement([0, 15, 30, 45]));
 
         return [

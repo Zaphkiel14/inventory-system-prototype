@@ -13,11 +13,12 @@ test('a self-registered guest cannot reach staff pages', function () {
         'password_confirmation' => 'Str0ng!Passw0rd#2026',
     ]);
 
-    // Registration should be closed, or an unvetted account should not get staff access.
-    $this->get(route('inventory.adjustments'))->assertRedirect();
-    $this->get(route('requisitions.issuances'))->assertRedirect();
-    $this->get(route('monitoring.audit-logs'))->assertRedirect();
-})->skip('Open: public self-registration gives any visitor full staff access (staff routes only require auth, not verified or an invite).');
+    expect(User::where('email', 'visitor@example.com')->exists())->toBeFalse();
+    $this->assertGuest();
+    $this->get(route('inventory.adjustments'))->assertRedirect(route('login'));
+    $this->get(route('requisitions.issuances'))->assertRedirect(route('login'));
+    $this->get(route('monitoring.audit-logs'))->assertRedirect(route('login'));
+});
 
 test('password reset does not reveal whether an email has an account', function () {
     Notification::fake();

@@ -24,6 +24,10 @@
                 @endif
             </div>
 
+            <flux:input wire:model="current_password" :label="__('Current password')" type="password"
+                autocomplete="current-password" viewable
+                :description:trailing="__('Required to change your email.')" />
+
             <flux:switch
                 wire:model="notify_stock_alerts"
                 :label="__('Email Me Stock Alerts')"
@@ -34,9 +38,5 @@
                 <flux:button variant="primary" type="submit">{{ __('Save') }}</flux:button>
             </div>
         </form>
-
-        @if ($this->showDeleteUser)
-            <livewire:settings.delete-user-form />
-        @endif
     </x-settings.layout>
 </section>

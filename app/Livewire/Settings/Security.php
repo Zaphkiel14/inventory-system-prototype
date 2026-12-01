@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Concerns\PasswordValidationRules;
+use App\Support\SessionPasswordHash;
 use Exception;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
@@ -108,9 +109,14 @@ class Security extends Component
             throw $e;
         }
 
-        Auth::user()->update([
+        $user = Auth::user();
+
+        $user->update([
             'password' => $validated['password'],
         ]);
+
+        // Other sessions are signed out by auth.session; keep this one.
+        SessionPasswordHash::refreshFor($user);
 
         $this->reset('current_password', 'password', 'password_confirmation');
 

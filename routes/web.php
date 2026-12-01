@@ -26,12 +26,13 @@ use App\Livewire\PublicPortal;
 use App\Livewire\Requisitions\Approvals;
 use App\Livewire\Requisitions\Issuances;
 use App\Livewire\Requisitions\Requests;
+use App\Livewire\Users\UserList;
 use Illuminate\Support\Facades\Route;
 
 // Public welcome page: submit a supply request or track one (no account needed).
 Route::livewire('/', PublicPortal::class)->name('home');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get('dashboard', Dashboard::class)->name('dashboard');
 
     // Chart demo page, local development only.
@@ -94,6 +95,14 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('tags/blank', PropertyTagPdfController::class)->name('tags.blank');
                 Route::get('tags/calibration', PropertyTagPdfController::class)->name('tags.calibration');
             });
+        });
+
+    // User management: active admins only. Every other staff page stays open.
+    Route::prefix('users')
+        ->name('users.')
+        ->middleware(['can:manage-users', 'password.confirm'])
+        ->group(function () {
+            Route::get('/', UserList::class)->name('index');
         });
 });
 

@@ -36,7 +36,7 @@
                     </flux:select>
 
                     <flux:select size="sm" class="md:w-32" wire:model.live="documentType" aria-label="Document type">
-                        <flux:select.option value="">ICS and PAR</flux:select.option>
+                        <flux:select.option value="">ICS & PAR</flux:select.option>
                         <flux:select.option value="ics">ICS</flux:select.option>
                         <flux:select.option value="par">PAR</flux:select.option>
                     </flux:select>

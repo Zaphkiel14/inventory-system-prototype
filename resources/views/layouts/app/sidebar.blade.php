@@ -116,6 +116,11 @@
         <flux:spacer />
 
         <flux:sidebar.nav>
+            @can('manage-users')
+                <flux:sidebar.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate.hover>
+                    {{ __('Users') }}
+                </flux:sidebar.item>
+            @endcan
             <flux:sidebar.item icon="cog-6-tooth" :href="route('configurations.storage-locations')" wire:navigate.hover>
                 {{ __('Configurations') }}
             </flux:sidebar.item>

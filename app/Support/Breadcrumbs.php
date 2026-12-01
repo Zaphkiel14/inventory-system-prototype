@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -41,8 +42,15 @@ class Breadcrumbs
                 continue;
             }
 
+            // A one-page section has nothing to switch to: show just the page.
+            if (count($section['pages']) === 1) {
+                $trail[] = static::crumb(label: $section['pages'][$routeName]);
+
+                return $trail;
+            }
+
             $pages = collect($section['pages'])
-                ->filter(fn ($_, string $name) => Route::has($name))
+                ->filter(fn ($_, string $name) => static::canVisit($name))
                 ->map(fn (string $label, string $name) => [
                     'label' => $label,
                     'url' => route($name),
@@ -70,6 +78,31 @@ class Breadcrumbs
     protected static function crumb(string $label, ?string $url = null, ?string $icon = null, array $pages = []): array
     {
         return compact('label', 'url', 'icon', 'pages');
+    }
+
+    /**
+     * Whether the route exists and the current user passes its `can:` middleware,
+     * so section dropdowns never list pages the user would get a 403 on.
+     */
+    protected static function canVisit(string $routeName): bool
+    {
+        $route = Route::getRoutes()->getByName($routeName);
+
+        if ($route === null) {
+            return false;
+        }
+
+        foreach ($route->gatherMiddleware() as $middleware) {
+            if (is_string($middleware) && str_starts_with($middleware, 'can:')) {
+                $ability = explode(',', substr($middleware, 4))[0];
+
+                if (Gate::denies($ability)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     protected static function url(string $routeName): ?string
