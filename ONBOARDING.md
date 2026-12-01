@@ -45,7 +45,7 @@ _None required right now._
 
 ## Team Tips
 
-- **Orchestrator plus six teammates.** Start feature work with `claude --agent orchestrator`. The main session then runs as the Opus orchestrator (`.claude/agents/orchestrator.md`), which plans the work, splits it up and checks the results. Six teammates help, each on Sonnet. Two are read-only advisers, three do the hands-on work, and one handles security:
+- **Orchestrator plus six teammates.** Start feature work with `claude --agent orchestrator`. The main session then runs as the Opus orchestrator (`.claude/agents/orchestrator.md`), which plans the work, splits it up and checks the results. A `SessionStart` hook names the session after the agent (here **orchestrator**), so it's easy to find in `/resume`. See **Name the session after the agent** below. Six teammates help, each on Sonnet. Two are read-only advisers, three do the hands-on work, and one handles security:
   - **planning** (`.claude/agents/planning.md`) — read-only. Turns a request into a file-by-file plan split by owner, with the shared interface, order, domain rules, risks and what "done" means.
   - **coder** (`.claude/agents/coder.md`) — PHP: models, migrations, Livewire components and Form objects, services, enums, routes.
   - **designer** (`.claude/agents/designer.md`) — Blade views, Flux UI, charts, mail templates, Alpine JS.
@@ -117,12 +117,65 @@ Report back when it passes.
 
 The agent definitions are not committed to the repo, because `/.claude` is in `.gitignore`. Recreate them locally: create the folder `.claude/agents/` at the repo root, then save each block below as its own file, using the exact file name shown. Claude Code picks them up in your next session. Start with `claude --agent orchestrator`.
 
+### Name the session after the agent
+
+When a session starts with `claude --agent <name>`, a `SessionStart` hook names the session after that agent, so `claude --agent orchestrator` shows up as **orchestrator** in `/resume`, the session picker and the terminal title. Sessions started without `--agent` keep their normal name. The hook runs only on a fresh start (matcher `startup`), so resuming a session or renaming it with `/rename` keeps your name. It needs Node, which Herd already installs.
+
+Save this as `.claude/hooks/agent-session-title.js`:
+
+```js
+// SessionStart hook: when Claude Code is started with `claude --agent <name>`,
+// name the session after that agent (shown in /resume, the session picker and
+// the terminal title). Sessions started without --agent are left alone.
+let input = '';
+
+process.stdin.setEncoding('utf8');
+process.stdin.on('data', (chunk) => (input += chunk));
+process.stdin.on('end', () => {
+    let agentType = '';
+
+    try {
+        agentType = (JSON.parse(input).agent_type || '').trim();
+    } catch {
+        return;
+    }
+
+    if (agentType === '') {
+        return;
+    }
+
+    process.stdout.write(
+        JSON.stringify({
+            hookSpecificOutput: {
+                hookEventName: 'SessionStart',
+                sessionTitle: agentType,
+            },
+        }),
+    );
+});
+```
+
+Then add this entry to the `hooks.SessionStart` array in `.claude/settings.json`, next to any entries already there:
+
+```json
+{
+  "matcher": "startup",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent-session-title.js\"",
+      "timeout": 10
+    }
+  ]
+}
+```
+
 ### `.claude/agents/orchestrator.md`
 
 ````markdown
 ---
 name: orchestrator
-description: Team lead for this Laravel/Livewire inventory app. Runs as the main session (`claude --agent orchestrator`), plans features (with the planning teammate), splits the work across the coder, designer and tester teammates, and checks their results (with the quality-assurance and security-engineer teammates). Not meant to be spawned as a subagent.
+description: Team lead for this Laravel/Livewire inventory app. Runs as the main session (`claude --agent orchestrator`, which names the session "orchestrator"), plans features (with the planning teammate), splits the work across the coder, designer and tester teammates, and checks their results (with the quality-assurance and security-engineer teammates). Not meant to be spawned as a subagent.
 model: opus
 ---
 
