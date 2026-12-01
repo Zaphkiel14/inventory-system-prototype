@@ -117,7 +117,7 @@
 
         <flux:sidebar.nav>
             @can('manage-users')
-                <flux:sidebar.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate.hover>
+                <flux:sidebar.item icon="users" :href="route('users.index')" wire:navigate.hover>
                     {{ __('Users') }}
                 </flux:sidebar.item>
             @endcan
