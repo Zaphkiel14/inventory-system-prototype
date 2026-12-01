@@ -121,6 +121,9 @@ export function datetimePicker(config = {}) {
         /** 'days' (calendar), 'months' (pick a month of view.year) or 'years' (pick a year). */
         mode: 'days',
         focused: null,
+        /** The preferred side ('start' or 'end'); show() flips it when the panel would leave its modal or the viewport. */
+        align: config.align === 'end' ? 'end' : 'start',
+        alignEnd: config.align === 'end',
 
         init() {
             this.showMonthOf(this.parts ?? this.now())
@@ -298,8 +301,33 @@ export function datetimePicker(config = {}) {
             this.showMonthOf(p)
             this.focused = this.selectedKey ?? this.todayKey
             this.mode = 'days'
+            this.alignEnd = this.pickAlignEnd()
             this.open = true
             this.focusCell()
+        },
+
+        /**
+         * Open toward the preferred side unless the panel would spill past the edge of the open modal
+         * (or the viewport) there and fits on the other side. Spilling makes the modal scroll sideways.
+         */
+        pickAlignEnd() {
+            const trigger = this.$refs.trigger
+            if (!trigger) return this.align === 'end'
+
+            const rect = trigger.getBoundingClientRect()
+            const dialog = trigger.closest('dialog')
+            const bounds = dialog ? dialog.getBoundingClientRect() : { left: 0, right: window.innerWidth }
+            const left = Math.max(bounds.left, 0) + 8
+            const right = Math.min(bounds.right, window.innerWidth) - 8
+            // w-80 (20rem), capped at max-w-[calc(100vw-2rem)].
+            const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+            const width = Math.min(20 * rem, window.innerWidth - 2 * rem)
+
+            const fitsStart = rect.left + width <= right
+            const fitsEnd = rect.right - width >= left
+
+            if (this.align === 'end') return fitsEnd || !fitsStart
+            return !fitsStart && fitsEnd
         },
 
         close(returnFocus = false) {

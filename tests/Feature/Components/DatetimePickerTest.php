@@ -51,7 +51,7 @@ it('renders the date picker as the shared picker without time fields', function 
         ->assertDontSee('Select date and time')
         ->assertDontSee('aria-label="Hour"', false)
         ->assertSee('h-8 rounded-md', false)
-        ->assertSee('absolute end-0', false)
+        ->assertSee('align\\u0022:\\u0022end', false)
         ->assertSee('sm:w-44', false)
         ->assertSee('From', false)
         ->assertSee('Clear')

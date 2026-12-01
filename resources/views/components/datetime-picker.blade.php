@@ -16,7 +16,8 @@ Props: label, badge (e.g. "Optional"), description (above the field),
 description:trailing (below the field), placeholder, min, max (date or date-time strings),
 minute-step, time (show the time fields, default true), clearable, disabled,
 week-start (0 = Sunday), size ("sm" for filter bars), align ("end" opens the
-panel from the right edge, for fields near the right of the screen).
+panel from the right edge by preference). Either way, the panel flips to the other side when it
+would spill past the open modal or the viewport.
 Without a label, pass aria-label so screen readers can name the field.
 
 For dates only, use <x-date-picker>, which wraps this component.
@@ -52,6 +53,7 @@ For dates only, use <x-date-picker>, which wraps this component.
         'max' => $max,
         'minuteStep' => $minuteStep,
         'weekStart' => (int) $weekStart,
+        'align' => $align === 'end' ? 'end' : 'start',
         'disabled' => (bool) $disabled,
         'timeZone' => config('app.timezone'),
         'locale' => str_replace('_', '-', app()->getLocale()),
@@ -96,7 +98,8 @@ For dates only, use <x-date-picker>, which wraps this component.
         {{-- Panel --}}
         <div x-show="open" x-cloak x-transition.opacity.duration.100ms role="dialog"
             aria-label="{{ $time ? __('Choose date and time') : __('Choose date') }}"
-            class="absolute {{ $align === 'end' ? 'end-0' : 'start-0' }} top-full z-60 mt-1 w-80 max-w-[calc(100vw-2rem)] space-y-3 rounded-lg border border-zinc-200 bg-white p-3 shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
+            x-ref="panel" x-bind:class="alignEnd ? 'end-0' : 'start-0'"
+            class="absolute top-full z-60 mt-1 w-80 max-w-[calc(100vw-2rem)] space-y-3 rounded-lg border border-zinc-200 bg-white p-3 shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
 
             {{-- Navigation: the heading opens the month view, then the year view --}}
             <div class="flex items-center justify-between gap-2">

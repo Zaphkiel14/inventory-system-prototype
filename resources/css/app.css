@@ -73,6 +73,16 @@ ui-table-scroll-area {
     position: relative;
 }
 
+/* Dim the page behind every open Flux modal (Flux's default is a faint 10% black) so the modal stands out. */
+[data-flux-modal] > dialog::backdrop {
+    background-color: rgb(9 9 11 / 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.dark [data-flux-modal] > dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.7);
+}
+
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */
