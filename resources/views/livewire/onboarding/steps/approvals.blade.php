@@ -87,7 +87,7 @@
 
 {{-- Replica of the review modal (livewire/requisitions/approvals.blade.php, "review-request"), for a pending request.
      Opened by Review or by the tour. No <form>, no submit: fields are read-only and Reject / Approve are inert. --}}
-<flux:modal name="demo-review" class="w-[1000px] max-w-[95vw]">
+<flux:modal name="demo-review" class="w-[1000px] max-w-[95vw]" :dismissible="false">
     <div class="space-y-6">
         <div class="pr-8">
             <div class="flex flex-wrap items-center gap-2">

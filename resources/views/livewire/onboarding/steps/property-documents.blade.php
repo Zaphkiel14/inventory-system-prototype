@@ -1,6 +1,10 @@
-{{-- Replica of livewire/property-management/partials/document-list.blade.php (the PAR page; the demo laptop is PPE) plus a read-only preview
-     of the document editor's footer. Fed by $demo. Read-only: no wire: actions, nothing submits. --}}
-@php $draft = collect($demo['rows'] ?? [])->first() ?? []; @endphp
+{{-- Replica of livewire/property-management/partials/document-list.blade.php (the PAR page; the demo laptop is PPE) plus its document
+     editor as a demo <flux:modal>. Fed by $demo. Read-only: no wire: actions, nothing submits. --}}
+@php
+    $draft = collect($demo['rows'] ?? [])->first() ?? [];
+    $editor = $demo['editor'] ?? [];
+    $line = $editor['line'] ?? [];
+@endphp
 
 <div class="space-y-6">
     <flux:card variant="default">
@@ -70,7 +74,8 @@
                                     <span aria-hidden="true"></span>
                                 @endif
                                 <flux:button type="button" size="xs" variant="ghost" icon="pencil-square" class="w-full justify-start"
-                                    :data-tour="$loop->first ? 'property-documents.edit' : null">
+                                    :data-tour="$loop->first ? 'property-documents.edit' : null"
+                                    x-on:click="$flux.modal('demo-par-editor').show()">
                                     {{ ! empty($row['number']) ? 'Open' : 'Edit' }}
                                 </flux:button>
                             </div>
@@ -80,30 +85,135 @@
             </flux:table.rows>
         </flux:table>
     </flux:card>
-
-    {{-- Preview of the editor's header and footer, laid flat so the tour can point at Finalize --}}
-    <flux:card class="space-y-6">
-        <div>
-            <flux:text size="sm">Editing draft</flux:text>
-            <flux:heading size="lg">Property Acknowledgment Receipt</flux:heading>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2" data-tour="property-documents.numbers">
-            <flux:input label="PAR No." class:input="font-mono" :value="$draft['number'] ?? ''" placeholder="Typed by you" readonly />
-            <flux:input label="Accountable Person" :value="$draft['accountable'] ?? ''" readonly />
-        </div>
-
-        <div class="flex flex-wrap justify-end gap-2">
-            <flux:button type="button" variant="ghost">Save draft</flux:button>
-            <flux:button type="button" variant="primary" icon="lock-closed" data-tour="property-documents.finalize">Finalize</flux:button>
-        </div>
-    </flux:card>
 </div>
+
+{{-- Replica of the document editor (livewire/property-management/property-document-editor.blade.php) for the draft PAR.
+     Opened by Edit or by the tour. No <form>, no submit: fields are read-only and Save draft / Finalize are inert. --}}
+<flux:modal name="demo-par-editor" class="w-[1200px] max-w-[95vw]" :dismissible="false">
+    <div class="space-y-6">
+        <div class="pr-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <flux:heading size="lg">Draft PAR #1</flux:heading>
+                <flux:badge size="sm" :color="$draft['status_color'] ?? 'zinc'">{{ $draft['status_label'] ?? '' }}</flux:badge>
+            </div>
+            <flux:text class="mt-1">Property Acknowledgment Receipt. Drafts can be changed freely until they're finalized.</flux:text>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-tour="property-documents.numbers">
+            <flux:input label="PAR No." class:input="font-mono" :value="$draft['number'] ?? ''" placeholder="2026-01-003" readonly />
+            <flux:input label="Fund Cluster" :value="$editor['fund_cluster'] ?? ''" placeholder="e.g. 05 - Internally Generated Funds" readonly />
+            <x-date-picker label="Date" disabled :placeholder="$editor['document_date'] ?? ($draft['document_date'] ?? null)" />
+            <flux:input label="IAR No." badge="Optional" readonly />
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+            <flux:fieldset class="rounded-lg border border-zinc-200 p-4 dark:border-white/10">
+                <flux:legend>Issued by</flux:legend>
+                <flux:description>The person issuing the property.</flux:description>
+                <div class="mt-3 space-y-3">
+                    <flux:input label="Name" :value="$editor['from_name'] ?? ''" readonly />
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <flux:input label="Position/Office" :value="$editor['from_position'] ?? ''" readonly />
+                        <x-date-picker label="Date" disabled />
+                    </div>
+                </div>
+            </flux:fieldset>
+
+            <flux:fieldset class="rounded-lg border border-zinc-200 p-4 dark:border-white/10">
+                <flux:legend>Received by</flux:legend>
+                <flux:description>The accountable person.</flux:description>
+                <div class="mt-3 space-y-3">
+                    <flux:input label="Name" :value="$editor['to_name'] ?? ($draft['accountable'] ?? '')" readonly />
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <flux:input label="Position/Office" :value="$editor['to_position'] ?? ''" readonly />
+                        <x-date-picker label="Date" disabled />
+                    </div>
+                </div>
+            </flux:fieldset>
+        </div>
+
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <flux:heading>Items</flux:heading>
+                <flux:text>
+                    Total
+                    <span class="font-semibold tabular-nums text-zinc-800 dark:text-white">{{ $draft['total'] ?? '—' }}</span>
+                </flux:text>
+            </div>
+
+            <div class="space-y-3 rounded-lg border border-zinc-200 p-4 dark:border-white/10" data-tour="property-documents.line">
+                <div class="flex flex-wrap items-center gap-2">
+                    <flux:text variant="strong" class="font-medium">Line 1</flux:text>
+                    @if (! empty($line['class_label'] ?? $draft['class_label'] ?? null))
+                        <flux:badge size="sm" :color="$line['class_color'] ?? ($draft['class_color'] ?? 'zinc')">{{ $line['class_label'] ?? $draft['class_label'] }}</flux:badge>
+                    @endif
+                    <flux:tooltip content="Quantity, unit and unit cost come from the issued unit and can't be changed here.">
+                        <flux:badge size="sm" color="zinc" icon="truck">From issuance</flux:badge>
+                    </flux:tooltip>
+
+                    <div class="ms-auto">
+                        <flux:text size="sm">
+                            Line total
+                            <span class="font-medium tabular-nums text-zinc-800 dark:text-white">{{ $line['line_total'] ?? ($draft['total'] ?? '—') }}</span>
+                        </flux:text>
+                    </div>
+                </div>
+
+                <div class="grid gap-3 md:grid-cols-2">
+                    <flux:input label="Item" class:input="font-semibold" :value="$line['item_name'] ?? ''" placeholder="e.g. ELECTRIC FAN" readonly />
+                    <flux:input label="Type / description" :value="$line['item_type'] ?? ''" placeholder="e.g. Industrial, Ground Type" readonly />
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-3">
+                    <flux:input label="Brand" :value="$line['brand'] ?? ''" readonly />
+                    <flux:input label="Model" :value="$line['model'] ?? ''" readonly />
+                    <flux:input label="Serial No." class:input="font-mono" :value="$line['serial_number'] ?? ''" readonly />
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <flux:input label="Quantity" :value="$line['quantity'] ?? 1" readonly icon:trailing="lock-closed" />
+                    <flux:input label="Unit" :value="$line['unit'] ?? 'unit'" readonly icon:trailing="lock-closed" />
+
+                    <flux:field>
+                        <flux:label>Unit cost</flux:label>
+                        <flux:input.group>
+                            <flux:input.group.prefix>₱</flux:input.group.prefix>
+                            <flux:input :value="$line['unit_cost'] ?? ''" placeholder="0.00" readonly icon:trailing="lock-closed" />
+                        </flux:input.group>
+                    </flux:field>
+
+                    <flux:input label="Property Number" class:input="font-mono" :value="$line['property_number'] ?? ''"
+                        placeholder="{{ now()->format('Y-m') }}-0001" readonly />
+
+                    <x-date-picker label="Date acquired" disabled :placeholder="$line['date_acquired'] ?? null" />
+                </div>
+            </div>
+        </div>
+
+        <flux:separator variant="subtle" />
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <flux:button type="button" variant="ghost" icon="trash" class="text-red-500 hover:text-red-600">Delete draft</flux:button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <flux:modal.close>
+                    <flux:button type="button" variant="ghost">Cancel</flux:button>
+                </flux:modal.close>
+                <flux:button type="button" variant="filled">Save draft</flux:button>
+                <flux:button type="button" variant="primary" icon="lock-closed" data-tour="property-documents.finalize">Finalize</flux:button>
+            </div>
+        </div>
+    </div>
+</flux:modal>
 
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
     ['anchor' => 'property-documents.table', 'title' => 'Drafts from issuance', 'description' => 'Releasing property creates ICS and PAR drafts for you. The class comes from the unit cost: low and high value semi-expendables go on an ICS, PPE like this laptop on a PAR.', 'side' => 'top'],
     ['anchor' => 'nav.property-documents-ics', 'title' => 'Custodian slips (ICS)', 'description' => 'Semi-expendable items, low or high value and below the PPE threshold, are drafted as an ICS from the same issuance. PPE goes to a PAR. ICS documents have their own page here.', 'side' => 'right'],
-    ['anchor' => 'property-documents.numbers', 'title' => 'Fill in the numbers', 'description' => 'Type the control and property numbers. Quantity, unit and cost come from the issued unit and cannot be changed.', 'side' => 'top'],
-    ['anchor' => 'property-documents.finalize', 'title' => 'Finalize to lock', 'description' => 'Finalizing checks every rule and locks the document. Later edits need a reason, and the property tags are queued.', 'side' => 'top', 'align' => 'end'],
+    ['anchor' => 'property-documents.edit', 'title' => 'Open the draft', 'description' => 'Open a draft to complete it before it is finalized. Drafts with no number yet show Edit instead.', 'side' => 'left'],
+    ['anchor' => 'property-documents.numbers', 'title' => 'Fill in the numbers', 'description' => 'Type the PAR number and fund cluster. Numbers stay blank until you type them; nothing is generated for you.', 'side' => 'bottom', 'modal' => 'demo-par-editor'],
+    ['anchor' => 'property-documents.line', 'title' => 'Locked from issuance', 'description' => 'Add the property number for each line. Quantity, unit and cost come from the issued unit and cannot be changed.', 'side' => 'top', 'modal' => 'demo-par-editor'],
+    ['anchor' => 'property-documents.finalize', 'title' => 'Finalize to lock', 'description' => 'Finalizing checks every rule and locks the document. Later edits need a reason, and the property tags are queued.', 'side' => 'top', 'align' => 'end', 'modal' => 'demo-par-editor'],
     ['anchor' => 'property-documents.new', 'title' => 'Encode by hand', 'description' => 'You can also encode a PAR or ICS by hand for property issued before the system.', 'side' => 'left'],
 ]" />

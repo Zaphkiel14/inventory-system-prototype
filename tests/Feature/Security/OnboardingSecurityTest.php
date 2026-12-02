@@ -5,7 +5,9 @@ use App\Livewire\Onboarding\Checklist;
 use App\Livewire\Onboarding\Tour;
 use App\Livewire\PublicPortal;
 use App\Livewire\Settings\Profile;
+use App\Livewire\Users\UserCreateForm;
 use App\Models\User;
+use App\Support\Onboarding\DemoScenario;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -52,6 +54,232 @@ function onboardingLivewireRequest(array $snapshot, array $calls): TestResponse
         ]],
     ], ['X-Livewire' => '1']);
 }
+
+/**
+ * The rendered <dialog> of the named Flux modal, from its opening tag to </dialog>.
+ */
+function onboardingDialogFromPage(string $html, string $modal): string
+{
+    $start = strpos($html, 'data-modal="'.$modal.'"');
+    expect($start)->not->toBeFalse("The {$modal} dialog is not on the page.");
+
+    $open = strrpos(substr($html, 0, $start), '<dialog');
+    $close = strpos($html, '</dialog>', $start);
+
+    return substr($html, $open, $close - $open + strlen('</dialog>'));
+}
+
+/**
+ * Every string leaf of a demo scenario, so a test can prove none of it reaches the popover copy.
+ *
+ * @param  array<mixed>  $demo
+ * @return list<string>
+ */
+function onboardingDemoStrings(array $demo): array
+{
+    $strings = [];
+
+    array_walk_recursive($demo, function (mixed $value) use (&$strings): void {
+        // Skip short generic words such as status labels ("Pending", "Approved"), which the copy may name on purpose.
+        if (is_string($value) && (mb_strlen(trim($value)) >= 12 || (mb_strlen(trim($value)) >= 4 && preg_match('/\d/', $value)))) {
+            $strings[] = trim($value);
+        }
+    });
+
+    return array_values(array_unique($strings));
+}
+
+dataset('onboarding demo dialogs', [
+    'receiving' => [OnboardingStep::Receiving, 'demo-receive'],
+    'approvals' => [OnboardingStep::Approvals, 'demo-review'],
+    'issuances' => [OnboardingStep::Issuances, 'demo-release'],
+    'property documents' => [OnboardingStep::PropertyDocuments, 'demo-par-editor'],
+    'property tags' => [OnboardingStep::PropertyTags, 'demo-confirm-printed'],
+]);
+
+describe('the demo modal replicas', function () {
+    it('renders a dialog with no Livewire action, form or submit button', function (OnboardingStep $step, string $modal) {
+        $user = User::factory()->needsOnboarding()->create();
+
+        $html = $this->actingAs($user)->get(route('onboarding.tour', $step->value))->assertOk()->getContent();
+        $dialog = onboardingDialogFromPage($html, $modal);
+
+        preg_match_all('/\swire:([a-z.\-]+)/i', $dialog, $directives);
+        $actions = array_values(array_filter(
+            $directives[1],
+            fn (string $directive): bool => $directive !== 'key' && ! str_starts_with($directive, 'ignore'),
+        ));
+
+        expect($actions)->toBe([])
+            ->and($dialog)->not->toMatch('/<form\b/i')
+            ->not->toMatch('/type="submit"/i')
+            ->not->toMatch('/\$wire\b|Livewire\.|formaction=/')
+            ->not->toMatch('/\shref="(?!#)/');
+    })->with('onboarding demo dialogs');
+
+    it('renders every field in the dialog disabled or read-only', function (OnboardingStep $step, string $modal) {
+        $user = User::factory()->needsOnboarding()->create();
+
+        $html = $this->actingAs($user)->get(route('onboarding.tour', $step->value))->assertOk()->getContent();
+        $dialog = onboardingDialogFromPage($html, $modal);
+
+        // Date pickers keep their hour / minute / AM-PM selects inside a panel that only opens from the
+        // trigger button, so those are covered by requiring every picker trigger to be disabled instead.
+        preg_match_all('/<(input|textarea|select|ui-checkbox|ui-radio-group|ui-select)(?=[\s>])[^>]*>/i', $dialog, $fields);
+        $fields = array_values(array_filter($fields[0], fn (string $tag): bool => ! str_contains($tag, 'setTime(')));
+
+        $editable = array_values(array_filter(
+            $fields,
+            fn (string $tag): bool => ! preg_match('/\s(disabled|readonly)(?=[\s=>\/])/i', $tag)
+                && ! preg_match('/type="hidden"/i', $tag),
+        ));
+
+        preg_match_all('/<button\b[^>]*x-ref="trigger"[^>]*>/i', $dialog, $pickerTriggers);
+        $openPickers = array_values(array_filter($pickerTriggers[0], fn (string $tag): bool => ! preg_match('/\sdisabled(?=[\s=>\/])/i', $tag)));
+
+        expect($fields)->not->toBeEmpty()
+            ->and($editable)->toBe([])
+            ->and($openPickers)->toBe([]);
+    })->with('onboarding demo dialogs');
+
+    it('keeps the dialog source free of write bindings', function (OnboardingStep $step, string $modal) {
+        $source = file_get_contents(resource_path("views/livewire/onboarding/steps/{$step->value}.blade.php"));
+
+        preg_match('/<flux:modal name="'.preg_quote($modal, '/').'".*?<\/flux:modal>/s', $source, $block);
+        expect($block)->not->toBeEmpty();
+
+        expect($block[0])->not->toMatch('/wire:(?!key\b)[a-z]/i')
+            ->not->toMatch('/<form\b|type="submit"|\$wire\b|\{!!|x-html/i');
+
+        // (?:->|[^>]) lets a tag carry PHP like now()->format() without ending the match early.
+        preg_match_all('/<(flux:input|flux:textarea)(?=[\s>\/])(?:->|[^>])*>/s', $block[0], $textFields);
+        preg_match_all('/<(flux:select|flux:radio\.group|flux:checkbox|x-date-picker|x-datetime-picker)(?=[\s>\/])(?:->|[^>])*>/s', $block[0], $choiceFields);
+
+        foreach ($textFields[0] as $tag) {
+            expect($tag)->toMatch('/\s(readonly|disabled)\b/');
+        }
+
+        foreach ($choiceFields[0] as $tag) {
+            expect($tag)->toMatch('/\sdisabled\b/');
+        }
+    })->with('onboarding demo dialogs');
+
+    it('feeds the dialog only from the demo scenario, never from real records', function (OnboardingStep $step, string $modal) {
+        $user = User::factory()->needsOnboarding()->create(['name' => 'Real Person Zq7']);
+        $realUser = User::factory()->create(['name' => 'Real Colleague Xk9', 'email' => 'real.colleague.xk9@example.com']);
+
+        $html = $this->actingAs($user)->get(route('onboarding.tour', $step->value))->assertOk()->getContent();
+        $dialog = onboardingDialogFromPage($html, $modal);
+
+        expect($dialog)->not->toContain($realUser->name)
+            ->not->toContain($realUser->email);
+
+        $source = file_get_contents(app_path('Support/Onboarding/DemoScenario.php'));
+        expect($source)->not->toMatch('/\bDB::|App\\\\Models\\\\|::query\(|request\(|session\(|Auth::/');
+    })->with('onboarding demo dialogs');
+
+    it('hands the popovers static copy only, with no demo values in it', function (OnboardingStep $step, string $modal) {
+        $user = User::factory()->needsOnboarding()->create();
+
+        $html = $this->actingAs($user)->get(route('onboarding.tour', $step->value))->assertOk()->getContent();
+
+        preg_match('/x-data="onboardingTour\((.*?)\)"\s/s', $html, $matches);
+        expect($matches)->not->toBeEmpty();
+
+        // @js() emits JSON.parse('<JSON escaped as a JS string>') for arrays.
+        $expression = html_entity_decode($matches[1], ENT_QUOTES);
+        expect($expression)->toStartWith("JSON.parse('")->toEndWith("')");
+
+        $config = json_decode((string) json_decode('"'.substr($expression, 12, -2).'"'), true);
+        expect($config)->toBeArray()->toHaveKey('steps');
+
+        $copy = collect($config['steps'])->flatMap(fn (array $popover) => [$popover['title'] ?? '', $popover['description'] ?? ''])->implode("\n");
+
+        expect($copy)->not->toMatch('/<|>/');
+
+        foreach (onboardingDemoStrings(DemoScenario::for($step)) as $value) {
+            expect(str_contains($copy, $value))->toBeFalse("Demo value [{$value}] leaked into the {$step->value} popovers.");
+        }
+
+        $source = file_get_contents(resource_path("views/livewire/onboarding/steps/{$step->value}.blade.php"));
+        preg_match('/<x-onboarding\.tour-steps\b.*?\]"\s*\/>/s', $source, $block);
+        expect($block)->not->toBeEmpty();
+
+        preg_match_all('/\$[a-zA-Z_]+/', $block[0], $variables);
+        expect(array_values(array_unique($variables[0])))->toBe(['$stepEnum']);
+    })->with('onboarding demo dialogs');
+
+    it('writes nothing when a user opens every dialog step', function () {
+        $user = User::factory()->needsOnboarding()->create();
+        $tables = ['inventory_transactions', 'inventory_batches', 'stock_receipts', 'approvals', 'stock_issuances',
+            'issued_property_units', 'property_documents', 'property_tags', 'property_tag_prints', 'audit_logs', 'jobs'];
+        $before = collect($tables)->mapWithKeys(fn ($table) => [$table => DB::table($table)->count()]);
+
+        foreach ([OnboardingStep::Receiving, OnboardingStep::Approvals, OnboardingStep::Issuances, OnboardingStep::PropertyDocuments, OnboardingStep::PropertyTags] as $step) {
+            $this->actingAs($user)->get(route('onboarding.tour', $step->value))->assertOk();
+        }
+
+        $after = collect($tables)->mapWithKeys(fn ($table) => [$table => DB::table($table)->count()]);
+
+        expect($after->all())->toBe($before->all())
+            ->and($user->fresh()->onboarding_progress)->toBeNull();
+    });
+});
+
+describe('the mark-existing-users-as-onboarded migration', function () {
+    $migrationPath = 'migrations/2026_12_01_145735_mark_existing_users_as_onboarded.php';
+
+    it('sets only onboarding_completed_at, and only where both timestamps are null', function () use ($migrationPath) {
+        $this->travelTo('2026-12-01 09:00:00');
+
+        $pending = User::factory()->needsOnboarding()->create(['onboarding_progress' => ['categories']]);
+        $dismissed = User::factory()->needsOnboarding()->create(['onboarding_dismissed_at' => '2026-11-20 10:00:00']);
+        $admin = User::factory()->admin()->needsOnboarding()->create(['is_active' => false]);
+
+        $columns = ['name', 'email', 'password', 'remember_token', 'email_verified_at', 'is_admin', 'is_active',
+            'notify_stock_alerts', 'onboarding_progress', 'onboarding_dismissed_at', 'two_factor_secret'];
+        $snapshot = fn () => DB::table('users')->orderBy('id')->get($columns)->map(fn ($row) => (array) $row)->all();
+        $before = $snapshot();
+
+        (require database_path($migrationPath))->up();
+
+        expect($snapshot())->toBe($before);
+
+        expect($pending->fresh()->onboarding_completed_at?->toDateTimeString())->toBe('2026-12-01 09:00:00')
+            ->and($admin->fresh()->onboarding_completed_at?->toDateTimeString())->toBe('2026-12-01 09:00:00')
+            ->and($dismissed->fresh()->onboarding_completed_at)->toBeNull();
+    });
+
+    it('takes no input from the request, session or environment', function () use ($migrationPath) {
+        $migration = require database_path($migrationPath);
+        $up = new ReflectionMethod($migration, 'up');
+
+        expect($up->getNumberOfParameters())->toBe(0);
+
+        $source = file_get_contents(database_path($migrationPath));
+        expect($source)->not->toMatch('/request\(|Request::|session\(|env\(|config\(|\$_(GET|POST|REQUEST|SERVER|ENV)|DB::raw|whereRaw|DB::statement|->delete\(|->truncate\(/');
+    });
+
+    it('still sends users created after it through onboarding', function () use ($migrationPath) {
+        (require database_path($migrationPath))->up();
+
+        Livewire::actingAs(User::factory()->admin()->create())
+            ->test(UserCreateForm::class)
+            ->set('form.name', 'Later Hire')
+            ->set('form.email', 'later.hire@example.com')
+            ->set('form.password', 'Str0ng!Passw0rd#2026')
+            ->set('form.password_confirmation', 'Str0ng!Passw0rd#2026')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $hire = User::where('email', 'later.hire@example.com')->firstOrFail();
+
+        expect($hire->needsOnboarding())->toBeTrue();
+
+        $this->actingAs($hire)->get(route('dashboard'))
+            ->assertRedirect(route('onboarding.tour', OnboardingStep::Categories->value));
+    });
+});
 
 describe('the locked tour step', function () {
     it('rejects a client that rewrites the step to one it was not given', function () {

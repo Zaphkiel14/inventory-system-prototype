@@ -102,8 +102,9 @@ function onboardingTour(config = {}) {
             const autoStart = config.autoStart ?? true
             const alreadyDone = config.storageKey && storageGet(config.storageKey)
 
-            // If someone closes a demo modal (Esc, click outside, Cancel) while the tour is showing a step
-            // inside it, end the tour instead of leaving a popover pointing at nothing.
+            // If a demo modal still closes while the tour is showing a step inside it (its Cancel button or X;
+            // Escape and outside clicks are blocked during a tour), end the tour instead of leaving a popover
+            // pointing at nothing.
             this.onDialogClose = (event) => {
                 if (!this.tour || this.switching || !event.target.matches?.(DEMO_MODALS)) return
 
@@ -172,7 +173,13 @@ function onboardingTour(config = {}) {
             this.tour = driver({
                 steps,
                 showProgress: true,
+                // allowClose keeps the popover's X (driver hides it otherwise). Accidental exits are blocked
+                // instead: overlay clicks only nudge the popover, and Escape is swallowed by blockEscape().
                 allowClose: true,
+                overlayClickBehavior: () => nudgePopover(),
+                // Only the tour opens and closes demo modals: the highlighted element is look-only, and
+                // guardTourInput() blocks every other click and Enter/Space outside the popover.
+                disableActiveInteraction: true,
                 smoothScroll: true,
                 // A darker veil in dark mode, where the default barely separates the stage from a dark page.
                 overlayOpacity: document.documentElement.classList.contains('dark') ? 0.8 : 0.6,
@@ -202,7 +209,16 @@ function onboardingTour(config = {}) {
             })
 
             activeTours.add(this.tour)
-            this.tour.drive()
+
+            try {
+                this.tour.drive()
+            } catch (error) {
+                // A tour that fails to start must never leave the page input-blocked.
+                activeTours.delete(this.tour)
+                this.tour?.destroy()
+                this.tour = null
+                console.error(error)
+            }
         },
     }
 }
@@ -214,6 +230,77 @@ export function registerOnboardingTour(Alpine) {
 // A tour left open across wire:navigate would spotlight nodes from the previous page. Each new page's
 // Alpine components start their own tour again on init, which is the re-init after livewire:navigated.
 const activeTours = new Set()
+
+/** Briefly pulse the popover so a click on the overlay gets a visible "use the buttons" answer. */
+function nudgePopover() {
+    const popover = document.querySelector('.driver-popover')
+
+    if (!popover) return
+
+    popover.classList.remove('onboarding-nudge')
+    void popover.offsetWidth // restart the animation when clicked again
+    popover.classList.add('onboarding-nudge')
+}
+
+// While a tour runs, Escape must not close it (driver.js) or the demo modal under it (Flux / native <dialog>);
+// only the popover's X ends a tour. driver.js listens on window in the capture phase too, so this listener is
+// registered at module load, before any driver instance, and therefore runs first and can stop it.
+// Outside a tour, Escape keeps its normal behaviour (a demo modal opened from its button still closes).
+function blockEscape(event) {
+    if (event.key !== 'Escape' || activeTours.size === 0) return
+
+    event.preventDefault()
+    event.stopImmediatePropagation()
+}
+
+;['keydown', 'keypress', 'keyup'].forEach((type) => window.addEventListener(type, blockEscape, true))
+
+/** True while a tour is running and its popover is on screen; the input guard is off otherwise. */
+function tourIsBlocking() {
+    return activeTours.size > 0 && document.querySelector('.driver-popover') !== null
+}
+
+function insidePopover(node) {
+    return node instanceof Element && node.closest('.driver-popover') !== null
+}
+
+// While a tour runs, nothing but the popover's own controls (Next, Back, X) may be clicked: not the highlighted
+// button, not a demo modal's X / Cancel / Confirm, not the tour page header. Otherwise a click could open or close
+// a demo modal behind the tour's back and leave it stuck. Enter and Space are blocked the same way, so Tab+Enter
+// can't reach those buttons either (driver.js keeps focus in the popover on each step). Registered at module
+// load, before driver.js, so it runs first.
+function guardTourInput(event) {
+    if (!tourIsBlocking()) return
+
+    if (event.type.startsWith('key')) {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        if (insidePopover(event.target) || insidePopover(document.activeElement)) return
+    } else if (insidePopover(event.target)) {
+        return
+    }
+
+    event.preventDefault()
+    event.stopImmediatePropagation()
+
+    if (event.type === 'click' || event.type === 'keydown') {
+        nudgePopover()
+    }
+}
+
+;['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'auxclick', 'dblclick', 'keydown', 'keypress', 'keyup'].forEach(
+    (type) => window.addEventListener(type, guardTourInput, true),
+)
+
+// Belt and braces for the native dialog: some browsers fire `cancel` even when keydown was prevented.
+document.addEventListener(
+    'cancel',
+    (event) => {
+        if (activeTours.size > 0 && event.target.matches?.(DEMO_MODALS)) {
+            event.preventDefault()
+        }
+    },
+    true,
+)
 
 document.addEventListener('livewire:navigating', () => {
     activeTours.forEach((tour) => tour.destroy())

@@ -1,5 +1,5 @@
-{{-- Replica of livewire/property-management/property-tag-queue.blade.php (queue and print panel) plus a preview of
-     the "Did these tags print correctly?" confirmation. Fed by $demo. Read-only: no wire: actions, nothing prints. --}}
+{{-- Replica of livewire/property-management/property-tag-queue.blade.php (queue and print panel) plus
+     the "Did these tags print correctly?" confirmation as a demo <flux:modal>. Fed by $demo. Read-only: no wire: actions, nothing prints. --}}
 @php
     $rows = $demo['rows'] ?? [];
     $count = count($rows);
@@ -130,7 +130,8 @@
                     </div>
                 </div>
 
-                <flux:button type="button" variant="primary" icon="printer" class="w-full" data-tour="property-tags.preview">
+                <flux:button type="button" variant="primary" icon="printer" class="w-full" data-tour="property-tags.preview"
+                    x-on:click="$flux.modal('demo-confirm-printed').show()">
                     Preview &amp; print
                 </flux:button>
 
@@ -138,27 +139,49 @@
 
                 <flux:button type="button" variant="ghost" icon="viewfinder-circle" class="w-full">Calibration page</flux:button>
             </flux:card>
-
-            {{-- Preview of the confirmation that follows a print --}}
-            <flux:card size="sm" class="space-y-4" data-tour="property-tags.confirm">
-                <div>
-                    <flux:heading>Did these tags print correctly?</flux:heading>
-                    <flux:text size="sm" class="mt-1">
-                        Untick any that came out wrong. Ticked tags are marked Printed; unticked tags stay Pending so you can print them again.
-                    </flux:text>
-                </div>
-                <div class="flex justify-end">
-                    <flux:button type="button" size="sm" variant="primary" icon="check">Confirm printed</flux:button>
-                </div>
-            </flux:card>
         </div>
     </div>
 </flux:card>
+{{-- Replica of the print confirmation (livewire/property-management/property-tag-queue.blade.php, "confirm-tags-printed").
+     Opened by Preview & print or by the tour; nothing prints. Checkboxes are disabled and both buttons only close it. --}}
+<flux:modal name="demo-confirm-printed" class="w-[560px] max-w-[95vw]" :dismissible="false" :closable="false">
+    <div class="space-y-5">
+        <div class="pr-8">
+            <flux:heading size="lg">Did these tags print correctly?</flux:heading>
+            <flux:text class="mt-1">
+                Untick any that came out wrong. Ticked tags are marked Printed; unticked tags stay Pending so you can print them again.
+            </flux:text>
+        </div>
+
+        <div class="max-h-80 overflow-y-auto rounded-lg border border-zinc-800/10 p-3 dark:border-white/10" data-tour="property-tags.confirm">
+            <flux:checkbox.group aria-label="Tags that printed correctly">
+                @foreach ($rows as $row)
+                    <flux:checkbox checked disabled :value="'demo-'.$loop->index"
+                        :label="($row['property_number'] ?? null) ?: '—'"
+                        :description="$row['item'] ?? ''" />
+                @endforeach
+            </flux:checkbox.group>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <flux:text size="sm">{{ $count }} of {{ $count }} ticked</flux:text>
+
+            <div class="flex gap-2">
+                <flux:modal.close>
+                    <flux:button type="button" variant="ghost">Not now</flux:button>
+                </flux:modal.close>
+                <flux:modal.close>
+                    <flux:button type="button" variant="primary" icon="check">Confirm printed</flux:button>
+                </flux:modal.close>
+            </div>
+        </div>
+    </div>
+</flux:modal>
 
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
     ['anchor' => 'property-tags.table', 'title' => 'Tags waiting to print', 'description' => 'Finalizing a PAR, and an ICS when your settings say so, adds one Pending tag per line here.', 'side' => 'top'],
     ['anchor' => 'property-tags.sheet', 'title' => 'Pick the sticker sheet', 'description' => 'Choose the sheet layout loaded in the printer. An A4 2 by 5 sheet is always available.', 'side' => 'left'],
     ['anchor' => 'property-tags.slot', 'title' => 'Reuse a half-used sheet', 'description' => 'Click the first free sticker so a partly used sheet is not wasted.', 'side' => 'left'],
     ['anchor' => 'property-tags.preview', 'title' => 'Preview and print', 'description' => 'This opens a PDF preview. Previewing changes nothing until you confirm.', 'side' => 'left'],
-    ['anchor' => 'property-tags.confirm', 'title' => 'Confirm what printed', 'description' => 'Tick the tags that came out right. Each print is logged, and reprints need a reason.', 'side' => 'left'],
+    ['anchor' => 'property-tags.confirm', 'title' => 'Confirm what printed', 'description' => 'Tick the tags that came out right. Each print is logged, and reprints need a reason.', 'side' => 'right', 'modal' => 'demo-confirm-printed'],
 ]" />

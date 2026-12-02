@@ -356,6 +356,31 @@ final class DemoScenario
                     ...self::badge('status', PropertyDocumentStatus::Draft),
                 ],
             ],
+            // The draft PAR the issuance above produced, as opened in the editor.
+            // Quantity, unit and cost come from the issued unit; the property
+            // number stays blank because users type it before finalizing.
+            'editor' => [
+                'fund_cluster' => '01',
+                'document_date' => self::date(-1),
+                'from_name' => self::STAFF,
+                'from_position' => 'Supply Officer II',
+                'to_name' => self::REQUESTER,
+                'to_position' => self::OFFICE,
+                'line' => [
+                    'item_name' => self::PROPERTY_ITEM,
+                    'item_type' => 'Notebook computer, 14-inch',
+                    'brand' => 'Acme',
+                    'model' => 'ProBook 14',
+                    'serial_number' => 'SN-DEMO-0001',
+                    'quantity' => 1,
+                    'unit' => 'unit',
+                    'unit_cost' => '55,000.00',
+                    'line_total' => '₱55,000.00',
+                    'property_number' => '',
+                    'date_acquired' => self::date(-1),
+                    ...self::badge('class', PropertyClass::Ppe),
+                ],
+            ],
         ];
     }
 

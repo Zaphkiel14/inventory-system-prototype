@@ -81,7 +81,7 @@
 
 {{-- Replica of the Receive Stock modal (livewire/inventory/receiving-create-form.blade.php). Opened by the button
      above or by the tour. No <form>, no submit: every field is disabled or read-only and Save Receipt is inert. --}}
-<flux:modal name="demo-receive" class="w-[1100px] max-w-[95vw]">
+<flux:modal name="demo-receive" class="w-[1100px] max-w-[95vw]" :dismissible="false">
     <div class="space-y-6">
         <div class="pr-8">
             <flux:heading size="lg">Receive Stock</flux:heading>
