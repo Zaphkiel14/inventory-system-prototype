@@ -2910,9 +2910,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Onboarding/OnboardingTest.php": {
-    "mtime": 1796108319.3282454,
-    "seen": 1796108338.7826395,
-    "ast_hash": "50db9fd63454d607491064c7de760f42",
+    "mtime": 1796176284.8113153,
+    "seen": 1796176304.6480668,
+    "ast_hash": "b052a34cc55164ffa671b794924a30ed",
     "semantic_hash": ""
   },
   "tests/Feature/Onboarding/PortalTourTest.php": {
@@ -2934,9 +2934,9 @@
     "semantic_hash": ""
   },
   "app/Livewire/Onboarding/Tour.php": {
-    "mtime": 1796106729.9045966,
-    "seen": 1796106786.8002965,
-    "ast_hash": "d76487a35e7b6de2bd0549bd41294698",
+    "mtime": 1796176045.1979735,
+    "seen": 1796176106.5878034,
+    "ast_hash": "3e2b38cbb018c0ad0467486af71f42b2",
     "semantic_hash": ""
   },
   "app/Providers/OnboardingServiceProvider.php": {
@@ -2946,9 +2946,9 @@
     "semantic_hash": ""
   },
   "resources/views/components/onboarding/tour-steps.blade.php": {
-    "mtime": 1796106292.475821,
-    "seen": 1796106316.673422,
-    "ast_hash": "656dc31e136027c74728d444e8ea0b5c",
+    "mtime": 1796176803.392796,
+    "seen": 1796176817.9188833,
+    "ast_hash": "f410d3dbe8e15357ec1023098bff7503",
     "semantic_hash": ""
   },
   "resources/views/livewire/onboarding/checklist.blade.php": {
@@ -3042,9 +3042,9 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/onboarding/tour.blade.php": {
-    "mtime": 1796105422.137782,
-    "seen": 1796106123.4266572,
-    "ast_hash": "cdd613935737aa252973cbfba415130c",
+    "mtime": 1796176060.4453988,
+    "seen": 1796176106.5881546,
+    "ast_hash": "811b79f676d299bb6a81d5d630172cac",
     "semantic_hash": ""
   },
   "tests/Feature/Security/OnboardingSecurityTest.php": {

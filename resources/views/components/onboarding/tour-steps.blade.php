@@ -52,7 +52,7 @@ and Next buttons in the tour header. Finishing the last popover calls $wire.comp
         [
             'anchor' => 'tour.next',
             'title' => 'Next step',
-            'description' => 'Finish this popover to move on to the next module. You can replay the guide from your user menu or Settings at any time.',
+            'description' => 'Finish this popover to move on to the next module. Once the guide is closed, Back and All steps up here take you to any module, and you can replay the guide from your user menu or Settings at any time.',
             'side' => 'bottom',
             'align' => 'end',
         ],

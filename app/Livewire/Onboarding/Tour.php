@@ -71,8 +71,10 @@ class Tour extends Component
 
     public function render(): View
     {
+        $user = $this->user();
         $stepEnum = $this->visibleStepEnum();
-        $steps = OnboardingStep::visibleTo($this->user());
+        $steps = OnboardingStep::visibleTo($user);
+        $previous = $this->previousStep($user, $stepEnum);
 
         return view('livewire.onboarding.tour', [
             'demo' => DemoScenario::for($stepEnum),
@@ -80,7 +82,31 @@ class Tour extends Component
             'position' => array_search($stepEnum, $steps, true) + 1,
             'total' => count($steps),
             'realUrl' => route($stepEnum->realRoute()),
+            'previousUrl' => $previous === null ? null : route('onboarding.tour', ['step' => $previous->value]),
+            'checklist' => $this->checklist($user, $stepEnum),
         ]);
+    }
+
+    /**
+     * Every step the user can take, in tour order, for jumping straight to one.
+     * Completion is read from the progress column directly, as
+     * Checklist::steps() does. Building this never writes progress: the links
+     * are plain GETs to the tour route, which mount() checks for visibility.
+     *
+     * @return list<array{key: string, label: string, icon: string, url: string, complete: bool, current: bool}>
+     */
+    private function checklist(User $user, OnboardingStep $current): array
+    {
+        $viewed = $user->onboarding_progress ?? [];
+
+        return array_map(fn (OnboardingStep $step): array => [
+            'key' => $step->value,
+            'label' => $step->label(),
+            'icon' => $step->icon(),
+            'url' => route('onboarding.tour', ['step' => $step->value]),
+            'complete' => in_array($step->value, $viewed, true),
+            'current' => $step === $current,
+        ], OnboardingStep::visibleTo($user));
     }
 
     /**
@@ -102,6 +128,14 @@ class Tour extends Component
         $index = array_search($current, $steps, true);
 
         return $index === false ? null : ($steps[$index + 1] ?? null);
+    }
+
+    private function previousStep(User $user, OnboardingStep $current): ?OnboardingStep
+    {
+        $steps = OnboardingStep::visibleTo($user);
+        $index = array_search($current, $steps, true);
+
+        return $index === false ? null : ($steps[$index - 1] ?? null);
     }
 
     private function user(): User

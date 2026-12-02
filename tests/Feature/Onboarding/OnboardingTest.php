@@ -37,6 +37,27 @@ function onboardStepKeys(User $user): array
     return $user->onboarding()->steps()->map(fn ($step) => $step->key)->values()->all();
 }
 
+/**
+ * The tour's enabled Back link, or null when it is absent or disabled.
+ */
+function enabledBackLink(string $html): ?DOMElement
+{
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+
+    foreach ((new DOMXPath($document))->query('//*[@data-test="onboarding-previous"]') as $element) {
+        $disabled = $element->hasAttribute('disabled')
+            || $element->getAttribute('aria-disabled') === 'true'
+            || ! $element->hasAttribute('href');
+
+        if (! $disabled) {
+            return $element;
+        }
+    }
+
+    return null;
+}
+
 test('a user who needs onboarding is sent from the dashboard to the first tour step', function () {
     $user = User::factory()->needsOnboarding()->create();
 
@@ -275,3 +296,112 @@ test('walking the whole tour writes no inventory, requisition or audit records a
         ->and($user->fresh()->onboarding()->finished())->toBeTrue();
     Notification::assertNothingSent();
 });
+
+test('a middle step links back to the step before it', function () {
+    $user = User::factory()->needsOnboarding()->create();
+    $itemsUrl = route('onboarding.tour', ['step' => 'items']);
+
+    $tour = Livewire::actingAs($user)
+        ->test(Tour::class, ['step' => 'receiving'])
+        ->assertViewHas('previousUrl', $itemsUrl);
+
+    expect(enabledBackLink($tour->html()))
+        ->not->toBeNull()
+        ->getAttribute('href')->toBe($itemsUrl);
+});
+
+test('the first step has no previous step and no enabled Back link', function () {
+    $user = User::factory()->needsOnboarding()->create();
+
+    $tour = Livewire::actingAs($user)
+        ->test(Tour::class, ['step' => 'categories'])
+        ->assertViewHas('previousUrl', null)
+        ->assertSeeHtml('data-test="onboarding-previous-disabled"');
+
+    expect(enabledBackLink($tour->html()))->toBeNull();
+});
+
+test('the admin users step links back to monitoring', function () {
+    Livewire::actingAs(User::factory()->admin()->needsOnboarding()->create())
+        ->test(Tour::class, ['step' => 'users'])
+        ->assertViewHas('previousUrl', route('onboarding.tour', ['step' => 'monitoring']));
+});
+
+test('the step checklist lists the visible steps in order with progress and the open step', function (bool $admin) {
+    $user = User::factory()->needsOnboarding()->create([
+        'is_admin' => $admin,
+        'onboarding_progress' => ['categories', 'suppliers'],
+    ]);
+
+    Livewire::actingAs($user)
+        ->test(Tour::class, ['step' => 'storage-locations'])
+        ->assertSeeHtml('data-test="onboarding-step-list"')
+        ->assertViewHas('checklist', function (array $checklist) use ($admin) {
+            $keys = array_column($checklist, 'key');
+
+            expect($keys)->toBe(tourStepKeys($admin))
+                ->and(in_array('users', $keys, true))->toBe($admin)
+                ->and(array_keys(array_filter(array_column($checklist, 'current', 'key'))))->toBe(['storage-locations'])
+                ->and(array_keys(array_filter(array_column($checklist, 'complete', 'key'))))->toBe(['categories', 'suppliers'])
+                ->and($checklist[0])->toMatchArray([
+                    'key' => 'categories',
+                    'label' => OnboardingStep::Categories->label(),
+                    'icon' => OnboardingStep::Categories->icon(),
+                    'url' => route('onboarding.tour', ['step' => 'categories']),
+                ]);
+
+            if ($admin) {
+                expect(end($keys))->toBe('users');
+            }
+
+            return true;
+        });
+})->with([
+    'non-admin' => [false],
+    'admin' => [true],
+]);
+
+test('opening an earlier step by URL does not change onboarding progress or state', function (array $state) {
+    $user = User::factory()->needsOnboarding()->create([
+        'onboarding_progress' => ['categories', 'suppliers', 'storage-locations', 'items'],
+        ...$state,
+    ]);
+    $snapshot = fn (User $user) => [
+        $user->onboarding_progress,
+        $user->onboarding_completed_at?->toDateTimeString(),
+        $user->onboarding_dismissed_at?->toDateTimeString(),
+    ];
+    $before = $snapshot($user->fresh());
+
+    foreach (['items', 'suppliers', 'categories'] as $step) {
+        $this->actingAs($user)
+            ->get(route('onboarding.tour', ['step' => $step]))
+            ->assertOk();
+    }
+
+    expect($snapshot($user->fresh()))->toBe($before);
+})->with([
+    'mid-tour' => [[]],
+    'completed' => [['onboarding_completed_at' => '2026-11-30 08:00:00']],
+    'dismissed' => [['onboarding_dismissed_at' => '2026-11-30 08:00:00']],
+]);
+
+test('the step checklist still renders when replaying a finished or skipped tour', function (array $state) {
+    $user = User::factory()->needsOnboarding()->create([
+        'onboarding_progress' => tourStepKeys(admin: false),
+        ...$state,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('onboarding.tour', ['step' => 'receiving']))
+        ->assertOk()
+        ->assertSee('data-test="onboarding-step-list"', escape: false);
+
+    Livewire::actingAs($user)
+        ->test(Tour::class, ['step' => 'receiving'])
+        ->assertViewHas('checklist', fn (array $checklist) => array_column($checklist, 'key') === tourStepKeys(admin: false)
+            && collect($checklist)->every(fn (array $step) => $step['complete']));
+})->with([
+    'completed' => [['onboarding_completed_at' => '2026-11-30 08:00:00']],
+    'dismissed' => [['onboarding_dismissed_at' => '2026-11-30 08:00:00']],
+]);

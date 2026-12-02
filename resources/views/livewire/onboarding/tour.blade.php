@@ -24,6 +24,63 @@
                     data-tour="tour.real-page">
                     Open the real page
                 </flux:button>
+
+                {{-- Jump to any module. Links only: visiting a step records no progress. --}}
+                <flux:dropdown position="bottom" align="end">
+                    <flux:button size="sm" icon="list-bullet" icon:trailing="chevron-down"
+                        aria-label="All steps, currently step {{ $position }} of {{ $total }}"
+                        data-test="onboarding-step-list">
+                        All steps
+                    </flux:button>
+
+                    <flux:menu class="w-80 max-w-[calc(100vw-2rem)]">
+                        <div class="flex items-baseline justify-between gap-2 px-2 py-1.5">
+                            <flux:heading>Guide steps</flux:heading>
+                            <flux:text size="sm" class="tabular-nums">Step {{ $position }} of {{ $total }}</flux:text>
+                        </div>
+
+                        <flux:menu.separator />
+
+                        <div class="max-h-[60vh] overflow-y-auto">
+                            @foreach ($checklist as $item)
+                                <flux:menu.item :href="$item['url']" wire:navigate
+                                    wire:key="onboarding-tour-step-{{ $item['key'] }}"
+                                    data-test="onboarding-step-list-item"
+                                    :aria-current="$item['current'] ? 'step' : null"
+                                    :icon="$item['complete'] ? 'check-circle' : ($item['icon'] ?: 'circle-stack')"
+                                    :class="trim(($item['complete'] ? '[&_[data-flux-menu-item-icon]]:text-emerald-600 dark:[&_[data-flux-menu-item-icon]]:text-emerald-400 ' : '').($item['current'] ? 'bg-zinc-100 dark:bg-white/10' : ''))">
+                                    <span @class([
+                                        'truncate',
+                                        'font-semibold' => $item['current'],
+                                        'text-zinc-500 dark:text-zinc-400' => $item['complete'] && ! $item['current'],
+                                    ])>{{ $item['label'] }}</span>
+                                    @if ($item['complete'])
+                                        <span class="sr-only">(done)</span>
+                                    @endif
+
+                                    @if ($item['current'])
+                                        <x-slot:suffix>
+                                            <flux:badge size="sm" color="blue" class="ms-auto shrink-0">Current</flux:badge>
+                                        </x-slot:suffix>
+                                    @endif
+                                </flux:menu.item>
+                            @endforeach
+                        </div>
+                    </flux:menu>
+                </flux:dropdown>
+
+                {{-- Back is a plain link to the previous step; disabled on step 1 so the row never shifts. --}}
+                @if ($previousUrl)
+                    <flux:button size="sm" icon="arrow-left" :href="$previousUrl" wire:navigate
+                        data-test="onboarding-previous">
+                        Back
+                    </flux:button>
+                @else
+                    <flux:button size="sm" icon="arrow-left" disabled data-test="onboarding-previous-disabled">
+                        Back
+                    </flux:button>
+                @endif
+
                 <flux:button size="sm" variant="primary" icon:trailing="arrow-right" wire:click="complete"
                     data-tour="tour.next" data-test="onboarding-next">
                     {{ $position >= $total ? 'Finish' : 'Next' }}
