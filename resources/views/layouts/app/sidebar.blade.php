@@ -85,27 +85,27 @@
 
             <flux:sidebar.group expandable icon="chart-bar" heading="Monitoring" class="grid">
 
-                <flux:sidebar.item :href="route('monitoring.reports')" wire:navigate.hover data-tour="nav.monitoring-reports">
+                <flux:sidebar.item :href="route('monitoring.reports')" wire:navigate.hover data-tour="nav.reports">
                     Reports
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('monitoring.stock-monitoring')" wire:navigate.hover data-tour="nav.monitoring">
+                <flux:sidebar.item :href="route('monitoring.stock-monitoring')" wire:navigate.hover data-tour="nav.stock-monitoring">
                     Stock Monitoring
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('monitoring.expiration-monitoring')" wire:navigate.hover data-tour="nav.monitoring-expiration">
+                <flux:sidebar.item :href="route('monitoring.expiration-monitoring')" wire:navigate.hover data-tour="nav.expiration-monitoring">
                     Expiration Monitoring
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('monitoring.transaction-history')" wire:navigate.hover data-tour="nav.monitoring-ledger">
+                <flux:sidebar.item :href="route('monitoring.transaction-history')" wire:navigate.hover data-tour="nav.transaction-history">
                     Transaction History
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('monitoring.stock-reconciliation')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('monitoring.stock-reconciliation')" wire:navigate.hover data-tour="nav.stock-reconciliation">
                     Stock Reconciliation
                 </flux:sidebar.item>
 
-                <flux:sidebar.item :href="route('monitoring.audit-logs')" wire:navigate.hover>
+                <flux:sidebar.item :href="route('monitoring.audit-logs')" wire:navigate.hover data-tour="nav.audit-logs">
                     Audit Logs
                 </flux:sidebar.item>
 

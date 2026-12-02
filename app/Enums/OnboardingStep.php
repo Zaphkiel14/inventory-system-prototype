@@ -22,7 +22,12 @@ enum OnboardingStep: string
     case Issuances = 'issuances';
     case PropertyDocuments = 'property-documents';
     case PropertyTags = 'property-tags';
-    case Monitoring = 'monitoring';
+    case StockMonitoring = 'stock-monitoring';
+    case ExpirationMonitoring = 'expiration-monitoring';
+    case TransactionHistory = 'transaction-history';
+    case StockReconciliation = 'stock-reconciliation';
+    case Reports = 'reports';
+    case AuditLogs = 'audit-logs';
     case Users = 'users';
 
     public function label(): string
@@ -40,7 +45,12 @@ enum OnboardingStep: string
             self::Issuances => 'Issuances',
             self::PropertyDocuments => 'ICS & PAR',
             self::PropertyTags => 'Property Tags',
-            self::Monitoring => 'Monitoring',
+            self::StockMonitoring => 'Stock Monitoring',
+            self::ExpirationMonitoring => 'Expiration Monitoring',
+            self::TransactionHistory => 'Transaction History',
+            self::StockReconciliation => 'Stock Reconciliation',
+            self::Reports => 'Reports',
+            self::AuditLogs => 'Audit Logs',
             self::Users => 'Users',
         };
     }
@@ -60,7 +70,12 @@ enum OnboardingStep: string
             self::Issuances => 'Release approved quantities. Batches are picked FEFO, and property items get serials.',
             self::PropertyDocuments => 'Issued property becomes ICS or PAR drafts. Finalize them to lock them.',
             self::PropertyTags => 'Preview property tag stickers, print them, and confirm each print.',
-            self::Monitoring => 'Watch stock levels, expiring batches, the transaction ledger, reports and audit logs.',
+            self::StockMonitoring => 'See usable, committed and free stock per item against its thresholds, and how many days it will last.',
+            self::ExpirationMonitoring => 'Track batches nearing expiry, see the value at risk, and write off what has expired.',
+            self::TransactionHistory => 'Search the ledger: every receipt, issuance and adjustment with its balance and source document.',
+            self::StockReconciliation => 'Check that opening plus received, minus issued, plus or minus adjusted equals the stock on hand.',
+            self::Reports => 'Review stock value, movement, stock health and activity for a period.',
+            self::AuditLogs => 'See who changed ICS, PAR and RIS records, when and why, with the old and new values.',
             self::Users => 'Invite staff and manage who can sign in. Admins only.',
         };
     }
@@ -83,7 +98,12 @@ enum OnboardingStep: string
             self::Issuances => 'arrow-up-on-square-stack',
             self::PropertyDocuments => 'document-text',
             self::PropertyTags => 'qr-code',
-            self::Monitoring => 'chart-bar',
+            self::StockMonitoring => 'chart-bar',
+            self::ExpirationMonitoring => 'clock',
+            self::TransactionHistory => 'arrows-right-left',
+            self::StockReconciliation => 'clipboard-document-check',
+            self::Reports => 'presentation-chart-line',
+            self::AuditLogs => 'clipboard-document-list',
             self::Users => 'users',
         };
     }
@@ -106,7 +126,12 @@ enum OnboardingStep: string
             self::Issuances => 'requisitions.issuances',
             self::PropertyDocuments => 'property-management.par',
             self::PropertyTags => 'property-management.tags',
-            self::Monitoring => 'monitoring.stock-monitoring',
+            self::StockMonitoring => 'monitoring.stock-monitoring',
+            self::ExpirationMonitoring => 'monitoring.expiration-monitoring',
+            self::TransactionHistory => 'monitoring.transaction-history',
+            self::StockReconciliation => 'monitoring.stock-reconciliation',
+            self::Reports => 'monitoring.reports',
+            self::AuditLogs => 'monitoring.audit-logs',
             self::Users => 'users.index',
         };
     }

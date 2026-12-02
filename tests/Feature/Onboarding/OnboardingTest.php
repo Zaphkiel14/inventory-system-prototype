@@ -7,6 +7,7 @@ use App\Livewire\Onboarding\Tour;
 use App\Livewire\Settings\Profile;
 use App\Livewire\Users\UserCreateForm;
 use App\Models\User;
+use App\Support\Onboarding\DemoScenario;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -178,15 +179,28 @@ test('completing the last visible step finishes onboarding', function (bool $adm
         ->and($user->onboarding()->finished())->toBeTrue()
         ->and($user->needsOnboarding())->toBeFalse();
 })->with([
-    'non-admin ends on monitoring' => [false, 'monitoring'],
+    'non-admin ends on audit logs' => [false, 'audit-logs'],
     'admin ends on users' => [true, 'users'],
 ]);
 
-test('an admin moves from monitoring to the users step', function () {
+test('the tour has 19 steps for an admin and 18 for a non-admin, with the six monitoring steps before users', function () {
+    $monitoringSteps = [
+        'stock-monitoring', 'expiration-monitoring', 'transaction-history',
+        'stock-reconciliation', 'reports', 'audit-logs',
+    ];
+
+    expect(tourStepKeys(admin: true))->toHaveCount(19)
+        ->and(array_slice(tourStepKeys(admin: true), -7))->toBe([...$monitoringSteps, 'users'])
+        ->and(tourStepKeys(admin: false))->toHaveCount(18)
+        ->and(array_slice(tourStepKeys(admin: false), -6))->toBe($monitoringSteps)
+        ->and(onboardStepKeys(User::factory()->admin()->create()))->toBe(tourStepKeys(admin: true));
+});
+
+test('an admin moves from audit logs to the users step', function () {
     $user = User::factory()->admin()->needsOnboarding()->create();
 
     Livewire::actingAs($user)
-        ->test(Tour::class, ['step' => 'monitoring'])
+        ->test(Tour::class, ['step' => 'audit-logs'])
         ->call('complete')
         ->assertRedirect(route('onboarding.tour', 'users'));
 
@@ -321,10 +335,63 @@ test('the first step has no previous step and no enabled Back link', function ()
     expect(enabledBackLink($tour->html()))->toBeNull();
 });
 
-test('the admin users step links back to monitoring', function () {
+test('the admin users step links back to audit logs', function () {
     Livewire::actingAs(User::factory()->admin()->needsOnboarding()->create())
         ->test(Tour::class, ['step' => 'users'])
-        ->assertViewHas('previousUrl', route('onboarding.tour', ['step' => 'monitoring']));
+        ->assertViewHas('previousUrl', route('onboarding.tour', ['step' => 'audit-logs']));
+});
+
+test('each monitoring step renders its demo data and links to its real page', function (OnboardingStep $step, Closure $demoValue) {
+    $expected = $demoValue(DemoScenario::for($step));
+
+    $this->actingAs(User::factory()->needsOnboarding()->create())
+        ->get(route('onboarding.tour', $step))
+        ->assertOk()
+        ->assertSee('href="'.route($step->realRoute()).'"', escape: false)
+        ->assertSee($expected);
+})->with([
+    'stock monitoring' => [OnboardingStep::StockMonitoring, fn (array $demo) => $demo['items'][0]['item_code']],
+    'expiration monitoring' => [OnboardingStep::ExpirationMonitoring, fn (array $demo) => $demo['batches'][0]['batch_number']],
+    'transaction history' => [OnboardingStep::TransactionHistory, fn () => DemoScenario::DONATION_NUMBER],
+    'stock reconciliation' => [OnboardingStep::StockReconciliation, fn (array $demo) => $demo['rows'][0]['name']],
+    'reports' => [OnboardingStep::Reports, fn (array $demo) => $demo['by_supplier'][0]['supplier']],
+    'audit logs' => [OnboardingStep::AuditLogs, fn (array $demo) => $demo['logs'][0]['record']],
+]);
+
+test('stale monitoring progress does not block the tour, the checklist or completion', function () {
+    $nonAdminSteps = tourStepKeys(admin: false);
+    $user = User::factory()->needsOnboarding()->create([
+        'onboarding_progress' => ['categories', 'monitoring'],
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('onboarding.tour', 'stock-monitoring'))
+        ->assertOk()
+        ->assertSee('data-test="onboarding-step-list"', escape: false);
+
+    Livewire::actingAs($user)
+        ->test(Checklist::class)
+        ->assertOk();
+
+    Livewire::actingAs($user)
+        ->test(Tour::class, ['step' => 'stock-monitoring'])
+        ->assertViewHas('checklist', function (array $checklist) use ($nonAdminSteps) {
+            expect(array_column($checklist, 'key'))->toBe($nonAdminSteps)
+                ->and(array_keys(array_filter(array_column($checklist, 'complete', 'key'))))->toBe(['categories']);
+
+            return true;
+        });
+
+    $user->forceFill(['onboarding_progress' => ['monitoring', ...array_slice($nonAdminSteps, 0, -1)]])->save();
+
+    Livewire::actingAs($user)
+        ->test(Tour::class, ['step' => 'audit-logs'])
+        ->call('complete')
+        ->assertRedirect(route('dashboard'));
+
+    $user->refresh();
+    expect($user->onboarding_completed_at)->not->toBeNull()
+        ->and($user->onboarding()->finished())->toBeTrue();
 });
 
 test('the step checklist lists the visible steps in order with progress and the open step', function (bool $admin) {

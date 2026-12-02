@@ -29,7 +29,12 @@ and Next buttons in the tour header. Finishing the last popover calls $wire.comp
         'issuances' => 'Find Issuances under Requisitions in the main menu.',
         'property-documents' => 'Find Property Acknowledgment Receipts and Inventory Custodian Slips under Property Management in the main menu.',
         'property-tags' => 'Find Property Tags under Property Management in the main menu.',
-        'monitoring' => 'Find Stock Monitoring and the other monitoring pages under Monitoring in the main menu.',
+        'stock-monitoring' => 'Find Stock Monitoring under Monitoring in the main menu.',
+        'expiration-monitoring' => 'Find Expiration Monitoring under Monitoring in the main menu.',
+        'transaction-history' => 'Find Transaction History under Monitoring in the main menu.',
+        'stock-reconciliation' => 'Find Stock Reconciliation under Monitoring in the main menu.',
+        'reports' => 'Find Reports under Monitoring in the main menu.',
+        'audit-logs' => 'Find Audit Logs under Monitoring in the main menu.',
         'users' => 'Find Users near the bottom of the main menu.',
         default => 'Find this page in the main menu.',
     };

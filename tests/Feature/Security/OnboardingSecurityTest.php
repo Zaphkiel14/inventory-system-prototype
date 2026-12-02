@@ -226,6 +226,58 @@ describe('the demo modal replicas', function () {
     });
 });
 
+dataset('onboarding monitoring replicas', [
+    'stock monitoring' => [OnboardingStep::StockMonitoring],
+    'expiration monitoring' => [OnboardingStep::ExpirationMonitoring],
+    'transaction history' => [OnboardingStep::TransactionHistory],
+    'stock reconciliation' => [OnboardingStep::StockReconciliation],
+    'reports' => [OnboardingStep::Reports],
+    'audit logs' => [OnboardingStep::AuditLogs],
+]);
+
+describe('the monitoring replicas', function () {
+    it('keeps the step source free of write bindings', function (OnboardingStep $step) {
+        // Blade comments never reach the page, so documentation in them must not trip the check.
+        $source = preg_replace('/\{\{--.*?--\}\}/s', '', file_get_contents(resource_path("views/livewire/onboarding/steps/{$step->value}.blade.php")));
+
+        expect($source)->not->toMatch('/wire:(?!key\b)[a-z]/i')
+            ->not->toMatch('/<form\b|type="submit"|\$wire\b|Livewire\.|formaction=|\{!!|x-html/i');
+    })->with('onboarding monitoring replicas');
+
+    it('feeds the step only from the demo scenario, never from real records', function (OnboardingStep $step) {
+        $user = User::factory()->needsOnboarding()->create();
+        $realUser = User::factory()->create(['name' => 'Real Colleague Xk9', 'email' => 'real.colleague.xk9@example.com']);
+
+        $this->actingAs($user)->get(route('onboarding.tour', $step->value))
+            ->assertOk()
+            ->assertDontSee($realUser->name)
+            ->assertDontSee($realUser->email);
+    })->with('onboarding monitoring replicas');
+
+    it('writes nothing when a user opens every monitoring step', function () {
+        $user = User::factory()->needsOnboarding()->create();
+        $tables = ['inventory_transactions', 'inventory_batches', 'inventory_adjustments', 'stock_receipts', 'approvals',
+            'stock_issuances', 'property_documents', 'property_tags', 'property_tag_prints', 'audit_logs', 'jobs'];
+        $before = collect($tables)->mapWithKeys(fn ($table) => [$table => DB::table($table)->count()]);
+
+        foreach ([OnboardingStep::StockMonitoring, OnboardingStep::ExpirationMonitoring, OnboardingStep::TransactionHistory,
+            OnboardingStep::StockReconciliation, OnboardingStep::Reports, OnboardingStep::AuditLogs] as $step) {
+            $this->actingAs($user)->get(route('onboarding.tour', $step->value))->assertOk();
+        }
+
+        $after = collect($tables)->mapWithKeys(fn ($table) => [$table => DB::table($table)->count()]);
+
+        expect($after->all())->toBe($before->all())
+            ->and($user->fresh()->onboarding_progress)->toBeNull();
+    });
+
+    it('no longer serves the retired monitoring step', function (string $path) {
+        $user = User::factory()->needsOnboarding()->create();
+
+        $this->actingAs($user)->get($path)->assertNotFound();
+    })->with(['/onboarding/tour/monitoring', '/onboarding/monitoring']);
+});
+
 describe('the mark-existing-users-as-onboarded migration', function () {
     $migrationPath = 'migrations/2026_12_01_145735_mark_existing_users_as_onboarded.php';
 
@@ -287,7 +339,7 @@ describe('the locked tour step', function () {
 
         expect(fn () => Livewire::actingAs($user)
             ->test(Tour::class, ['step' => OnboardingStep::Categories->value])
-            ->set('step', OnboardingStep::Monitoring->value))
+            ->set('step', OnboardingStep::AuditLogs->value))
             ->toThrow(CannotUpdateLockedPropertyException::class);
 
         expect($user->fresh()->onboarding_progress)->toBeNull();
@@ -297,7 +349,7 @@ describe('the locked tour step', function () {
         $staff = User::factory()->needsOnboarding()->create();
 
         $html = $this->actingAs($staff)
-            ->get(route('onboarding.tour', OnboardingStep::Monitoring->value))
+            ->get(route('onboarding.tour', OnboardingStep::StockMonitoring->value))
             ->assertOk()
             ->getContent();
 
@@ -443,7 +495,7 @@ describe('redirects', function () {
         $staff = User::factory()->needsOnboarding()->create();
 
         Livewire::actingAs($staff)
-            ->test(Tour::class, ['step' => OnboardingStep::Monitoring->value])
+            ->test(Tour::class, ['step' => OnboardingStep::AuditLogs->value])
             ->call('complete')
             ->assertRedirect(route('dashboard'));
 
