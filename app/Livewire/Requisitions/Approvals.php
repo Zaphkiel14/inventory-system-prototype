@@ -4,6 +4,7 @@ namespace App\Livewire\Requisitions;
 
 use App\Enums\RequisitionStatus;
 use App\Livewire\Forms\ApprovalsForm;
+use App\Livewire\Requisitions\Concerns\SelectsRisForPrint;
 use App\Models\Requisitions;
 use App\Services\AdministrativeAreas\AdministrativeAreaService;
 use Flux\Flux;
@@ -35,6 +36,7 @@ use Throwable;
 #[Defer]
 class Approvals extends Component
 {
+    use SelectsRisForPrint;
     use WithPagination;
 
     public ApprovalsForm $form;
@@ -93,11 +95,20 @@ class Approvals extends Component
     #[Computed]
     public function requests(): LengthAwarePaginator
     {
-        return Requisitions::query()
+        return $this->listQuery()
             ->with('latestApproval.decidedBy')
             ->withCount('items')
             ->withSum('items', 'requested_qty')
             ->withSum('items', 'approved_qty')
+            ->paginate($this->perPage);
+    }
+
+    /**
+     * @return Builder<Requisitions>
+     */
+    protected function listQuery(): Builder
+    {
+        return $this->applyListSort(Requisitions::query()
             ->when($this->status !== '', fn (Builder $query) => $query->where('status', $this->status))
             ->when($this->search, function (Builder $query) {
                 $term = "%{$this->search}%";
@@ -113,11 +124,19 @@ class Approvals extends Component
                             ->where('name', 'like', $term)
                             ->orWhere('item_code', 'like', $term));
                 });
-            })
-            // The queue is worked oldest-first; history reads newest-first.
+            }));
+    }
+
+    /**
+     * @param  Builder<Requisitions>  $query
+     * @return Builder<Requisitions>
+     */
+    protected function applyListSort(Builder $query): Builder
+    {
+        // The queue is worked oldest-first; history reads newest-first.
+        return $query
             ->orderBy('submitted_at', $this->status === RequisitionStatus::Pending->value ? 'asc' : 'desc')
-            ->orderBy('id')
-            ->paginate($this->perPage);
+            ->orderBy('id');
     }
 
     /**

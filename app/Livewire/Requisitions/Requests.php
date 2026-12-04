@@ -3,6 +3,7 @@
 namespace App\Livewire\Requisitions;
 
 use App\Enums\RequisitionStatus;
+use App\Livewire\Requisitions\Concerns\SelectsRisForPrint;
 use App\Models\Requisitions;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -29,6 +30,7 @@ use Livewire\WithPagination;
 #[Defer]
 class Requests extends Component
 {
+    use SelectsRisForPrint;
     use WithPagination;
 
     public string $search = '';
@@ -65,9 +67,18 @@ class Requests extends Component
     #[Computed]
     public function requests(): LengthAwarePaginator
     {
-        return Requisitions::query()
+        return $this->listQuery()
             ->withCount('items')
             ->withSum('items', 'requested_qty')
+            ->paginate($this->perPage);
+    }
+
+    /**
+     * @return Builder<Requisitions>
+     */
+    protected function listQuery(): Builder
+    {
+        return $this->applyListSort(Requisitions::query()
             ->when($this->status !== '', fn (Builder $query) => $query->where('status', $this->status))
             ->when($this->search, function (Builder $query) {
                 $term = "%{$this->search}%";
@@ -83,10 +94,16 @@ class Requests extends Component
                             ->where('name', 'like', $term)
                             ->orWhere('item_code', 'like', $term));
                 });
-            })
-            ->latest('submitted_at')
-            ->latest('id')
-            ->paginate($this->perPage);
+            }));
+    }
+
+    /**
+     * @param  Builder<Requisitions>  $query
+     * @return Builder<Requisitions>
+     */
+    protected function applyListSort(Builder $query): Builder
+    {
+        return $query->latest('submitted_at')->latest('id');
     }
 
     /**

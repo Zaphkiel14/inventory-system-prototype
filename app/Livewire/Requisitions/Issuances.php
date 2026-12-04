@@ -5,6 +5,7 @@ namespace App\Livewire\Requisitions;
 use App\Enums\PropertyDocumentType;
 use App\Enums\RequisitionStatus;
 use App\Livewire\Forms\IssuancesForm;
+use App\Livewire\Requisitions\Concerns\SelectsRisForPrint;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\PropertyDocuments;
@@ -39,6 +40,7 @@ use Livewire\WithPagination;
 #[Defer]
 class Issuances extends Component
 {
+    use SelectsRisForPrint;
     use WithPagination;
 
     public IssuancesForm $form;
@@ -102,12 +104,21 @@ class Issuances extends Component
     #[Computed]
     public function requests(): LengthAwarePaginator
     {
-        return Requisitions::query()
+        return $this->listQuery()
             ->with('latestApproval')
             ->withCount('items')
             ->withSum('items', 'approved_qty')
             ->withSum('items', 'released_qty')
             ->withSum('items', 'outstanding_qty')
+            ->paginate($this->perPage);
+    }
+
+    /**
+     * @return Builder<Requisitions>
+     */
+    protected function listQuery(): Builder
+    {
+        return $this->applyListSort(Requisitions::query()
             ->whereIn('status', match ($this->status) {
                 'releasable' => IssuancesForm::RELEASABLE,
                 '' => $this->stages(),
@@ -130,10 +141,18 @@ class Issuances extends Component
                             ->where('name', 'like', $term)
                             ->orWhere('item_code', 'like', $term));
                 });
-            })
+            }));
+    }
+
+    /**
+     * @param  Builder<Requisitions>  $query
+     * @return Builder<Requisitions>
+     */
+    protected function applyListSort(Builder $query): Builder
+    {
+        return $query
             ->orderBy('submitted_at', $this->status === 'releasable' ? 'asc' : 'desc')
-            ->orderBy('id')
-            ->paginate($this->perPage);
+            ->orderBy('id');
     }
 
     /**

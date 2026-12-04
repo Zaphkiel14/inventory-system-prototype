@@ -3,6 +3,7 @@
 use App\Http\Controllers\Property\PropertyDocumentBatchPdfController;
 use App\Http\Controllers\Property\PropertyDocumentPdfController;
 use App\Http\Controllers\Property\PropertyTagPdfController;
+use App\Http\Controllers\Property\RisBatchPdfController;
 use App\Http\Controllers\Property\RisPdfController;
 use App\Livewire\Configurations\PropertySettings;
 use App\Livewire\Configurations\StickerProfiles;
@@ -71,6 +72,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             Route::get('requests', Requests::class)->name('requests');
             Route::get('approvals', Approvals::class)->name('approvals');
             Route::get('issuances', Issuances::class)->name('issuances');
+            Route::get('ris-batch', RisBatchPdfController::class)->name('ris-batch');
             Route::get('{requisition}/ris', RisPdfController::class)->name('ris');
         });
 

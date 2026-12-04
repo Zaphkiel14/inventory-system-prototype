@@ -10,7 +10,7 @@ use App\Enums\PaperSize;
  * only the item area (whose height comes from the sheet height) is filled.
  *
  * Heights are estimated in points from the rendered metrics of
- * pdf/ris.blade.php: a one-line row is 15pt and each further text line in the
+ * pdf/partials/ris-panel.blade.php and ris-styles.blade.php: a one-line row is 15pt and each further text line in the
  * row (wrapped stock no., description, brand/model/serial sub-line or
  * remarks) adds 9pt. Characters per line follow from the panel's width.
  * A line is never split; a line taller than a whole panel goes on a panel of
@@ -110,7 +110,7 @@ class RisPanelSplitter
     /** Horizontal padding inside a table cell. */
     public const int CELL_PADDING_PT = 5;
 
-    /** Column widths as a share of the panel width, as in pdf/ris.blade.php. */
+    /** Column widths as a share of the panel width, as in pdf/partials/ris-panel.blade.php. */
     public const float STOCK_NO_COLUMN_SHARE = 0.10;
 
     public const float DESCRIPTION_COLUMN_SHARE = 0.37;

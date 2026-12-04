@@ -18,6 +18,6 @@
             <flux:skeleton class="h-8 w-full rounded-lg md:w-48" />
         </div>
 
-        <x-skeleton.table-rows :rows="10" :columns="8" />
+        <x-skeleton.table-rows :rows="10" :columns="9" />
     </flux:skeleton.group>
 </flux:card>

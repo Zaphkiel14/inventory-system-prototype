@@ -11,7 +11,8 @@ use Carbon\CarbonInterface;
 
 /**
  * Builds the view data for the RIS (Appendix 63) printout of a requisition.
- * The keys are the contract resources/views/pdf/ris.blade.php is built on.
+ * The keys are the contract resources/views/pdf/partials/ris-panel.blade.php,
+ * used by pdf.ris and pdf.ris-batch, is built on.
  *
  * Stock Available is derived from system stock, never entered: "Yes" when
  * something was released, or when usable stock covers what is still
@@ -29,6 +30,21 @@ use Carbon\CarbonInterface;
 class RisDocument
 {
     /**
+     * The relations for() reads, in the order it needs them; a batch print
+     * eager-loads these for all its requisitions at once.
+     *
+     * @return array<int|string, mixed>
+     */
+    public static function relations(): array
+    {
+        return [
+            'items' => fn ($query) => $query->orderBy('id'),
+            'items.inventoryItem',
+            'stockIssuances' => fn ($query) => $query->latest('released_at')->latest('id'),
+        ];
+    }
+
+    /**
      * @return array{
      *     entity_name: string, entity_address: string, logo: ?string, logo_left: ?string, logo_right: ?string,
      *     fund_cluster: ?string, division: ?string, office: ?string, rc_code: ?string,
@@ -45,11 +61,7 @@ class RisDocument
      */
     public static function for(Requisitions $requisition): array
     {
-        $requisition->loadMissing([
-            'items' => fn ($query) => $query->orderBy('id'),
-            'items.inventoryItem',
-            'stockIssuances' => fn ($query) => $query->latest('released_at')->latest('id'),
-        ]);
+        $requisition->loadMissing(self::relations());
 
         $available = InventoryItems::query()
             ->whereKey($requisition->items->pluck('inventory_item_id'))

@@ -58,88 +58,101 @@
         </flux:select>
     </div>
 
-    <flux:table :paginate="$this->requests" class="transition-opacity"
-        wire:loading.delay.class="opacity-60" wire:target="search,status,gotoPage,nextPage,previousPage,setPage">
-        <flux:table.columns>
-            <flux:table.column>Request No.</flux:table.column>
-            <flux:table.column>Requested By</flux:table.column>
-            <flux:table.column>Approved</flux:table.column>
-            <flux:table.column>Purpose</flux:table.column>
-            <flux:table.column align="end">Items</flux:table.column>
-            <flux:table.column align="end">Approved Qty</flux:table.column>
-            <flux:table.column align="end">Released</flux:table.column>
-            <flux:table.column align="end">Outstanding</flux:table.column>
-            <flux:table.column>Status</flux:table.column>
-            <flux:table.column></flux:table.column>
-        </flux:table.columns>
+    @if ($this->requests->isNotEmpty() || $selected !== [])
+        @include('livewire.requisitions.partials.ris-print-bar')
+    @endif
 
-        <flux:table.rows>
-            @forelse ($this->requests as $request)
-                @php $releasable = in_array($request->status, \App\Livewire\Forms\IssuancesForm::RELEASABLE, true); @endphp
+    <div x-on:ris-selection-changed.debounce.400ms="$wire.$commit()">
+        <flux:table :paginate="$this->requests" class="transition-opacity"
+            wire:loading.delay.class="opacity-60" wire:target="search,status,gotoPage,nextPage,previousPage,setPage">
+            <flux:table.columns>
+                <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
+                <flux:table.column>Request No.</flux:table.column>
+                <flux:table.column>Requested By</flux:table.column>
+                <flux:table.column>Approved</flux:table.column>
+                <flux:table.column>Purpose</flux:table.column>
+                <flux:table.column align="end">Items</flux:table.column>
+                <flux:table.column align="end">Approved Qty</flux:table.column>
+                <flux:table.column align="end">Released</flux:table.column>
+                <flux:table.column align="end">Outstanding</flux:table.column>
+                <flux:table.column>Status</flux:table.column>
+                <flux:table.column></flux:table.column>
+            </flux:table.columns>
 
-                <flux:table.row :key="$request->id">
-                    <flux:table.cell variant="strong" class="whitespace-nowrap font-medium">
-                        {{ $request->request_number }}
-                    </flux:table.cell>
+            <flux:table.rows>
+                @forelse ($this->requests as $request)
+                    @php $releasable = in_array($request->status, \App\Livewire\Forms\IssuancesForm::RELEASABLE, true); @endphp
 
-                    <flux:table.cell>{{ $request->requester_name }}</flux:table.cell>
+                    <flux:table.row :key="$request->id">
+                        <flux:table.cell>
+                            <flux:checkbox wire:model="selected" value="{{ $request->id }}"
+                                x-on:change="$dispatch('ris-selection-changed')"
+                                aria-label="Select {{ $request->request_number }}" />
+                        </flux:table.cell>
 
-                    <flux:table.cell class="whitespace-nowrap">
-                        {{ $request->latestApproval?->decided_at?->format('M d, Y') ?? '—' }}
-                        <flux:text size="sm">{{ $request->latestApproval?->decided_at?->diffForHumans() }}</flux:text>
-                    </flux:table.cell>
+                        <flux:table.cell variant="strong" class="whitespace-nowrap font-medium">
+                            {{ $request->request_number }}
+                        </flux:table.cell>
 
-                    <flux:table.cell class="max-w-56">
-                        <flux:text class="truncate" :title="$request->purpose">{{ $request->purpose }}</flux:text>
-                    </flux:table.cell>
+                        <flux:table.cell>{{ $request->requester_name }}</flux:table.cell>
 
-                    <flux:table.cell align="end">{{ number_format($request->items_count) }}</flux:table.cell>
-                    <flux:table.cell align="end">{{ number_format((int) $request->items_sum_approved_qty) }}</flux:table.cell>
-                    <flux:table.cell align="end">{{ number_format((int) $request->items_sum_released_qty) }}</flux:table.cell>
-                    <flux:table.cell align="end" variant="strong">{{ number_format((int) $request->items_sum_outstanding_qty) }}</flux:table.cell>
+                        <flux:table.cell class="whitespace-nowrap">
+                            {{ $request->latestApproval?->decided_at?->format('M d, Y') ?? '—' }}
+                            <flux:text size="sm">{{ $request->latestApproval?->decided_at?->diffForHumans() }}</flux:text>
+                        </flux:table.cell>
 
-                    <flux:table.cell>
-                        @if ($request->status)
-                            <flux:badge size="sm" :color="$request->status->color()">{{ $request->status->label() }}</flux:badge>
-                        @endif
-                    </flux:table.cell>
+                        <flux:table.cell class="max-w-56">
+                            <flux:text class="truncate" :title="$request->purpose">{{ $request->purpose }}</flux:text>
+                        </flux:table.cell>
 
-                    <flux:table.cell align="end" class="whitespace-nowrap">
-                        @php $risLabel = filled($request->ris_number) ? 'Print RIS '.$request->ris_number : 'Print RIS for '.$request->request_number; @endphp
-                        <flux:tooltip :content="$risLabel">
-                            <flux:button size="xs" variant="ghost" icon="printer" target="_blank"
-                                :href="route('requisitions.ris', $request)"
-                                :aria-label="$risLabel" />
-                        </flux:tooltip>
+                        <flux:table.cell align="end">{{ number_format($request->items_count) }}</flux:table.cell>
+                        <flux:table.cell align="end">{{ number_format((int) $request->items_sum_approved_qty) }}</flux:table.cell>
+                        <flux:table.cell align="end">{{ number_format((int) $request->items_sum_released_qty) }}</flux:table.cell>
+                        <flux:table.cell align="end" variant="strong">{{ number_format((int) $request->items_sum_outstanding_qty) }}</flux:table.cell>
 
-                        @if ($releasable)
-                            <flux:button size="xs" variant="primary" icon="truck" x-on:click="$flux.modal('release-request').show(); $wire.open({{ $request->id }})">
-                                Release
-                            </flux:button>
-                        @else
-                            <flux:button size="xs" variant="ghost" icon="eye" x-on:click="$flux.modal('release-request').show(); $wire.open({{ $request->id }})">
-                                View
-                            </flux:button>
-                        @endif
-                    </flux:table.cell>
-                </flux:table.row>
-            @empty
-                <flux:table.row>
-                    <flux:table.cell colspan="10">
-                        <div class="flex flex-col items-center justify-center gap-2 py-8 text-center">
-                            <flux:icon name="truck" variant="outline" class="size-8 text-zinc-400" />
-                            <flux:heading size="sm">
-                                {{ $status === 'releasable' && $search === '' ? 'Nothing waiting to be released' : 'No requests found' }}
-                            </flux:heading>
-                            <flux:text size="sm">
-                                {{ $status === 'releasable' && $search === '' ? 'Approved requests will appear here.' : 'Try a different search or filter.' }}
-                            </flux:text>
-                        </div>
-                    </flux:table.cell>
-                </flux:table.row>
-            @endforelse
-        </flux:table.rows>
-    </flux:table>
+                        <flux:table.cell>
+                            @if ($request->status)
+                                <flux:badge size="sm" :color="$request->status->color()">{{ $request->status->label() }}</flux:badge>
+                            @endif
+                        </flux:table.cell>
+
+                        <flux:table.cell align="end" class="whitespace-nowrap">
+                            @php $risLabel = filled($request->ris_number) ? 'Print RIS '.$request->ris_number : 'Print RIS for '.$request->request_number; @endphp
+                            <flux:tooltip :content="$risLabel">
+                                <flux:button size="xs" variant="ghost" icon="printer" target="_blank"
+                                    :href="route('requisitions.ris', $request)"
+                                    :aria-label="$risLabel" />
+                            </flux:tooltip>
+
+                            @if ($releasable)
+                                <flux:button size="xs" variant="primary" icon="truck" x-on:click="$flux.modal('release-request').show(); $wire.open({{ $request->id }})">
+                                    Release
+                                </flux:button>
+                            @else
+                                <flux:button size="xs" variant="ghost" icon="eye" x-on:click="$flux.modal('release-request').show(); $wire.open({{ $request->id }})">
+                                    View
+                                </flux:button>
+                            @endif
+                        </flux:table.cell>
+                    </flux:table.row>
+                @empty
+                    <flux:table.row>
+                        <flux:table.cell colspan="11">
+                            <div class="flex flex-col items-center justify-center gap-2 py-8 text-center">
+                                <flux:icon name="truck" variant="outline" class="size-8 text-zinc-400" />
+                                <flux:heading size="sm">
+                                    {{ $status === 'releasable' && $search === '' ? 'Nothing waiting to be released' : 'No requests found' }}
+                                </flux:heading>
+                                <flux:text size="sm">
+                                    {{ $status === 'releasable' && $search === '' ? 'Approved requests will appear here.' : 'Try a different search or filter.' }}
+                                </flux:text>
+                            </div>
+                        </flux:table.cell>
+                    </flux:table.row>
+                @endforelse
+            </flux:table.rows>
+        </flux:table>
+    </div>
 
     {{-- Release / history modal --}}
     <flux:modal name="release-request" class="w-[1100px] max-w-[95vw]" wire:close="dismissRelease">

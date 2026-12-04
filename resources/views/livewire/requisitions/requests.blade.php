@@ -25,89 +25,102 @@
         </div>
     </div>
 
-    <flux:table :paginate="$this->requests" class="transition-opacity"
-        wire:loading.delay.class="opacity-60" wire:target="search,status,gotoPage,nextPage,previousPage,setPage">
-        <flux:table.columns>
-            <flux:table.column>Request No.</flux:table.column>
-            <flux:table.column>Submitted</flux:table.column>
-            <flux:table.column>Requested By</flux:table.column>
-            <flux:table.column>Purpose</flux:table.column>
-            <flux:table.column align="end">Items</flux:table.column>
-            <flux:table.column align="end">Total Qty</flux:table.column>
-            <flux:table.column>Status</flux:table.column>
-            <flux:table.column></flux:table.column>
-        </flux:table.columns>
+    @if ($this->requests->isNotEmpty() || $selected !== [])
+        @include('livewire.requisitions.partials.ris-print-bar')
+    @endif
 
-        <flux:table.rows>
-            @forelse ($this->requests as $request)
-                <flux:table.row :key="$request->id">
-                    <flux:table.cell variant="strong" class="whitespace-nowrap font-medium">
-                        {{ $request->request_number }}
-                    </flux:table.cell>
+    <div x-on:ris-selection-changed.debounce.400ms="$wire.$commit()">
+        <flux:table :paginate="$this->requests" class="transition-opacity"
+            wire:loading.delay.class="opacity-60" wire:target="search,status,gotoPage,nextPage,previousPage,setPage">
+            <flux:table.columns>
+                <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
+                <flux:table.column>Request No.</flux:table.column>
+                <flux:table.column>Submitted</flux:table.column>
+                <flux:table.column>Requested By</flux:table.column>
+                <flux:table.column>Purpose</flux:table.column>
+                <flux:table.column align="end">Items</flux:table.column>
+                <flux:table.column align="end">Total Qty</flux:table.column>
+                <flux:table.column>Status</flux:table.column>
+                <flux:table.column></flux:table.column>
+            </flux:table.columns>
 
-                    <flux:table.cell class="whitespace-nowrap">
-                        {{ $request->submitted_at?->format('M d, Y') }}
-                        <flux:text size="sm">{{ $request->submitted_at?->format('h:i A') }}</flux:text>
-                    </flux:table.cell>
+            <flux:table.rows>
+                @forelse ($this->requests as $request)
+                    <flux:table.row :key="$request->id">
+                        <flux:table.cell>
+                            <flux:checkbox wire:model="selected" value="{{ $request->id }}"
+                                x-on:change="$dispatch('ris-selection-changed')"
+                                aria-label="Select {{ $request->request_number }}" />
+                        </flux:table.cell>
 
-                    <flux:table.cell>
-                        {{ $request->requester_name }}
-                        @if ($request->designation)
-                            <flux:text size="sm" class="max-w-56 truncate" :title="$request->designation">{{ $request->designation }}</flux:text>
-                        @endif
-                    </flux:table.cell>
+                        <flux:table.cell variant="strong" class="whitespace-nowrap font-medium">
+                            {{ $request->request_number }}
+                        </flux:table.cell>
 
-                    <flux:table.cell class="max-w-64">
-                        <flux:text class="truncate" :title="$request->purpose">{{ $request->purpose }}</flux:text>
-                    </flux:table.cell>
+                        <flux:table.cell class="whitespace-nowrap">
+                            {{ $request->submitted_at?->format('M d, Y') }}
+                            <flux:text size="sm">{{ $request->submitted_at?->format('h:i A') }}</flux:text>
+                        </flux:table.cell>
 
-                    <flux:table.cell align="end">{{ number_format($request->items_count) }}</flux:table.cell>
-                    <flux:table.cell align="end">{{ number_format((int) $request->items_sum_requested_qty) }}</flux:table.cell>
+                        <flux:table.cell>
+                            {{ $request->requester_name }}
+                            @if ($request->designation)
+                                <flux:text size="sm" class="max-w-56 truncate" :title="$request->designation">{{ $request->designation }}</flux:text>
+                            @endif
+                        </flux:table.cell>
 
-                    <flux:table.cell>
-                        @if ($request->status)
-                            <flux:badge size="sm" :color="$request->status->color()">
-                                {{ $request->status->label() }}
-                            </flux:badge>
-                        @endif
-                    </flux:table.cell>
+                        <flux:table.cell class="max-w-64">
+                            <flux:text class="truncate" :title="$request->purpose">{{ $request->purpose }}</flux:text>
+                        </flux:table.cell>
 
-                    <flux:table.cell align="end" class="whitespace-nowrap">
-                        @php $risLabel = filled($request->ris_number) ? 'Print RIS '.$request->ris_number : 'Print RIS for '.$request->request_number; @endphp
-                        <flux:tooltip :content="$risLabel">
-                            <flux:button size="xs" variant="ghost" icon="printer" target="_blank"
-                                :href="route('requisitions.ris', $request)"
-                                :aria-label="$risLabel" />
-                        </flux:tooltip>
+                        <flux:table.cell align="end">{{ number_format($request->items_count) }}</flux:table.cell>
+                        <flux:table.cell align="end">{{ number_format((int) $request->items_sum_requested_qty) }}</flux:table.cell>
 
-                        <flux:button size="xs" variant="ghost" icon="eye" x-on:click="$flux.modal('view-request').show(); $wire.view({{ $request->id }})">
-                            View
-                        </flux:button>
+                        <flux:table.cell>
+                            @if ($request->status)
+                                <flux:badge size="sm" :color="$request->status->color()">
+                                    {{ $request->status->label() }}
+                                </flux:badge>
+                            @endif
+                        </flux:table.cell>
 
-                        @if ($request->isCancellableBy(auth()->user()))
-                            <flux:button size="xs" variant="ghost" color="red" icon="x-mark"
-                                wire:click="cancel({{ $request->id }})"
-                                wire:confirm="Cancel request {{ $request->request_number }}? This cannot be undone.">
-                                Cancel
+                        <flux:table.cell align="end" class="whitespace-nowrap">
+                            @php $risLabel = filled($request->ris_number) ? 'Print RIS '.$request->ris_number : 'Print RIS for '.$request->request_number; @endphp
+                            <flux:tooltip :content="$risLabel">
+                                <flux:button size="xs" variant="ghost" icon="printer" target="_blank"
+                                    :href="route('requisitions.ris', $request)"
+                                    :aria-label="$risLabel" />
+                            </flux:tooltip>
+
+                            <flux:button size="xs" variant="ghost" icon="eye" x-on:click="$flux.modal('view-request').show(); $wire.view({{ $request->id }})">
+                                View
                             </flux:button>
-                        @endif
-                    </flux:table.cell>
-                </flux:table.row>
-            @empty
-                <flux:table.row>
-                    <flux:table.cell colspan="8">
-                        <div class="flex flex-col items-center justify-center gap-2 py-8 text-center">
-                            <flux:icon name="clipboard-document-list" variant="outline" class="size-8 text-zinc-400" />
-                            <flux:heading size="sm">No requests found</flux:heading>
-                            <flux:text size="sm">
-                                {{ $search !== '' || $status !== '' ? 'Try a different search or filter.' : 'Submitted requests will appear here.' }}
-                            </flux:text>
-                        </div>
-                    </flux:table.cell>
-                </flux:table.row>
-            @endforelse
-        </flux:table.rows>
-    </flux:table>
+
+                            @if ($request->isCancellableBy(auth()->user()))
+                                <flux:button size="xs" variant="ghost" color="red" icon="x-mark"
+                                    wire:click="cancel({{ $request->id }})"
+                                    wire:confirm="Cancel request {{ $request->request_number }}? This cannot be undone.">
+                                    Cancel
+                                </flux:button>
+                            @endif
+                        </flux:table.cell>
+                    </flux:table.row>
+                @empty
+                    <flux:table.row>
+                        <flux:table.cell colspan="9">
+                            <div class="flex flex-col items-center justify-center gap-2 py-8 text-center">
+                                <flux:icon name="clipboard-document-list" variant="outline" class="size-8 text-zinc-400" />
+                                <flux:heading size="sm">No requests found</flux:heading>
+                                <flux:text size="sm">
+                                    {{ $search !== '' || $status !== '' ? 'Try a different search or filter.' : 'Submitted requests will appear here.' }}
+                                </flux:text>
+                            </div>
+                        </flux:table.cell>
+                    </flux:table.row>
+                @endforelse
+            </flux:table.rows>
+        </flux:table>
+    </div>
 
     {{-- Request details --}}
     <flux:modal name="view-request" class="w-[900px] max-w-[95vw]" wire:close="closeView">
