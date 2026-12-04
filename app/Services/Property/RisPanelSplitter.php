@@ -13,8 +13,15 @@ use App\Enums\PaperSize;
  * pdf/partials/ris-panel.blade.php and ris-styles.blade.php: a one-line row is 15pt and each further text line in the
  * row (wrapped stock no., description, brand/model/serial sub-line or
  * remarks) adds 9pt. Characters per line follow from the panel's width.
- * A line is never split; a line taller than a whole panel goes on a panel of
- * its own.
+ *
+ * A line that fits a panel is never split. One too tall for a panel (for the
+ * document's final line: with no room left under it for NOTHING FOLLOWS) is
+ * split between its issued units, so none is cut off. The first row keeps the
+ * whole line and as many units as fit, starting on the current panel if at
+ * least one does; each following panel opens with a continuation row holding
+ * the next units, flagged `continued`, with no quantities, Stock Available or
+ * remarks, so nothing is counted twice. Without two units to split between, a
+ * too-tall line goes on a panel of its own.
  *
  * The space left under a panel's lines is filled with `blank_rows` ruled
  * one-line rows. The last panel always gets at least one, whose Description
@@ -30,7 +37,7 @@ use App\Enums\PaperSize;
  * Designation rows of the signatures, each row as tall as its tallest cell).
  * itemAreaHeight() takes both and SAFETY_MARGIN_PT off the sheet height.
  *
- * @phpstan-type RisLine array{stock_no: string, unit: string, description: string, quantity: int, stock_available: string, issue_qty: int, remarks: ?string, units: array<int, array{brand: ?string, model: ?string, serial_number: ?string}>}
+ * @phpstan-type RisLine array{stock_no: string, unit: string, description: string, quantity: ?int, stock_available: string, issue_qty: ?int, remarks: ?string, units: array<int, array{brand: ?string, model: ?string, serial_number: ?string}>, continued?: bool}
  * @phpstan-type RisPanel array{number: int, count: int, is_last: bool, lines: list<RisLine>, blank_rows: int, filler_pt: int}
  * @phpstan-type RisSignatory array{name: ?string, designation: ?string}
  * @phpstan-type RisFrame array{entity_name: string, division: ?string, rc_code: ?string, office: ?string, ris_number: ?string, purpose: string, signatories: list<RisSignatory>}
@@ -107,6 +114,9 @@ class RisPanelSplitter
     /** Horizontal points of a landscape sheet not given to the two panels: page margins and the gutter. */
     public const int SHEET_HORIZONTAL_SPACE_PT = 58;
 
+    /** What the view prints after a continuation row's description. */
+    public const string CONTINUED_SUFFIX = ' (continued)';
+
     /** Horizontal padding inside a table cell. */
     public const int CELL_PADDING_PT = 5;
 
@@ -134,8 +144,8 @@ class RisPanelSplitter
      * Packs the lines in order into as few panels as the item-area height allows,
      * then counts each panel's blank rows (whole ROW_HEIGHT_PT rows of the
      * space left: floor((item area - used) / row height)). `$itemAreaPt` is
-     * itemAreaHeight() for the document; when it is smaller than a line, that
-     * line still gets a panel of its own.
+     * itemAreaHeight() for the document. A line too tall for it is split
+     * between its units (see the class comment).
      *
      * @param  array<int, RisLine>  $lines
      * @return non-empty-list<RisPanel>
@@ -150,18 +160,72 @@ class RisPanelSplitter
         /** @var non-empty-list<int> $heights */
         $heights = [0];
 
-        foreach ($lines as $line) {
+        $newPanel = function () use (&$groups, &$heights): void {
+            $groups[] = [];
+            $heights[] = 0;
+        };
+
+        $place = function (array $row, int $rowHeight) use (&$groups, &$heights): void {
+            $current = array_key_last($groups);
+            $groups[$current][] = $row;
+            $heights[$current] += $rowHeight;
+        };
+
+        $finalKey = array_key_last($lines);
+
+        foreach ($lines as $key => $line) {
             $height = self::lineHeight($line, $panelWidth);
             $current = array_key_last($groups);
+            // The final line must also leave a row for NOTHING FOLLOWS.
+            $reserved = $key === $finalKey ? self::ROW_HEIGHT_PT : 0;
+            $units = array_values($line['units']);
 
-            if ($groups[$current] !== [] && $budget < $heights[$current] + $height) {
-                $groups[] = [];
-                $heights[] = 0;
-                $current++;
+            if (count($units) < 2 || $height <= $budget - $reserved) {
+                if ($groups[$current] !== [] && $budget < $heights[$current] + $height) {
+                    $newPanel();
+                }
+
+                $place($line, $height);
+
+                continue;
             }
 
-            $groups[$current][] = $line;
-            $heights[$current] += $height;
+            $space = $budget - $heights[$current];
+            $row = [...$line, 'units' => [array_shift($units)]];
+
+            if ($groups[$current] !== [] && self::lineHeight($row, $panelWidth) > $space) {
+                $newPanel();
+                $space = $budget;
+            }
+
+            foreach ($units as $unit) {
+                $longer = [...$row, 'units' => [...$row['units'], $unit]];
+
+                if (self::lineHeight($longer, $panelWidth) <= $space) {
+                    $row = $longer;
+
+                    continue;
+                }
+
+                $place($row, self::lineHeight($row, $panelWidth));
+                $newPanel();
+                $space = $budget;
+                $row = self::continuationRow($line, [$unit]);
+            }
+
+            $tail = [];
+
+            while (count($row['units']) > 1 && self::lineHeight($row, $panelWidth) > $space - $reserved) {
+                array_unshift($tail, array_pop($row['units']));
+            }
+
+            $place($row, self::lineHeight($row, $panelWidth));
+
+            if ($tail !== []) {
+                $newPanel();
+                $rest = self::continuationRow($line, $tail);
+                $place($rest, self::lineHeight($rest, $panelWidth));
+            }
         }
 
         $last = array_key_last($groups);
@@ -193,6 +257,27 @@ class RisPanelSplitter
         }
 
         return $panels;
+    }
+
+    /**
+     * The rest of a split line: the same item, the next units, and nothing that
+     * would count the line a second time.
+     *
+     * @param  RisLine  $line
+     * @param  list<array{brand: ?string, model: ?string, serial_number: ?string}>  $units
+     * @return RisLine
+     */
+    private static function continuationRow(array $line, array $units): array
+    {
+        return [
+            ...$line,
+            'quantity' => null,
+            'stock_available' => '',
+            'issue_qty' => null,
+            'remarks' => null,
+            'units' => $units,
+            'continued' => true,
+        ];
     }
 
     /**
@@ -347,7 +432,7 @@ class RisPanelSplitter
     public static function lineHeight(array $line, float $panelWidth): int
     {
         $descriptionLines = self::wrappedLineCount(
-            $line['description'],
+            $line['description'].(($line['continued'] ?? false) ? self::CONTINUED_SUFFIX : ''),
             self::charsPerLine($panelWidth, self::DESCRIPTION_COLUMN_SHARE, self::DESCRIPTION_CHAR_WIDTH_PT),
         );
         $unitChars = self::charsPerLine($panelWidth, self::DESCRIPTION_COLUMN_SHARE, self::UNIT_CHAR_WIDTH_PT);

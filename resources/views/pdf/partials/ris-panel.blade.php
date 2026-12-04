@@ -132,13 +132,14 @@ Expects $document (a RisDocument::for array) and $panel (one of its $document['p
             @php
                 $available = $line['stock_available'] ?? null;
                 $units = $line['units'] ?? [];
+                $continued = $line['continued'] ?? false;
                 $fillRow = $loop->last && ($panel['blank_rows'] ?? 0) === 0;
             @endphp
             <tr>
                 <td class="c ris-code" style="{{ $cell('stock', $fillRow) }}">{{ $line['stock_no'] ?? '' }}</td>
                 <td class="c ris-code" style="{{ $cell('unit', $fillRow) }}">{{ $line['unit'] ?? '' }}</td>
                 <td style="{{ $cell('description', $fillRow) }}">
-                    <div class="item">{{ $line['description'] ?? '' }}</div>
+                    <div class="item">{{ $line['description'] ?? '' }}{{ $continued ? \App\Services\Property\RisPanelSplitter::CONTINUED_SUFFIX : '' }}</div>
                     @foreach ($units as $unit)
                         @php
                             $parts = array_filter([
