@@ -216,21 +216,21 @@
     "semantic_hash": ""
   },
   "app/Livewire/Requisitions/Approvals.php": {
-    "mtime": 1795914080.634866,
-    "seen": 1795914360.6757953,
-    "ast_hash": "9977006bf621ae1e4a1e32279c678838",
+    "mtime": 1796350615.1258912,
+    "seen": 1796350724.0618129,
+    "ast_hash": "be096a4bd430f623da8f433bd87df1f1",
     "semantic_hash": ""
   },
   "app/Livewire/Requisitions/Issuances.php": {
-    "mtime": 1796018253.6923463,
-    "seen": 1796018254.8057184,
-    "ast_hash": "e215971e12b9ca0592669204c5708074",
+    "mtime": 1796350622.9192283,
+    "seen": 1796350724.0618188,
+    "ast_hash": "86f3c384c30be5f4a4f6efe81e2b60e3",
     "semantic_hash": ""
   },
   "app/Livewire/Requisitions/Requests.php": {
-    "mtime": 1795737824.5843706,
-    "seen": 1795740217.2065837,
-    "ast_hash": "09c8fc472be932b0d3f241d40032642e",
+    "mtime": 1796350615.1070018,
+    "seen": 1796350724.0618217,
+    "ast_hash": "50f73fa169145265af043b5611a94260",
     "semantic_hash": ""
   },
   "app/Livewire/Settings/Appearance.php": {
@@ -1152,21 +1152,21 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/approvals.blade.php": {
-    "mtime": 1796028191.1574428,
-    "seen": 1796086491.9695032,
-    "ast_hash": "a5a4cf6eb2c386db7f23254bc69b1aad",
+    "mtime": 1796350898.5096831,
+    "seen": 1796350959.0851076,
+    "ast_hash": "b585d7f3b81cd5473393280ea7ec6919",
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/issuances.blade.php": {
-    "mtime": 1796028134.1025517,
-    "seen": 1796028159.3869994,
-    "ast_hash": "c46f399f925c0d6c471a3623049922db",
+    "mtime": 1796350898.588724,
+    "seen": 1796350959.0851102,
+    "ast_hash": "070baf691cfba78076248d01ea16a11b",
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/requests.blade.php": {
-    "mtime": 1796028134.1077116,
-    "seen": 1796028159.3870049,
-    "ast_hash": "84f310e56a7462a72de67c6f785dc493",
+    "mtime": 1796350898.428929,
+    "seen": 1796350959.085126,
+    "ast_hash": "18edbf6579f5d8388cc0553d9f2012aa",
     "semantic_hash": ""
   },
   "resources/views/livewire/settings/appearance.blade.php": {
@@ -1248,9 +1248,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1796346131.0487247,
-    "seen": 1796346162.060602,
-    "ast_hash": "6689f2498dc3dd1fe1871f3652f17557",
+    "mtime": 1796350615.0783837,
+    "seen": 1796350724.0626929,
+    "ast_hash": "7c0aa660e28ab593a90659063221546a",
     "semantic_hash": ""
   },
   "tests/Feature/Auth/AuthenticationTest.php": {
@@ -1890,21 +1890,21 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/placeholders/approvals.blade.php": {
-    "mtime": 1795682355.7359614,
-    "seen": 1795740217.2068012,
-    "ast_hash": "c7c1182abab8fe9d5df0b656146f5abe",
+    "mtime": 1796350796.4152966,
+    "seen": 1796350870.6068377,
+    "ast_hash": "c2935eb9b8f9e0fa3ddbdc7d32cb627a",
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/placeholders/issuances.blade.php": {
-    "mtime": 1795682355.7359614,
-    "seen": 1795740217.2068021,
-    "ast_hash": "b5e9b576cdae8f75d29e6dfc60a4c481",
+    "mtime": 1796350796.558203,
+    "seen": 1796350870.60684,
+    "ast_hash": "6a8c26d906e0c97a301e08287931a4a4",
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/placeholders/requests.blade.php": {
-    "mtime": 1795682355.7359614,
-    "seen": 1795740217.206803,
-    "ast_hash": "ae4083739e043ec53e275f3189ec2f10",
+    "mtime": 1796350796.2356884,
+    "seen": 1796350870.6068418,
+    "ast_hash": "4ed33307dfe1f6df115bc6a4cbfa8e0e",
     "semantic_hash": ""
   },
   "resources/views/livewire/configurations/placeholders/storage-locations.blade.php": {
@@ -2178,9 +2178,9 @@
     "semantic_hash": ""
   },
   "app/Services/Property/RisDocument.php": {
-    "mtime": 1795933325.791282,
-    "seen": 1795933535.328737,
-    "ast_hash": "71477ff538f4641c16359bc9ae75de6f",
+    "mtime": 1796351666.2528758,
+    "seen": 1796351693.1271791,
+    "ast_hash": "d43c25303805d3dbd57c6287acc2120d",
     "semantic_hash": ""
   },
   "app/Support/DocumentLogo.php": {
@@ -2220,9 +2220,9 @@
     "semantic_hash": ""
   },
   "resources/views/pdf/ris.blade.php": {
-    "mtime": 1795934184.9021413,
-    "seen": 1795934245.0565608,
-    "ast_hash": "b69f9535a226fc93522fe1f41022b3b1",
+    "mtime": 1796350632.8188536,
+    "seen": 1796350724.062666,
+    "ast_hash": "6fdd162a14ee8a0d2aad6871d67eba29",
     "semantic_hash": ""
   },
   "app/Models/PropertyDocumentLines.php": {
@@ -2688,9 +2688,9 @@
     "semantic_hash": ""
   },
   "app/Services/Property/RisPanelSplitter.php": {
-    "mtime": 1795933779.1344976,
-    "seen": 1795933854.9431322,
-    "ast_hash": "d71197e4eae8f39dc81bdea93903c6c8",
+    "mtime": 1796353638.022659,
+    "seen": 1796353665.380115,
+    "ast_hash": "75e0439ff7a626c57a8e692ef5244ae4",
     "semantic_hash": ""
   },
   "tests/Feature/Requisitions/RisPrintLinkTest.php": {
@@ -3135,6 +3135,72 @@
     "mtime": 1796347641.5950308,
     "seen": 1796347766.7876275,
     "ast_hash": "cd676234b298c2fac80d3bcd043ac470",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Property/RisBatchPdfController.php": {
+    "mtime": 1796350614.4361992,
+    "seen": 1796350724.0616543,
+    "ast_hash": "88d022f2dda78b2655bfca9eaa3cebf4",
+    "semantic_hash": ""
+  },
+  "app/Livewire/Requisitions/Concerns/SelectsRisForPrint.php": {
+    "mtime": 1796350614.4924448,
+    "seen": 1796350724.0618167,
+    "ast_hash": "29f471fe8f423ebb8d7cd751d2b63e0d",
+    "semantic_hash": ""
+  },
+  "app/Services/Property/RisBatch.php": {
+    "mtime": 1796350614.3832562,
+    "seen": 1796350724.0619814,
+    "ast_hash": "0b85ebfea672faf6d830421bb60cddf9",
+    "semantic_hash": ""
+  },
+  "resources/views/livewire/requisitions/partials/ris-print-bar.blade.php": {
+    "mtime": 1796350898.3341324,
+    "seen": 1796350959.0851164,
+    "ast_hash": "d620773a0df9a29c5e3a81a9216bc0f8",
+    "semantic_hash": ""
+  },
+  "resources/views/pdf/partials/ris-panel.blade.php": {
+    "mtime": 1796353858.0142486,
+    "seen": 1796353921.3150167,
+    "ast_hash": "d6fc72c41e6059d29eb8e7069947c82b",
+    "semantic_hash": ""
+  },
+  "resources/views/pdf/partials/ris-styles.blade.php": {
+    "mtime": 1796350632.830886,
+    "seen": 1796350724.06266,
+    "ast_hash": "4f8b2bcb48197d1c861cf114d131ca72",
+    "semantic_hash": ""
+  },
+  "resources/views/pdf/ris-batch.blade.php": {
+    "mtime": 1796350632.8188536,
+    "seen": 1796350724.062664,
+    "ast_hash": "957d7cead79b76963abff4652b4a9c0e",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Property/RisBatchPdfTest.php": {
+    "mtime": 1796354670.6762922,
+    "seen": 1796354782.7864559,
+    "ast_hash": "abebba53c71874ee90d836c9278248f4",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Requisitions/RisBatchSelectionTest.php": {
+    "mtime": 1796350960.0273356,
+    "seen": 1796350982.4081745,
+    "ast_hash": "215b817893d5d7197975d6bd333965fc",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Security/RisBatchPrintSecurityTest.php": {
+    "mtime": 1796350906.1903498,
+    "seen": 1796350959.0853684,
+    "ast_hash": "be3c0fbedcdae32f198c1d3a6f660de3",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Property/RisUnitOverflowTest.php": {
+    "mtime": 1796354670.766735,
+    "seen": 1796354782.786462,
+    "ast_hash": "bf31b4bf58afdd913b80aa2c9fc7cca3",
     "semantic_hash": ""
   },
   "package-lock.json": {
