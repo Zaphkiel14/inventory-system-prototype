@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Property\PropertyDocumentBatchPdfController;
 use App\Http\Controllers\Property\PropertyDocumentPdfController;
 use App\Http\Controllers\Property\PropertyTagPdfController;
 use App\Http\Controllers\Property\RisPdfController;
@@ -89,6 +90,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->group(function () {
             Route::get('ics', InventoryCustodianSlips::class)->name('ics');
             Route::get('par', PropertyAcknowledgmentReceipts::class)->name('par');
+            Route::get('documents/batch-pdf', PropertyDocumentBatchPdfController::class)->name('documents.batch-pdf');
             Route::get('documents/{document}/pdf', PropertyDocumentPdfController::class)->name('documents.pdf');
             Route::get('tags', PropertyTagQueue::class)->name('tags');
 

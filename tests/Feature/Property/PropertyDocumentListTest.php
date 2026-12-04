@@ -2,8 +2,10 @@
 
 use App\Enums\PropertyClass;
 use App\Enums\PropertyDocumentStatus;
+use App\Enums\PropertyDocumentType;
 use App\Livewire\PropertyManagement\InventoryCustodianSlips;
 use App\Livewire\PropertyManagement\PropertyAcknowledgmentReceipts;
+use App\Livewire\PropertyManagement\PropertyDocumentList;
 use App\Models\PropertyDocumentLines;
 use App\Models\PropertyDocuments;
 use App\Models\Requisitions;
@@ -157,3 +159,188 @@ it('renders the New SPLV and SPHV ICS buttons with their class as JSON', functio
         ->toContain("icsClass: 'sphv'")
         ->not->toContain('@js(');
 });
+
+dataset('batch print lists', [
+    'ICS' => [InventoryCustodianSlips::class, PropertyDocumentType::Ics, PropertyDocumentType::Par],
+    'PAR' => [PropertyAcknowledgmentReceipts::class, PropertyDocumentType::Par, PropertyDocumentType::Ics],
+]);
+
+function listDocument(PropertyDocumentType $type, ?string $number, string $toName = 'Jane Requester'): PropertyDocuments
+{
+    $factory = $type === PropertyDocumentType::Ics
+        ? PropertyDocuments::factory()->ics()
+        : PropertyDocuments::factory()->par();
+
+    if ($number !== null) {
+        $factory = $factory->finalized();
+    }
+
+    return $factory->create(['document_number' => $number, 'to_name' => $toName]);
+}
+
+/**
+ * The selected ids as sorted integers (checkboxes send strings).
+ *
+ * @return list<int>
+ */
+function selectedIds(Testable $page): array
+{
+    return collect($page->instance()->selected)->map(fn ($id) => (int) $id)->sort()->values()->all();
+}
+
+it('adds only the numbered documents on the current page to the selection', function (string $component, PropertyDocumentType $type) {
+    // Ascending by number, the draft (null) sorts first: page one is the draft, 001 and 002.
+    listDocument($type, null);
+    $first = listDocument($type, 'DOC-001');
+    $second = listDocument($type, 'DOC-002');
+    $earlier = listDocument($type, 'DOC-003');
+
+    $page = Livewire::test($component)
+        ->set('perPage', 3)
+        ->call('sort', 'document_number')
+        ->set('selected', [$earlier->id])
+        ->call('selectPage');
+
+    expect(selectedIds($page))->toBe([$first->id, $second->id, $earlier->id]);
+})->with('batch print lists');
+
+it('selects every numbered document matching the filters', function (string $component, PropertyDocumentType $type, PropertyDocumentType $otherType) {
+    $first = listDocument($type, 'DOC-001', 'Ana Reyes');
+    $second = listDocument($type, 'DOC-002', 'Ana Reyes');
+    listDocument($type, 'DOC-003', 'Pedro Penduko');
+    listDocument($type, null, 'Ana Reyes');
+    listDocument($otherType, 'OTHER-001', 'Ana Reyes');
+
+    $page = Livewire::test($component)
+        ->set('perPage', 1)
+        ->set('search', 'Ana')
+        ->call('selectAllMatching');
+
+    expect(selectedIds($page))->toBe([$first->id, $second->id]);
+})->with('batch print lists');
+
+it('caps select all matching at 50 documents and says so in a toast', function (string $component, PropertyDocumentType $type) {
+    foreach (range(1, 51) as $number) {
+        listDocument($type, sprintf('DOC-%03d', $number));
+    }
+
+    $page = Livewire::test($component)->call('selectAllMatching');
+
+    expect(selectedIds($page))->toHaveCount(50);
+    $page->assertDispatched('toast-show', fn (string $event, array $params) => $params['dataset']['variant'] === 'warning');
+})->with('batch print lists');
+
+it('empties the selection when it is cleared', function (string $component, PropertyDocumentType $type) {
+    listDocument($type, 'DOC-001');
+
+    $page = Livewire::test($component)->call('selectPage')->call('clearSelection');
+
+    expect(selectedIds($page))->toBe([]);
+})->with('batch print lists');
+
+it('keeps the selection when a filter hides the selected documents', function (string $component, PropertyDocumentType $type) {
+    $document = listDocument($type, 'DOC-001');
+
+    $page = Livewire::test($component)
+        ->set('selected', [$document->id])
+        ->set('search', 'nothing matches this')
+        ->set('status', 'returned');
+
+    expect(selectedIds($page))->toBe([$document->id]);
+})->with('batch print lists');
+
+it('opens the batch PDF with the printable selection in list order', function (string $component, PropertyDocumentType $type, PropertyDocumentType $otherType) {
+    $second = listDocument($type, 'DOC-002');
+    $third = listDocument($type, 'DOC-003');
+    $first = listDocument($type, 'DOC-001');
+    $draft = listDocument($type, null);
+    $foreign = listDocument($otherType, 'OTHER-001');
+    $expected = ['type' => $type->value, 'ids' => implode(',', [$first->id, $second->id, $third->id])];
+
+    $page = Livewire::test($component)
+        ->call('sort', 'document_number')
+        ->set('selected', [$third->id, $draft->id, $first->id, $foreign->id, $second->id])
+        ->call('printSelected');
+
+    $page->assertHasNoErrors()->assertDispatched('open-pdf', function (string $event, array $params) use ($expected) {
+        parse_str((string) parse_url($params['url'], PHP_URL_QUERY), $query);
+
+        return parse_url($params['url'], PHP_URL_PATH) === parse_url(route('property-management.documents.batch-pdf'), PHP_URL_PATH)
+            && $query == $expected;
+    });
+})->with('batch print lists');
+
+it('refuses to print an empty selection', function (string $component) {
+    Livewire::test($component)
+        ->call('printSelected')
+        ->assertHasErrors('selected')
+        ->assertNotDispatched('open-pdf');
+})->with('batch print lists');
+
+it('refuses to print more than 50 documents', function (string $component, PropertyDocumentType $type) {
+    $ids = array_map(fn (int $number) => listDocument($type, sprintf('DOC-%03d', $number))->id, range(1, 51));
+
+    Livewire::test($component)
+        ->set('selected', $ids)
+        ->call('printSelected')
+        ->assertHasErrors('selected')
+        ->assertNotDispatched('open-pdf');
+})->with('batch print lists');
+
+it('never takes the selection over 50 when select all matching adds to it', function (string $component, PropertyDocumentType $type) {
+    $earlier = listDocument($type, 'OLD-001', 'Pedro Penduko');
+    foreach (range(1, 50) as $number) {
+        listDocument($type, sprintf('DOC-%03d', $number), 'Ana Reyes');
+    }
+
+    $page = Livewire::test($component)
+        ->set('selected', [$earlier->id])
+        ->set('search', 'Ana')
+        ->call('selectAllMatching');
+
+    expect(selectedIds($page))->toHaveCount(50)->toContain($earlier->id);
+    $page->assertDispatched('toast-show', fn (string $event, array $params) => $params['dataset']['variant'] === 'warning');
+})->with('batch print lists');
+
+it('never takes the selection over 50 when select page adds to it', function (string $component, PropertyDocumentType $type) {
+    // Ascending by number, page one is DOC-001 and DOC-002; the other 49 are already selected.
+    $ids = array_map(fn (int $number) => listDocument($type, sprintf('DOC-%03d', $number))->id, range(1, 51));
+    $earlier = array_slice($ids, 2);
+
+    $page = Livewire::test($component)
+        ->set('perPage', 2)
+        ->call('sort', 'document_number')
+        ->set('selected', $earlier)
+        ->call('selectPage');
+
+    expect(selectedIds($page))->toHaveCount(50)->toContain(...$earlier);
+    $page->assertDispatched('toast-show', fn (string $event, array $params) => $params['dataset']['variant'] === 'warning');
+})->with('batch print lists');
+
+it('clears the selection error along with the selection', function (string $component) {
+    Livewire::test($component)
+        ->call('printSelected')
+        ->assertHasErrors('selected')
+        ->call('clearSelection')
+        ->assertHasNoErrors('selected');
+})->with('batch print lists');
+
+it('prints only when the selected documents are within the batch line limit in total', function (string $component, PropertyDocumentType $type, PropertyDocumentType $otherType, int $overLimit, bool $allowed) {
+    $first = listDocument($type, 'DOC-001');
+    $second = listDocument($type, 'DOC-002');
+    PropertyDocumentLines::factory()->for($first, 'document')->create();
+    PropertyDocumentLines::factory()->count(PropertyDocumentList::MAX_BATCH_LINES - 1 + $overLimit)->for($second, 'document')->create();
+
+    $page = Livewire::test($component)->set('selected', [$first->id, $second->id])->call('printSelected');
+
+    if ($allowed) {
+        $page->assertHasNoErrors()->assertDispatched('open-pdf');
+    } else {
+        $page->assertHasErrors('selected')->assertNotDispatched('open-pdf');
+        expect($page->errors()->first('selected'))
+            ->toBe(PropertyDocumentList::tooManyLinesMessage(PropertyDocumentList::MAX_BATCH_LINES + 1));
+    }
+})->with('batch print lists')->with([
+    'exactly at the limit' => [0, true],
+    'one line over' => [1, false],
+]);

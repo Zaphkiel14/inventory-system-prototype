@@ -4,12 +4,15 @@ namespace App\Livewire\PropertyManagement;
 
 use App\Enums\PropertyDocumentStatus;
 use App\Enums\PropertyDocumentType;
+use App\Models\PropertyDocumentLines;
 use App\Models\PropertyDocuments;
 use App\Support\Like;
+use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
@@ -21,6 +24,9 @@ use Livewire\WithPagination;
  * source-issuance filters, sorting and pagination. Line counts and totals
  * come from aggregate subqueries, so the page is one list query plus the
  * paginator count and the eager-loaded requisitions.
+ *
+ * Numbered documents can be selected (kept across pages, filters and sorting)
+ * and printed as one PDF; printing changes nothing.
  *
  * Each row carries lines_count and lines_total (2dp string).
  *
@@ -36,6 +42,12 @@ abstract class PropertyDocumentList extends Component
 
     /** Days ahead the "renewal due" filter looks. */
     public const RENEWAL_WINDOW_DAYS = 30;
+
+    /** Most documents in one batch print. */
+    public const MAX_SELECTION = 50;
+
+    /** Most lines, over all documents, in one batch print: the render cost grows with them. */
+    public const MAX_BATCH_LINES = 200;
 
     public string $search = '';
 
@@ -54,6 +66,9 @@ abstract class PropertyDocumentList extends Component
     public string $sortDirection = 'desc';
 
     public int $perPage = 10;
+
+    /** @var array<array-key, mixed> selected document ids; set by the browser, so read through selectedIds() */
+    public array $selected = [];
 
     abstract public function documentType(): PropertyDocumentType;
 
@@ -101,42 +116,90 @@ abstract class PropertyDocumentList extends Component
         unset($this->documents);
     }
 
+    /*
+     * Selection and batch printing
+     */
+
+    public function selectPage(): void
+    {
+        $cut = $this->select(collect($this->documents->items())
+            ->filter(fn (PropertyDocuments $document) => filled($document->document_number))
+            ->map(fn (PropertyDocuments $document) => $document->id)
+            ->all());
+
+        $this->warnWhenCut($cut);
+    }
+
+    public function selectAllMatching(): void
+    {
+        $cut = $this->select($this->query()
+            ->whereNotNull('document_number')
+            ->whereKeyNot($this->selectedIds())
+            ->limit(self::MAX_SELECTION + 1)
+            ->pluck('id')
+            ->all());
+
+        $this->warnWhenCut($cut);
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->resetErrorBag('selected');
+    }
+
+    /**
+     * Open one PDF of the selected numbered documents, in the list's sort
+     * order. The selection is kept.
+     */
+    public function printSelected(): void
+    {
+        $selected = $this->selectedIds();
+
+        $ids = $selected === [] ? [] : $this->applySort(PropertyDocuments::query()
+            ->where('type', $this->documentType())
+            ->whereNotNull('document_number')
+            ->whereKey($selected))
+            ->pluck('id')
+            ->all();
+
+        if ($ids === []) {
+            throw ValidationException::withMessages(['selected' => 'Select at least one numbered document to print.']);
+        }
+
+        if (count($ids) > self::MAX_SELECTION) {
+            throw ValidationException::withMessages(['selected' => 'Print at most '.self::MAX_SELECTION.' documents at a time.']);
+        }
+
+        $lines = PropertyDocumentLines::query()->whereIn('property_document_id', $ids)->count();
+
+        if ($lines > self::MAX_BATCH_LINES) {
+            throw ValidationException::withMessages(['selected' => self::tooManyLinesMessage($lines)]);
+        }
+
+        $this->resetErrorBag('selected');
+
+        $this->dispatch('open-pdf', url: route('property-management.documents.batch-pdf', [
+            'type' => $this->documentType()->value,
+            'ids' => implode(',', $ids),
+        ]));
+    }
+
+    public static function tooManyLinesMessage(int $lines): string
+    {
+        return "These documents have {$lines} lines; print at most ".self::MAX_BATCH_LINES.' lines at a time. Deselect some and try again.';
+    }
+
     /**
      * @return LengthAwarePaginator<int, PropertyDocuments>
      */
     #[Computed]
     public function documents(): LengthAwarePaginator
     {
-        $sortBy = in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'document_date';
-        $direction = $this->sortDirection === 'asc' ? 'asc' : 'desc';
-
-        $page = PropertyDocuments::query()
-            ->where('type', $this->documentType())
+        $page = $this->query()
             ->with('requisition:id,ris_number,request_number,office')
             ->withCount('lines')
             ->withSum('lines as lines_total_raw', DB::raw('quantity * unit_cost'))
-            ->when($this->status !== '', fn (Builder $query) => $query->where('status', $this->status))
-            ->when($this->renewalDue, fn (Builder $query) => $query
-                ->where('status', PropertyDocumentStatus::Active)
-                ->whereDate('renewal_due_on', '<=', today()->addDays(self::RENEWAL_WINDOW_DAYS)))
-            ->when($this->issuance, fn (Builder $query, int $issuance) => $query->where('stock_issuance_id', $issuance))
-            ->when(trim($this->search) !== '', function (Builder $query) {
-                $term = Like::contains($this->search);
-
-                $query->where(fn (Builder $query) => $query
-                    ->whereRaw(Like::clause('document_number'), [$term])
-                    ->whereRaw(Like::clause('to_name'), [$term], 'or')
-                    ->whereRaw(Like::clause('fund_cluster'), [$term], 'or')
-                    ->orWhereHas('lines', fn (Builder $q) => $q
-                        ->whereRaw(Like::clause('property_number'), [$term])
-                        ->whereRaw(Like::clause('serial_number'), [$term], 'or')
-                        ->whereRaw(Like::clause('item_name'), [$term], 'or'))
-                    ->orWhereHas('requisition', fn (Builder $q) => $q
-                        ->whereRaw(Like::clause('office'), [$term])
-                        ->whereRaw(Like::clause('ris_number'), [$term], 'or')));
-            })
-            ->orderBy($sortBy, $direction)
-            ->orderBy('id', $direction)
             ->paginate($this->perPage);
 
         $page->getCollection()->each(function (PropertyDocuments $document): void {
@@ -157,6 +220,89 @@ abstract class PropertyDocumentList extends Component
         return collect(PropertyDocumentStatus::cases())
             ->mapWithKeys(fn (PropertyDocumentStatus $status) => [$status->value => $status->label()])
             ->all();
+    }
+
+    /**
+     * The list's documents with its filters, search and sort applied.
+     *
+     * @return Builder<PropertyDocuments>
+     */
+    protected function query(): Builder
+    {
+        return $this->applySort(PropertyDocuments::query()
+            ->where('type', $this->documentType())
+            ->when($this->status !== '', fn (Builder $query) => $query->where('status', $this->status))
+            ->when($this->renewalDue, fn (Builder $query) => $query
+                ->where('status', PropertyDocumentStatus::Active)
+                ->whereDate('renewal_due_on', '<=', today()->addDays(self::RENEWAL_WINDOW_DAYS)))
+            ->when($this->issuance, fn (Builder $query, int $issuance) => $query->where('stock_issuance_id', $issuance))
+            ->when(trim($this->search) !== '', function (Builder $query) {
+                $term = Like::contains($this->search);
+
+                $query->where(fn (Builder $query) => $query
+                    ->whereRaw(Like::clause('document_number'), [$term])
+                    ->whereRaw(Like::clause('to_name'), [$term], 'or')
+                    ->whereRaw(Like::clause('fund_cluster'), [$term], 'or')
+                    ->orWhereHas('lines', fn (Builder $q) => $q
+                        ->whereRaw(Like::clause('property_number'), [$term])
+                        ->whereRaw(Like::clause('serial_number'), [$term], 'or')
+                        ->whereRaw(Like::clause('item_name'), [$term], 'or'))
+                    ->orWhereHas('requisition', fn (Builder $q) => $q
+                        ->whereRaw(Like::clause('office'), [$term])
+                        ->whereRaw(Like::clause('ris_number'), [$term], 'or')));
+            }));
+    }
+
+    /**
+     * @param  Builder<PropertyDocuments>  $query
+     * @return Builder<PropertyDocuments>
+     */
+    protected function applySort(Builder $query): Builder
+    {
+        $sortBy = in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'document_date';
+        $direction = $this->sortDirection === 'asc' ? 'asc' : 'desc';
+
+        return $query->orderBy($sortBy, $direction)->orderBy('id', $direction);
+    }
+
+    /**
+     * Add ids to the selection, existing ticks first, and cap the whole of it
+     * at MAX_SELECTION.
+     *
+     * @param  array<int, int>  $ids
+     * @return bool whether anything was left out
+     */
+    protected function select(array $ids): bool
+    {
+        $combined = array_values(array_unique([...$this->selectedIds(), ...$ids]));
+        $this->selected = array_slice($combined, 0, self::MAX_SELECTION);
+
+        return count($combined) > self::MAX_SELECTION;
+    }
+
+    protected function warnWhenCut(bool $cut): void
+    {
+        if ($cut) {
+            Flux::toast(
+                text: 'Selection is limited to '.self::MAX_SELECTION.' documents. Print these, then clear the selection and narrow the filters to select the rest.',
+                heading: 'Selection limit',
+                variant: 'warning'
+            );
+        }
+    }
+
+    /**
+     * The selection as unique positive ids. Only ints and digit strings count;
+     * anything else a tampered request sends is dropped.
+     *
+     * @return list<int>
+     */
+    protected function selectedIds(): array
+    {
+        return array_values(array_unique(array_filter(
+            array_map(fn (mixed $id): int => is_int($id) || (is_string($id) && ctype_digit($id)) ? (int) $id : 0, $this->selected),
+            fn (int $id) => $id > 0,
+        )));
     }
 
     public function render(): View
