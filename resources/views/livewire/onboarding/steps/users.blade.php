@@ -67,7 +67,7 @@
 </flux:card>
 
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
-    ['anchor' => 'users.add', 'title' => 'Invite staff', 'description' => 'Accounts are invite-only. Add a user and they get an email to set their password.', 'side' => 'left'],
+    ['anchor' => 'users.add', 'title' => 'Add staff', 'description' => 'Only admins create accounts. Add a user with a password, then share it with them so they can sign in.', 'side' => 'left'],
     ['anchor' => 'users.role', 'title' => 'Admin or staff', 'description' => 'Admins can manage users. Everyone else can use every inventory page.'],
     ['anchor' => 'users.actions', 'title' => 'Edit or deactivate', 'description' => 'Deactivate someone who has left instead of deleting them, so their history stays intact. You cannot change your own role.', 'side' => 'left'],
 ]" />

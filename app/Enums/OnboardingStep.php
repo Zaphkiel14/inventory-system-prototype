@@ -76,7 +76,7 @@ enum OnboardingStep: string
             self::StockReconciliation => 'Check that opening plus received, minus issued, plus or minus adjusted equals the stock on hand.',
             self::Reports => 'Review stock value, movement, stock health and activity for a period.',
             self::AuditLogs => 'See who changed ICS, PAR and RIS records, when and why, with the old and new values.',
-            self::Users => 'Invite staff and manage who can sign in. Admins only.',
+            self::Users => 'Add staff accounts and manage who can sign in. Admins only.',
         };
     }
 
