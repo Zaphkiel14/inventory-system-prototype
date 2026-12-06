@@ -1,4 +1,7 @@
-{{-- Replica of livewire/inventory/items.blade.php, fed by $demo. Read-only: no wire: actions. --}}
+{{-- Replica of livewire/inventory/items.blade.php, fed by $demo. Read-only: no wire: actions.
+     The Add Item modal below shows the property item so every field is filled. --}}
+@php $item = collect($demo['rows'] ?? [])->firstWhere('is_property', true) ?? []; @endphp
+
 <flux:card variant="default">
     <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -9,7 +12,8 @@
         <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <flux:input aria-label="Search items" class="w-full sm:w-64" icon="magnifying-glass" size="sm"
                 placeholder="Search Items" />
-            <flux:button type="button" size="sm" icon="plus" data-tour="items.add">Add Item</flux:button>
+            <flux:button type="button" size="sm" icon="plus" data-tour="items.add"
+                x-on:click="$flux.modal('demo-item-create').show()">Add Item</flux:button>
         </div>
     </div>
 
@@ -63,8 +67,73 @@
     </flux:table>
 </flux:card>
 
+{{-- Replica of the Add Item modal (livewire/inventory/item-create-form.blade.php), filled with the property item.
+     No <form>, no submit: every field is disabled or read-only and Save Item is inert. --}}
+<flux:modal name="demo-item-create" class="md:w-[600px]" :dismissible="false">
+    <div class="space-y-6">
+        <div class="pr-8">
+            <flux:heading size="lg">Inventory Item</flux:heading>
+            <flux:text class="mt-1">Add a new inventory item and configure its stock settings.</flux:text>
+        </div>
+
+        <div class="space-y-4">
+            <div class="space-y-4" data-tour="items.form">
+                <flux:input label="Item Code" :value="$item['item_code'] ?? ''" readonly />
+                <flux:input label="Item Name" :value="$item['name'] ?? ''" readonly />
+
+                <flux:field>
+                    <flux:label>Categories</flux:label>
+                    <div class="flex flex-wrap gap-2">
+                        @forelse ($item['categories'] ?? [] as $category)
+                            <flux:badge size="sm">{{ $category }}</flux:badge>
+                        @empty
+                            <flux:text size="sm">—</flux:text>
+                        @endforelse
+                    </div>
+                </flux:field>
+
+                <flux:input label="Unit" :value="$item['unit'] ?? ''" readonly />
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <flux:input type="number" label="Minimum Stock" :value="$item['minimum_stock'] ?? 0" readonly />
+                <flux:input type="number" label="Reorder Level" :value="$item['reorder_level'] ?? 0" readonly />
+            </div>
+
+            <div class="grid grid-cols-2 items-start gap-4">
+                <flux:checkbox label="Requires Expiry" description="Item has an expiration date."
+                    :checked="! empty($item['requires_expiry'])" disabled />
+                <flux:checkbox label="Active" description="Item is available for use."
+                    :checked="(bool) ($item['is_active'] ?? true)" disabled />
+            </div>
+
+            <div class="space-y-4" data-tour="items.property-flag">
+                <flux:switch label="Is Property (Equipment / Semi-Expendable)"
+                    description="Issued units go on an ICS or PAR instead of being consumed." align="left"
+                    :checked="! empty($item['is_property'])" disabled />
+
+                @if (! empty($item['is_property']))
+                    <flux:input type="number" label="Default Useful Life (Years)"
+                        :value="$item['default_useful_life_years'] ?? ''"
+                        description="Pre-filled on this item's ICS and PAR lines." readonly />
+                @endif
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">
+            <flux:modal.close>
+                <flux:button variant="ghost" type="button">Cancel</flux:button>
+            </flux:modal.close>
+            <flux:button type="button" variant="primary" data-tour="items.save">Save Item</flux:button>
+        </div>
+    </div>
+</flux:modal>
+
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
     ['anchor' => 'items.add', 'title' => 'Add an item', 'description' => 'Define each item once: its name, unit, categories and stock thresholds. Batches are added later through Receiving.'],
+    ['anchor' => 'items.form', 'title' => 'Item details', 'description' => 'Give the item a code, a name, its categories and the unit you count it in.', 'side' => 'bottom', 'modal' => 'demo-item-create'],
+    ['anchor' => 'items.property-flag', 'title' => 'Mark equipment as property', 'description' => 'Turn this on for equipment and semi-expendable items. The default useful life is pre-filled on their ICS and PAR lines.', 'side' => 'top', 'modal' => 'demo-item-create'],
+    ['anchor' => 'items.save', 'title' => 'Save the item', 'description' => 'Saving adds the item with no stock yet. In this demo the button does nothing.', 'side' => 'top', 'align' => 'end', 'modal' => 'demo-item-create'],
     ['anchor' => 'items.expiry', 'title' => 'Requires expiry', 'description' => 'Items that expire, like Paracetamol 500 mg, are issued earliest-expiry-first (FEFO). Others go out oldest-batch-first (FIFO).'],
     ['anchor' => 'items.reorder', 'title' => 'Reorder level', 'description' => 'When usable stock drops to the reorder level, the item turns Reorder, and anyone with stock alerts on gets an email.'],
     ['anchor' => 'items.property', 'title' => 'Property items', 'description' => 'Equipment such as a laptop is marked as property. Each unit issued gets a brand, model and serial, then lands on an ICS or PAR.'],

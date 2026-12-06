@@ -105,7 +105,8 @@
                     <flux:select.option selected>{{ $delivery['supplier'] ?? '' }}</flux:select.option>
                 </flux:select>
                 <flux:input label="Reference Number" :value="$delivery['reference_number'] ?? ''" readonly />
-                <flux:input label="PO Number" badge="Optional" :value="$delivery['po_number'] ?? ''" readonly />
+                <flux:input label="PO Number" :badge="! empty($delivery['is_donation']) ? 'Optional' : null"
+                    :value="$delivery['po_number'] ?? ''" readonly />
                 <x-datetime-picker label="Received Date & Time" disabled
                     :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" />
                 <x-datetime-picker label="Delivery Date & Time" disabled

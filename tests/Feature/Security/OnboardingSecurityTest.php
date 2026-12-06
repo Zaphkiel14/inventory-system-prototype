@@ -6,11 +6,15 @@ use App\Livewire\Onboarding\Tour;
 use App\Livewire\PublicPortal;
 use App\Livewire\Settings\Profile;
 use App\Livewire\Users\UserCreateForm;
+use App\Models\InventoryCategories;
+use App\Models\InventoryItems;
+use App\Models\Suppliers;
 use App\Models\User;
 use App\Support\Onboarding\DemoScenario;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\Testing\TestResponse;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
@@ -89,7 +93,16 @@ function onboardingDemoStrings(array $demo): array
     return array_values(array_unique($strings));
 }
 
+dataset('onboarding create dialogs', [
+    'item create' => [OnboardingStep::Items, 'demo-item-create', 'create-item', 'inventory.item-create-form'],
+    'category create' => [OnboardingStep::Categories, 'demo-category-create', 'create-category', 'inventory.category-create-form'],
+    'supplier create' => [OnboardingStep::Suppliers, 'demo-supplier-create', 'supplier-form', 'inventory.supplier-form'],
+]);
+
 dataset('onboarding demo dialogs', [
+    'item create' => [OnboardingStep::Items, 'demo-item-create'],
+    'category create' => [OnboardingStep::Categories, 'demo-category-create'],
+    'supplier create' => [OnboardingStep::Suppliers, 'demo-supplier-create'],
     'receiving' => [OnboardingStep::Receiving, 'demo-receive'],
     'approvals' => [OnboardingStep::Approvals, 'demo-review'],
     'issuances' => [OnboardingStep::Issuances, 'demo-release'],
@@ -113,7 +126,7 @@ describe('the demo modal replicas', function () {
         expect($actions)->toBe([])
             ->and($dialog)->not->toMatch('/<form\b/i')
             ->not->toMatch('/type="submit"/i')
-            ->not->toMatch('/\$wire\b|Livewire\.|formaction=/')
+            ->not->toMatch('/\$wire\b|\$dispatch\b|Livewire\.|formaction=/')
             ->not->toMatch('/\shref="(?!#)/');
     })->with('onboarding demo dialogs');
 
@@ -125,7 +138,7 @@ describe('the demo modal replicas', function () {
 
         // Date pickers keep their hour / minute / AM-PM selects inside a panel that only opens from the
         // trigger button, so those are covered by requiring every picker trigger to be disabled instead.
-        preg_match_all('/<(input|textarea|select|ui-checkbox|ui-radio-group|ui-select)(?=[\s>])[^>]*>/i', $dialog, $fields);
+        preg_match_all('/<(input|textarea|select|ui-checkbox|ui-switch|ui-radio-group|ui-select)(?=[\s>])[^>]*>/i', $dialog, $fields);
         $fields = array_values(array_filter($fields[0], fn (string $tag): bool => ! str_contains($tag, 'setTime(')));
 
         $editable = array_values(array_filter(
@@ -153,7 +166,7 @@ describe('the demo modal replicas', function () {
 
         // (?:->|[^>]) lets a tag carry PHP like now()->format() without ending the match early.
         preg_match_all('/<(flux:input|flux:textarea)(?=[\s>\/])(?:->|[^>])*>/s', $block[0], $textFields);
-        preg_match_all('/<(flux:select|flux:radio\.group|flux:checkbox|x-date-picker|x-datetime-picker)(?=[\s>\/])(?:->|[^>])*>/s', $block[0], $choiceFields);
+        preg_match_all('/<(flux:select|flux:radio\.group|flux:checkbox|flux:switch|x-pillbox|x-date-picker|x-datetime-picker)(?=[\s>\/])(?:->|[^>])*>/s', $block[0], $choiceFields);
 
         foreach ($textFields[0] as $tag) {
             expect($tag)->toMatch('/\s(readonly|disabled)\b/');
@@ -197,7 +210,10 @@ describe('the demo modal replicas', function () {
 
         expect($copy)->not->toMatch('/<|>/');
 
-        foreach (onboardingDemoStrings(DemoScenario::for($step)) as $value) {
+        // The items popovers name the demo medicine as typed text; the variable check below proves it is not interpolated.
+        $namedOnPurpose = $step === OnboardingStep::Items ? [DemoScenario::MEDICINE] : [];
+
+        foreach (array_diff(onboardingDemoStrings(DemoScenario::for($step)), $namedOnPurpose) as $value) {
             expect(str_contains($copy, $value))->toBeFalse("Demo value [{$value}] leaked into the {$step->value} popovers.");
         }
 
@@ -212,10 +228,11 @@ describe('the demo modal replicas', function () {
     it('writes nothing when a user opens every dialog step', function () {
         $user = User::factory()->needsOnboarding()->create();
         $tables = ['inventory_transactions', 'inventory_batches', 'stock_receipts', 'approvals', 'stock_issuances',
-            'issued_property_units', 'property_documents', 'property_tags', 'property_tag_prints', 'audit_logs', 'jobs'];
+            'issued_property_units', 'property_documents', 'property_tags', 'property_tag_prints', 'audit_logs', 'jobs',
+            (new InventoryItems)->getTable(), (new InventoryCategories)->getTable(), (new Suppliers)->getTable()];
         $before = collect($tables)->mapWithKeys(fn ($table) => [$table => DB::table($table)->count()]);
 
-        foreach ([OnboardingStep::Receiving, OnboardingStep::Approvals, OnboardingStep::Issuances, OnboardingStep::PropertyDocuments, OnboardingStep::PropertyTags] as $step) {
+        foreach ([OnboardingStep::Categories, OnboardingStep::Suppliers, OnboardingStep::Items, OnboardingStep::Receiving, OnboardingStep::Approvals, OnboardingStep::Issuances, OnboardingStep::PropertyDocuments, OnboardingStep::PropertyTags] as $step) {
             $this->actingAs($user)->get(route('onboarding.tour', $step->value))->assertOk();
         }
 
@@ -224,6 +241,51 @@ describe('the demo modal replicas', function () {
         expect($after->all())->toBe($before->all())
             ->and($user->fresh()->onboarding_progress)->toBeNull();
     });
+
+    it('mounts no real create form that the dialog or a crafted request could drive', function (OnboardingStep $step, string $modal, string $realModal, string $realComponent) {
+        $user = User::factory()->needsOnboarding()->create();
+
+        $html = $this->actingAs($user)->get(route('onboarding.tour', $step->value))->assertOk()->getContent();
+        onboardingDialogFromPage($html, $modal);
+
+        expect($html)->not->toContain('data-modal="'.$realModal.'"');
+        expect(fn () => onboardingSnapshotFromPage($html, $realComponent))->toThrow(RuntimeException::class);
+    })->with('onboarding create dialogs');
+
+    it('shows no real category, item or supplier on the create step', function (OnboardingStep $step, string $modal) {
+        $user = User::factory()->needsOnboarding()->create();
+        $category = InventoryCategories::factory()->create(['name' => 'Real Category Qv4']);
+        $item = InventoryItems::factory()->create(['name' => 'Real Item Jm8']);
+        $supplier = Suppliers::factory()->create(['name' => 'Real Supplier Tb2']);
+
+        $html = $this->actingAs($user)->get(route('onboarding.tour', $step->value))->assertOk()->getContent();
+        onboardingDialogFromPage($html, $modal);
+
+        expect($html)->not->toContain($category->name)
+            ->not->toContain($item->name)
+            ->not->toContain($supplier->name);
+    })->with('onboarding create dialogs');
+
+    it('escapes every demo value the step and its dialog print', function (OnboardingStep $step, string $modal) {
+        $payload = '"><img src=x onerror=console.log(1)></textarea>';
+        $demo = DemoScenario::for($step);
+
+        array_walk_recursive($demo, function (mixed &$value) use ($payload): void {
+            if (is_string($value)) {
+                $value = $payload;
+            }
+        });
+
+        view()->share('errors', new ViewErrorBag);
+        $this->actingAs(User::factory()->needsOnboarding()->create());
+
+        $html = view("livewire.onboarding.steps.{$step->value}", ['demo' => $demo, 'stepEnum' => $step])->render();
+        $dialog = onboardingDialogFromPage($html, $modal);
+
+        expect($html)->not->toContain('<img src=x');
+        expect($dialog)->not->toContain($payload)
+            ->toContain('&lt;img src=x');
+    })->with('onboarding create dialogs');
 });
 
 dataset('onboarding monitoring replicas', [

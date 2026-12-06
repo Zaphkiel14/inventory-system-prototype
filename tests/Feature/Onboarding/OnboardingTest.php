@@ -472,3 +472,56 @@ test('the step checklist still renders when replaying a finished or skipped tour
     'completed' => [['onboarding_completed_at' => '2026-11-30 08:00:00']],
     'dismissed' => [['onboarding_dismissed_at' => '2026-11-30 08:00:00']],
 ]);
+
+test('each create step opens a demo modal filled from the demo scenario, with its tour steps tied to it', function (OnboardingStep $step, string $modal, array $anchors, array $fields, array $text) {
+    $html = $this->actingAs(User::factory()->needsOnboarding()->create())
+        ->get(route('onboarding.tour', $step))
+        ->assertOk()
+        ->getContent();
+
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="UTF-8">'.$html);
+    $xpath = new DOMXPath($document);
+    $dialog = $xpath->query('//dialog[@data-modal="'.$modal.'"]')->item(0);
+
+    expect($dialog)->not->toBeNull()
+        ->and($dialog->textContent)->toContain(...$text);
+
+    $shown = collect($xpath->query('.//input[@value] | .//textarea', $dialog))
+        ->map(fn (DOMElement $field) => $field->tagName === 'textarea' ? trim($field->textContent) : $field->getAttribute('value'))
+        ->all();
+
+    expect($shown)->toBe($fields);
+
+    foreach ($anchors as $anchor) {
+        expect($xpath->query('.//*[@data-tour="'.$anchor.'"]', $dialog)->length)->toBe(1, $anchor);
+    }
+
+    // @js() emits JSON.parse('<JSON escaped as a JS string>') for the tour config.
+    preg_match("/x-data=\"onboardingTour\(JSON\.parse\('(.*?)'\)\)\"/s", $html, $matches);
+    $config = json_decode((string) json_decode('"'.html_entity_decode($matches[1] ?? '', ENT_QUOTES).'"'), true);
+
+    expect(collect($config['steps'] ?? [])->where('modal', $modal)->pluck('anchor')->all())->toBe($anchors);
+})->with([
+    'items' => [
+        OnboardingStep::Items,
+        'demo-item-create',
+        ['items.form', 'items.property-flag', 'items.save'],
+        ['PRP-0001', DemoScenario::PROPERTY_ITEM, 'unit', '1', '1', '5'],
+        ['IT Equipment', 'Default Useful Life (Years)'],
+    ],
+    'categories' => [
+        OnboardingStep::Categories,
+        'demo-category-create',
+        ['categories.form', 'categories.save'],
+        [DemoScenario::CATEGORY, 'Drugs and medicines dispensed by the pharmacy'],
+        ['Save Category'],
+    ],
+    'suppliers' => [
+        OnboardingStep::Suppliers,
+        'demo-supplier-create',
+        ['suppliers.form', 'suppliers.save'],
+        [DemoScenario::SUPPLIER, 'Maria Santos', '0917 000 0000', 'orders@samplepharma.test', '123 Rizal Avenue, Manila', 'Delivers every other Tuesday'],
+        ['Save Supplier'],
+    ],
+]);

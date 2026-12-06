@@ -1,4 +1,6 @@
 {{-- Replica of livewire/inventory/categories.blade.php, fed by $demo. Read-only: no wire: actions. --}}
+@php $category = ($demo['rows'] ?? [])[0] ?? []; @endphp
+
 <flux:card>
     <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -9,7 +11,8 @@
         <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <flux:input aria-label="Search categories" class="w-full sm:w-64" icon="magnifying-glass" size="sm"
                 placeholder="Search Categories" data-tour="categories.search" />
-            <flux:button type="button" size="sm" icon="plus" data-tour="categories.add">Add Category</flux:button>
+            <flux:button type="button" size="sm" icon="plus" data-tour="categories.add"
+                x-on:click="$flux.modal('demo-category-create').show()">Add Category</flux:button>
         </div>
     </div>
 
@@ -42,8 +45,37 @@
     </flux:table>
 </flux:card>
 
+{{-- Replica of the Add Category modal (livewire/inventory/category-create-form.blade.php).
+     No <form>, no submit: every field is disabled or read-only and Save Category is inert. --}}
+<flux:modal name="demo-category-create" class="md:w-[600px]" :dismissible="false">
+    <div class="space-y-6">
+        <div class="pr-8">
+            <flux:heading size="lg">Inventory Category</flux:heading>
+            <flux:text class="mt-1">Add a new inventory category to group your items.</flux:text>
+        </div>
+
+        <div class="space-y-4" data-tour="categories.form">
+            <flux:input label="Category Name" :value="$category['name'] ?? ''" readonly />
+
+            <flux:textarea label="Description" badge="Optional" readonly>{{ $category['description'] ?? '' }}</flux:textarea>
+
+            <flux:checkbox label="Active" description="Category can be assigned to items."
+                :checked="(bool) ($category['is_active'] ?? true)" disabled />
+        </div>
+
+        <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">
+            <flux:modal.close>
+                <flux:button variant="ghost" type="button">Cancel</flux:button>
+            </flux:modal.close>
+            <flux:button type="button" variant="primary" data-tour="categories.save">Save Category</flux:button>
+        </div>
+    </div>
+</flux:modal>
+
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
     ['anchor' => 'categories.add', 'title' => 'Add a category', 'description' => 'Start here on an empty system. Categories such as Medicines group your items so lists, filters and reports stay tidy.'],
+    ['anchor' => 'categories.form', 'title' => 'Name the category', 'description' => 'A name is enough. The description is optional, and only active categories can be assigned to items.', 'side' => 'bottom', 'modal' => 'demo-category-create'],
+    ['anchor' => 'categories.save', 'title' => 'Save the category', 'description' => 'Saving adds it to the list, ready to assign to items. In this demo the button does nothing.', 'side' => 'top', 'align' => 'end', 'modal' => 'demo-category-create'],
     ['anchor' => 'categories.table', 'title' => 'Your categories', 'description' => 'Every category appears here. Sort by name, description or status using the column headers.', 'side' => 'top'],
     ['anchor' => 'categories.status', 'title' => 'Active or inactive', 'description' => 'Deactivate a category you no longer use instead of deleting it, so older items keep their history.'],
     ['anchor' => 'categories.search', 'title' => 'Search', 'description' => 'Type to filter the list as it grows.'],
