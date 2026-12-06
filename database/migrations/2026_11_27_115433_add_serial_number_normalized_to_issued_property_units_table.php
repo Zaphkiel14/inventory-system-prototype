@@ -25,9 +25,11 @@ return new class extends Migration
             ->whereNotNull('serial_number')
             ->update(['serial_number_normalized' => DB::raw('lower(trim(serial_number))')]);
 
+        // Add the new index before dropping the old one: MySQL uses whichever
+        // index leads with inventory_item_id to back that foreign key.
         Schema::table('issued_property_units', function (Blueprint $table) {
-            $table->dropUnique(['inventory_item_id', 'serial_number']);
             $table->unique(['inventory_item_id', 'serial_number_normalized']);
+            $table->dropUnique(['inventory_item_id', 'serial_number']);
         });
     }
 
@@ -37,8 +39,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('issued_property_units', function (Blueprint $table) {
-            $table->dropUnique(['inventory_item_id', 'serial_number_normalized']);
             $table->unique(['inventory_item_id', 'serial_number']);
+            $table->dropUnique(['inventory_item_id', 'serial_number_normalized']);
             $table->dropColumn('serial_number_normalized');
         });
     }

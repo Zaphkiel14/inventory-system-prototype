@@ -3425,6 +3425,12 @@
     "ast_hash": "5b217ef1c6a19dbed642096d126a670e",
     "semantic_hash": ""
   },
+  "README.md": {
+    "mtime": 1796368533.771228,
+    "seen": 1796517163.9851654,
+    "ast_hash": "a91161a2ea80ad9d1702ab8fd4753907",
+    "semantic_hash": ""
+  },
   "docs/user-manual/tools/package-lock.json": {
     "mtime": 1796368020.961492,
     "seen": 1796368143.696107,

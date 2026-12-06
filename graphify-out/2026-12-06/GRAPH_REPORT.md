@@ -1,17 +1,17 @@
-# Graph Report - inventory-system-prototype  (2026-12-04)
+# Graph Report - inventory-system-prototype  (2026-12-06)
 
 ## Corpus Check
-- 533 files · ~226,047 words
+- 534 files · ~227,968 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: (none) 20, .css 2, .example 1)
 
 ## Summary
-- 4750 nodes · 10198 edges · 423 communities (168 shown, 255 thin omitted)
+- 4768 nodes · 10216 edges · 413 communities (165 shown, 248 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 193 edges (avg confidence: 0.85)
 - Token cost: 79,458 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `77c32da3`
+- Built from commit: `a416c773`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,6 +19,7 @@
 - App\Models\Suppliers
 - ReceivingTest.php
 - optionalDependencies
+- UserManagementTest.php
 - AdjustmentType
 - PropertyDocumentLines
 - .default
@@ -30,7 +31,7 @@
 - Security
 - Reports Aggregation
 - RisDocumentTest.php
-- RequisitionStatus
+- InventoryBatches
 - OnboardingStep
 - PartialDeliveryTest.php
 - UserManagementForm
@@ -40,10 +41,10 @@
 - InventoryItems
 - AuditLogsTest.php
 - DeliveryTimelineTest.php
-- DemoScenario
+- AuditLogs
 - RequestEmailNotificationsTest.php
 - UserList
-- Illuminate\Support\Facades\DB
+- InventoryItemsForm
 - RisBatchPdfTest.php
 - IssuancesForm.php
 - StockReceipts
@@ -52,7 +53,7 @@
 - User
 - chart.js
 - StockStatusAlertsTest.php
-- DashboardTest.php
+- RequisitionStatus
 - PropertyTagSheetTest.php
 - TagSheetLayoutTest.php
 - Composer Scripts
@@ -85,7 +86,7 @@
 - TelescopeServiceProvider.php
 - Approvals
 - Composer Config
-- SelectsRisForPrint
+- RisBatch
 - receipt-details.blade.php
 - inventory-custodian-slip.blade.php
 - requisitions/approvals.blade.php
@@ -103,13 +104,13 @@
 - Team Agents
 - Stocks
 - PropertyClass
-- RisBatchSelectionTest.php
-- InventoryBatches
+- PropertyDocumentType
+- ReportsTest.php
 - package.json
 - build-manual.js
 - UserManagementSecurityTest.php
 - PropertyDocumentList
-- Illuminate\Support\Str
+- Illuminate\Http\Response
 - app.js
 - SuppliersTest.php
 - transaction-history.blade
@@ -120,14 +121,14 @@
 - tailwind.blade
 - IssuancesTest.php
 - PropertyDocumentStatus
-- ApprovalsTest.php
+- MailTemplatesTest.php
 - recovery-codes.blade
 - category-multi-select.blade
-- Suppliers
+- Illuminate\Database\Seeder
 - App\Livewire\Onboarding\Checklist
 - StockStatus
 - 2026_11_26_143822_create_telescope_entries_table.php
-- FortifyServiceProvider
+- AppServiceProvider.php
 - apple-touch-icon
 - Robots.txt Crawler Policy (allow all user agents)
 - header.blade
@@ -142,11 +143,12 @@
 - categories.blade
 - Illuminate\Database\Migrations\Migration
 - appearance.blade
-- App\Support\InventoryCache
+- ReceiptStatus
 - Issuances
-- Database\Seeders\DatabaseSeeder
-- PortalSecurityTest.php
-- PropertyTags.php
+- StockIssuances
+- Requests
+- MailLogo
+- Livewire\Features\SupportTesting\Testable
 - {closure#53}
 - PropertyDocumentFinalized
 - Illuminate\Database\Eloquent\Factories\Factory
@@ -156,10 +158,11 @@
 - users/user-list.blade.php
 - guest.blade.php
 - App\Services\Property\PropertyDocumentPageFooter
+- TransactionHistory.php
 - PropertyDocumentEditorTest.php
 - PropertyDocumentListTest.php
 - inventory/items.blade.php
-- PropertySettingsForm.php
+- InventoryAdjustments
 - .ledgerVersion
 - InventoryTransactions
 - placeholders/storage-locations.blade.php
@@ -172,13 +175,12 @@
 - inventory/stocks.blade.php
 - 2025_08_14_170933_add_two_factor_columns_to_users_table.php
 - App\Livewire\PropertyManagement\PropertyTagQueue
-- App\Providers\AppServiceProvider
-- App\Services\Inventory\StockMetrics
+- Inventory/StockReconciliation.php
 - 0001_01_01_000002_create_jobs_table.php
 - DraftPendingPropertyDocumentsCommandTest.php
-- RecoveryCodes
+- PropertyDocumentPdfTest.php
 - 2026_11_27_110006_add_reason_to_audit_logs_table.php
-- StockIssuances
+- Illuminate\Database\Eloquent\Relations\HasMany
 - PropertyTagQueue
 - PropertySettingsForm
 - 2026_12_01_100302_add_admin_and_active_flags_to_users_table.php
@@ -187,33 +189,38 @@
 - RequisitionsFactory
 - Illuminate\Database\Eloquent\Collection
 - par-document.blade.php
-- .bumpLedger
+- cacheQuantities
 - 2026_11_27_110003_add_ris_fields_to_requisitions_table.php
-- InventoryItems.php
+- cacheRelease
 - ics-document.blade.php
 - InventoryBatchesTest.php
 - ics-batch.blade.php
 - 2026_11_16_081318_create_inventory_adjustments_table.php
 - par-batch.blade.php
 - Illuminate\Support\Facades\DB
+- Profile
 - PropertyTagsTest.php
 - monitoring/stock-reconciliation.blade.php
 - sticker-profiles.blade.php
 - PropertyTagQueueComputedTest.php
 - RisBatchPrintSecurityTest.php
 - PropertyTagQueueTest.php
-- UserFactory
+- Illuminate\Support\Str
+- Laravel\Fortify\Features
 - par.blade.php
 - 2026_11_27_110002_add_property_fields_to_inventory_items_table.php
+- .items
 - InventoryBatchesFactory.php
 - 2026_11_27_114435_make_user_id_nullable_on_audit_logs_table.php
 - ApprovalsForm.php
 - 0001_01_01_000001_create_cache_table.php
 - 2026_11_17_004657_create_requisition_items_table.php
 - 2026_11_17_004745_create_stock_issuances_table.php
+- SecurityTest.php
 - 2026_11_26_202137_add_code_indexes_to_inventory_batches.php
 - monitoring/stock-monitoring.blade.php
-- PropertyTagQueue.php
+- RequisitionItemsFactory
+- PropertyTags
 - 2026_11_27_112639_create_issued_property_units_table.php
 - ics.blade.php
 - InventoryCustodianSlips
@@ -225,7 +232,7 @@
 - tour.blade.php
 - ris-print-bar.blade.php
 - Illuminate\Contracts\View\View
-- InventoryItemsFactory
+- 2024_01_01_000000_create_passkeys_table.php
 - property-document-editor.blade.php
 - audit-logs.blade.php
 - configurations/storage-locations.blade.php
@@ -238,9 +245,11 @@
 - 2026_11_27_110004_add_issue_remarks_to_requisition_items_table.php
 - 2026_12_01_135151_add_onboarding_columns_to_users_table.php
 - InventoryCategoriesForm
+- 2026_11_16_071730_create_suppliers_table.php
 - 2026_11_27_130816_add_subject_to_audit_logs_table.php
-- Illuminate\Pagination\LengthAwarePaginator
-- PropertyDocumentLinesFactory
+- 2026_11_27_110000_create_settings_table.php
+- Illuminate\Cache\Events\KeyWritten
+- Livewire\Livewire
 - pdf.partials.property-tag
 - inventory/suppliers.blade.php
 - replay
@@ -259,27 +268,20 @@
 - RisUnitOverflowTest.php
 - scripts
 - web.php
-- Livewire\Livewire
+- TrackRequestTest.php
 - UserManagementForm.php
-- StickerSheetProfilesFactory
 - perfRecorder
-- SuppliersFactory
-- Suppliers
+- ExpirationMonitoringTest.php
 - perfDeferredLoad
 - Illuminate\Contracts\View\View
-- {closure#26}
-- Suppliers
+- perfDeferredPlaceholder
+- AuditLogs
 - perfScaleUp
 - StorageLocations
 - perfLoadIsland
 - BatchCodeGenerator
 - RisUnitOverflowTest.php
-- AppServiceProvider
-- Logout.php
-- 2026_11_16_081138_create_storage_locations_table.php
-- 2026_11_16_081232_create_inventory_batches_table.php
-- 2026_11_16_081233_create_inventory_transactions_table.php
-- 2026_11_17_004719_create_approvals_table.php
+- Illuminate\Support\Facades\Auth
 
 ## God Nodes (most connected - your core abstractions)
 1. `InventoryItems` - 160 edges
@@ -289,8 +291,8 @@
 5. `RequisitionStatus` - 86 edges
 6. `PropertyDocuments` - 83 edges
 7. `PropertyDocumentType` - 82 edges
-8. `PropertyClass` - 73 edges
-9. `StockReceipts` - 73 edges
+8. `StockReceipts` - 73 edges
+9. `PropertyClass` - 73 edges
 10. `OnboardingStep` - 70 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -308,11 +310,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (423 total, 255 thin omitted)
+## Communities (413 total, 248 thin omitted)
 
 ### Community 0 - "App\Models\Suppliers"
-Cohesion: 0.16
-Nodes (9): {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}() (+1 more)
+Cohesion: 0.15
+Nodes (10): {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), Settings, {closure#1}(), {closure#2}(), {closure#1}() (+2 more)
 
 ### Community 1 - "ReceivingTest.php"
 Cohesion: 0.09
@@ -323,44 +325,44 @@ Cohesion: 0.22
 Nodes (9): optionalDependencies, @laravel/multiplex@^0.4.1, lightningcss-linux-x64-gnu@^1.29.1, @rollup/rollup-linux-x64-gnu@4.9.5, @tailwindcss/oxide-linux-x64-gnu@^4.0.1, @laravel/multiplex, lightningcss-linux-x64-gnu, @rollup/rollup-linux-x64-gnu (+1 more)
 
 ### Community 4 - "AdjustmentType"
-Cohesion: 0.06
-Nodes (25): AdjustmentType, CountCorrection, Damage, ExpiryWriteOff, Loss, Return, InventoryAdjustmentsFactory, {closure#1}() (+17 more)
+Cohesion: 0.07
+Nodes (23): AdjustmentType, CountCorrection, Damage, ExpiryWriteOff, Loss, Return, {closure#1}(), {closure#2}() (+15 more)
 
 ### Community 5 - "PropertyDocumentLines"
-Cohesion: 0.09
-Nodes (14): {closure#15}(), {closure#16}(), {closure#17}(), {closure#2}(), {closure#22}(), {closure#24}(), {closure#25}(), {closure#9}() (+6 more)
+Cohesion: 0.08
+Nodes (11): {closure#24}(), Auditable, {closure#1}(), PropertyDocumentLines, {closure#1}(), {closure#2}(), {closure#2}(), {closure#3}() (+3 more)
 
 ### Community 6 - ".default"
-Cohesion: 0.12
-Nodes (18): {closure#1}(), {closure#10}(), {closure#11}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+10 more)
+Cohesion: 0.11
+Nodes (21): {closure#1}(), {closure#10}(), {closure#11}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+13 more)
 
 ### Community 7 - "QueryBudgetTest.php"
 Cohesion: 0.04
-Nodes (5): {closure#10}(), {closure#5}(), {closure#54}(), {closure#58}(), perfStockedItem()
+Nodes (4): {closure#5}(), {closure#54}(), {closure#58}(), perfStockedItem()
 
 ### Community 8 - "PropertyDocuments"
-Cohesion: 0.08
-Nodes (14): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#19}(), {closure#20}(), {closure#21}(), {closure#3}() (+6 more)
+Cohesion: 0.07
+Nodes (17): {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#19}(), {closure#2}() (+9 more)
 
 ### Community 9 - "StockReconciliationTest.php"
 Cohesion: 0.10
 Nodes (48): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+40 more)
 
 ### Community 10 - "Requisitions"
-Cohesion: 0.10
-Nodes (12): ApprovalDecision, Approved, Rejected, {closure#3}(), {closure#4}(), {closure#3}(), {closure#4}(), Requisitions (+4 more)
+Cohesion: 0.13
+Nodes (6): {closure#3}(), {closure#4}(), Requisitions, {closure#7}(), {closure#7}(), {closure#1}()
 
 ### Community 11 - "AdministrativeAreaService"
-Cohesion: 0.12
+Cohesion: 0.10
 Nodes (8): AdministrativeAreaService, {closure#10}(), {closure#13}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#9}()
 
 ### Community 14 - "RisDocumentTest.php"
-Cohesion: 0.13
-Nodes (14): RisDocument, {closure#4}(), {closure#7}(), {closure#11}(), {closure#12}(), {closure#14}(), {closure#15}(), {closure#3}() (+6 more)
+Cohesion: 0.15
+Nodes (13): RisDocument, {closure#11}(), {closure#12}(), {closure#14}(), {closure#15}(), {closure#3}(), {closure#4}(), {closure#8}() (+5 more)
 
-### Community 15 - "RequisitionStatus"
-Cohesion: 0.16
-Nodes (20): RequisitionStatus, Approved, Cancelled, Issued, PartiallyIssued, Pending, Rejected, {closure#10}() (+12 more)
+### Community 15 - "InventoryBatches"
+Cohesion: 0.08
+Nodes (13): InventoryBatches, InventoryTransactions, {closure#4}(), {closure#6}(), {closure#7}(), {closure#8}(), InventoryAdjustmentsSeeder, {closure#1}() (+5 more)
 
 ### Community 16 - "OnboardingStep"
 Cohesion: 0.06
@@ -370,37 +372,49 @@ Nodes (34): OnboardingStep, Adjustments, Approvals, AuditLogs, Categories, Expir
 Cohesion: 0.09
 Nodes (40): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+32 more)
 
+### Community 18 - "UserManagementForm"
+Cohesion: 0.16
+Nodes (3): UserManagementForm, UserCreateForm, UserEditForm
+
 ### Community 20 - "RequestsTest.php"
 Cohesion: 0.13
 Nodes (17): {closure#1}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#19}() (+9 more)
 
 ### Community 22 - "InventoryItems"
-Cohesion: 0.13
-Nodes (18): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#5}() (+10 more)
+Cohesion: 0.07
+Nodes (26): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}() (+18 more)
 
 ### Community 23 - "AuditLogsTest.php"
 Cohesion: 0.06
-Nodes (4): auditFixture(), {closure#1}(), {closure#16}(), {closure#18}()
+Nodes (5): auditFixture(), {closure#1}(), {closure#16}(), {closure#18}(), {closure#22}()
 
 ### Community 24 - "DeliveryTimelineTest.php"
 Cohesion: 0.06
 Nodes (40): Receiving, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}() (+32 more)
 
+### Community 25 - "AuditLogs"
+Cohesion: 0.10
+Nodes (11): {closure#1}(), Attachments, AuditLogs, auditLabels(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+3 more)
+
 ### Community 26 - "RequestEmailNotificationsTest.php"
 Cohesion: 0.11
 Nodes (8): {closure#11}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#16}(), {closure#2}(), {closure#3}(), submitWithEmail()
 
+### Community 28 - "InventoryItemsForm"
+Cohesion: 0.13
+Nodes (4): {closure#3}(), InventoryItemsForm, ItemCreateForm, ItemEditForm
+
 ### Community 29 - "RisBatchPdfTest.php"
-Cohesion: 0.16
-Nodes (15): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#19}(), {closure#20}(), {closure#3}() (+7 more)
+Cohesion: 0.17
+Nodes (16): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#19}(), {closure#20}(), {closure#3}() (+8 more)
 
 ### Community 30 - "IssuancesForm.php"
 Cohesion: 0.14
-Nodes (6): {closure#1}(), DraftPendingPropertyDocuments, {closure#3}(), IssuancesForm, PropertyClassifier, PropertyDocumentDrafter
+Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), IssuancesForm, PropertyClassifier, {closure#30}(), {closure#1}()
 
 ### Community 31 - "StockReceipts"
-Cohesion: 0.06
-Nodes (12): ReceiptStatus, Closed, Complete, Partial, {closure#10}(), {closure#2}(), {closure#4}(), StockReceipts (+4 more)
+Cohesion: 0.11
+Nodes (6): {closure#3}(), {closure#10}(), {closure#4}(), StockReceipts, DeliveryProgress, InventoryBatchesSeeder
 
 ### Community 32 - "StockMonitoringTest.php"
 Cohesion: 0.18
@@ -408,11 +422,11 @@ Nodes (23): {closure#11}(), {closure#12}(), {closure#13}(), {closure#15}(), {clo
 
 ### Community 33 - "OnboardingTest.php"
 Cohesion: 0.05
-Nodes (24): {closure#1}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#19}() (+16 more)
+Nodes (25): {closure#1}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#19}() (+17 more)
 
 ### Community 34 - "User"
-Cohesion: 0.06
-Nodes (9): {closure#1}(), {closure#1}(), User, {closure#1}(), {closure#1}(), {closure#3}(), UserAccessGuard, {closure#40}() (+1 more)
+Cohesion: 0.07
+Nodes (7): {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), User, {closure#1}(), UserAccessGuard
 
 ### Community 35 - "chart.js"
 Cohesion: 0.15
@@ -422,29 +436,29 @@ Nodes (13): register(), arcPath(), barPath(), chart(), DATE_KEYS, formatter(), l
 Cohesion: 0.24
 Nodes (14): alertBaseline(), alertBatch(), alertIssue(), alertItem(), alertReceive(), alertsSentTo(), {closure#11}(), {closure#12}() (+6 more)
 
-### Community 37 - "DashboardTest.php"
-Cohesion: 0.14
-Nodes (29): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#19}() (+21 more)
+### Community 37 - "RequisitionStatus"
+Cohesion: 0.05
+Nodes (67): RequisitionStatus, Approved, Cancelled, Issued, PartiallyIssued, Pending, Rejected, {closure#10}() (+59 more)
 
 ### Community 38 - "PropertyTagSheetTest.php"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (11): {closure#1}(), PropertyTagSheet, DocumentLogo, {closure#10}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+3 more)
 
 ### Community 39 - "TagSheetLayoutTest.php"
 Cohesion: 0.14
-Nodes (16): TagSheetLayout, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#16}(), {closure#17}(), {closure#18}() (+8 more)
+Nodes (14): {closure#1}(), StickerSheetProfiles, TagSheetLayout, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#4}() (+6 more)
 
 ### Community 40 - "Composer Scripts"
 Cohesion: 0.15
 Nodes (13): scripts, ci:check, dev, lint, lint:check, post-autoload-dump, post-create-project-cmd, post-root-package-install (+5 more)
 
 ### Community 41 - "MailTemplatesTest.php"
-Cohesion: 0.12
-Nodes (15): RequisitionReceived, RequisitionStatusUpdated, {closure#1}(), StockStatusAlert, {closure#15}(), {closure#10}(), {closure#11}(), {closure#2}() (+7 more)
+Cohesion: 0.19
+Nodes (5): RequisitionStatusUpdated, {closure#1}(), StockStatusAlert, {closure#15}(), {closure#4}()
 
-### Community 43 - "ReceivingCreateForm"
-Cohesion: 0.11
-Nodes (3): {closure#3}(), StockReceiptsForm, ReceivingCreateForm
+### Community 42 - "RequestForm"
+Cohesion: 0.09
+Nodes (7): RequisitionsForm, RequestForm, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), submitFromArea()
 
 ### Community 44 - "Composer Metadata"
 Cohesion: 0.17
@@ -467,44 +481,36 @@ Cohesion: 0.12
 Nodes (22): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}() (+14 more)
 
 ### Community 49 - "Illuminate\Database\Eloquent\Builder"
-Cohesion: 0.04
-Nodes (51): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+43 more)
+Cohesion: 0.05
+Nodes (47): PropertyTagStatus, Pending, Printed, {closure#1}(), {closure#2}(), {closure#3}(), {closure#2}(), {closure#3}() (+39 more)
 
 ### Community 50 - "Security Blade View"
 Cohesion: 0.18
 Nodes (10): closeDeleteModal, confirmDelete, confirmTwoFactor, disable, enable, resetVerification, deletePasskey, partials.settings-heading (+2 more)
-
-### Community 52 - "InventoryCacheTest.php"
-Cohesion: 0.05
-Nodes (17): cacheIsland(), cacheObserve(), cacheOpenRelease(), cacheQuantities(), cacheRelease(), cacheStock(), {closure#1}(), {closure#10}() (+9 more)
 
 ### Community 53 - "HeaderTest.php"
 Cohesion: 0.17
 Nodes (6): Breadcrumbs, {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}()
 
 ### Community 54 - "IssuedPropertyUnits"
-Cohesion: 0.10
-Nodes (9): {closure#1}(), {closure#2}(), IssuedPropertyUnits, {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#3}() (+1 more)
-
-### Community 55 - "TransactionHistory"
-Cohesion: 0.09
-Nodes (10): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+2 more)
+Cohesion: 0.07
+Nodes (9): {closure#1}(), IssuedPropertyUnits, {closure#4}(), {closure#6}(), {closure#1}(), {closure#2}(), IssuedPropertyUnitsFactory, PropertyDocumentLinesFactory (+1 more)
 
 ### Community 56 - "OnboardingSecurityTest.php"
 Cohesion: 0.05
-Nodes (15): {closure#10}(), {closure#11}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#3}(), {closure#37}() (+7 more)
+Nodes (16): {closure#10}(), {closure#11}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#3}(), {closure#37}() (+8 more)
 
 ### Community 57 - "receiving.blade.php"
 Cohesion: 0.40
 Nodes (4): closeDelivery, confirmClose, livewire.inventory.partials.receipt-details, receiveRemaining
 
 ### Community 58 - "perfSeed"
-Cohesion: 0.25
-Nodes (15): {closure#15}(), {closure#18}(), {closure#20}(), {closure#22}(), {closure#24}(), {closure#29}(), {closure#31}(), {closure#33}() (+7 more)
+Cohesion: 0.23
+Nodes (16): {closure#15}(), {closure#18}(), {closure#20}(), {closure#22}(), {closure#24}(), {closure#26}(), {closure#29}(), {closure#31}() (+8 more)
 
 ### Community 59 - "StickerSheetProfilesForm"
-Cohesion: 0.15
-Nodes (5): StickerProfileForm, {closure#1}(), StickerSheetProfilesForm, StickerSheetProfiles, {closure#14}()
+Cohesion: 0.17
+Nodes (3): StickerProfileForm, StickerSheetProfilesForm, {closure#14}()
 
 ### Community 60 - "Composer Runtime Deps"
 Cohesion: 0.17
@@ -535,16 +541,12 @@ Cohesion: 0.27
 Nodes (3): {closure#1}(), {closure#2}(), TelescopeServiceProvider
 
 ### Community 69 - "Approvals"
-Cohesion: 0.09
-Nodes (3): ApprovalsForm, Approvals, {closure#1}()
+Cohesion: 0.05
+Nodes (31): ApprovalDecision, Approved, Rejected, ApprovalsForm, {closure#3}(), {closure#4}(), Approvals, {closure#10}() (+23 more)
 
 ### Community 70 - "Composer Config"
 Cohesion: 0.29
 Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader, preferred-install, sort-packages
-
-### Community 71 - "SelectsRisForPrint"
-Cohesion: 0.17
-Nodes (4): RisBatchPdfController, {closure#1}(), SelectsRisForPrint, RisBatch
 
 ### Community 74 - "requisitions/approvals.blade.php"
 Cohesion: 0.33
@@ -558,17 +560,21 @@ Nodes (5): autoload, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\
 Cohesion: 0.40
 Nodes (5): extra, laravel, post-create-project, dont-discover, installer
 
+### Community 78 - "PropertySettings"
+Cohesion: 0.08
+Nodes (6): {closure#2}(), {closure#2}(), {closure#1}(), {closure#2}(), Money, PropertySettings
+
 ### Community 79 - "Illuminate\Database\Eloquent\Relations\BelongsTo"
-Cohesion: 0.04
-Nodes (19): Approvals, Attachments, Auditable, {closure#1}(), {closure#2}(), {closure#3}(), InventoryTransactions, {closure#1}() (+11 more)
+Cohesion: 0.06
+Nodes (10): Approvals, {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), PropertyTagPrints, RequisitionItems (+2 more)
 
 ### Community 80 - "PropertyDocuments"
-Cohesion: 0.05
-Nodes (18): {closure#5}(), {closure#8}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}() (+10 more)
+Cohesion: 0.07
+Nodes (15): {closure#5}(), {closure#8}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}() (+7 more)
 
 ### Community 83 - "AuditAction"
-Cohesion: 0.06
-Nodes (22): AuditAction, Created, Deleted, DocumentPatternOverride, Finalized, RisPatternOverride, StatusChanged, Updated (+14 more)
+Cohesion: 0.08
+Nodes (15): AuditAction, Created, Deleted, DocumentPatternOverride, Finalized, RisPatternOverride, StatusChanged, Updated (+7 more)
 
 ### Community 84 - "monitoring/expiration-monitoring.blade.php"
 Cohesion: 0.50
@@ -579,20 +585,20 @@ Cohesion: 0.12
 Nodes (4): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}()
 
 ### Community 87 - "Team Agents"
-Cohesion: 0.09
-Nodes (22): `.claude/agents/coder.md`, `.claude/agents/designer.md`, `.claude/agents/orchestrator.md`, `.claude/agents/planning.md`, `.claude/agents/quality-assurance.md`, `.claude/agents/security-engineer.md`, `.claude/agents/tester.md`, Codebases (+14 more)
+Cohesion: 0.05
+Nodes (39): `.claude/agents/coder.md`, `.claude/agents/designer.md`, `.claude/agents/orchestrator.md`, `.claude/agents/planning.md`, `.claude/agents/quality-assurance.md`, `.claude/agents/security-engineer.md`, `.claude/agents/tester.md`, Codebases (+31 more)
 
 ### Community 89 - "PropertyClass"
-Cohesion: 0.08
-Nodes (25): PropertyClass, Consumable, Ppe, Sphv, Splv, {closure#1}(), {closure#1}(), {closure#2}() (+17 more)
+Cohesion: 0.09
+Nodes (24): PropertyClass, Consumable, Ppe, Sphv, Splv, {closure#1}(), {closure#2}(), {closure#3}() (+16 more)
 
-### Community 90 - "RisBatchSelectionTest.php"
-Cohesion: 0.25
-Nodes (16): assertOpensRisBatch(), assertSelectionLimitToast(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}() (+8 more)
+### Community 90 - "PropertyDocumentType"
+Cohesion: 0.15
+Nodes (16): PropertyDocumentType, Ics, Par, PropertyAcknowledgmentReceipts, {closure#13}(), {closure#14}(), {closure#15}(), {closure#17}() (+8 more)
 
-### Community 91 - "InventoryBatches"
-Cohesion: 0.10
-Nodes (14): InventoryBatches, {closure#1}(), {closure#2}(), {closure#4}(), {closure#10}(), {closure#2}(), {closure#4}(), {closure#5}() (+6 more)
+### Community 91 - "ReportsTest.php"
+Cohesion: 0.27
+Nodes (9): {closure#10}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), ledger() (+1 more)
 
 ### Community 92 - "package.json"
 Cohesion: 0.10
@@ -610,17 +616,13 @@ Nodes (49): add(), body, bullets(), callout(), CALLOUTS, cover, doc, {
 Cohesion: 0.09
 Nodes (7): {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#7}(), {closure#9}(), livewireUpdateFromPage()
 
-### Community 95 - "PropertyDocumentList"
-Cohesion: 0.13
-Nodes (3): PropertyAcknowledgmentReceipts, PropertyDocumentList, {closure#30}()
-
-### Community 96 - "Illuminate\Support\Str"
-Cohesion: 0.12
-Nodes (6): Controller, PropertyDocumentBatchPdfController, PropertyDocumentPdfController, PropertyTagPdfController, RisPdfController, PdfLimits
-
 ### Community 97 - "app.js"
 Cohesion: 0.20
 Nodes (9): activeTours, guardTourInput(), insidePopover(), nudgePopover(), onboardingTour(), openDemoDialogs(), showOnlyModal(), tourIsBlocking() (+1 more)
+
+### Community 98 - "SuppliersTest.php"
+Cohesion: 0.16
+Nodes (3): SuppliersForm, SupplierForm, Suppliers
 
 ### Community 99 - "transaction-history.blade"
 Cohesion: 0.50
@@ -648,19 +650,19 @@ Nodes (3): gotoPage, nextPage, previousPage
 
 ### Community 106 - "IssuancesTest.php"
 Cohesion: 0.08
-Nodes (31): StockIssuanceBatches, approvedRequest(), batchOf(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}() (+23 more)
+Nodes (32): StockIssuanceBatches, approvedRequest(), batchOf(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}() (+24 more)
 
 ### Community 108 - "PropertyDocumentStatus"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (14): PropertyDocumentStatus, Active, Disposed, Draft, Renewed, Returned, Transferred, {closure#7}() (+6 more)
 
-### Community 109 - "ApprovalsTest.php"
-Cohesion: 0.15
-Nodes (24): {closure#10}(), {closure#11}(), {closure#12}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+16 more)
+### Community 109 - "MailTemplatesTest.php"
+Cohesion: 0.13
+Nodes (12): RequisitionReceived, {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}() (+4 more)
 
-### Community 112 - "Suppliers"
-Cohesion: 0.09
-Nodes (7): StockReceiptsFactory, InventoryCategoriesSeeder, InventoryItemsSeeder, PropertyItemsSeeder, StockReceiptsSeeder, StorageLocationsSeeder, SuppliersSeeder
+### Community 112 - "Illuminate\Database\Seeder"
+Cohesion: 0.17
+Nodes (5): InventoryCategoriesSeeder, InventoryItemsSeeder, StockReceiptsSeeder, StorageLocationsSeeder, SuppliersSeeder
 
 ### Community 114 - "StockStatus"
 Cohesion: 0.14
@@ -669,6 +671,10 @@ Nodes (5): StockStatus, Critical, Healthy, Out, Reorder
 ### Community 115 - "2026_11_26_143822_create_telescope_entries_table.php"
 Cohesion: 0.38
 Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), down(), getConnection(), up()
+
+### Community 116 - "AppServiceProvider.php"
+Cohesion: 0.08
+Nodes (9): AppServiceProvider, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), FortifyServiceProvider, {closure#1}(), {closure#3}() (+1 more)
 
 ### Community 124 - "StickerProfilesTest.php"
 Cohesion: 0.15
@@ -688,47 +694,59 @@ Nodes (4): BatchAllocator, {closure#10}(), {closure#14}(), RequisitionsSeeder
 
 ### Community 129 - "Illuminate\Database\Migrations\Migration"
 Cohesion: 0.12
-Nodes (3): {closure#1}(), {closure#1}(), {closure#1}()
+Nodes (4): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}()
 
-### Community 193 - "PortalSecurityTest.php"
+### Community 169 - "ReceiptStatus"
 Cohesion: 0.12
-Nodes (4): TrackRequest, MailLogo, {closure#1}(), {closure#3}()
+Nodes (5): ReceiptStatus, Closed, Complete, Partial, StockReceiptsFactory
+
+### Community 189 - "StockIssuances"
+Cohesion: 0.15
+Nodes (7): {closure#1}(), DraftPendingPropertyDocuments, StockIssuances, {closure#1}(), {closure#2}(), {closure#3}(), PropertyDocumentDrafter
+
+### Community 198 - "Livewire\Features\SupportTesting\Testable"
+Cohesion: 0.18
+Nodes (11): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), filledItemCreateForm(), {closure#25}(), {closure#26}(), {closure#27}() (+3 more)
 
 ### Community 199 - "{closure#53}"
-Cohesion: 0.47
-Nodes (6): {closure#53}(), {closure#61}(), perfMeasure(), perfMeasureColdWarm(), perfPrintVolume(), perfUseFileCache()
+Cohesion: 0.38
+Nodes (7): {closure#53}(), {closure#61}(), perfItemWithMostBatches(), perfMeasure(), perfMeasureColdWarm(), perfPrintVolume(), perfUseFileCache()
 
 ### Community 200 - "PropertyDocumentFinalized"
 Cohesion: 0.23
 Nodes (5): PropertyDocumentFinalized, {closure#1}(), CreatePropertyTags, {closure#13}(), {closure#14}()
 
 ### Community 203 - "Illuminate\Database\Eloquent\Factories\Factory"
-Cohesion: 0.27
-Nodes (3): InventoryCategoriesFactory, StockIssuancesFactory, StorageLocationsFactory
+Cohesion: 0.07
+Nodes (7): InventoryCategoriesFactory, {closure#1}(), InventoryItemsFactory, PropertyTagsFactory, StockIssuancesFactory, StorageLocationsFactory, SuppliersFactory
 
 ### Community 206 - "AdjustmentCreateForm"
-Cohesion: 0.09
-Nodes (8): {closure#1}(), InventoryAdjustmentsForm, AdjustmentCreateForm, {closure#8}(), InventoryAdjustments, {closure#1}(), {closure#4}(), TransactionReferences
+Cohesion: 0.16
+Nodes (4): {closure#1}(), InventoryAdjustmentsForm, AdjustmentCreateForm, {closure#8}()
 
 ### Community 208 - "users/user-list.blade.php"
 Cohesion: 0.29
 Nodes (6): openEdit, sort, toggleActive, toggleAdmin, users.user-create-form, users.user-edit-form
 
 ### Community 210 - "App\Services\Property\PropertyDocumentPageFooter"
-Cohesion: 0.16
-Nodes (5): {closure#3}(), {closure#6}(), {closure#1}(), PropertyDocumentPageFooter, {closure#12}()
+Cohesion: 0.09
+Nodes (11): Controller, {closure#3}(), {closure#6}(), PropertyDocumentBatchPdfController, PropertyDocumentPdfController, RisPdfController, PdfLimits, {closure#1}() (+3 more)
+
+### Community 211 - "TransactionHistory.php"
+Cohesion: 0.17
+Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#9}()
 
 ### Community 216 - "PropertyDocumentEditorTest.php"
 Cohesion: 0.10
-Nodes (48): {closure#11}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#20}(), {closure#21}() (+40 more)
+Nodes (49): {closure#11}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#20}(), {closure#21}() (+41 more)
 
 ### Community 218 - "PropertyDocumentListTest.php"
-Cohesion: 0.11
-Nodes (24): {closure#10}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#2}() (+16 more)
+Cohesion: 0.16
+Nodes (11): {closure#10}(), {closure#22}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+3 more)
 
-### Community 223 - "PropertySettingsForm.php"
-Cohesion: 0.26
-Nodes (4): {closure#2}(), {closure#1}(), {closure#2}(), Money
+### Community 223 - "InventoryAdjustments"
+Cohesion: 0.20
+Nodes (4): InventoryAdjustments, {closure#1}(), {closure#4}(), TransactionReferences
 
 ### Community 224 - ".ledgerVersion"
 Cohesion: 0.19
@@ -747,7 +765,7 @@ Cohesion: 0.25
 Nodes (7): clearIssuance, property-management.property-document-editor, clearSelection, printSelected, selectAllMatching, selectPage, sort
 
 ### Community 238 - "InventoryTransactionType"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (13): InventoryTransactionType, Adjustment, Issuance, Receipt, {closure#2}(), {closure#7}(), {closure#8}(), {closure#9}() (+5 more)
 
 ### Community 239 - "StockStatusMonitor"
@@ -762,17 +780,9 @@ Nodes (5): {closure#1}(), {closure#22}(), {closure#5}(), {closure#9}(), StockRec
 Cohesion: 0.40
 Nodes (4): clearBatch, clearReceipt, clearFilters, toggleSortDirection
 
-### Community 247 - "App\Livewire\PropertyManagement\PropertyTagQueue"
-Cohesion: 0.13
-Nodes (3): getValue(), Like, {closure#1}()
-
-### Community 252 - "App\Providers\AppServiceProvider"
-Cohesion: 0.24
-Nodes (4): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}()
-
-### Community 255 - "App\Services\Inventory\StockMetrics"
-Cohesion: 0.15
-Nodes (6): {closure#10}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#24}()
+### Community 255 - "Inventory/StockReconciliation.php"
+Cohesion: 0.09
+Nodes (13): {closure#10}(), {closure#10}(), {closure#11}(), {closure#14}(), {closure#16}(), {closure#18}(), {closure#2}(), {closure#20}() (+5 more)
 
 ### Community 260 - "0001_01_01_000002_create_jobs_table.php"
 Cohesion: 0.33
@@ -782,37 +792,25 @@ Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 Cohesion: 0.38
 Nodes (4): {closure#2}(), {closure#3}(), {closure#4}(), pendingCommandDrafts()
 
-### Community 268 - "StockIssuances"
-Cohesion: 0.07
-Nodes (6): StockIssuanceItems, StockIssuances, {closure#1}(), {closure#2}(), IssuedPropertyUnitsFactory, perfIssuanceLine()
-
 ### Community 269 - "PropertyTagQueue"
 Cohesion: 0.09
 Nodes (6): TagPrintKind, Blank, Calibration, First, Reprint, PropertyTagQueue
 
-### Community 272 - "AdministrativeAreaServiceTest.php"
-Cohesion: 0.12
-Nodes (3): areasInNewRequest(), {closure#3}(), TestCase
-
 ### Community 273 - "PropertyDocumentBatchPdfTest.php"
-Cohesion: 0.18
-Nodes (16): PropertyDocumentType, Ics, Par, batchDocument(), {closure#1}(), {closure#10}(), {closure#13}(), {closure#14}() (+8 more)
-
-### Community 276 - "Illuminate\Database\Eloquent\Collection"
-Cohesion: 0.11
-Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), ExpirationMonitoring
+Cohesion: 0.21
+Nodes (13): batchDocument(), {closure#1}(), {closure#10}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#3}(), {closure#4}() (+5 more)
 
 ### Community 277 - "par-document.blade.php"
 Cohesion: 0.50
 Nodes (3): pdf.partials.coa-letterhead, pdf.partials.ics-signatures, pdf.partials.property-line-description
 
-### Community 278 - ".bumpLedger"
-Cohesion: 0.22
-Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#1}(), {closure#41}()
+### Community 278 - "cacheQuantities"
+Cohesion: 0.29
+Nodes (7): cacheIsland(), cacheObserve(), cacheQuantities(), {closure#10}(), {closure#4}(), {closure#7}(), {closure#8}()
 
-### Community 280 - "InventoryItems.php"
-Cohesion: 0.33
-Nodes (4): {closure#1}(), {closure#2}(), {closure#6}(), {closure#7}()
+### Community 280 - "cacheRelease"
+Cohesion: 0.29
+Nodes (7): cacheOpenRelease(), cacheRelease(), cacheStock(), {closure#1}(), {closure#21}(), {closure#28}(), {closure#9}()
 
 ### Community 281 - "ics-document.blade.php"
 Cohesion: 0.50
@@ -835,8 +833,8 @@ Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 289 - "PropertyTagsTest.php"
-Cohesion: 0.11
-Nodes (19): IcsTagging, All, None, SphvOnly, {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}() (+11 more)
+Cohesion: 0.12
+Nodes (16): IcsTagging, All, None, SphvOnly, {closure#1}(), {closure#2}(), {closure#10}(), {closure#2}() (+8 more)
 
 ### Community 290 - "monitoring/stock-reconciliation.blade.php"
 Cohesion: 0.50
@@ -847,32 +845,36 @@ Cohesion: 0.40
 Nodes (4): configurations.sticker-profile-form, makeDefault, delete, partials.configuration-heading
 
 ### Community 293 - "RisBatchPrintSecurityTest.php"
-Cohesion: 0.08
-Nodes (20): RequisitionItemsFactory, {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#60}(), {closure#61}() (+12 more)
+Cohesion: 0.10
+Nodes (18): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#60}(), {closure#61}(), {closure#1}() (+10 more)
 
 ### Community 294 - "PropertyTagQueueTest.php"
-Cohesion: 0.06
-Nodes (47): {closure#1}(), PropertyTags, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), filledItemCreateForm(), {closure#10}() (+39 more)
+Cohesion: 0.10
+Nodes (28): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#19}() (+20 more)
 
 ### Community 297 - "par.blade.php"
 Cohesion: 0.50
 Nodes (3): pdf.partials.ics-styles, pdf.partials.par-document, pdf.partials.property-form-styles
+
+### Community 299 - ".items"
+Cohesion: 0.47
+Nodes (3): {closure#28}(), {closure#29}(), {closure#6}()
 
 ### Community 300 - "InventoryBatchesFactory.php"
 Cohesion: 0.15
 Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), InventoryBatchesFactory
 
 ### Community 302 - "ApprovalsForm.php"
-Cohesion: 0.13
-Nodes (5): {closure#1}(), {closure#5}(), {closure#6}(), {closure#1}(), {closure#1}()
+Cohesion: 0.10
+Nodes (6): {closure#1}(), {closure#5}(), {closure#6}(), {closure#3}(), {closure#1}(), {closure#1}()
 
 ### Community 309 - "monitoring/stock-monitoring.blade.php"
 Cohesion: 0.50
 Nodes (3): monitoring.stock-detail, clearFilters, filterStatus
 
-### Community 311 - "PropertyTagQueue.php"
-Cohesion: 0.15
-Nodes (10): PropertyTagStatus, Pending, Printed, {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}() (+2 more)
+### Community 311 - "PropertyTags"
+Cohesion: 0.13
+Nodes (12): {closure#3}(), {closure#4}(), {closure#5}(), PropertyTags, PropertyTagContent, {closure#22}(), {closure#38}(), {closure#5}() (+4 more)
 
 ### Community 316 - "ics.blade.php"
 Cohesion: 0.50
@@ -891,8 +893,8 @@ Cohesion: 0.40
 Nodes (4): clearSelection, printSelected, selectAllMatching, selectPage
 
 ### Community 330 - "Illuminate\Contracts\View\View"
-Cohesion: 0.06
-Nodes (10): {closure#2}(), InventoryItemsForm, ItemCreateForm, ItemEditForm, {closure#1}(), {closure#2}(), Appearance, UserCreateForm (+2 more)
+Cohesion: 0.05
+Nodes (9): {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#1}(), {closure#2}(), {closure#1}() (+1 more)
 
 ### Community 332 - "property-document-editor.blade.php"
 Cohesion: 0.33
@@ -907,8 +909,8 @@ Cohesion: 0.50
 Nodes (3): pdf.partials.property-form-styles, pdf.partials.ris-panel, pdf.partials.ris-styles
 
 ### Community 343 - "Illuminate\Database\Eloquent\Collection"
-Cohesion: 0.11
-Nodes (3): CategoryMultiSelect, InventoryCache, {closure#5}()
+Cohesion: 0.05
+Nodes (14): CategoryMultiSelect, {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}() (+6 more)
 
 ### Community 356 - "inventory/suppliers.blade.php"
 Cohesion: 0.40
@@ -927,7 +929,7 @@ Cohesion: 0.40
 Nodes (4): confirmRelease, release, livewire.requisitions.partials.requester-details, livewire.requisitions.partials.ris-print-bar
 
 ### Community 379 - "RisUnitOverflowTest.php"
-Cohesion: 0.15
+Cohesion: 0.10
 Nodes (11): PaperSize, A4, Legal, Letter, RisPanelSplitter, {closure#10}(), {closure#4}(), {closure#7}() (+3 more)
 
 ### Community 381 - "scripts"
@@ -935,76 +937,64 @@ Cohesion: 0.67
 Nodes (3): scripts, build, dev
 
 ### Community 394 - "web.php"
-Cohesion: 0.06
-Nodes (3): StickerProfiles, Categories, PublicPortal
-
-### Community 395 - "Livewire\Livewire"
-Cohesion: 0.11
-Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), submitFromArea()
+Cohesion: 0.07
+Nodes (3): StickerProfiles, Suppliers, PublicPortal
 
 ### Community 396 - "UserManagementForm.php"
-Cohesion: 0.09
-Nodes (8): ResetUserPassword, PasswordValidationRules, ProfileValidationRules, {closure#1}(), {closure#2}(), Profile, {closure#5}(), SessionPasswordHash
+Cohesion: 0.11
+Nodes (7): ResetUserPassword, PasswordValidationRules, ProfileValidationRules, {closure#1}(), {closure#2}(), {closure#5}(), SessionPasswordHash
 
 ### Community 398 - "perfRecorder"
 Cohesion: 0.40
 Nodes (3): {closure#2}(), {closure#3}(), perfRecorder()
 
-### Community 401 - "Suppliers"
-Cohesion: 0.12
-Nodes (13): InventoryCategories, Suppliers, {closure#10}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+5 more)
+### Community 401 - "ExpirationMonitoringTest.php"
+Cohesion: 0.30
+Nodes (10): {closure#10}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+2 more)
 
 ### Community 402 - "perfDeferredLoad"
 Cohesion: 0.67
 Nodes (3): {closure#27}(), {closure#69}(), perfDeferredLoad()
 
 ### Community 403 - "Illuminate\Contracts\View\View"
-Cohesion: 0.06
-Nodes (4): StorageLocations, Adjustments, StockDetail, Requests
-
-### Community 405 - "{closure#26}"
-Cohesion: 0.50
-Nodes (4): {closure#26}(), {closure#68}(), perfDeferredPlaceholder(), perfItemWithMostBatches()
+Cohesion: 0.07
+Nodes (4): StorageLocations, Adjustments, Categories, StockDetail
 
 ### Community 412 - "perfScaleUp"
-Cohesion: 0.67
-Nodes (3): {closure#4}(), perfExpiry(), perfScaleUp()
+Cohesion: 0.40
+Nodes (4): {closure#4}(), perfExpiry(), perfIssuanceLine(), perfScaleUp()
 
 ### Community 413 - "StorageLocations"
-Cohesion: 0.26
+Cohesion: 0.13
 Nodes (3): StorageLocationForm, StorageLocationsForm, StorageLocations
 
 ### Community 415 - "perfLoadIsland"
 Cohesion: 0.67
 Nodes (3): {closure#17}(), {closure#65}(), perfLoadIsland()
 
-### Community 417 - "BatchCodeGenerator"
-Cohesion: 0.18
-Nodes (3): BatchCodeGenerator, {closure#26}(), {closure#30}()
-
 ### Community 419 - "RisUnitOverflowTest.php"
-Cohesion: 0.18
-Nodes (8): {closure#10}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#6}(), risPrintedRows(), risRenderedRowTableHeights(), risWithIssuedUnits()
+Cohesion: 0.21
+Nodes (7): {closure#10}(), {closure#12}(), {closure#2}(), {closure#6}(), risPrintedRows(), risRenderedRowTableHeights(), risWithIssuedUnits()
 
 ## Knowledge Gaps
-- **237 isolated node(s):** `Damage`, `Loss`, `ExpiryWriteOff`, `CountCorrection`, `Return` (+232 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1747 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **255 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **237 isolated node(s):** `Approved`, `Rejected`, `replayOnboarding`, `resendVerificationNotification`, `partials.settings-heading` (+232 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1760 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **248 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `User` connect `User` to `ReceivingTest.php`, `UserManagementTest.php`, `AdjustmentType`, `PropertyDocumentLines`, `.default`, `QueryBudgetTest.php`, `StockReconciliationTest.php`, `Requisitions`, `RisDocumentTest.php`, `RequisitionStatus`, `OnboardingStep`, `PartialDeliveryTest.php`, `UserManagementForm`, `Tour`, `RequestsTest.php`, `AuditLogsTest.php`, `DeliveryTimelineTest.php`, `RequestEmailNotificationsTest.php`, `RisBatchPdfTest.php`, `StockMonitoringTest.php`, `OnboardingTest.php`, `StockStatusAlertsTest.php`, `DashboardTest.php`, `Illuminate\Database\Eloquent\Builder`, `InventoryCacheTest.php`, `HeaderTest.php`, `TransactionHistory`, `OnboardingSecurityTest.php`, `FortifyServiceProvider.php`, `RequisitionsSeeder.php`, `DonationReceivingTest.php`, `PropertyIssuanceTest.php`, `TelescopeServiceProvider.php`, `Approvals`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `PropertyDocuments`, `AuditAction`, `PropertyClass`, `RisBatchSelectionTest.php`, `InventoryBatches`, `UserManagementSecurityTest.php`, `SuppliersTest.php`, `IssuancesTest.php`, `ApprovalsTest.php`, `Suppliers`, `App\Livewire\Onboarding\Checklist`, `StickerProfilesTest.php`, `RequisitionsSeeder`, `App\Support\InventoryCache`, `Database\Seeders\DatabaseSeeder`, `Illuminate\Database\Eloquent\Factories\Factory`, `PropertyDocumentEditorTest.php`, `PropertyDocumentListTest.php`, `InventoryTransactions`, `StorageLocationsTest.php`, `StockStatusMonitor`, `App\Providers\AppServiceProvider`, `PropertyDocumentBatchPdfTest.php`, `RequisitionsFactory`, `InventoryBatchesTest.php`, `ProfileUpdateTest.php`, `PropertyTagsTest.php`, `PropertyTagQueueComputedTest.php`, `RisBatchPrintSecurityTest.php`, `PropertyTagQueueTest.php`, `Laravel\Fortify\Features`, `AuthenticationTest.php`, `SecurityTest.php`, `StocksTest.php`, `PropertySettingsTest.php`, `Illuminate\Contracts\View\View`, `ItemsTest.php`, `EmailVerificationTest.php`, `Livewire\Livewire`, `UserManagementForm.php`, `Suppliers`, `PasswordResetTest.php`, `perfScaleUp`, `ActiveUserTest.php`, `BatchCodeGenerator`, `DatetimePickerTest.php`, `Database\Factories\UserFactory`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
-- **What connects `Damage`, `Loss`, `ExpiryWriteOff` to the rest of the system?**
+- **Why does `User` connect `User` to `ReceivingTest.php`, `UserManagementTest.php`, `AdjustmentType`, `PropertyDocumentLines`, `.default`, `QueryBudgetTest.php`, `StockReconciliationTest.php`, `Requisitions`, `RisDocumentTest.php`, `InventoryBatches`, `OnboardingStep`, `PartialDeliveryTest.php`, `UserManagementForm`, `Tour`, `RequestsTest.php`, `AuditLogsTest.php`, `DeliveryTimelineTest.php`, `AuditLogs`, `RisBatchPdfTest.php`, `StockMonitoringTest.php`, `OnboardingTest.php`, `StockStatusAlertsTest.php`, `RequisitionStatus`, `Illuminate\Database\Eloquent\Builder`, `InventoryCacheTest.php`, `HeaderTest.php`, `OnboardingSecurityTest.php`, `FortifyServiceProvider.php`, `RequisitionsSeeder.php`, `DonationReceivingTest.php`, `PropertyIssuanceTest.php`, `TelescopeServiceProvider.php`, `Approvals`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `PropertyDocuments`, `PropertyClass`, `ReportsTest.php`, `UserManagementSecurityTest.php`, `IssuancesTest.php`, `App\Livewire\Onboarding\Checklist`, `AppServiceProvider.php`, `StickerProfilesTest.php`, `RequisitionsSeeder`, `ReceiptStatus`, `Livewire\Features\SupportTesting\Testable`, `Illuminate\Database\Eloquent\Factories\Factory`, `TransactionHistory.php`, `PropertyDocumentEditorTest.php`, `PropertyDocumentListTest.php`, `InventoryTransactions`, `StorageLocationsTest.php`, `StockStatusMonitor`, `SuppliersTest.php`, `PropertyDocumentPdfTest.php`, `PropertyDocumentBatchPdfTest.php`, `RequisitionsFactory`, `InventoryBatchesTest.php`, `Profile`, `PropertyTagsTest.php`, `PropertyTagQueueComputedTest.php`, `RisBatchPrintSecurityTest.php`, `PropertyTagQueueTest.php`, `Illuminate\Support\Str`, `Laravel\Fortify\Features`, `SecurityTest.php`, `PropertySettingsTest.php`, `Illuminate\Contracts\View\View`, `Illuminate\Database\Eloquent\Collection`, `Livewire\Livewire`, `EmailVerificationTest.php`, `TrackRequestTest.php`, `UserManagementForm.php`, `ExpirationMonitoringTest.php`, `PasswordResetTest.php`, `perfScaleUp`, `StorageLocations`, `BatchCodeGenerator`, `DatetimePickerTest.php`, `Illuminate\Support\Facades\Auth`?**
+  _High betweenness centrality (0.160) - this node is a cross-community bridge._
+- **What connects `Approved`, `Rejected`, `replayOnboarding` to the rest of the system?**
   _237 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `App\Models\Suppliers` be split into smaller, more focused modules?**
+  _Cohesion score 0.14705882352941177 - nodes in this community are weakly interconnected._
+- **Why does `InventoryItems` connect `InventoryItems` to `ReceivingTest.php`, `AdjustmentType`, `QueryBudgetTest.php`, `StockReconciliationTest.php`, `Requisitions`, `TrackRequestTest.php`, `Illuminate\Database\Eloquent\Relations\HasMany`, `RisDocumentTest.php`, `InventoryBatches`, `PartialDeliveryTest.php`, `ExpirationMonitoringTest.php`, `Illuminate\Contracts\View\View`, `RequisitionsFactory`, `RequestsTest.php`, `cacheQuantities`, `DeliveryTimelineTest.php`, `cacheRelease`, `RequestEmailNotificationsTest.php`, `InventoryItemsForm`, `perfScaleUp`, `IssuancesForm.php`, `StockReceipts`, `StockMonitoringTest.php`, `RisBatchPdfTest.php`, `RisUnitOverflowTest.php`, `StockStatusAlertsTest.php`, `RequisitionStatus`, `RisBatchPrintSecurityTest.php`, `MailTemplatesTest.php`, `RequestForm`, `Illuminate\Support\Facades\Auth`, `InventoryBatchesFactory.php`, `ReceiptStatus`, `ApprovalsForm.php`, `Illuminate\Database\Eloquent\Builder`, `InventoryCacheTest.php`, `IssuedPropertyUnits`, `OnboardingSecurityTest.php`, `RequisitionsSeeder.php`, `DonationReceivingTest.php`, `PropertyIssuanceTest.php`, `Approvals`, `Livewire\Features\SupportTesting\Testable`, `Illuminate\Contracts\View\View`, `Illuminate\Database\Eloquent\Factories\Factory`, `PropertySettings`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `Items`, `Illuminate\Database\Eloquent\Collection`, `PropertyDocumentEditorTest.php`, `PropertyClass`, `ReportsTest.php`, `Livewire\Livewire`, `InventoryTransactions`, `IssuancesTest.php`, `MailTemplatesTest.php`, `InventoryTransactionType`, `StockStatusMonitor`, `Illuminate\Database\Seeder`, `StockStatus`, `RequisitionsSeeder`, `Inventory/StockReconciliation.php`?**
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Should `ReceivingTest.php` be split into smaller, more focused modules?**
   _Cohesion score 0.09411764705882353 - nodes in this community are weakly interconnected._
-- **Why does `InventoryItems` connect `InventoryItems` to `ReceivingTest.php`, `AdjustmentType`, `QueryBudgetTest.php`, `StockReconciliationTest.php`, `AdministrativeAreaService`, `StockIssuances`, `Livewire\Livewire`, `RisDocumentTest.php`, `RequisitionStatus`, `PartialDeliveryTest.php`, `Suppliers`, `RequisitionsFactory`, `RequestsTest.php`, `InventoryItems.php`, `DeliveryTimelineTest.php`, `RequestEmailNotificationsTest.php`, `Illuminate\Support\Facades\DB`, `RisBatchPdfTest.php`, `IssuancesForm.php`, `StockReceipts`, `StockMonitoringTest.php`, `RisUnitOverflowTest.php`, `StockStatusAlertsTest.php`, `DashboardTest.php`, `PropertyTagQueueTest.php`, `RisBatchPrintSecurityTest.php`, `MailTemplatesTest.php`, `App\Support\InventoryCache`, `InventoryBatchesFactory.php`, `ApprovalsForm.php`, `Illuminate\Database\Eloquent\Builder`, `InventoryCacheTest.php`, `IssuedPropertyUnits`, `StocksTest.php`, `OnboardingSecurityTest.php`, `RequisitionsSeeder.php`, `DonationReceivingTest.php`, `PortalSecurityTest.php`, `PropertyIssuanceTest.php`, `Approvals`, `Illuminate\Contracts\View\View`, `InventoryItemsFactory`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `Items`, `PropertyDocumentEditorTest.php`, `PropertyClass`, `InventoryBatches`, `PropertySettingsForm.php`, `ItemsTest.php`, `InventoryTransactions`, `IssuancesTest.php`, `ApprovalsTest.php`, `InventoryTransactionType`, `StockStatusMonitor`, `Suppliers`, `StockStatus`, `RequisitionsSeeder`, `App\Services\Inventory\StockMetrics`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Why does `Requisitions` connect `Requisitions` to `PropertyDocumentLines`, `QueryBudgetTest.php`, `TrackRequestTest.php`, `RisDocumentTest.php`, `RequisitionsFactory`, `RequestsTest.php`, `AuditLogsTest.php`, `AuditLogs`, `RequestEmailNotificationsTest.php`, `RisBatchPdfTest.php`, `IssuancesForm.php`, `StockMonitoringTest.php`, `BatchCodeGenerator`, `RisUnitOverflowTest.php`, `StockStatusAlertsTest.php`, `RequisitionStatus`, `PropertyTagQueueTest.php`, `RisBatchPrintSecurityTest.php`, `MailTemplatesTest.php`, `RequestForm`, `Illuminate\Support\Facades\Auth`, `.items`, `ApprovalsForm.php`, `Illuminate\Database\Eloquent\Builder`, `Issuances`, `InventoryCacheTest.php`, `IssuedPropertyUnits`, `perfSeed`, `Requests`, `RequisitionsSeeder.php`, `PropertyIssuanceTest.php`, `Approvals`, `Illuminate\Contracts\View\View`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `App\Services\Property\PropertyDocumentPageFooter`, `PropertyClass`, `PropertyDocumentListTest.php`, `InventoryTransactions`, `IssuancesTest.php`, `MailTemplatesTest.php`, `InventoryTransactionType`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `UserManagementTest.php` be split into smaller, more focused modules?**
-  _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
-- **Why does `InventoryBatches` connect `InventoryBatches` to `ReceivingTest.php`, `AdjustmentType`, `QueryBudgetTest.php`, `StockReconciliationTest.php`, `StockIssuances`, `RisDocumentTest.php`, `RequisitionStatus`, `PartialDeliveryTest.php`, `Suppliers`, `Illuminate\Database\Eloquent\Collection`, `RequestsTest.php`, `InventoryItems`, `InventoryBatchesTest.php`, `IssuancesForm.php`, `StockReceipts`, `StockMonitoringTest.php`, `BatchCodeGenerator`, `RisUnitOverflowTest.php`, `StockStatusAlertsTest.php`, `DashboardTest.php`, `InventoryBatchesFactory.php`, `Illuminate\Database\Eloquent\Builder`, `InventoryCacheTest.php`, `StocksTest.php`, `web.php`, `RequisitionsSeeder.php`, `DonationReceivingTest.php`, `PropertyIssuanceTest.php`, `Illuminate\Contracts\View\View`, `AdjustmentCreateForm`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `Stocks`, `PropertyClass`, `PropertyDocumentEditorTest.php`, `ItemsTest.php`, `InventoryTransactions`, `StorageLocationsTest.php`, `IssuancesTest.php`, `ApprovalsTest.php`, `InventoryTransactionType`, `StockReconciliation`, `Suppliers`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
-- **Should `AdjustmentType` be split into smaller, more focused modules?**
-  _Cohesion score 0.06458635703918723 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0524390243902439 - nodes in this community are weakly interconnected._
