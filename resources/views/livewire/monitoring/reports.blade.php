@@ -76,9 +76,87 @@
                         <flux:select.option value="{{ $key }}">{{ $label }}</flux:select.option>
                     @endforeach
                 </flux:select>
+
+                <flux:dropdown align="end">
+                    <flux:button size="sm" icon="arrow-down-tray" icon:trailing="chevron-down">Export</flux:button>
+
+                    <flux:menu>
+                        <flux:modal.trigger name="export-report-pdf">
+                            <flux:menu.item icon="document-text">PDF</flux:menu.item>
+                        </flux:modal.trigger>
+                        <flux:modal.trigger name="export-report-xlsx">
+                            <flux:menu.item icon="table-cells">Excel (.xlsx)</flux:menu.item>
+                        </flux:modal.trigger>
+                    </flux:menu>
+                </flux:dropdown>
             </div>
         </div>
     </flux:card>
+
+    {{-- Export modals: the download link is built in the browser from the current filters. --}}
+    @foreach (['pdf' => 'PDF', 'xlsx' => 'Excel (.xlsx)'] as $format => $formatLabel)
+        <flux:modal :name="'export-report-'.$format" class="md:w-120">
+            <div
+                x-data="{
+                    sections: @js(array_map(fn ($s) => $s->value, \App\Enums\ReportSection::cases())),
+                    all: @js(array_map(fn ($s) => $s->value, \App\Enums\ReportSection::cases())),
+                    get url() {
+                        const params = new URLSearchParams({ range: $wire.range });
+                        if ($wire.range === 'custom') {
+                            params.set('from', $wire.from ?? '');
+                            params.set('to', $wire.to ?? '');
+                        }
+                        this.sections.forEach((s) => params.append('sections[]', s));
+                        return @js(route('monitoring.reports.export', ['format' => $format])) + '?' + params.toString();
+                    },
+                }"
+                class="space-y-6"
+            >
+                <div>
+                    <flux:heading size="lg">Export report as {{ $formatLabel }}</flux:heading>
+                    <flux:text class="mt-2">
+                        Uses the period currently selected:
+                        <span class="font-medium text-zinc-800 dark:text-white">{{ $start->format('M j, Y') }} – {{ $end->format('M j, Y') }}</span>.
+                    </flux:text>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <flux:text size="sm" class="font-medium">Sections</flux:text>
+                        <div class="flex gap-3">
+                            <flux:button size="xs" variant="subtle" type="button" x-on:click="sections = [...all]">Select all</flux:button>
+                            <flux:button size="xs" variant="subtle" type="button" x-on:click="sections = []">Clear</flux:button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        @foreach (\App\Enums\ReportSection::cases() as $section)
+                            <flux:field variant="inline">
+                                <flux:checkbox x-model="sections" value="{{ $section->value }}" />
+                                <flux:label>{{ $section->label() }}</flux:label>
+                                <flux:description>{{ $section->isSnapshot() ? 'Current stock, ignores the period' : 'Follows the selected period' }}</flux:description>
+                            </flux:field>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                    <flux:modal.close>
+                        <flux:button variant="ghost" type="button">Cancel</flux:button>
+                    </flux:modal.close>
+                    <flux:button
+                        as="a"
+                        variant="primary"
+                        icon="arrow-down-tray"
+                        x-bind:href="sections.length ? url : null"
+                        x-bind:class="sections.length ? '' : 'pointer-events-none opacity-50'"
+                        x-bind:aria-disabled="sections.length === 0"
+                        x-on:click="$flux.modal(@js('export-report-'.$format)).close()"
+                    >Download</flux:button>
+                </div>
+            </div>
+        </flux:modal>
+    @endforeach
 
     <div class="flex flex-col gap-6" wire:loading.class="opacity-60 transition-opacity">
 

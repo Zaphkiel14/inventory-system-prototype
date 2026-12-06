@@ -4,6 +4,7 @@ namespace App\Livewire\Monitoring;
 
 use App\Services\Inventory\StockReconciliation as ReconciliationService;
 use App\Support\InventoryCache;
+use App\Support\PdfPageNumbers;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonInterface;
 use Flux\Flux;
@@ -343,17 +344,7 @@ class StockReconciliation extends Component
             'asOfToday' => $this->asOfToday,
         ])->setPaper('a4', 'landscape');
 
-        $pdf->render();
-        $dompdf = $pdf->getDomPDF();
-        $canvas = $dompdf->getCanvas();
-        $canvas->page_text(
-            $canvas->get_width() - 90,
-            $canvas->get_height() - 28,
-            'Page {PAGE_NUM} of {PAGE_COUNT}',
-            $dompdf->getFontMetrics()->getFont('DejaVu Sans'),
-            8,
-            [0.42, 0.45, 0.5],
-        );
+        PdfPageNumbers::add($pdf);
 
         return response()->streamDownload(
             fn () => print ($pdf->output()),
