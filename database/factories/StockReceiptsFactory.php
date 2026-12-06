@@ -25,9 +25,8 @@ class StockReceiptsFactory extends Factory
 
         return [
             'supplier_id' => Suppliers::factory(),
-            'purchase_order_number' => fake()->boolean(80)
-                ? 'PO-'.$received->format('Y').'-'.fake()->unique()->numerify('#####')
-                : null,
+            // Purchases always carry a PO; the donation() state clears it.
+            'purchase_order_number' => 'PO-'.$received->format('Y').'-'.fake()->unique()->numerify('#####'),
             'received_by' => User::factory(),
             'reference_number' => 'DR-'.fake()->unique()->numerify('######'),
             'received_date' => $received,

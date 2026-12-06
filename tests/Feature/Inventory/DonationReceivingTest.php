@@ -36,6 +36,7 @@ function donationForm(bool $donation = true, ?Suppliers $supplier = null, array 
     return Livewire::test(ReceivingCreateForm::class)
         ->set('form.supplier_id', ($supplier ?? test()->supplier)->id)
         ->set('form.reference_number', 'DR-DON-'.++$n)
+        ->set('form.purchase_order_number', 'PO-DON-'.$n)
         ->set('form.is_donation', $donation)
         ->set('form.items.0.inventory_item_id', test()->item->id)
         ->set('form.items.0.storage_location_id', test()->location->id)

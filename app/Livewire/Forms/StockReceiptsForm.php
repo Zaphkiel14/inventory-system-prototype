@@ -149,7 +149,7 @@ class StockReceiptsForm extends Form
 
         $rules = [
             'supplier_id' => ['required', Rule::exists('suppliers', 'id')->where('is_active', true)],
-            'purchase_order_number' => ['nullable', 'string', 'max:255'],
+            'purchase_order_number' => [Rule::requiredIf(! $this->is_donation && ! $followUp), 'nullable', 'string', 'max:255'],
             'reference_number' => ['required', 'string', 'max:255', 'unique:stock_receipts,reference_number'],
             'received_date' => ['required', 'date'],
             'delivery_date' => ['required', 'date'],
@@ -226,6 +226,7 @@ class StockReceiptsForm extends Form
     protected function messages(): array
     {
         return [
+            'purchase_order_number.required' => 'A PO number is required for purchases.',
             'items.*.ordered_qty.gte' => 'The :attribute must be at least the quantity received now.',
         ];
     }
@@ -337,9 +338,14 @@ class StockReceiptsForm extends Form
                 $status = $remaining->sum() === 0 ? ReceiptStatus::Complete : ReceiptStatus::Partial;
             }
 
+            // Livewire updates skip the TrimStrings middleware, so trim here.
+            $purchaseOrderNumber = trim($this->purchase_order_number);
+
             $receipt = StockReceipts::create([
                 'supplier_id' => $root !== null ? $root->supplier_id : $this->supplier_id,
-                'purchase_order_number' => $this->purchase_order_number ?: null,
+                'purchase_order_number' => $root !== null
+                    ? $root->purchase_order_number
+                    : (filled($purchaseOrderNumber) ? $purchaseOrderNumber : null),
                 'received_by' => Auth::id(),
                 'reference_number' => $this->reference_number,
                 'received_date' => Date::parse($this->received_date),

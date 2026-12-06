@@ -56,6 +56,7 @@ class ReceivingCreateForm extends Component
         }
 
         $this->form->is_donation = $this->receiptType === 'donation';
+        $this->resetValidation('form.purchase_order_number');
     }
 
     /** Start a fresh (non-follow-up) receipt. */

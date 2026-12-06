@@ -125,6 +125,7 @@ function alertReceive(InventoryItems $item, int $qty): void
     Livewire::test(ReceivingCreateForm::class)
         ->set('form.supplier_id', test()->supplier->id)
         ->set('form.reference_number', "DR-ALERT-{$n}")
+        ->set('form.purchase_order_number', "PO-ALERT-{$n}")
         ->set('form.items.0.inventory_item_id', $item->id)
         ->set('form.items.0.storage_location_id', test()->location->id)
         ->set('form.items.0.quantity', $qty)

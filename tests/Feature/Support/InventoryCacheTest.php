@@ -239,6 +239,7 @@ it('shows a new receipt on every cached page', function () {
     Livewire::test(ReceivingCreateForm::class)
         ->set('form.supplier_id', $this->supplier->id)
         ->set('form.reference_number', 'DR-CACHE-001')
+        ->set('form.purchase_order_number', 'PO-CACHE-001')
         ->set('form.items.0.inventory_item_id', $this->item->id)
         ->set('form.items.0.storage_location_id', $this->location->id)
         ->set('form.items.0.quantity', 5)
@@ -406,6 +407,7 @@ it('writes the ledger version once for a ten-row receipt', function () {
     $form = Livewire::test(ReceivingCreateForm::class)
         ->set('form.supplier_id', $this->supplier->id)
         ->set('form.reference_number', 'DR-CACHE-010')
+        ->set('form.purchase_order_number', 'PO-CACHE-010')
         ->set('form.items', $items->map(fn (InventoryItems $item) => [
             'inventory_item_id' => $item->id,
             'storage_location_id' => $this->location->id,

@@ -795,6 +795,7 @@ it('times the write paths on a 5x dataset', function () {
         fn (int $run) => Livewire::test(ReceivingCreateForm::class)
             ->set('form.supplier_id', $supplier)
             ->set('form.reference_number', sprintf('DR-WRITE-%04d', $run))
+            ->set('form.purchase_order_number', sprintf('PO-WRITE-%04d', $run))
             ->set('form.items', $receiptItems->map(fn (InventoryItems $item) => [
                 'inventory_item_id' => $item->id,
                 'storage_location_id' => $location,

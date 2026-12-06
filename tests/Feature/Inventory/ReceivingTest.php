@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ReceiptStatus;
 use App\Livewire\Inventory\Receiving;
 use App\Livewire\Inventory\ReceivingCreateForm;
 use App\Livewire\Inventory\Stocks;
@@ -31,6 +32,7 @@ function receivingForm(): Testable
     return Livewire::test(ReceivingCreateForm::class)
         ->set('form.supplier_id', test()->supplier->id)
         ->set('form.reference_number', 'DR-TIME-001')
+        ->set('form.purchase_order_number', 'PO-TIME-001')
         ->set('form.items.0.inventory_item_id', test()->item->id)
         ->set('form.items.0.storage_location_id', test()->location->id)
         ->set('form.items.0.quantity', 10)
@@ -263,6 +265,108 @@ it('continues the sequence across separate receipts, including codes added in be
 
     expect(receivedCodes('batch_number'))->toBe(codeSequence('BAT', [1, 2, 3, 4, 5]))
         ->and(receivedCodes('lot_number'))->toBe(codeSequence('LOT', [1, 2, 3, 4, 5]));
+});
+
+describe('purchase order number', function () {
+    it('is required on a purchase', function () {
+        receivingForm()
+            ->set('receiptType', 'purchase')
+            ->set('form.purchase_order_number', '')
+            ->call('save')
+            ->assertHasErrors(['form.purchase_order_number' => 'required']);
+
+        expect(StockReceipts::count())->toBe(0)
+            ->and(InventoryBatches::count())->toBe(0);
+    });
+
+    it('is optional on a donation and stored as null', function () {
+        receivingForm()
+            ->set('receiptType', 'donation')
+            ->set('form.purchase_order_number', '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $receipt = StockReceipts::sole();
+
+        expect($receipt->is_donation)->toBeTrue()
+            ->and($receipt->purchase_order_number)->toBeNull();
+    });
+
+    it('clears its error when the receipt is switched to a donation', function () {
+        receivingForm()
+            ->set('form.purchase_order_number', '')
+            ->call('save')
+            ->assertHasErrors(['form.purchase_order_number'])
+            ->set('receiptType', 'donation')
+            ->assertHasNoErrors(['form.purchase_order_number']);
+    });
+
+    it('is required again when a donation is switched back to a purchase', function () {
+        receivingForm()
+            ->set('form.purchase_order_number', '')
+            ->set('receiptType', 'donation')
+            ->set('receiptType', 'purchase')
+            ->call('save')
+            ->assertHasErrors(['form.purchase_order_number' => 'required']);
+
+        expect(StockReceipts::count())->toBe(0);
+    });
+
+    it('keeps a PO of "0" instead of storing null', function () {
+        receivingForm()
+            ->set('form.purchase_order_number', '0')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(StockReceipts::sole()->purchase_order_number)->toBe('0');
+    });
+
+    it('takes a follow-up PO from the root, ignoring what the request sends', function (string $sent) {
+        $root = StockReceipts::factory()->partial()->create([
+            'supplier_id' => $this->supplier->id,
+            'purchase_order_number' => 'PO-ROOT-001',
+        ]);
+        $root->lines()->create(['inventory_item_id' => $this->item->id, 'ordered_qty' => 10]);
+
+        Livewire::test(ReceivingCreateForm::class)
+            ->call('followUp', $root->id)
+            ->set('form.purchase_order_number', $sent)
+            ->set('form.reference_number', 'DR-FOLLOW-002')
+            ->set('form.items.0.storage_location_id', $this->location->id)
+            ->set('form.items.0.unit_cost', 5)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect(StockReceipts::query()->where('parent_receipt_id', $root->id)->sole()->purchase_order_number)
+            ->toBe('PO-ROOT-001');
+    })->with([
+        'a different PO' => 'PO-OTHER-999',
+        'a blank PO' => '',
+    ]);
+
+    it('is not required on a follow-up of a purchase that never had one', function () {
+        $root = StockReceipts::factory()->partial()->create([
+            'supplier_id' => $this->supplier->id,
+            'purchase_order_number' => null,
+        ]);
+        $root->lines()->create(['inventory_item_id' => $this->item->id, 'ordered_qty' => 10]);
+
+        Livewire::test(ReceivingCreateForm::class)
+            ->call('followUp', $root->id)
+            ->assertSet('receiptType', 'purchase')
+            ->assertSet('form.purchase_order_number', '')
+            ->set('form.reference_number', 'DR-FOLLOW-001')
+            ->set('form.items.0.storage_location_id', $this->location->id)
+            ->set('form.items.0.unit_cost', 5)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $child = StockReceipts::query()->where('parent_receipt_id', $root->id)->sole();
+
+        expect($child->purchase_order_number)->toBeNull()
+            ->and($child->status)->toBe(ReceiptStatus::Complete)
+            ->and(InventoryBatches::sole()->received_qty)->toBe(10);
+    });
 });
 
 describe('line row uids', function () {

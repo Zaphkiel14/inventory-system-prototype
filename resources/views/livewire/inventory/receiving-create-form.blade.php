@@ -70,7 +70,8 @@
                     <flux:input wire:model="form.reference_number" label="Reference Number"
                         placeholder="Delivery receipt / invoice no." />
 
-                    <flux:input wire:model="form.purchase_order_number" label="PO Number" badge="Optional" />
+                    <flux:input wire:model="form.purchase_order_number" label="PO Number"
+                        :badge="$receiptType === 'donation' ? 'Optional' : null" />
 
                     <x-datetime-picker wire:model="form.received_date" label="Received Date & Time" />
                     <x-datetime-picker wire:model="form.delivery_date" label="Delivery Date & Time" />

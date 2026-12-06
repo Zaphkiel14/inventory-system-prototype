@@ -71,6 +71,7 @@ function pdPartialForm(?array $rows = null, bool $withFile = true): Testable
     $form = Livewire::test(ReceivingCreateForm::class)
         ->set('form.supplier_id', test()->supplier->id)
         ->set('form.reference_number', pdRef())
+        ->set('form.purchase_order_number', 'PO-PD-001')
         ->set('form.status', ReceiptStatus::Partial->value)
         ->set('form.items', $rows);
 
