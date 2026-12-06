@@ -2460,9 +2460,9 @@
     "semantic_hash": ""
   },
   "database/migrations/2026_11_27_115433_add_serial_number_normalized_to_issued_property_units_table.php": {
-    "mtime": 1796521406.4833014,
-    "seen": 1796521533.848182,
-    "ast_hash": "d9cc246f941e7f3e3d1c546a3e996966",
+    "mtime": 1796521853.1430116,
+    "seen": 1796521890.527853,
+    "ast_hash": "dbda6efe203ae6dcc7b0492b149ae7de",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_27_115434_create_sticker_sheet_profiles_table.php": {

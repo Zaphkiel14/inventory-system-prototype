@@ -1,17 +1,17 @@
 # Graph Report - inventory-system-prototype  (2026-12-06)
 
 ## Corpus Check
-- 534 files · ~227,968 words
+- 535 files · ~228,362 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: (none) 20, .css 2, .example 1)
 
 ## Summary
-- 4768 nodes · 10216 edges · 413 communities (165 shown, 248 thin omitted)
+- 4769 nodes · 10216 edges · 414 communities (165 shown, 249 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 193 edges (avg confidence: 0.85)
 - Token cost: 79,458 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a416c773`
+- Built from commit: `4fa6d9af`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -296,21 +296,21 @@
 10. `OnboardingStep` - 70 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `{closure#30}()` --references--> `InventoryBatches`  [EXTRACTED]
+  tests/Feature/Inventory/ReceivingTest.php → app/Models/InventoryBatches.php
+- `{closure#43}()` --references--> `InventoryBatches`  [EXTRACTED]
+  tests/Feature/Requisitions/IssuancesTest.php → app/Models/InventoryBatches.php
 - `{closure#1}()` --references_constant--> `OnboardingStep`  [EXTRACTED]
   tests/Feature/Onboarding/OnboardingTest.php → app/Enums/OnboardingStep.php
 - `{closure#19}()` --references_constant--> `OnboardingStep`  [EXTRACTED]
   tests/Feature/Onboarding/OnboardingTest.php → app/Enums/OnboardingStep.php
 - `{closure#2}()` --references--> `OnboardingStep`  [EXTRACTED]
   tests/Feature/Onboarding/OnboardingTest.php → app/Enums/OnboardingStep.php
-- `{closure#44}()` --references--> `OnboardingStep`  [EXTRACTED]
-  tests/Feature/Onboarding/OnboardingTest.php → app/Enums/OnboardingStep.php
-- `{closure#5}()` --references_constant--> `OnboardingStep`  [EXTRACTED]
-  tests/Feature/Onboarding/OnboardingTest.php → app/Enums/OnboardingStep.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (413 total, 248 thin omitted)
+## Communities (414 total, 249 thin omitted)
 
 ### Community 0 - "App\Models\Suppliers"
 Cohesion: 0.15
@@ -977,24 +977,24 @@ Cohesion: 0.21
 Nodes (7): {closure#10}(), {closure#12}(), {closure#2}(), {closure#6}(), risPrintedRows(), risRenderedRowTableHeights(), risWithIssuedUnits()
 
 ## Knowledge Gaps
-- **237 isolated node(s):** `Approved`, `Rejected`, `replayOnboarding`, `resendVerificationNotification`, `partials.settings-heading` (+232 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1760 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **248 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **237 isolated node(s):** `replayOnboarding`, `resendVerificationNotification`, `partials.settings-heading`, `gotoPage`, `nextPage` (+232 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1761 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **249 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `User` connect `User` to `ReceivingTest.php`, `UserManagementTest.php`, `AdjustmentType`, `PropertyDocumentLines`, `.default`, `QueryBudgetTest.php`, `StockReconciliationTest.php`, `Requisitions`, `RisDocumentTest.php`, `InventoryBatches`, `OnboardingStep`, `PartialDeliveryTest.php`, `UserManagementForm`, `Tour`, `RequestsTest.php`, `AuditLogsTest.php`, `DeliveryTimelineTest.php`, `AuditLogs`, `RisBatchPdfTest.php`, `StockMonitoringTest.php`, `OnboardingTest.php`, `StockStatusAlertsTest.php`, `RequisitionStatus`, `Illuminate\Database\Eloquent\Builder`, `InventoryCacheTest.php`, `HeaderTest.php`, `OnboardingSecurityTest.php`, `FortifyServiceProvider.php`, `RequisitionsSeeder.php`, `DonationReceivingTest.php`, `PropertyIssuanceTest.php`, `TelescopeServiceProvider.php`, `Approvals`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `PropertyDocuments`, `PropertyClass`, `ReportsTest.php`, `UserManagementSecurityTest.php`, `IssuancesTest.php`, `App\Livewire\Onboarding\Checklist`, `AppServiceProvider.php`, `StickerProfilesTest.php`, `RequisitionsSeeder`, `ReceiptStatus`, `Livewire\Features\SupportTesting\Testable`, `Illuminate\Database\Eloquent\Factories\Factory`, `TransactionHistory.php`, `PropertyDocumentEditorTest.php`, `PropertyDocumentListTest.php`, `InventoryTransactions`, `StorageLocationsTest.php`, `StockStatusMonitor`, `SuppliersTest.php`, `PropertyDocumentPdfTest.php`, `PropertyDocumentBatchPdfTest.php`, `RequisitionsFactory`, `InventoryBatchesTest.php`, `Profile`, `PropertyTagsTest.php`, `PropertyTagQueueComputedTest.php`, `RisBatchPrintSecurityTest.php`, `PropertyTagQueueTest.php`, `Illuminate\Support\Str`, `Laravel\Fortify\Features`, `SecurityTest.php`, `PropertySettingsTest.php`, `Illuminate\Contracts\View\View`, `Illuminate\Database\Eloquent\Collection`, `Livewire\Livewire`, `EmailVerificationTest.php`, `TrackRequestTest.php`, `UserManagementForm.php`, `ExpirationMonitoringTest.php`, `PasswordResetTest.php`, `perfScaleUp`, `StorageLocations`, `BatchCodeGenerator`, `DatetimePickerTest.php`, `Illuminate\Support\Facades\Auth`?**
-  _High betweenness centrality (0.160) - this node is a cross-community bridge._
-- **What connects `Approved`, `Rejected`, `replayOnboarding` to the rest of the system?**
+  _High betweenness centrality (0.143) - this node is a cross-community bridge._
+- **What connects `replayOnboarding`, `resendVerificationNotification`, `partials.settings-heading` to the rest of the system?**
   _237 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `App\Models\Suppliers` be split into smaller, more focused modules?**
   _Cohesion score 0.14705882352941177 - nodes in this community are weakly interconnected._
 - **Why does `InventoryItems` connect `InventoryItems` to `ReceivingTest.php`, `AdjustmentType`, `QueryBudgetTest.php`, `StockReconciliationTest.php`, `Requisitions`, `TrackRequestTest.php`, `Illuminate\Database\Eloquent\Relations\HasMany`, `RisDocumentTest.php`, `InventoryBatches`, `PartialDeliveryTest.php`, `ExpirationMonitoringTest.php`, `Illuminate\Contracts\View\View`, `RequisitionsFactory`, `RequestsTest.php`, `cacheQuantities`, `DeliveryTimelineTest.php`, `cacheRelease`, `RequestEmailNotificationsTest.php`, `InventoryItemsForm`, `perfScaleUp`, `IssuancesForm.php`, `StockReceipts`, `StockMonitoringTest.php`, `RisBatchPdfTest.php`, `RisUnitOverflowTest.php`, `StockStatusAlertsTest.php`, `RequisitionStatus`, `RisBatchPrintSecurityTest.php`, `MailTemplatesTest.php`, `RequestForm`, `Illuminate\Support\Facades\Auth`, `InventoryBatchesFactory.php`, `ReceiptStatus`, `ApprovalsForm.php`, `Illuminate\Database\Eloquent\Builder`, `InventoryCacheTest.php`, `IssuedPropertyUnits`, `OnboardingSecurityTest.php`, `RequisitionsSeeder.php`, `DonationReceivingTest.php`, `PropertyIssuanceTest.php`, `Approvals`, `Livewire\Features\SupportTesting\Testable`, `Illuminate\Contracts\View\View`, `Illuminate\Database\Eloquent\Factories\Factory`, `PropertySettings`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `Items`, `Illuminate\Database\Eloquent\Collection`, `PropertyDocumentEditorTest.php`, `PropertyClass`, `ReportsTest.php`, `Livewire\Livewire`, `InventoryTransactions`, `IssuancesTest.php`, `MailTemplatesTest.php`, `InventoryTransactionType`, `StockStatusMonitor`, `Illuminate\Database\Seeder`, `StockStatus`, `RequisitionsSeeder`, `Inventory/StockReconciliation.php`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 - **Should `ReceivingTest.php` be split into smaller, more focused modules?**
   _Cohesion score 0.09411764705882353 - nodes in this community are weakly interconnected._
 - **Why does `Requisitions` connect `Requisitions` to `PropertyDocumentLines`, `QueryBudgetTest.php`, `TrackRequestTest.php`, `RisDocumentTest.php`, `RequisitionsFactory`, `RequestsTest.php`, `AuditLogsTest.php`, `AuditLogs`, `RequestEmailNotificationsTest.php`, `RisBatchPdfTest.php`, `IssuancesForm.php`, `StockMonitoringTest.php`, `BatchCodeGenerator`, `RisUnitOverflowTest.php`, `StockStatusAlertsTest.php`, `RequisitionStatus`, `PropertyTagQueueTest.php`, `RisBatchPrintSecurityTest.php`, `MailTemplatesTest.php`, `RequestForm`, `Illuminate\Support\Facades\Auth`, `.items`, `ApprovalsForm.php`, `Illuminate\Database\Eloquent\Builder`, `Issuances`, `InventoryCacheTest.php`, `IssuedPropertyUnits`, `perfSeed`, `Requests`, `RequisitionsSeeder.php`, `PropertyIssuanceTest.php`, `Approvals`, `Illuminate\Contracts\View\View`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `App\Services\Property\PropertyDocumentPageFooter`, `PropertyClass`, `PropertyDocumentListTest.php`, `InventoryTransactions`, `IssuancesTest.php`, `MailTemplatesTest.php`, `InventoryTransactionType`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Should `UserManagementTest.php` be split into smaller, more focused modules?**
   _Cohesion score 0.0524390243902439 - nodes in this community are weakly interconnected._

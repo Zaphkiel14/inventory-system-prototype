@@ -2460,9 +2460,9 @@
     "semantic_hash": ""
   },
   "database/migrations/2026_11_27_115433_add_serial_number_normalized_to_issued_property_units_table.php": {
-    "mtime": 1795751705.9407775,
-    "seen": 1795756070.5330248,
-    "ast_hash": "a499ed4efc42ab93e186eeea2a9a72a1",
+    "mtime": 1796521406.4833014,
+    "seen": 1796521533.848182,
+    "ast_hash": "d9cc246f941e7f3e3d1c546a3e996966",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_27_115434_create_sticker_sheet_profiles_table.php": {
@@ -3429,6 +3429,12 @@
     "mtime": 1796368533.771228,
     "seen": 1796517163.9851654,
     "ast_hash": "a91161a2ea80ad9d1702ab8fd4753907",
+    "semantic_hash": ""
+  },
+  "config/boost.php": {
+    "mtime": 1796521202.5125139,
+    "seen": 1796521533.8480518,
+    "ast_hash": "c7b351c3aa13158335cb692d1dfdaac6",
     "semantic_hash": ""
   },
   "docs/user-manual/tools/package-lock.json": {
