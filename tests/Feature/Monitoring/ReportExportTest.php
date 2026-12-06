@@ -12,9 +12,10 @@ use App\Models\Suppliers;
 use App\Models\User;
 use App\Support\PropertySettings;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Testing\TestResponse;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use OpenSpout\Reader\XLSX\Options;
+use OpenSpout\Reader\XLSX\Reader;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -71,27 +72,74 @@ function exportStockIn(int $qty, float $cost, CarbonInterface $at, ?Suppliers $s
     return $batch;
 }
 
-/**
- * Read the xlsx download back into a spreadsheet.
- */
-function loadWorkbook(TestResponse $response): Spreadsheet
+function downloadedBody(TestResponse $response): string
 {
     $base = $response->baseResponse;
 
-    $contents = match (true) {
-        $base instanceof BinaryFileResponse => file_get_contents($base->getFile()->getPathname()),
+    return match (true) {
+        $base instanceof BinaryFileResponse => (string) file_get_contents($base->getFile()->getPathname()),
         $base instanceof StreamedResponse => $response->streamedContent(),
-        default => $response->getContent(),
+        default => (string) $response->getContent(),
     };
+}
 
+/**
+ * Read the xlsx download back into rows per sheet, keeping blank rows so the
+ * list index is the spreadsheet row number minus one. Dates come back as strings.
+ *
+ * @return array<string, list<list<mixed>>>
+ */
+function loadWorkbook(TestResponse $response): array
+{
     $path = tempnam(sys_get_temp_dir(), 'report-test-').'.xlsx';
-    file_put_contents($path, $contents);
+    file_put_contents($path, downloadedBody($response));
+
+    $reader = new Reader(new Options(SHOULD_PRESERVE_EMPTY_ROWS: true));
+    $reader->open($path);
+
+    $sheets = [];
 
     try {
-        return IOFactory::load($path);
+        foreach ($reader->getSheetIterator() as $sheet) {
+            $rows = [];
+
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = array_map(
+                    fn ($value) => $value instanceof DateTimeInterface ? $value->format('M j, Y') : $value,
+                    $row->toArray(),
+                );
+            }
+
+            $sheets[$sheet->getName()] = $rows;
+        }
     } finally {
+        $reader->close();
         @unlink($path);
     }
+
+    return $sheets;
+}
+
+/**
+ * Every non-empty value of a sheet, flattened.
+ *
+ * @param  list<list<mixed>>  $rows
+ * @return Collection<int, mixed>
+ */
+function sheetValues(array $rows): Collection
+{
+    return collect($rows)->flatten()->filter(fn ($value) => $value !== null && $value !== '')->values();
+}
+
+/**
+ * The non-empty cells of one spreadsheet row (1-based).
+ *
+ * @param  list<list<mixed>>  $rows
+ * @return list<mixed>
+ */
+function sheetRow(array $rows, int $number): array
+{
+    return collect($rows[$number - 1] ?? [])->filter(fn ($value) => $value !== null && $value !== '')->values()->all();
 }
 
 function exportRoute(string $format, array $query = []): string
@@ -108,10 +156,7 @@ test('the pdf export downloads with the period in its filename', function () {
         ->assertHeader('content-type', 'application/pdf')
         ->assertDownload('inventory-report-2026-03-01_2026-03-31.pdf');
 
-    $base = $response->baseResponse;
-    $body = $base instanceof BinaryFileResponse ? file_get_contents($base->getFile()->getPathname()) : ($base instanceof StreamedResponse ? $response->streamedContent() : $response->getContent());
-
-    expect(substr($body, 0, 4))->toBe('%PDF');
+    expect(substr(downloadedBody($response), 0, 4))->toBe('%PDF');
 });
 
 test('the xlsx export downloads with the period in its filename', function () {
@@ -125,13 +170,13 @@ test('the xlsx export downloads with the period in its filename', function () {
 test('the workbook starts with a Report Info sheet and has one sheet per section', function () {
     $workbook = loadWorkbook($this->get(exportRoute('xlsx', ['range' => '30'])));
 
-    $names = $workbook->getSheetNames();
+    $names = array_keys($workbook);
 
     expect($names[0])->toBe('Report Info')
-        ->and($workbook->getSheet(0)->getCell('B2')->getValue())->toBe('Inventory Analytics Report')
-        ->and(count($names))->toBe(11);
+        ->and($workbook['Report Info'][1][0])->toBe('Inventory Analytics Report')
+        ->and($names)->toHaveCount(11);
 
-    $info = collect($workbook->getSheetByName('Report Info')->toArray(null, true, true, false))->flatten()->filter()->map(fn ($v) => (string) $v);
+    $info = sheetValues($workbook['Report Info'])->map(fn ($v) => (string) $v);
 
     expect($info)->toContain('Nov 7, 2026')
         ->and($info)->toContain('Dec 6, 2026')
@@ -143,13 +188,13 @@ test('sections[] limits the sheets in the workbook', function () {
 
     $workbook = loadWorkbook($this->get(exportRoute('xlsx', ['range' => '30', 'sections' => ['summary', 'receiving-by-supplier']])));
 
-    expect(count($workbook->getSheetNames()))->toBe(3)
-        ->and($workbook->getSheetNames()[0])->toBe('Report Info');
+    expect(array_keys($workbook))->toHaveCount(3)
+        ->and(array_keys($workbook)[0])->toBe('Report Info');
 
-    $supplierSheet = $workbook->getSheet(2);
+    $values = sheetValues(array_values($workbook)[2]);
 
-    expect(collect($supplierSheet->toArray(null, true, false, false))->flatten())->toContain('Acme Supply')
-        ->and(collect($supplierSheet->toArray(null, true, false, false))->flatten())->toContain(40);
+    expect($values)->toContain('Acme Supply')
+        ->and($values->contains(fn ($v) => $v == 40))->toBeTrue();
 });
 
 test('a custom range leaves out ledger rows outside it', function () {
@@ -160,33 +205,44 @@ test('a custom range leaves out ledger rows outside it', function () {
         'range' => 'custom', 'from' => '2026-03-01', 'to' => '2026-03-31', 'sections' => ['receiving-by-supplier'],
     ])));
 
-    $cells = collect($workbook->getSheet(1)->toArray(null, true, false, false))->flatten();
+    $values = sheetValues(array_values($workbook)[1]);
 
-    expect($cells)->toContain(7)
-        ->and($cells)->not->toContain(500)
-        ->and($cells)->not->toContain(507);
+    expect($values->contains(fn ($v) => $v == 7))->toBeTrue()
+        ->and($values->contains(fn ($v) => $v == 500 || $v == 507))->toBeFalse();
 });
 
-test('text starting with an equals sign is never stored as a formula', function () {
+test('text starting with an equals sign is stored as a string, never a formula', function () {
     $evil = Suppliers::factory()->create(['name' => '=HYPERLINK("http://evil.test","click")']);
     exportStockIn(5, 1, now()->subDays(2), $evil);
 
-    $workbook = loadWorkbook($this->get(exportRoute('xlsx', ['range' => '30', 'sections' => ['receiving-by-supplier']])));
-    $sheet = $workbook->getSheet(1);
+    $response = $this->get(exportRoute('xlsx', ['range' => '30', 'sections' => ['receiving-by-supplier']]));
+    $body = downloadedBody($response);
 
-    $found = false;
-    foreach ($sheet->getRowIterator() as $row) {
-        foreach ($row->getCellIterator() as $cell) {
-            if (str_contains((string) $cell->getValue(), 'HYPERLINK')) {
-                $found = true;
-                expect($cell->isFormula())->toBeFalse()
-                    ->and($cell->getDataType())->toBe('s')
-                    ->and(str_starts_with((string) $cell->getValue(), '='))->toBeFalse();
-            }
+    $path = tempnam(sys_get_temp_dir(), 'report-test-');
+    file_put_contents($path, $body);
+    $zip = new ZipArchive;
+    $zip->open($path);
+
+    $formulas = 0;
+    $text = '';
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $name = $zip->getNameIndex($i);
+
+        if (str_starts_with($name, 'xl/worksheets/') || $name === 'xl/sharedStrings.xml') {
+            $xml = $zip->getFromIndex($i);
+            $formulas += substr_count($xml, '<f>') + substr_count($xml, '<f ');
+            $text .= $xml;
         }
     }
+    $zip->close();
+    @unlink($path);
 
-    expect($found)->toBeTrue();
+    expect($formulas)->toBe(0)
+        ->and($text)->toContain('HYPERLINK');
+
+    $workbook = loadWorkbook($response);
+
+    expect(sheetValues(array_values($workbook)[1])->contains(fn ($v) => is_string($v) && str_contains($v, 'HYPERLINK')))->toBeTrue();
 });
 
 test('the export rejects invalid filters', function (array $query, string $field) {
@@ -220,36 +276,20 @@ test('an inactive user is signed out', function () {
     $this->assertGuest();
 });
 
-test('every section sheet carries its title block, a header row and print setup', function () {
+test('every section sheet carries its title block and header row', function () {
     PropertySettings::setEntityName('Test District Hospital');
     exportStockIn(40, 10, now()->subDays(3));
 
-    $workbook = loadWorkbook($this->get(exportRoute('xlsx', ['range' => '30'])));
+    $workbook = array_values(loadWorkbook($this->get(exportRoute('xlsx', ['range' => '30']))));
 
     foreach (ReportSection::cases() as $index => $section) {
-        $sheet = $workbook->getSheet($index + 1);
+        $rows = $workbook[$index + 1];
 
-        expect($sheet->getCell('B1')->getValue())->toBe('Test District Hospital')
-            ->and($sheet->getCell('B2')->getValue())->toBe('Inventory Analytics Report – '.$section->label())
-            ->and((string) $sheet->getCell('B3')->getValue())->toStartWith($section->isSnapshot() ? 'Snapshot as of' : 'Period:')
-            ->and(collect($sheet->rangeToArray('A5:L5', null, true, false)[0])->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty())->toBeTrue()
-            ->and($sheet->getPageSetup()->getRowsToRepeatAtTop())->toBe([5, 5])
-            ->and($sheet->getHeaderFooter()->getOddFooter())->toContain('Page &P of &N');
-    }
-});
-
-test('every section sheet with data holds an Excel table starting on row 5', function () {
-    exportStockIn(40, 10, now()->subDays(3));
-
-    $workbook = loadWorkbook($this->get(exportRoute('xlsx', ['range' => '30', 'sections' => ['summary', 'movement', 'stock-health', 'receiving-by-supplier', 'stock-by-location']])));
-
-    foreach (range(1, 5) as $index) {
-        $sheet = $workbook->getSheet($index);
-        $rowSix = collect($sheet->rangeToArray('A6:L6', null, true, false)[0])->filter(fn ($v) => $v !== null && $v !== '');
-
-        expect($rowSix)->not->toBeEmpty()
-            ->and($sheet->getTableCollection())->toHaveCount(1)
-            ->and($sheet->getTableCollection()[0]->getRange())->toStartWith($sheet->getTableCollection()[0]->getRange()[0].'5:');
+        expect($rows[0][0])->toBe('Test District Hospital')
+            ->and($rows[1][0])->toBe('Inventory Analytics Report – '.$section->label())
+            ->and((string) $rows[2][0])->toStartWith($section->isSnapshot() ? 'Snapshot as of' : 'Period:')
+            ->and(sheetRow($rows, 4))->toBe([])
+            ->and(sheetRow($rows, 5))->not->toBeEmpty();
     }
 });
 
@@ -257,17 +297,42 @@ test('the summary sheet lists metrics with the change stored as a fraction', fun
     exportStockIn(40, 10, now()->subDays(3));
     exportStockIn(20, 10, now()->subDays(40));
 
-    $workbook = loadWorkbook($this->get(exportRoute('xlsx', ['range' => '30', 'sections' => ['summary']])));
-    $sheet = $workbook->getSheet(1);
+    $rows = array_values(loadWorkbook($this->get(exportRoute('xlsx', ['range' => '30', 'sections' => ['summary']]))))[1];
 
-    $header = collect($sheet->rangeToArray('A5:L5', null, true, false)[0])->filter()->values()->all();
-    $rows = collect($sheet->rangeToArray('A6:L20', null, true, false))
+    $metrics = collect(array_slice($rows, 5))
         ->map(fn (array $row) => collect($row)->filter(fn ($v) => $v !== null && $v !== '')->values()->all())
         ->filter()
         ->keyBy(fn (array $row) => $row[0]);
 
-    expect($header)->toBe(['Metric', 'Value', 'vs previous period'])
-        ->and($rows['Units received'][1])->toBe(40)
-        ->and($rows['Units received'][2])->toBe(1.0)
-        ->and($rows['Stock value'][1])->toEqual(600);
+    expect(sheetRow($rows, 5))->toBe(['Metric', 'Value', 'vs previous period'])
+        ->and($metrics['Units received'][1])->toEqual(40)
+        ->and($metrics['Units received'][2])->toEqual(1.0)
+        ->and($metrics['Stock value'][1])->toEqual(600);
+});
+
+test('every xml part in the xlsx is well-formed', function () {
+    exportStockIn(40, 10, now()->subDays(3));
+
+    $path = tempnam(sys_get_temp_dir(), 'report-test-');
+    file_put_contents($path, downloadedBody($this->get(exportRoute('xlsx', ['range' => '30']))));
+
+    $zip = new ZipArchive;
+    expect($zip->open($path))->toBeTrue();
+
+    $parts = 0;
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $name = $zip->getNameIndex($i);
+
+        if (! str_ends_with($name, '.xml') && ! str_ends_with($name, '.rels')) {
+            continue;
+        }
+
+        $parts++;
+        expect((new DOMDocument)->loadXML($zip->getFromIndex($i), LIBXML_NONET))->toBeTrue("{$name} is not well-formed XML");
+    }
+
+    $zip->close();
+    @unlink($path);
+
+    expect($parts)->toBeGreaterThan(5);
 });

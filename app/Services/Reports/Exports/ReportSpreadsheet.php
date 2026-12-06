@@ -2,59 +2,55 @@
 
 namespace App\Services\Reports\Exports;
 
-use App\Enums\AdjustmentType;
 use App\Enums\ReportSection;
-use App\Enums\RequisitionStatus;
 use App\Enums\StockStatus;
 use App\Http\Requests\ReportFilterRequest;
-use App\Services\Reports\Charts\ReportCharts;
 use App\Services\Reports\ReportPeriod;
-use App\Support\DocumentLogo;
 use App\Support\PropertySettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
-use PhpOffice\PhpSpreadsheet\Chart\Axis;
-use PhpOffice\PhpSpreadsheet\Chart\Chart;
-use PhpOffice\PhpSpreadsheet\Chart\DataSeries;
-use PhpOffice\PhpSpreadsheet\Chart\DataSeriesValues;
-use PhpOffice\PhpSpreadsheet\Chart\GridLines;
-use PhpOffice\PhpSpreadsheet\Chart\Layout;
-use PhpOffice\PhpSpreadsheet\Chart\Legend;
-use PhpOffice\PhpSpreadsheet\Chart\PlotArea;
-use PhpOffice\PhpSpreadsheet\Chart\Title;
-use PhpOffice\PhpSpreadsheet\Shared\Date;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Style\Conditional;
-use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
-use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
-use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
-use PhpOffice\PhpSpreadsheet\Worksheet\Table;
-use PhpOffice\PhpSpreadsheet\Worksheet\Table\TableStyle;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Cell\DateTimeCell;
+use OpenSpout\Common\Entity\Cell\EmptyCell;
+use OpenSpout\Common\Entity\Cell\NumericCell;
+use OpenSpout\Common\Entity\Cell\StringCell;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Border;
+use OpenSpout\Common\Entity\Style\BorderName;
+use OpenSpout\Common\Entity\Style\BorderPart;
+use OpenSpout\Common\Entity\Style\BorderStyle;
+use OpenSpout\Common\Entity\Style\BorderWidth;
+use OpenSpout\Common\Entity\Style\CellAlignment;
+use OpenSpout\Common\Entity\Style\CellVerticalAlignment;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\AutoFilter;
+use OpenSpout\Writer\XLSX\Entity\SheetView;
+use OpenSpout\Writer\XLSX\Options;
+use OpenSpout\Writer\XLSX\Options\HeaderFooter;
+use OpenSpout\Writer\XLSX\Options\PageOrientation;
+use OpenSpout\Writer\XLSX\Options\PageSetup;
+use OpenSpout\Writer\XLSX\Options\PaperSize;
+use OpenSpout\Writer\XLSX\Properties;
+use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Builds the report workbook: a "Report Info" sheet, then one sheet per
- * section. Every sheet has the entity header with the logo, a real Excel
- * Table (banded rows and filter buttons) and, where it makes sense, a native
- * Excel chart that reads the sheet's own cells.
+ * Writes the report workbook with OpenSpout: a "Report Info" sheet, then one
+ * sheet per section. Every sheet has the entity header (rows 1-3), a styled
+ * table header in row 5 with an autofilter, and real number, currency, percent
+ * and date cells.
  *
- * @phpstan-type Column array{header: string, format: string}
- * @phpstan-type SheetTable array{columns: list<Column>, rows: list<list<mixed>>, formats?: list<array<int, string>>}
+ * All text goes in as explicit string cells (never through Cell::fromValue(),
+ * which turns text starting with "=" into a formula), so item or supplier names
+ * can never run as formulas.
+ *
+ * @phpstan-type Column array{header: string, format: non-empty-string}
+ * @phpstan-type SheetTable array{columns: non-empty-list<Column>, rows: list<list<mixed>>, formats?: list<array<int, non-empty-string>>}
+ * @phpstan-type SheetPlan array{name: string, reportType: string, subtitle: string, table: SheetTable}
  */
 class ReportSpreadsheet
 {
-    private const FONT = 'Calibri';
-
     private const CURRENCY = '"₱"#,##0.00';
-
-    private const CURRENCY_AXIS = '"₱"#,##0';
 
     private const INTEGER = '#,##0';
 
@@ -64,12 +60,8 @@ class ReportSpreadsheet
 
     private const TEXT = '@';
 
-    /** First row of the table (the header row); rows 1-3 are the title block, row 4 is empty. */
-    private const TABLE_ROW = 5;
-
-    private const CHART_COLUMNS = 9;
-
-    private const CHART_ROWS = 18;
+    /** The table header row; rows 1-3 are the title block and row 4 is empty. */
+    private const HEADER_ROW = 5;
 
     private const MIN_WIDTH = 10;
 
@@ -80,56 +72,111 @@ class ReportSpreadsheet
      */
     public function download(ReportPeriod $period, array $blocks, ReportFilterRequest $request, string $generatedBy, string $filename): StreamedResponse
     {
-        $spreadsheet = $this->build($period, $blocks, $request, $generatedBy);
+        return response()->streamDownload(function () use ($period, $blocks, $request, $generatedBy): void {
+            $path = $this->build($period, $blocks, $request, $generatedBy);
 
-        return response()->streamDownload(function () use ($spreadsheet): void {
-            $writer = new Xlsx($spreadsheet);
-            $writer->setIncludeCharts(true);
-            $writer->save('php://output');
-            $spreadsheet->disconnectWorksheets();
+            try {
+                readfile($path);
+            } finally {
+                @unlink($path);
+            }
         }, $filename, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
     }
 
     /**
+     * Write the workbook to a temporary file and return its path.
+     *
      * @param  list<array{section: ReportSection, data: mixed, chart: ?string}>  $blocks
      */
-    public function build(ReportPeriod $period, array $blocks, ReportFilterRequest $request, string $generatedBy): Spreadsheet
+    public function build(ReportPeriod $period, array $blocks, ReportFilterRequest $request, string $generatedBy): string
     {
         $entity = PropertySettings::entityName();
+        $plans = $this->plans($period, $blocks, $request, $generatedBy);
 
-        $spreadsheet = new Spreadsheet;
-        $spreadsheet->getProperties()
-            ->setCreator($generatedBy)
-            ->setTitle('Inventory Analytics Report')
-            ->setSubject($period->label())
-            ->setCompany($entity);
-        $spreadsheet->getDefaultStyle()->getFont()->setName(self::FONT)->setSize(11);
+        $options = new Options(
+            FALLBACK_STYLE: new Style(fontSize: 11, fontName: 'Calibri'),
+            DEFAULT_ROW_HEIGHT: 20,
+            pageSetup: new PageSetup(PageOrientation::PORTRAIT, PaperSize::A4, fitToHeight: 0, fitToWidth: 1),
+            headerFooter: new HeaderFooter(oddFooter: '&amp;L&amp;A&amp;RPage &amp;P of &amp;N'),
+            properties: new Properties(
+                title: 'Inventory Analytics Report',
+                subject: $period->label(),
+                application: config('app.name'),
+                creator: $generatedBy,
+                lastModifiedBy: $generatedBy,
+            ),
+        );
 
-        $this->infoSheet($spreadsheet->getActiveSheet(), $entity, $period, $blocks, $request, $generatedBy);
-
-        foreach ($blocks as $block) {
-            $this->sectionSheet($spreadsheet->createSheet(), $entity, $block['section'], $block['data'], $period);
+        foreach ($this->columnWidths($plans) as $index => $width) {
+            $options->setColumnWidth($width, $index + 1);
         }
 
-        foreach ($spreadsheet->getAllSheets() as $sheet) {
-            $sheet->setSelectedCell('A1');
-        }
-        $spreadsheet->setActiveSheetIndex(0);
+        foreach ($plans as $sheetIndex => $plan) {
+            $last = max(count($plan['table']['columns']), 4) - 1;
 
-        return $spreadsheet;
+            foreach ([1, 2, 3] as $row) {
+                $options->mergeCells(0, $row, $last, $row, $sheetIndex);
+            }
+        }
+
+        $path = (string) tempnam(sys_get_temp_dir(), 'report-');
+
+        $writer = new Writer($options);
+        $writer->openToFile($path);
+
+        foreach ($plans as $sheetIndex => $plan) {
+            $sheet = $sheetIndex === 0 ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
+            $sheet->setName($plan['name']);
+            $sheet->setSheetView(new SheetView(showGridLines: false, tabSelected: $sheetIndex === 0, freezeRow: self::HEADER_ROW + 1));
+
+            $table = $plan['table'];
+
+            if ($table['rows'] !== []) {
+                $sheet->setAutoFilter(new AutoFilter(0, self::HEADER_ROW, count($table['columns']) - 1, self::HEADER_ROW + count($table['rows'])));
+            }
+
+            $writer->addRows($this->rows($entity, $plan));
+        }
+
+        $writer->close();
+
+        return $path;
     }
 
     /* ------------------------------------------------------------------ */
-    /* Sheets */
+    /* Plans */
     /* ------------------------------------------------------------------ */
 
     /**
      * @param  list<array{section: ReportSection, data: mixed, chart: ?string}>  $blocks
+     * @return list<SheetPlan>
      */
-    private function infoSheet(Worksheet $sheet, string $entity, ReportPeriod $period, array $blocks, ReportFilterRequest $request, string $generatedBy): void
+    private function plans(ReportPeriod $period, array $blocks, ReportFilterRequest $request, string $generatedBy): array
     {
-        $sheet->setTitle('Report Info');
+        $plans = [$this->infoPlan($period, $blocks, $request, $generatedBy)];
 
+        foreach ($blocks as $block) {
+            $section = $block['section'];
+
+            $plans[] = [
+                'name' => mb_substr($section->label(), 0, 31),
+                'reportType' => 'Inventory Analytics Report – '.$section->label(),
+                'subtitle' => $section->isSnapshot()
+                    ? 'Snapshot as of '.today()->toDateString().' (current stock, ignores the date range)'
+                    : 'Period: '.$period->label(),
+                'table' => $this->tableFor($section, $block['data']),
+            ];
+        }
+
+        return $plans;
+    }
+
+    /**
+     * @param  list<array{section: ReportSection, data: mixed, chart: ?string}>  $blocks
+     * @return SheetPlan
+     */
+    private function infoPlan(ReportPeriod $period, array $blocks, ReportFilterRequest $request, string $generatedBy): array
+    {
         $sections = collect($blocks)->pluck('section');
         $snapshots = $sections->filter(fn (ReportSection $s): bool => $s->isSnapshot())->map(fn (ReportSection $s): string => $s->label());
 
@@ -150,28 +197,30 @@ class ReportSpreadsheet
             ['Snapshot sections', $snapshots->isEmpty() ? 'None' : $snapshots->implode(', ').' show current stock as of '.today()->toDateString().' and ignore the date range.', self::TEXT],
         ];
 
-        $columns = [
-            ['header' => 'Setting', 'format' => self::TEXT],
-            ['header' => 'Value', 'format' => self::TEXT],
+        return [
+            'name' => 'Report Info',
+            'reportType' => 'Inventory Analytics Report',
+            'subtitle' => 'Period: '.$period->label(),
+            'table' => [
+                'columns' => [
+                    ['header' => 'Setting', 'format' => self::TEXT],
+                    ['header' => 'Value', 'format' => self::TEXT],
+                ],
+                'rows' => array_map(fn (array $r): array => [$r[0], $r[1]], $rows),
+                'formats' => array_map(fn (array $r): array => [1 => $r[2]], $rows),
+            ],
         ];
-
-        $this->header($sheet, $entity, 'Inventory Analytics Report', 'Period: '.$period->label(), 2);
-        $this->table($sheet, 'Report_Info', $columns, array_map(fn (array $r): array => [$r[0], $r[1]], $rows), array_map(fn (array $r): array => [1 => $r[2]], $rows));
-        $this->finishSheet($sheet, 'zinc', count($columns));
     }
 
-    private function sectionSheet(Worksheet $sheet, string $entity, ReportSection $section, mixed $data, ReportPeriod $period): void
+    /**
+     * @return SheetTable
+     */
+    private function tableFor(ReportSection $section, mixed $data): array
     {
-        $sheet->setTitle(mb_substr($section->label(), 0, 31));
-
-        $subtitle = $section->isSnapshot()
-            ? 'Snapshot as of '.today()->toDateString().' (current stock, ignores the date range)'
-            : 'Period: '.$period->label();
-
-        $table = match ($section) {
-            ReportSection::Summary => $this->summaryTable($data),
-            ReportSection::Movement => $this->movementTable($data),
-            ReportSection::StockHealth => $this->stockHealthTable($data),
+        return match ($section) {
+            ReportSection::Summary => $this->summaryTable(is_array($data) ? $data : []),
+            ReportSection::Movement => $this->movementTable(is_array($data) ? $data : []),
+            ReportSection::StockHealth => $this->stockHealthTable(is_array($data) ? $data : []),
             ReportSection::ReorderItems => $this->reorderTable($this->items($data)),
             ReportSection::ReceivingBySupplier => $this->supplierTable($this->items($data)),
             ReportSection::StockByLocation => $this->locationTable($this->items($data)),
@@ -180,55 +229,6 @@ class ReportSpreadsheet
             ReportSection::RequisitionsByStatus => $this->requisitionsTable($this->items($data)),
             ReportSection::Expiring => $this->expiringTable($this->items($data)),
         };
-
-        $columns = $table['columns'];
-        $rows = $table['rows'];
-
-        $this->header($sheet, $entity, 'Inventory Analytics Report – '.$section->label(), $subtitle, count($columns));
-        $this->table($sheet, 'Report_'.Str::studly(str_replace('-', ' ', $section->value)), $columns, $rows, $table['formats'] ?? null);
-
-        if ($section === ReportSection::Summary && $rows !== []) {
-            $this->colourChanges($sheet, count($rows));
-        }
-
-        if ($rows !== []) {
-            $this->addChart($sheet, $section, $data, count($columns), count($rows));
-        }
-
-        $this->finishSheet($sheet, $this->tabTone($section), count($columns));
-    }
-
-    private function tabTone(ReportSection $section): string
-    {
-        return match ($section) {
-            ReportSection::Summary, ReportSection::TopIssued => 'sky',
-            ReportSection::Movement, ReportSection::ReceivingBySupplier, ReportSection::StockHealth => 'emerald',
-            ReportSection::ReorderItems => 'amber',
-            ReportSection::StockByLocation, ReportSection::RequisitionsByStatus => 'violet',
-            ReportSection::AdjustmentsByType => 'orange',
-            ReportSection::Expiring => 'red',
-        };
-    }
-
-    /**
-     * Gridlines off, header rows frozen, tab colour and a clean print setup.
-     */
-    private function finishSheet(Worksheet $sheet, string $tone, int $columnCount): void
-    {
-        $sheet->setShowGridlines(false);
-        $sheet->getDefaultRowDimension()->setRowHeight(20);
-        $sheet->getTabColor()->setRGB(ltrim(ReportCharts::TONES[$tone] ?? ReportCharts::TONES['zinc'], '#'));
-        $sheet->freezePane('A'.(self::TABLE_ROW + 1));
-
-        $setup = $sheet->getPageSetup();
-        $setup->setPaperSize(PageSetup::PAPERSIZE_A4);
-        $setup->setOrientation($columnCount >= 6 ? PageSetup::ORIENTATION_LANDSCAPE : PageSetup::ORIENTATION_PORTRAIT);
-        $setup->setFitToPage(true);
-        $setup->setFitToWidth(1);
-        $setup->setFitToHeight(0);
-        $setup->setRowsToRepeatAtTopByStartAndEnd(self::TABLE_ROW, self::TABLE_ROW);
-
-        $sheet->getHeaderFooter()->setOddFooter('&L'.str_replace('&', '&&', (string) $sheet->getTitle()).'&RPage &P of &N');
     }
 
     /* ------------------------------------------------------------------ */
@@ -243,19 +243,19 @@ class ReportSpreadsheet
      */
     private function summaryTable(array $data): array
     {
-        $percent = fn (?float $value): ?float => $value === null ? null : $value / 100;
+        $percent = fn (mixed $value): ?float => $value === null ? null : (float) $value / 100;
 
         $metrics = [
-            ['Stock value', $data['stock_value'], self::CURRENCY, null],
-            ['Stock units', $data['stock_units'], self::INTEGER, null],
-            ['Expired stock value', $data['expired_value'], self::CURRENCY, null],
-            ['Units received', $data['received'], self::INTEGER, $percent($data['received_delta'])],
-            ['Units issued', $data['issued'], self::INTEGER, $percent($data['issued_delta'])],
-            ['Units adjusted', $data['adjusted'], self::INTEGER, null],
-            ['Units adjusted in previous period', $data['adjusted_previous'], self::INTEGER, null],
-            ['Items needing reorder', $data['needs_reorder'], self::INTEGER, null],
-            ['Items out of stock', $data['out_of_stock'], self::INTEGER, null],
-            ['Batches expiring within 30 days', $data['expiring_soon'], self::INTEGER, null],
+            ['Stock value', $data['stock_value'] ?? 0, self::CURRENCY, null],
+            ['Stock units', $data['stock_units'] ?? 0, self::INTEGER, null],
+            ['Expired stock value', $data['expired_value'] ?? 0, self::CURRENCY, null],
+            ['Units received', $data['received'] ?? 0, self::INTEGER, $percent($data['received_delta'] ?? null)],
+            ['Units issued', $data['issued'] ?? 0, self::INTEGER, $percent($data['issued_delta'] ?? null)],
+            ['Units adjusted', $data['adjusted'] ?? 0, self::INTEGER, null],
+            ['Units adjusted in previous period', $data['adjusted_previous'] ?? 0, self::INTEGER, null],
+            ['Items needing reorder', $data['needs_reorder'] ?? 0, self::INTEGER, null],
+            ['Items out of stock', $data['out_of_stock'] ?? 0, self::INTEGER, null],
+            ['Batches expiring within 30 days', $data['expiring_soon'] ?? 0, self::INTEGER, null],
         ];
 
         return [
@@ -270,7 +270,7 @@ class ReportSpreadsheet
     }
 
     /**
-     * @param  list<array{date: string, received: int, issued: int, written_down: int}>  $data
+     * @param  array<int|string, mixed>  $data
      * @return SheetTable
      */
     private function movementTable(array $data): array
@@ -282,12 +282,12 @@ class ReportSpreadsheet
                 ['header' => 'Issued', 'format' => self::INTEGER],
                 ['header' => 'Written down', 'format' => self::INTEGER],
             ],
-            'rows' => array_map(fn (array $r): array => [$r['date'], $r['received'], $r['issued'], $r['written_down']], $data),
+            'rows' => array_values(array_map(fn (mixed $r): array => [data_get($r, 'date'), data_get($r, 'received'), data_get($r, 'issued'), data_get($r, 'written_down')], $data)),
         ];
     }
 
     /**
-     * @param  array{out: int, critical: int, reorder: int, healthy: int}  $data
+     * @param  array<int|string, mixed>  $data
      * @return SheetTable
      */
     private function stockHealthTable(array $data): array
@@ -298,10 +298,10 @@ class ReportSpreadsheet
                 ['header' => 'Items', 'format' => self::INTEGER],
             ],
             'rows' => [
-                ['Out of stock', $data['out']],
-                ['Critical', $data['critical']],
-                ['Reorder', $data['reorder']],
-                ['Healthy', $data['healthy']],
+                ['Out of stock', $data['out'] ?? 0],
+                ['Critical', $data['critical'] ?? 0],
+                ['Reorder', $data['reorder'] ?? 0],
+                ['Healthy', $data['healthy'] ?? 0],
             ],
         ];
     }
@@ -312,18 +312,6 @@ class ReportSpreadsheet
      */
     private function reorderTable(Collection $data): array
     {
-        $rows = array_values($data->map(fn (mixed $item): array => [
-            data_get($item, 'item_code'),
-            data_get($item, 'name'),
-            ($health = data_get($item, 'health')) ? StockStatus::from((string) $health)->label() : null,
-            (int) data_get($item, 'available_qty'),
-            (int) data_get($item, 'minimum_stock'),
-            (int) data_get($item, 'reorder_level'),
-            (int) data_get($item, 'shortfall'),
-            data_get($item, 'unit'),
-            data_get($item, 'last_received_at'),
-        ])->all());
-
         return [
             'columns' => [
                 ['header' => 'Item code', 'format' => self::TEXT],
@@ -336,7 +324,17 @@ class ReportSpreadsheet
                 ['header' => 'Unit', 'format' => self::TEXT],
                 ['header' => 'Last received', 'format' => self::DATE],
             ],
-            'rows' => $rows,
+            'rows' => array_values($data->map(fn (mixed $item): array => [
+                data_get($item, 'item_code'),
+                data_get($item, 'name'),
+                ($health = data_get($item, 'health')) ? StockStatus::from((string) $health)->label() : null,
+                (int) data_get($item, 'available_qty'),
+                (int) data_get($item, 'minimum_stock'),
+                (int) data_get($item, 'reorder_level'),
+                (int) data_get($item, 'shortfall'),
+                data_get($item, 'unit'),
+                data_get($item, 'last_received_at'),
+            ])->all()),
         ];
     }
 
@@ -355,7 +353,7 @@ class ReportSpreadsheet
                 ['header' => 'Donated value', 'format' => self::CURRENCY],
                 ['header' => 'Deliveries', 'format' => self::INTEGER],
             ],
-            'rows' => array_values($data->map(fn (array $r): array => [$r['supplier'], $r['value'], $r['units'], $r['purchased_value'], $r['donated_value'], $r['deliveries']])->all()),
+            'rows' => array_values($data->map(fn (mixed $r): array => [data_get($r, 'supplier'), data_get($r, 'value'), data_get($r, 'units'), data_get($r, 'purchased_value'), data_get($r, 'donated_value'), data_get($r, 'deliveries')])->all()),
         ];
     }
 
@@ -371,7 +369,7 @@ class ReportSpreadsheet
                 ['header' => 'Usable value', 'format' => self::CURRENCY],
                 ['header' => 'Units', 'format' => self::INTEGER],
             ],
-            'rows' => array_values($data->map(fn (array $r): array => [$r['location'], $r['value'], $r['units']])->all()),
+            'rows' => array_values($data->map(fn (mixed $r): array => [data_get($r, 'location'), data_get($r, 'value'), data_get($r, 'units')])->all()),
         ];
     }
 
@@ -386,7 +384,7 @@ class ReportSpreadsheet
                 ['header' => 'Item', 'format' => self::TEXT],
                 ['header' => 'Units issued', 'format' => self::INTEGER],
             ],
-            'rows' => array_values($data->map(fn (array $r): array => [$r['item'], $r['units']])->all()),
+            'rows' => array_values($data->map(fn (mixed $r): array => [data_get($r, 'item'), data_get($r, 'units')])->all()),
         ];
     }
 
@@ -402,7 +400,7 @@ class ReportSpreadsheet
                 ['header' => 'Adjustments', 'format' => self::INTEGER],
                 ['header' => 'Net units', 'format' => self::INTEGER],
             ],
-            'rows' => array_values($data->map(fn (array $r): array => [$r['label'], $r['count'], $r['units']])->all()),
+            'rows' => array_values($data->map(fn (mixed $r): array => [data_get($r, 'label'), data_get($r, 'count'), data_get($r, 'units')])->all()),
         ];
     }
 
@@ -417,7 +415,7 @@ class ReportSpreadsheet
                 ['header' => 'Status', 'format' => self::TEXT],
                 ['header' => 'Requisitions', 'format' => self::INTEGER],
             ],
-            'rows' => array_values($data->map(fn (array $r): array => [$r['label'], $r['count']])->all()),
+            'rows' => array_values($data->map(fn (mixed $r): array => [data_get($r, 'label'), data_get($r, 'count')])->all()),
         ];
     }
 
@@ -439,193 +437,144 @@ class ReportSpreadsheet
                 ['header' => 'Unit', 'format' => self::TEXT],
                 ['header' => 'Value', 'format' => self::CURRENCY],
             ],
-            'rows' => array_values($data->map(fn (array $r): array => [$r['item_code'], $r['item'], $r['batch_number'], $r['lot_number'], $r['expiry_date'], $r['days_left'], $r['remaining_qty'], $r['unit'], $r['value']])->all()),
+            'rows' => array_values($data->map(fn (mixed $r): array => [data_get($r, 'item_code'), data_get($r, 'item'), data_get($r, 'batch_number'), data_get($r, 'lot_number'), data_get($r, 'expiry_date'), data_get($r, 'days_left'), data_get($r, 'remaining_qty'), data_get($r, 'unit'), data_get($r, 'value')])->all()),
         ];
     }
 
     /* ------------------------------------------------------------------ */
-    /* Layout */
+    /* Rows and cells */
     /* ------------------------------------------------------------------ */
 
     /**
-     * Rows 1-3 on a white background: the logo sits in A1 (spanning the three
-     * rows) and the text block starts in column B, merged across the table.
-     * A thin rule closes row 3, row 4 is empty and the table starts in row 5.
+     * @param  SheetPlan  $plan
+     * @return list<Row>
      */
-    private function header(Worksheet $sheet, string $entity, string $reportType, string $subtitle, int $columnCount): void
+    private function rows(string $entity, array $plan): array
     {
-        $last = $this->column(max($columnCount, 4));
+        $columns = $plan['table']['columns'];
+        $formats = $plan['table']['formats'] ?? [];
 
-        foreach ([1 => 24, 2 => 22, 3 => 20, 4 => 10] as $row => $height) {
-            $sheet->getRowDimension($row)->setRowHeight($height);
-        }
+        $rows = [
+            new Row([$this->text($entity, new Style(fontBold: true, fontSize: 14, fontColor: '111827', cellVerticalAlignment: CellVerticalAlignment::CENTER))], 26),
+            new Row([$this->text($plan['reportType'], new Style(fontBold: true, fontSize: 12, fontColor: '374151', cellVerticalAlignment: CellVerticalAlignment::CENTER))], 22),
+            new Row([$this->text($plan['subtitle'], new Style(fontSize: 10, fontColor: '6B7280', cellVerticalAlignment: CellVerticalAlignment::CENTER))], 20),
+            new Row([new EmptyCell(null)], 10),
+        ];
 
-        if (($logo = DocumentLogo::path()) !== null) {
-            $drawing = new Drawing;
-            $drawing->setName('Logo');
-            $drawing->setPath($logo);
-            $drawing->setHeight(66);
-            $drawing->setCoordinates('A1');
-            $drawing->setOffsetX(6);
-            $drawing->setOffsetY(3);
-            $drawing->setWorksheet($sheet);
-        }
-
-        foreach ([1 => $entity, 2 => $reportType, 3 => $subtitle] as $row => $text) {
-            $sheet->mergeCells("B{$row}:{$last}{$row}");
-            $this->writeText($sheet, "B{$row}", $text);
-        }
-
-        $sheet->getStyle("A1:{$last}3")->getAlignment()
-            ->setVertical(Alignment::VERTICAL_CENTER)->setHorizontal(Alignment::HORIZONTAL_LEFT)->setIndent(1);
-        $sheet->getStyle('B1')->getFont()->setBold(true)->setSize(14)->getColor()->setRGB('111827');
-        $sheet->getStyle('B2')->getFont()->setBold(true)->setSize(12)->getColor()->setRGB('374151');
-        $sheet->getStyle('B3')->getFont()->setSize(10)->getColor()->setRGB('6B7280');
-        $sheet->getStyle("A3:{$last}3")->getBorders()->getBottom()
-            ->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('D1D5DB');
-    }
-
-    /**
-     * An Excel Table on the header row and data (banded rows, filter buttons);
-     * real number, currency and date cells; column widths from content.
-     *
-     * @param  list<Column>  $columns
-     * @param  list<list<mixed>>  $rows
-     * @param  ?list<array<int, string>>  $rowFormats  per-row format overrides by column index
-     */
-    private function table(Worksheet $sheet, string $name, array $columns, array $rows, ?array $rowFormats = null): void
-    {
-        $headerRow = self::TABLE_ROW;
-        $lastColumn = $this->column(count($columns));
-        $endRow = $headerRow + max(count($rows), 1);
+        $headerBorder = new Border(new BorderPart(BorderName::BOTTOM, '9CA3AF', BorderWidth::THIN, BorderStyle::SOLID));
+        $headerCells = [];
 
         foreach ($columns as $index => $column) {
-            $this->writeText($sheet, $this->column($index + 1).$headerRow, $column['header']);
+            $headerCells[$index] = $this->text($column['header'], new Style(
+                fontBold: true,
+                fontColor: '111827',
+                cellAlignment: $this->isNumeric($column['format'], $formats, $index) ? CellAlignment::RIGHT : CellAlignment::LEFT,
+                cellVerticalAlignment: CellVerticalAlignment::CENTER,
+                border: $headerBorder,
+                backgroundColor: 'E5E7EB',
+            ));
         }
 
-        $widths = array_map(fn (array $c): int => mb_strlen($c['header']) + 4, $columns);
-        $heights = [];
+        $rows[] = new Row($headerCells, 28);
 
-        foreach ($rows as $rowIndex => $row) {
-            $excelRow = $headerRow + 1 + $rowIndex;
+        foreach ($plan['table']['rows'] as $rowIndex => $values) {
+            $cells = [];
+            $band = $rowIndex % 2 === 1 ? 'F9FAFB' : null;
 
-            foreach ($columns as $colIndex => $column) {
-                $format = $rowFormats[$rowIndex][$colIndex] ?? $column['format'];
-                $value = $row[$colIndex] ?? null;
-                $this->writeValue($sheet, $this->column($colIndex + 1).$excelRow, $value, $format);
-                $widths[$colIndex] = max($widths[$colIndex], $this->displayLength($value, $format));
+            foreach ($columns as $index => $column) {
+                $format = $formats[$rowIndex][$index] ?? $column['format'];
+                $style = new Style(
+                    cellAlignment: $this->isNumeric($column['format'], $formats, $index) ? CellAlignment::RIGHT : CellAlignment::LEFT,
+                    cellVerticalAlignment: CellVerticalAlignment::CENTER,
+                    backgroundColor: $band,
+                    format: $format === self::TEXT ? null : $format,
+                );
+                $cells[$index] = $this->cell($values[$index] ?? null, $format, $style);
             }
+
+            $rows[] = new Row($cells);
         }
 
-        // Widths from content, clamped; long text wraps and the row grows to fit.
-        foreach ($columns as $colIndex => $column) {
-            $width = max(self::MIN_WIDTH, min(self::MAX_WIDTH, $widths[$colIndex] + 2));
-            $width = $colIndex === 0 ? max($width, 14) : $width;
-            $sheet->getColumnDimensionByColumn($colIndex + 1)->setWidth($width);
-
-            foreach ($rows as $rowIndex => $row) {
-                $value = $row[$colIndex] ?? null;
-
-                if (is_string($value) && mb_strlen($value) > $width - 1 && ($rowFormats[$rowIndex][$colIndex] ?? $column['format']) === self::TEXT) {
-                    $excelRow = $headerRow + 1 + $rowIndex;
-                    $sheet->getStyle($this->column($colIndex + 1).$excelRow)->getAlignment()->setWrapText(true);
-                    $heights[$excelRow] = max($heights[$excelRow] ?? 20, (int) ceil(mb_strlen($value) / max($width - 2, 1)) * 15 + 5);
-                }
-            }
-        }
-
-        foreach ($heights as $excelRow => $height) {
-            $sheet->getRowDimension($excelRow)->setRowHeight($height);
-        }
-
-        $sheet->getRowDimension($headerRow)->setRowHeight(28);
-        $sheet->getStyle("A{$headerRow}:{$lastColumn}{$endRow}")->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
-
-        // Numbers (and their headers) read better right-aligned.
-        foreach ($columns as $colIndex => $column) {
-            $letter = $this->column($colIndex + 1);
-            $numeric = $column['format'] !== self::TEXT || ($rowFormats !== null && collect($rowFormats)->contains(fn (array $f): bool => isset($f[$colIndex]) && $f[$colIndex] !== self::TEXT));
-
-            if ($numeric) {
-                $sheet->getStyle("{$letter}{$headerRow}:{$letter}{$endRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-            }
-        }
-
-        if ($rows !== []) {
-            $style = (new TableStyle(TableStyle::TABLE_STYLE_MEDIUM2))->setShowRowStripes(true);
-            $table = new Table("A{$headerRow}:{$lastColumn}{$endRow}", $name);
-            $table->setStyle($style);
-            $sheet->addTable($table);
-        }
+        return $rows;
     }
 
     /**
-     * Green for an increase, red for a decrease in the "vs previous period" column.
+     * Text is always an explicit string cell, so it can never be a formula.
+     * Text that starts with = + - @ or a tab / carriage return also gets a
+     * leading apostrophe, so it stays inert if the sheet is re-exported to CSV.
      */
-    private function colourChanges(Worksheet $sheet, int $rowCount): void
-    {
-        $range = 'C'.(self::TABLE_ROW + 1).':C'.(self::TABLE_ROW + $rowCount);
-
-        $conditions = [];
-        foreach ([[Conditional::OPERATOR_GREATERTHAN, '15803D'], [Conditional::OPERATOR_LESSTHAN, 'B91C1C']] as [$operator, $colour]) {
-            $condition = new Conditional;
-            $condition->setConditionType(Conditional::CONDITION_CELLIS);
-            $condition->setOperatorType($operator);
-            $condition->addCondition('0');
-            $condition->getStyle()->getFont()->setBold(true)->getColor()->setRGB($colour);
-            $conditions[] = $condition;
-        }
-
-        $sheet->getStyle($range)->setConditionalStyles($conditions);
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* Cells */
-    /* ------------------------------------------------------------------ */
-
-    /**
-     * Text is always stored as a string and, when it starts with = + - @ (or a
-     * control character), prefixed with an apostrophe so no app can run it as a
-     * formula.
-     */
-    private function writeText(Worksheet $sheet, string $coordinate, string $value): void
+    private function text(string $value, ?Style $style = null): StringCell
     {
         if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
             $value = "'".$value;
         }
 
-        $sheet->setCellValueExplicit($coordinate, $value, DataType::TYPE_STRING);
+        return new StringCell($value, $style);
     }
 
-    private function writeValue(Worksheet $sheet, string $coordinate, mixed $value, string $format): void
+    private function cell(mixed $value, string $format, Style $style): Cell
     {
         if ($value === null || $value === '') {
-            return;
+            return new EmptyCell(null, $style);
         }
-
-        $style = $sheet->getStyle($coordinate)->getNumberFormat();
 
         if ($format === self::DATE) {
             $date = $value instanceof \DateTimeInterface ? CarbonImmutable::instance($value) : CarbonImmutable::parse((string) $value);
-            $sheet->setCellValueExplicit($coordinate, Date::PHPToExcel($date->startOfDay()), DataType::TYPE_NUMERIC);
-            $style->setFormatCode(self::DATE);
 
-            return;
+            return new DateTimeCell($date->startOfDay(), $style);
         }
 
         if (is_int($value) || is_float($value)) {
-            $sheet->setCellValueExplicit($coordinate, $value, DataType::TYPE_NUMERIC);
-            $style->setFormatCode($format === self::TEXT ? NumberFormat::FORMAT_GENERAL : $format);
-
-            return;
+            return new NumericCell($value, $style);
         }
 
-        $this->writeText($sheet, $coordinate, (string) $value);
+        return $this->text((string) $value, $style);
     }
 
     /**
-     * Rough width in characters of a value once formatted.
+     * @param  array<int, array<int, non-empty-string>>  $formats
      */
+    private function isNumeric(string $columnFormat, array $formats, int $index): bool
+    {
+        if ($columnFormat !== self::TEXT) {
+            return true;
+        }
+
+        foreach ($formats as $row) {
+            if (isset($row[$index]) && $row[$index] !== self::TEXT) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Column widths from content, clamped. OpenSpout widths are workbook-wide,
+     * so each column takes the widest need across all sheets.
+     *
+     * @param  list<SheetPlan>  $plans
+     * @return array<int<0, max>, float>
+     */
+    private function columnWidths(array $plans): array
+    {
+        $widths = [];
+
+        foreach ($plans as $plan) {
+            $formats = $plan['table']['formats'] ?? [];
+
+            foreach ($plan['table']['columns'] as $index => $column) {
+                $widths[$index] = max($widths[$index] ?? 0, mb_strlen($column['header']) + 4);
+
+                foreach ($plan['table']['rows'] as $rowIndex => $row) {
+                    $widths[$index] = max($widths[$index], $this->displayLength($row[$index] ?? null, $formats[$rowIndex][$index] ?? $column['format']));
+                }
+            }
+        }
+
+        return array_map(fn (int $width): float => (float) max(self::MIN_WIDTH, min(self::MAX_WIDTH, $width + 2)), $widths);
+    }
+
     private function displayLength(mixed $value, string $format): int
     {
         return match (true) {
@@ -643,121 +592,5 @@ class ReportSpreadsheet
     private function items(mixed $data): Collection
     {
         return collect(is_iterable($data) ? iterator_to_array($data, false) : []);
-    }
-
-    private function column(int $index): string
-    {
-        return Coordinate::stringFromColumnIndex($index);
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* Charts */
-    /* ------------------------------------------------------------------ */
-
-    private function addChart(Worksheet $sheet, ReportSection $section, mixed $data, int $columnCount, int $rowCount): void
-    {
-        $first = self::TABLE_ROW + 1;
-        $last = $first + $rowCount - 1;
-        $name = "'".str_replace("'", "''", (string) $sheet->getTitle())."'";
-        $range = fn (string $column): string => "{$name}!\${$column}\${$first}:\${$column}\${$last}";
-        $header = fn (string $column): string => $name.'!$'.$column.'$'.self::TABLE_ROW;
-        $tone = fn (string $key): string => ltrim(ReportCharts::TONES[$key] ?? ReportCharts::TONES['zinc'], '#');
-
-        $categories = [new DataSeriesValues(DataSeriesValues::DATASERIES_TYPE_STRING, $range('A'), null, $rowCount)];
-        $type = DataSeries::TYPE_BARCHART;
-        $direction = DataSeries::DIRECTION_COL;
-        $grouping = DataSeries::GROUPING_CLUSTERED;
-        $valueFormat = self::INTEGER;
-        $showLegend = false;
-        $plotLayout = null;
-        $categoryFormat = null;
-
-        $valueSeries = fn (string $column, string|array $fill, string $format): DataSeriesValues => new DataSeriesValues(DataSeriesValues::DATASERIES_TYPE_NUMBER, $range($column), $format, $rowCount, [], null, $fill);
-        $label = fn (string $column): DataSeriesValues => new DataSeriesValues(DataSeriesValues::DATASERIES_TYPE_STRING, $header($column), null, 1);
-
-        switch ($section) {
-            case ReportSection::Movement:
-                $type = DataSeries::TYPE_LINECHART;
-                $grouping = DataSeries::GROUPING_STANDARD;
-                $showLegend = true;
-                $categoryFormat = 'mmm d';
-                $categories = [new DataSeriesValues(DataSeriesValues::DATASERIES_TYPE_STRING, $range('A'), self::DATE, $rowCount)];
-                $labels = [$label('B'), $label('C'), $label('D')];
-                $series = [$valueSeries('B', $tone('emerald'), self::INTEGER), $valueSeries('C', $tone('sky'), self::INTEGER), $valueSeries('D', $tone('red'), self::INTEGER)];
-                break;
-            case ReportSection::StockHealth:
-                $type = DataSeries::TYPE_DONUTCHART;
-                $grouping = null;
-                $direction = null;
-                $showLegend = true;
-                $plotLayout = (new Layout)->setShowPercent(true)->setShowVal(false)->setShowCatName(false);
-                $labels = [$label('B')];
-                $series = [$valueSeries('B', [$tone('red'), $tone('orange'), $tone('amber'), $tone('emerald')], self::INTEGER)];
-                break;
-            case ReportSection::ReceivingBySupplier:
-                $valueFormat = self::CURRENCY_AXIS;
-                $labels = [$label('B')];
-                $series = [$valueSeries('B', $tone('emerald'), self::CURRENCY)];
-                break;
-            case ReportSection::StockByLocation:
-                $valueFormat = self::CURRENCY_AXIS;
-                $labels = [$label('B')];
-                $series = [$valueSeries('B', $tone('violet'), self::CURRENCY)];
-                break;
-            case ReportSection::TopIssued:
-                $labels = [$label('B')];
-                $series = [$valueSeries('B', $tone('sky'), self::INTEGER)];
-                break;
-            case ReportSection::AdjustmentsByType:
-                $labels = [$label('B')];
-                $series = [$valueSeries('B', $this->items($data)->map(fn (mixed $r): string => $tone(data_get($r, 'type') instanceof AdjustmentType ? data_get($r, 'type')->color() : 'zinc'))->values()->all(), self::INTEGER)];
-                break;
-            case ReportSection::RequisitionsByStatus:
-                $labels = [$label('B')];
-                $series = [$valueSeries('B', $this->items($data)->map(fn (mixed $r): string => $tone(data_get($r, 'status') instanceof RequisitionStatus ? data_get($r, 'status')->color() : 'zinc'))->values()->all(), self::INTEGER)];
-                break;
-            default:
-                return;
-        }
-
-        $dataSeries = new DataSeries($type, $grouping, range(0, count($series) - 1), $labels, $categories, $series, $direction);
-
-        $plotArea = new PlotArea($plotLayout, [$dataSeries]);
-        if ($type === DataSeries::TYPE_BARCHART) {
-            $plotArea->setGapWidth(60);
-        }
-
-        $xAxis = null;
-        $yAxis = null;
-        $gridlines = null;
-        if ($type !== DataSeries::TYPE_DONUTCHART) {
-            $yAxis = new Axis;
-            $yAxis->setAxisNumberProperties($valueFormat, true, 0);
-            $xAxis = new Axis;
-            if ($categoryFormat !== null) {
-                $xAxis->setAxisNumberProperties($categoryFormat, true, 0);
-            }
-            $gridlines = new GridLines;
-        }
-
-        $chart = new Chart(
-            'chart_'.$section->value,
-            new Title($section->label()),
-            $showLegend ? new Legend(Legend::POSITION_BOTTOM, null, false) : null,
-            $plotArea,
-            true,
-            DataSeries::EMPTY_AS_GAP,
-            null,
-            null,
-            $xAxis,
-            $yAxis,
-            $gridlines,
-        );
-
-        // One blank column between the table and the chart.
-        $startColumn = $columnCount + 2;
-        $chart->setTopLeftPosition($this->column($startColumn).self::TABLE_ROW);
-        $chart->setBottomRightPosition($this->column($startColumn + self::CHART_COLUMNS).(self::TABLE_ROW + self::CHART_ROWS));
-        $sheet->addChart($chart);
     }
 }

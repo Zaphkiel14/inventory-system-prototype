@@ -13,7 +13,61 @@ use App\Services\Reports\Charts\SvgChart;
 use App\Services\Reports\ReportPeriod;
 use App\Support\PropertySettings;
 use Livewire\Livewire;
-use PhpOffice\PhpSpreadsheet\IOFactory;
+
+/**
+ * Opens an .xlsx download with ZipArchive and DOMDocument only, so the checks do not depend on the writer library.
+ *
+ * @return array{texts: list<string>, formulas: int, formulaTyped: int, parts: int}
+ */
+function securityInspectXlsx(string $binary): array
+{
+    $path = tempnam(sys_get_temp_dir(), 'rep');
+    file_put_contents($path, $binary);
+
+    $zip = new ZipArchive;
+    expect($zip->open($path))->toBeTrue();
+
+    $texts = [];
+    $formulas = 0;
+    $formulaTyped = 0;
+    $parts = 0;
+
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $name = $zip->getNameIndex($i);
+
+        if (! str_ends_with($name, '.xml') && ! str_ends_with($name, '.rels')) {
+            continue;
+        }
+
+        $parts++;
+        $dom = new DOMDocument;
+        expect($dom->loadXML($zip->getFromIndex($i), LIBXML_NONET))->toBeTrue("{$name} is not well-formed XML");
+
+        if (str_starts_with($name, 'xl/worksheets/')) {
+            $formulas += $dom->getElementsByTagName('f')->length;
+
+            foreach ($dom->getElementsByTagName('c') as $cell) {
+                if (in_array($cell->getAttribute('t'), ['str', 'e'], true)) {
+                    $formulaTyped++;
+                }
+            }
+        }
+
+        if ($name === 'xl/sharedStrings.xml' || str_starts_with($name, 'xl/worksheets/')) {
+            foreach ($dom->getElementsByTagName('si') as $node) {
+                $texts[] = $node->textContent;
+            }
+            foreach ($dom->getElementsByTagName('is') as $node) {
+                $texts[] = $node->textContent;
+            }
+        }
+    }
+
+    $zip->close();
+    @unlink($path);
+
+    return ['texts' => $texts, 'formulas' => $formulas, 'formulaTyped' => $formulaTyped, 'parts' => $parts];
+}
 
 dataset('export formats', ['pdf', 'xlsx']);
 
@@ -63,18 +117,9 @@ test('xlsx cells never start a formula, whatever the name', function (string $pa
         ->get(route('monitoring.reports.export', ['format' => 'xlsx', 'sections' => ['reorder-items', 'stock-by-location', 'top-issued', 'receiving-by-supplier', 'expiring']]));
     $response->assertSuccessful();
 
-    $path = tempnam(sys_get_temp_dir(), 'rep').'.xlsx';
-    file_put_contents($path, $response->streamedContent());
-    $book = IOFactory::load($path);
+    $xlsx = securityInspectXlsx($response->streamedContent());
 
-    foreach ($book->getAllSheets() as $sheet) {
-        foreach ($sheet->getRowIterator() as $row) {
-            foreach ($row->getCellIterator() as $cell) {
-                expect($cell->getDataType())->not->toBe('f');
-            }
-        }
-    }
-    @unlink($path);
+    expect($xlsx['formulas'])->toBe(0)->and($xlsx['formulaTyped'])->toBe(0);
 })->with(['=1+1', '+1+1', '-2+3', '@SUM(1)', "\t=1+1", "\r=1+1", '=cmd|\' /C calc\'!A0']);
 
 test('svg chart labels cannot inject markup', function () {
@@ -149,27 +194,19 @@ test('every text cell in every sheet stays inert, whatever hostile value the dat
     $response = $this->actingAs($user)->get(route('monitoring.reports.export', 'xlsx'));
     $response->assertSuccessful();
 
-    $path = tempnam(sys_get_temp_dir(), 'rep').'.xlsx';
-    file_put_contents($path, $response->streamedContent());
-    $book = IOFactory::load($path);
-    @unlink($path);
+    $xlsx = securityInspectXlsx($response->streamedContent());
+
+    expect($xlsx['formulas'])->toBe(0)->and($xlsx['formulaTyped'])->toBe(0);
 
     $texts = 0;
-    foreach ($book->getAllSheets() as $sheet) {
-        foreach ($sheet->getRowIterator() as $row) {
-            foreach ($row->getCellIterator() as $cell) {
-                expect($cell->getDataType())->not->toBe('f');
-                $value = (string) $cell->getValue();
-                if (str_contains($value, 'HYPERLINK')) {
-                    $texts++;
-                    expect($value[0])->toBe("'");
-                }
-            }
+    foreach ($xlsx['texts'] as $value) {
+        if (str_contains($value, 'HYPERLINK')) {
+            $texts++;
         }
     }
 
-    // item code, name and unit (reorder + expiring), supplier, location, batch, lot, top issued.
-    expect($texts)->toBeGreaterThanOrEqual(8);
+    // Distinct hostile strings (shared strings are de-duplicated): item code, name, unit, location, batch, lot.
+    expect($texts)->toBeGreaterThanOrEqual(6);
 });
 
 test('the export modal links only to the export route, with the base url set by the server', function () {
@@ -190,10 +227,11 @@ dataset('hostile entity names', [
     'formula' => '=HYPERLINK("http://evil.test","x")',
     'print codes' => '&P&N&"Arial,Bold"&G&&',
     'xml' => '</cp:coreProperties><x a="&amp;">]]> & <b>',
+    'control characters' => "bad\x00\x08\x0B name\u{FFFE}\u{FFFF}",
     'tab formula' => "\t+cmd|' /C calc'!A0",
 ]);
 
-test('hostile entity and user names stay inert in the workbook, its properties and print footer', function (string $hostile) {
+test('hostile entity and user names stay inert in the workbook and its properties', function (string $hostile) {
     PropertySettings::setEntityName($hostile);
     $user = User::factory()->create(['name' => $hostile]);
     InventoryItems::factory()->create(['name' => $hostile, 'minimum_stock' => 50, 'reorder_level' => 80, 'is_active' => true]);
@@ -201,36 +239,11 @@ test('hostile entity and user names stay inert in the workbook, its properties a
     $response = $this->actingAs($user)->get(route('monitoring.reports.export', 'xlsx'));
     $response->assertSuccessful();
 
-    $path = tempnam(sys_get_temp_dir(), 'rep').'.xlsx';
-    file_put_contents($path, $response->streamedContent());
+    // Every XML part (doc properties, styles, sheets) is well-formed and no cell is a formula.
+    $xlsx = securityInspectXlsx($response->streamedContent());
 
-    // Loads cleanly: the XML is well formed and the XXE scanner does not trip.
-    $book = IOFactory::load($path);
-    expect($book->getProperties()->getCompany())->toBe($hostile)
-        ->and($book->getProperties()->getCreator())->toBe($hostile);
+    expect($xlsx['parts'])->toBeGreaterThan(3)->and($xlsx['formulas'])->toBe(0);
 
-    foreach ($book->getAllSheets() as $sheet) {
-        // Footer carries only the (fixed) sheet name, with every & doubled; never user data.
-        expect($sheet->getHeaderFooter()->getOddFooter())->not->toContain($hostile);
-
-        foreach ($sheet->getRowIterator() as $row) {
-            foreach ($row->getCellIterator() as $cell) {
-                expect($cell->getDataType())->not->toBe('f');
-            }
-        }
-    }
-
-    // Every part of the package is well-formed XML.
-    $zip = new ZipArchive;
-    $zip->open($path);
-    for ($i = 0; $i < $zip->numFiles; $i++) {
-        $name = $zip->getNameIndex($i);
-        if (str_ends_with($name, '.xml') || str_ends_with($name, '.rels')) {
-            expect(simplexml_load_string($zip->getFromIndex($i)))->not->toBeFalse($name);
-        }
-    }
-    $zip->close();
-    @unlink($path);
 })->with('hostile entity names');
 
 test('the pdf header escapes the entity name', function () {
@@ -245,4 +258,19 @@ test('the pdf header escapes the entity name', function () {
     ])->render();
 
     expect($html)->not->toContain('<script>alert(1)</script>')->toContain('&lt;script&gt;');
+});
+
+test('text that starts with a formula character is neutralised for CSV re-export', function () {
+    InventoryItems::factory()->create(['name' => '=1+1', 'minimum_stock' => 50, 'reorder_level' => 80, 'is_active' => true]);
+
+    $response = $this->actingAs(User::factory()->create())
+        ->get(route('monitoring.reports.export', ['format' => 'xlsx', 'sections' => ['reorder-items']]));
+
+    $texts = securityInspectXlsx($response->streamedContent())['texts'];
+
+    expect($texts)->toContain("'=1+1");
+
+    foreach ($texts as $text) {
+        expect($text === '' || ! in_array($text[0], ['=', '+', '-', '@', "\t", "\r"], true))->toBeTrue("Text starts with a formula character: {$text}");
+    }
 });

@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "composer.json": {
-    "mtime": 1796537982.67405,
-    "seen": 1796538419.2188928,
-    "ast_hash": "97f5199393e0aca67473f42ccf838079",
+    "mtime": 1796545349.4652648,
+    "seen": 1796545593.7445517,
+    "ast_hash": "207eefb884e938971d1d18d72ef69429",
     "semantic_hash": ""
   },
   "config/app.php": {
@@ -1134,9 +1134,9 @@
     "semantic_hash": "59fd0dbdac721870405beb899037ad9c"
   },
   "resources/views/livewire/monitoring/reports.blade.php": {
-    "mtime": 1796541898.3451395,
-    "seen": 1796541910.9484448,
-    "ast_hash": "54addc292196822eba8b20f8921bada9",
+    "mtime": 1796543644.4062817,
+    "seen": 1796544472.138675,
+    "ast_hash": "68f9b732ca95cfcc616272560aab295a",
     "semantic_hash": ""
   },
   "resources/views/livewire/monitoring/stock-monitoring.blade.php": {
@@ -3480,9 +3480,9 @@
     "semantic_hash": ""
   },
   "resources/views/pdf/reports.blade.php": {
-    "mtime": 1796541874.564265,
-    "seen": 1796541910.9485946,
-    "ast_hash": "4a71b64f0fdcc7ef70db4e06938cdb16",
+    "mtime": 1796543606.4267302,
+    "seen": 1796544472.1388745,
+    "ast_hash": "e5f5b206cfc2bb568bb26e389574baba",
     "semantic_hash": ""
   },
   "routes/api.php": {
@@ -3540,21 +3540,21 @@
     "semantic_hash": ""
   },
   "app/Services/Reports/Exports/ReportSpreadsheet.php": {
-    "mtime": 1796538530.5461376,
-    "seen": 1796538572.0735273,
-    "ast_hash": "a0eabc0eb31c6015e71a2abec9f00bd6",
+    "mtime": 1796545566.8502865,
+    "seen": 1796545593.7445295,
+    "ast_hash": "762deeeb28e81ecf6c0b7ec0711a89f8",
     "semantic_hash": ""
   },
   "app/Support/PdfPageNumbers.php": {
-    "mtime": 1796538008.4238327,
-    "seen": 1796538419.2188752,
-    "ast_hash": "2a50b4c48a72ee3bbac390bddf1d8a77",
+    "mtime": 1796542000.874612,
+    "seen": 1796544472.1382108,
+    "ast_hash": "80891650c08dbdc6a72de8eb28990b6c",
     "semantic_hash": ""
   },
   "tests/Feature/Monitoring/ReportExportTest.php": {
-    "mtime": 1796538132.9679601,
-    "seen": 1796538419.2195866,
-    "ast_hash": "c767b51dc3c4e6a55810887c5162719f",
+    "mtime": 1796543764.3059187,
+    "seen": 1796544472.1389837,
+    "ast_hash": "538fea60eb1b4d7292de281132608cf6",
     "semantic_hash": ""
   },
   "tests/Feature/Reports/ReportAnalyticsTest.php": {
@@ -3564,9 +3564,15 @@
     "semantic_hash": ""
   },
   "tests/Feature/Security/ReportExportSecurityTest.php": {
-    "mtime": 1796540565.6324918,
-    "seen": 1796540584.808866,
-    "ast_hash": "5c587589dca3bd7c7d294efe864bff02",
+    "mtime": 1796545327.162699,
+    "seen": 1796545593.7449875,
+    "ast_hash": "0ccbccc07960b225e694b611c01f3f80",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Support/PdfPageNumbersTest.php": {
+    "mtime": 1796541928.9154816,
+    "seen": 1796544472.1390529,
+    "ast_hash": "895e6da9b155a76a4c0d7a5bfcde28da",
     "semantic_hash": ""
   },
   "docs/user-manual/tools/package-lock.json": {

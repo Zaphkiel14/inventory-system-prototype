@@ -20,7 +20,7 @@
         "livewire/blaze": "^1.0",
         "livewire/flux": "^2.13.1",
         "livewire/livewire": "^4.1",
-        "phpoffice/phpspreadsheet": "^5.12",
+        "openspout/openspout": "^5.15",
         "spatie/laravel-onboard": "^2.6"
     },
     "require-dev": {
