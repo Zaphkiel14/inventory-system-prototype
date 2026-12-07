@@ -1,11 +1,15 @@
 <?php
 
+use App\Enums\AdjustmentType;
 use App\Enums\InventoryTransactionType;
 use App\Enums\ReportSection;
+use App\Enums\RequisitionStatus;
+use App\Models\InventoryAdjustments;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
 use App\Models\InventoryTransactions;
+use App\Models\Requisitions;
 use App\Models\StockReceipts;
 use App\Models\StorageLocations;
 use App\Models\Suppliers;
@@ -15,10 +19,12 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Testing\TestResponse;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use PhpOffice\PhpSpreadsheet\RichText\RichText;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -86,13 +92,13 @@ function downloadedBody(TestResponse $response): string
     };
 }
 
-function loadSpreadsheet(TestResponse $response): Spreadsheet
+function loadSpreadsheet(TestResponse $response, bool $withCharts = false): Spreadsheet
 {
     $path = (string) tempnam(sys_get_temp_dir(), 'report-test-');
     file_put_contents($path, downloadedBody($response));
 
     try {
-        return (new Xlsx)->load($path);
+        return (new Xlsx)->setIncludeCharts($withCharts)->load($path);
     } finally {
         @unlink($path);
     }
@@ -172,6 +178,111 @@ function exportRoute(string $format, array $query = []): string
     return route('monitoring.reports.export', ['format' => $format, ...$query]);
 }
 
+/**
+ * Every formula in the workbook, keyed by sheet title and then cell.
+ *
+ * @return array<string, array<string, string>>
+ */
+function workbookFormulas(Spreadsheet $spreadsheet): array
+{
+    $formulas = [];
+
+    foreach ($spreadsheet->getWorksheetIterator() as $sheet) {
+        foreach ($sheet->getRowIterator() as $row) {
+            foreach ($row->getCellIterator() as $cell) {
+                if ($cell->getDataType() === DataType::TYPE_FORMULA) {
+                    $formulas[$sheet->getTitle()][$cell->getCoordinate()] = (string) $cell->getValue();
+                }
+            }
+        }
+    }
+
+    return $formulas;
+}
+
+/**
+ * The SUM formulas of a totals row under $rows data rows starting in row 6.
+ *
+ * @param  list<string>  $columns
+ * @return array<string, string>
+ */
+function totalsFormulas(array $columns, int $rows): array
+{
+    return collect($columns)
+        ->mapWithKeys(fn (string $column) => [$column.(6 + $rows) => "=SUM({$column}6:{$column}".(5 + $rows).')'])
+        ->all();
+}
+
+function sectionSheet(Spreadsheet $spreadsheet, ReportSection $section): Worksheet
+{
+    return $spreadsheet->getSheetByNameOrThrow(mb_substr($section->label(), 0, 31));
+}
+
+/**
+ * The only chart on a section sheet, with sheet-name quoting removed from its ranges.
+ *
+ * @return array{type: ?string, direction: ?string, categories: list<string>, values: list<string>}
+ */
+function sectionChart(Spreadsheet $spreadsheet, ReportSection $section): array
+{
+    $sheet = sectionSheet($spreadsheet, $section);
+
+    expect($sheet->getChartCount())->toBe(1, "{$section->value} should have one chart");
+
+    $groups = $sheet->getChartCollection()[0]->getPlotArea()->getPlotGroup();
+
+    expect($groups)->toHaveCount(1);
+
+    $range = fn ($source): string => str_replace("'", '', (string) $source->getDataSource());
+
+    return [
+        'type' => $groups[0]->getPlotType(),
+        'direction' => $groups[0]->getPlotDirection(),
+        'categories' => array_values(array_map($range, $groups[0]->getPlotCategories())),
+        'values' => array_values(array_map($range, $groups[0]->getPlotValues())),
+    ];
+}
+
+function chartRange(ReportSection $section, string $column, int $last): string
+{
+    return mb_substr($section->label(), 0, 31)."!\${$column}\$6:\${$column}\${$last}";
+}
+
+/** One row of data for every section that gets a totals row or a chart. */
+function seedEveryReportSection(): void
+{
+    $batch = exportStockIn(40, 10, now()->subDays(3));
+    $batch->update(['expiration_date' => today()->addDays(10)]);
+
+    $issue = new InventoryTransactions([
+        'inventory_item_id' => $batch->inventory_item_id,
+        'batch_id' => $batch->id,
+        'user_id' => test()->user->id,
+        'type' => InventoryTransactionType::Issuance,
+        'quantity' => -4,
+        'balance_after' => 36,
+        'reference_type' => 'test',
+        'reference_id' => 2,
+    ]);
+    $issue->created_at = now()->subDays(2);
+    $issue->save();
+
+    // The rarer type and status come first in their enums, so sorting by count has to reorder them.
+    foreach ([[AdjustmentType::CountCorrection, 1], [AdjustmentType::Loss, 3]] as [$type, $count]) {
+        InventoryAdjustments::factory()->count($count)->create([
+            'batch_id' => $batch->id,
+            'user_id' => test()->user->id,
+            'type' => $type,
+        ]);
+    }
+
+    Requisitions::factory()->create(['status' => RequisitionStatus::cases()[0]]);
+    Requisitions::factory()->count(3)->create(['status' => RequisitionStatus::cases()[1]]);
+}
+
+/** Six daily movement rows: Dec 1 to Dec 6. */
+const SIX_DAYS = ['range' => 'custom', 'from' => '2026-12-01', 'to' => '2026-12-06', 'group_by' => 'day'];
+
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 test('the pdf export downloads with the period in its filename', function () {
@@ -241,29 +352,14 @@ test('text starting with an equals sign is stored as a string, never a formula',
     exportStockIn(5, 1, now()->subDays(2), $evil);
 
     $response = $this->get(exportRoute('xlsx', ['range' => '30', 'sections' => ['receiving-by-supplier']]));
-    $body = downloadedBody($response);
+    $spreadsheet = loadSpreadsheet($response);
 
-    $path = tempnam(sys_get_temp_dir(), 'report-test-');
-    file_put_contents($path, $body);
-    $zip = new ZipArchive;
-    $zip->open($path);
+    // The totals row holds the only formulas allowed in the workbook.
+    expect(workbookFormulas($spreadsheet))->toBe([
+        ReportSection::ReceivingBySupplier->label() => totalsFormulas(['B', 'C', 'D', 'E', 'F'], 1),
+    ]);
 
-    $formulas = 0;
-    $text = '';
-    for ($i = 0; $i < $zip->numFiles; $i++) {
-        $name = $zip->getNameIndex($i);
-
-        if (str_starts_with($name, 'xl/worksheets/') || $name === 'xl/sharedStrings.xml') {
-            $xml = $zip->getFromIndex($i);
-            $formulas += substr_count($xml, '<f>') + substr_count($xml, '<f ');
-            $text .= $xml;
-        }
-    }
-    $zip->close();
-    @unlink($path);
-
-    expect($formulas)->toBe(0)
-        ->and($text)->toContain('HYPERLINK');
+    $spreadsheet->disconnectWorksheets();
 
     $workbook = loadWorkbook($response);
 
@@ -389,3 +485,233 @@ test('every xml part in the xlsx is well-formed', function () {
 
     expect($parts)->toBeGreaterThan(5);
 });
+
+test('summable sheets end in a totals row and hold no other formulas', function () {
+    seedEveryReportSection();
+
+    $spreadsheet = loadSpreadsheet($this->get(exportRoute('xlsx', SIX_DAYS)));
+
+    $expected = [
+        [ReportSection::Movement, ['B', 'C', 'D'], 6],
+        [ReportSection::StockHealth, ['B'], 4],
+        [ReportSection::ReceivingBySupplier, ['B', 'C', 'D', 'E', 'F'], 1],
+        [ReportSection::StockByLocation, ['B', 'C'], 1],
+        [ReportSection::TopIssued, ['B'], 1],
+        [ReportSection::AdjustmentsByType, ['B', 'C'], 2],
+        [ReportSection::RequisitionsByStatus, ['B'], 2],
+        [ReportSection::Expiring, ['I'], 1],
+    ];
+
+    $formulas = workbookFormulas($spreadsheet);
+
+    expect($formulas)->toHaveCount(count($expected));
+
+    foreach ($expected as [$section, $columns, $rows]) {
+        $sheet = sectionSheet($spreadsheet, $section);
+
+        expect($formulas[$sheet->getTitle()])->toBe(totalsFormulas($columns, $rows))
+            ->and(cellValue($sheet->getCell('A'.(6 + $rows))))->toBe('Total')
+            ->and($sheet->getAutoFilter()->getRange())->toEndWith((string) (5 + $rows));
+    }
+
+    // Cached results, so viewers that don't recalculate still show the totals.
+    expect(sectionSheet($spreadsheet, ReportSection::TopIssued)->getCell('B7')->getOldCalculatedValue())->toEqual(4)
+        ->and(sectionSheet($spreadsheet, ReportSection::AdjustmentsByType)->getCell('B8')->getOldCalculatedValue())->toEqual(4);
+
+    $spreadsheet->disconnectWorksheets();
+});
+
+test('each charted sheet has one chart over its own data rows', function () {
+    seedEveryReportSection();
+
+    $response = $this->get(exportRoute('xlsx', SIX_DAYS));
+    $spreadsheet = loadSpreadsheet($response, withCharts: true);
+
+    expect(sectionChart($spreadsheet, ReportSection::Movement))->toMatchArray([
+        'type' => 'lineChart',
+        'categories' => array_fill(0, 3, chartRange(ReportSection::Movement, 'A', 11)),
+        'values' => array_map(fn (string $column) => chartRange(ReportSection::Movement, $column, 11), ['B', 'C', 'D']),
+    ]);
+
+    expect(sectionChart($spreadsheet, ReportSection::StockHealth))->toMatchArray([
+        'type' => 'doughnutChart',
+        'categories' => [chartRange(ReportSection::StockHealth, 'A', 9)],
+        'values' => [chartRange(ReportSection::StockHealth, 'B', 9)],
+    ]);
+
+    $bars = [
+        [ReportSection::ReceivingBySupplier, 6],
+        [ReportSection::StockByLocation, 6],
+        [ReportSection::TopIssued, 6],
+        [ReportSection::AdjustmentsByType, 7],
+        [ReportSection::RequisitionsByStatus, 7],
+    ];
+
+    foreach ($bars as [$section, $last]) {
+        expect(sectionChart($spreadsheet, $section))->toBe([
+            'type' => 'barChart',
+            'direction' => 'bar',
+            'categories' => [chartRange($section, 'A', $last)],
+            'values' => [chartRange($section, 'B', $last)],
+        ]);
+    }
+
+    expect($spreadsheet->getSheetByName('Report Info')->getChartCount())->toBe(0);
+
+    foreach ([ReportSection::Summary, ReportSection::ReorderItems, ReportSection::Expiring] as $section) {
+        expect(sectionSheet($spreadsheet, $section)->getChartCount())->toBe(0);
+    }
+
+    $spreadsheet->disconnectWorksheets();
+
+    // The reader renames charts after their file, so the names are checked in the drawing parts.
+    $path = (string) tempnam(sys_get_temp_dir(), 'report-test-');
+    file_put_contents($path, downloadedBody($response));
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+
+    $names = [];
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        if (preg_match('#^xl/drawings/drawing\d+\.xml$#', $zip->getNameIndex($i))) {
+            preg_match_all('/name="(chart-[^"]+)"/', $zip->getFromIndex($i), $matches);
+            array_push($names, ...$matches[1]);
+        }
+    }
+    $zip->close();
+    @unlink($path);
+
+    expect($names)->toEqualCanonicalizing([
+        'chart-movement', 'chart-stock-health', 'chart-receiving-by-supplier', 'chart-stock-by-location',
+        'chart-top-issued', 'chart-adjustments-by-type', 'chart-requisitions-by-status',
+    ]);
+});
+
+test('adjustment and requisition rows are ordered by count', function () {
+    seedEveryReportSection();
+
+    $spreadsheet = loadSpreadsheet($this->get(exportRoute('xlsx', SIX_DAYS)));
+
+    $adjustments = sectionSheet($spreadsheet, ReportSection::AdjustmentsByType);
+    $requisitions = sectionSheet($spreadsheet, ReportSection::RequisitionsByStatus);
+
+    expect(cellValue($adjustments->getCell('A6')))->toBe(AdjustmentType::Loss->label())
+        ->and(cellValue($adjustments->getCell('B6')))->toEqual(3)
+        ->and(cellValue($requisitions->getCell('A6')))->toBe(RequisitionStatus::cases()[1]->label())
+        ->and(cellValue($requisitions->getCell('B6')))->toEqual(3);
+
+    $spreadsheet->disconnectWorksheets();
+});
+
+test('a bar chart covers only the top 25 rows while the table and total keep them all', function () {
+    // Values 1 to 30, created in an order that is neither ascending nor descending.
+    foreach (range(0, 29) as $i) {
+        $value = ($i * 7) % 30 + 1;
+        exportStockIn($value, 1, now()->subDays(2), Suppliers::factory()->create(['name' => "Supplier {$value}"]));
+    }
+
+    $section = ReportSection::ReceivingBySupplier;
+    $spreadsheet = loadSpreadsheet($this->get(exportRoute('xlsx', ['range' => '30', 'sections' => [$section->value]])), withCharts: true);
+    $sheet = sectionSheet($spreadsheet, $section);
+
+    expect(sectionChart($spreadsheet, $section))->toMatchArray([
+        'categories' => [chartRange($section, 'A', 30)],
+        'values' => [chartRange($section, 'B', 30)],
+    ]);
+
+    $charted = array_map(fn (int $row) => (int) $sheet->getCell("B{$row}")->getValue(), range(6, 30));
+
+    expect($charted)->toBe(range(30, 6))
+        ->and(cellValue($sheet->getCell('A35')))->toBe('Supplier 1')
+        ->and($sheet->getCell('B36')->getValue())->toBe('=SUM(B6:B35)')
+        ->and($sheet->getCell('B36')->getOldCalculatedValue())->toEqual(465);
+
+    $spreadsheet->disconnectWorksheets();
+});
+
+test('empty sections get no chart, and sheets without rows get no totals row', function () {
+    $this->item->update(['is_active' => false]);
+
+    $spreadsheet = loadSpreadsheet($this->get(exportRoute('xlsx', SIX_DAYS)), withCharts: true);
+
+    foreach ($spreadsheet->getWorksheetIterator() as $sheet) {
+        expect($sheet->getChartCount())->toBe(0, "{$sheet->getTitle()} should have no chart");
+    }
+
+    // Movement and stock health always list their rows, even when every figure is zero.
+    expect(array_keys(workbookFormulas($spreadsheet)))->toBe([
+        ReportSection::Movement->label(),
+        ReportSection::StockHealth->label(),
+    ]);
+
+    foreach ([ReportSection::ReceivingBySupplier, ReportSection::StockByLocation, ReportSection::TopIssued, ReportSection::Expiring] as $section) {
+        expect(sectionSheet($spreadsheet, $section)->getHighestDataRow())->toBe(5);
+    }
+
+    $spreadsheet->disconnectWorksheets();
+});
+
+test('every section sheet repeats its header row when printed', function () {
+    $spreadsheet = loadSpreadsheet($this->get(exportRoute('xlsx', ['range' => '30'])));
+
+    foreach (ReportSection::cases() as $section) {
+        expect(sectionSheet($spreadsheet, $section)->getPageSetup()->getRowsToRepeatAtTop())->toEqual([5, 5]);
+    }
+
+    $spreadsheet->disconnectWorksheets();
+});
+
+test('a limited section says in its subtitle that the totals cover only the rows shown', function (array $query, int $suppliers, int $shown) {
+    foreach (range(1, $suppliers) as $value) {
+        exportStockIn($value, 1, now()->subDays(2), Suppliers::factory()->create(['name' => "Supplier {$value}"]));
+    }
+
+    $section = ReportSection::ReceivingBySupplier;
+    $spreadsheet = loadSpreadsheet($this->get(exportRoute('xlsx', ['range' => '30', 'sections' => [$section->value], ...$query])));
+    $sheet = sectionSheet($spreadsheet, $section);
+
+    expect(cellValue($sheet->getCell('A3')))->toContain("Limited to {$shown} rows (totals cover the rows shown)")
+        ->and($sheet->getCell('B'.(6 + $shown))->getValue())->toBe('=SUM(B6:B'.(5 + $shown).')');
+
+    $spreadsheet->disconnectWorksheets();
+})->with([
+    'chosen limit' => [['limit' => 2], 3, 2],
+    'built-in maximum' => [[], 101, 100],
+]);
+
+test('a section that is not capped carries no row limit note', function () {
+    exportStockIn(40, 10, now()->subDays(3));
+
+    $section = ReportSection::ReceivingBySupplier;
+    $spreadsheet = loadSpreadsheet($this->get(exportRoute('xlsx', ['range' => '30', 'sections' => [$section->value]])));
+
+    expect(cellValue(sectionSheet($spreadsheet, $section)->getCell('A3')))->not->toContain('Limited to');
+
+    $spreadsheet->disconnectWorksheets();
+});
+
+test('movement lines show point markers only on short series', function (string $from, int $points, string $marker) {
+    exportStockIn(40, 10, now()->setDate(2026, 12, 3));
+
+    $section = ReportSection::Movement;
+    $spreadsheet = loadSpreadsheet($this->get(exportRoute('xlsx', [
+        'range' => 'custom', 'from' => $from, 'to' => '2026-12-03', 'group_by' => 'day', 'sections' => [$section->value],
+    ])), withCharts: true);
+
+    expect(sectionChart($spreadsheet, $section))->toMatchArray([
+        'type' => 'lineChart',
+        'values' => array_map(fn (string $column) => chartRange($section, $column, 5 + $points), ['B', 'C', 'D']),
+    ]);
+
+    $series = sectionSheet($spreadsheet, $section)->getChartCollection()[0]->getPlotArea()->getPlotGroup()[0]->getPlotValues();
+
+    foreach ($series as $line) {
+        expect($line->getPointMarker())->toBe($marker);
+    }
+
+    $spreadsheet->disconnectWorksheets();
+})->with([
+    'one bucket' => ['2026-12-03', 1, 'circle'],
+    'twelve buckets' => ['2026-11-22', 12, 'circle'],
+    'thirteen buckets' => ['2026-11-21', 13, 'none'],
+]);
