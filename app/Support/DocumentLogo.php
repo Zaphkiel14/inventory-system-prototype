@@ -29,6 +29,16 @@ final class DocumentLogo
         return 'data:'.self::mimeType($file).';base64,'.base64_encode($contents);
     }
 
+    /**
+     * Absolute path of a logo file in public/, or null when it is missing.
+     */
+    public static function path(?string $path = null): ?string
+    {
+        $file = public_path($path ?? MailLogo::PATH);
+
+        return is_file($file) ? $file : null;
+    }
+
     private static function mimeType(string $file): string
     {
         return match (strtolower(pathinfo($file, PATHINFO_EXTENSION))) {

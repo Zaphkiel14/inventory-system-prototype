@@ -5,6 +5,7 @@ use App\Http\Controllers\Property\PropertyDocumentPdfController;
 use App\Http\Controllers\Property\PropertyTagPdfController;
 use App\Http\Controllers\Property\RisBatchPdfController;
 use App\Http\Controllers\Property\RisPdfController;
+use App\Http\Controllers\Reports\ReportExportController;
 use App\Livewire\Configurations\PropertySettings;
 use App\Livewire\Configurations\StickerProfiles;
 use App\Livewire\Configurations\StorageLocations;
@@ -80,6 +81,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->name('monitoring.')
         ->group(function () {
             Route::get('reports', Reports::class)->name('reports');
+            Route::get('reports/export/{format}', ReportExportController::class)->whereIn('format', ['pdf', 'xlsx'])->name('reports.export');
             Route::get('stock-monitoring', StockMonitoring::class)->name('stock-monitoring');
             Route::get('expiration-monitoring', ExpirationMonitoring::class)->name('expiration-monitoring');
             Route::get('transaction-history', TransactionHistory::class)->name('transaction-history');
