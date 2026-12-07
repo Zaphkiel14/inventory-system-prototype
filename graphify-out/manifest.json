@@ -360,9 +360,9 @@
     "semantic_hash": ""
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1796090753.9418404,
-    "seen": 1796090985.2380433,
-    "ast_hash": "b44e2bb5883a308d7921138de5291e6e",
+    "mtime": 1796613553.6228423,
+    "seen": 1796613613.8036206,
+    "ast_hash": "e00c4fe69f6bb3b66e37ecbac52b762a",
     "semantic_hash": ""
   },
   "app/Providers/FortifyServiceProvider.php": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "config/boost.php": {
-    "mtime": 1796521202.5125139,
-    "seen": 1796521533.8480518,
-    "ast_hash": "c7b351c3aa13158335cb692d1dfdaac6",
+    "mtime": 1796614104.718885,
+    "seen": 1796614115.0896122,
+    "ast_hash": "6b3b561f0f26db7a2999b033a5cb2f62",
     "semantic_hash": ""
   },
   "app/Enums/ReportSection.php": {
@@ -3486,9 +3486,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1796533113.119692,
-    "seen": 1796537901.6447375,
-    "ast_hash": "d2b547b00ec0831b11601e6f50fb23b0",
+    "mtime": 1796613738.6352441,
+    "seen": 1796613749.4640903,
+    "ast_hash": "fe5b0976cd03b11252765778ce37ff9b",
     "semantic_hash": ""
   },
   "tests/Feature/Reports/ReportPeriodTest.php": {
@@ -3528,9 +3528,9 @@
     "semantic_hash": ""
   },
   "app/Http/Requests/ReportFilterRequest.php": {
-    "mtime": 1796538008.8095973,
-    "seen": 1796538419.2185304,
-    "ast_hash": "31c6f616706d0b5ab2968c4c58c9c2f0",
+    "mtime": 1796614103.8113315,
+    "seen": 1796614115.08932,
+    "ast_hash": "7d71c3c3d65f2438e9f73fee3e189b8e",
     "semantic_hash": ""
   },
   "app/Services/Reports/Exports/ReportPdf.php": {
@@ -3573,6 +3573,30 @@
     "mtime": 1796541928.9154816,
     "seen": 1796544472.1390529,
     "ast_hash": "895e6da9b155a76a4c0d7a5bfcde28da",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/ReportController.php": {
+    "mtime": 1796613692.3081777,
+    "seen": 1796613723.1493623,
+    "ast_hash": "0cd05e5580eeb7fd45637b104228d4e7",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Api/ReportsApiTest.php": {
+    "mtime": 1796614263.3500297,
+    "seen": 1796614529.3091235,
+    "ast_hash": "f64c5db773b721da4918f2de27e7c696",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Security/ReportsApiSecurityTest.php": {
+    "mtime": 1796614150.5646021,
+    "seen": 1796614178.925435,
+    "ast_hash": "0fc3e23a51f851bb2f7ac87877d7b113",
+    "semantic_hash": ""
+  },
+  "docs/api/README.md": {
+    "mtime": 1796614567.0829165,
+    "seen": 1796615337.4810045,
+    "ast_hash": "6dcf248780607e10a7374936292e08fa",
     "semantic_hash": ""
   },
   "docs/user-manual/tools/package-lock.json": {

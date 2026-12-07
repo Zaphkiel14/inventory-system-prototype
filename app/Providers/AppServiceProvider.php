@@ -7,14 +7,17 @@ use App\Services\AdministrativeAreas\AdministrativeAreaService;
 use App\Services\Inventory\StockStatusMonitor;
 use App\Support\InventoryCache;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\TransactionRolledBack;
+use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Blaze\Blaze;
@@ -57,6 +60,15 @@ class AppServiceProvider extends ServiceProvider
         $this->configureBlaze();
         $this->configureLedgerBumps();
         $this->configureGates();
+        $this->configureRateLimiters();
+    }
+
+    /**
+     * The reports API is open to anonymous callers, so it's throttled per IP.
+     */
+    protected function configureRateLimiters(): void
+    {
+        RateLimiter::for('reports-api', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
     }
 
     /**

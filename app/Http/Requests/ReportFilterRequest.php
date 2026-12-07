@@ -25,6 +25,21 @@ class ReportFilterRequest extends FormRequest
     }
 
     /**
+     * PHP's date parser throws on a NUL byte, which would be a 500. Swap such a
+     * value for one that simply fails validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        foreach (['from', 'to'] as $field) {
+            $value = $this->input($field);
+
+            if (is_string($value) && str_contains($value, "\0")) {
+                $this->merge([$field => 'invalid']);
+            }
+        }
+    }
+
+    /**
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
