@@ -3,6 +3,9 @@
 namespace App\Livewire\Monitoring;
 
 use App\Enums\AdjustmentType;
+use App\Enums\ExportColumnType;
+use App\Livewire\Concerns\ClampsPerPage;
+use App\Livewire\Concerns\ExportsTables;
 use App\Livewire\Forms\InventoryAdjustmentsForm;
 use App\Models\InventoryBatches;
 use App\Models\StorageLocations;
@@ -20,6 +23,7 @@ use Livewire\Attributes\Defer;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Batches with an expiration date and stock left: how soon they expire, what
@@ -27,10 +31,14 @@ use Livewire\WithPagination;
  *
  * Deferred: the page paints a skeleton first and loads the batches, bands and
  * timeline in a request fired straight after paint.
+ *
+ * @property-read EloquentCollection<int, StorageLocations> $locations
  */
 #[Defer]
 class ExpirationMonitoring extends Component
 {
+    use ClampsPerPage;
+    use ExportsTables;
     use WithPagination;
 
     /**
@@ -176,10 +184,12 @@ class ExpirationMonitoring extends Component
     }
 
     /**
-     * @return LengthAwarePaginator<int, InventoryBatches>
+     * Every batch the filters match, in the chosen order: what the table pages
+     * through and the export lists.
+     *
+     * @return Builder<InventoryBatches>
      */
-    #[Computed]
-    public function batches(): LengthAwarePaginator
+    protected function filteredBatches(): Builder
     {
         $query = $this->tracked()
             ->select('inventory_batches.*')
@@ -205,7 +215,16 @@ class ExpirationMonitoring extends Component
             default => $query->orderBy('inventory_batches.expiration_date'),
         };
 
-        return $query->orderBy('inventory_batches.id')->paginate($this->perPage);
+        return $query->orderBy('inventory_batches.id');
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, InventoryBatches>
+     */
+    #[Computed]
+    public function batches(): LengthAwarePaginator
+    {
+        return $this->filteredBatches()->paginate($this->perPage);
     }
 
     /**
@@ -419,6 +438,108 @@ class ExpirationMonitoring extends Component
             heading: 'Expired stock written off',
             variant: 'success',
         );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Export */
+    /* ------------------------------------------------------------------ */
+
+    public function exportPdf(): ?StreamedResponse
+    {
+        return $this->exportFiltered('pdf');
+    }
+
+    public function exportXlsx(): ?StreamedResponse
+    {
+        return $this->exportFiltered('xlsx');
+    }
+
+    protected function exportSlug(): string
+    {
+        return 'expiration-monitoring';
+    }
+
+    protected function exportRowCount(): int
+    {
+        $this->sanitizeFilters();
+
+        return $this->filteredBatches()->reorder()->count();
+    }
+
+    /**
+     * @param  'pdf'|'xlsx'  $format
+     */
+    protected function exportFiltered(string $format): ?StreamedResponse
+    {
+        return $this->exportTable($format, function (): array {
+            $batches = $this->filteredBatches()->get();
+            $value = fn (InventoryBatches $batch): float => round($batch->remaining_qty * (float) $batch->unit_cost, 2);
+
+            return [
+                'title' => 'Expiration Monitoring',
+                'filters' => $this->filterLines(),
+                'summary' => [
+                    'Batches' => number_format($batches->count()),
+                    'Units' => number_format($batches->sum('remaining_qty')),
+                    'Value' => ExportColumnType::Money->display($batches->sum($value)),
+                ],
+                'sections' => [[
+                    'heading' => null,
+                    'columns' => [
+                        ['header' => 'Item Code', 'type' => ExportColumnType::Text],
+                        ['header' => 'Item', 'type' => ExportColumnType::Text],
+                        ['header' => 'Batch No.', 'type' => ExportColumnType::Text],
+                        ['header' => 'Lot No.', 'type' => ExportColumnType::Text],
+                        ['header' => 'Location', 'type' => ExportColumnType::Text],
+                        ['header' => 'Remaining', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Unit', 'type' => ExportColumnType::Text],
+                        ['header' => 'Unit Cost', 'type' => ExportColumnType::Money, 'pdf' => false],
+                        ['header' => 'Value', 'type' => ExportColumnType::Money],
+                        ['header' => 'Expires', 'type' => ExportColumnType::Date],
+                        ['header' => 'Days Left', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Status', 'type' => ExportColumnType::Text],
+                    ],
+                    'rows' => array_values($batches->map(function (InventoryBatches $batch) use ($value): array {
+                        $days = (int) today()->diffInDays($batch->expiration_date, false);
+
+                        return [
+                            $batch->inventoryItem?->item_code,
+                            $batch->inventoryItem?->name,
+                            $batch->batch_number,
+                            $batch->lot_number,
+                            $batch->storageLocation?->name,
+                            (int) $batch->remaining_qty,
+                            $batch->inventoryItem?->unit,
+                            (float) $batch->unit_cost,
+                            $value($batch),
+                            $batch->expiration_date,
+                            $days,
+                            self::STATUSES[match (true) {
+                                $days < 0 => 'expired',
+                                $days <= 7 => '7',
+                                $days <= 30 => '30',
+                                $days <= 90 => '90',
+                                default => 'later',
+                            }],
+                        ];
+                    })->all()),
+                ]],
+            ];
+        });
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function filterLines(): array
+    {
+        return array_values(array_filter([
+            'As of '.today()->format('M d, Y'),
+            'Status: '.self::STATUSES[$this->status],
+            $this->location !== '' ? 'Location: '.($this->locations->firstWhere('id', (int) $this->location)->name ?? '#'.$this->location) : null,
+            $this->searchFilterLine($this->search),
+            'Sort: '.self::SORTS[$this->sort],
+        ]));
     }
 
     /**

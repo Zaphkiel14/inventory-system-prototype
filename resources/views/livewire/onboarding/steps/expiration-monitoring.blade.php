@@ -31,6 +31,8 @@
                 <flux:heading size="xl" level="2">Expiration Monitoring</flux:heading>
                 <flux:text class="mt-1">Track batches nearing their expiration date and write off expired stock.</flux:text>
             </div>
+
+            <flux:button size="sm" icon="arrow-down-tray" icon:trailing="chevron-down">Export</flux:button>
         </div>
     </flux:card>
 

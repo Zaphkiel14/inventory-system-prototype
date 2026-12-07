@@ -29,14 +29,16 @@
                 <flux:text class="mt-1">Track batches nearing their expiration date and write off expired stock.</flux:text>
             </div>
 
-            @if (count($selected))
-                <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                @if (count($selected))
                     <flux:button size="sm" variant="ghost" wire:click="$set('selected', [])">Clear selection</flux:button>
                     <flux:button size="sm" variant="danger" icon="trash" wire:click="confirmWriteOff">
                         Write off {{ count($selected) }} selected
                     </flux:button>
-                </div>
-            @endif
+                @endif
+
+                <x-export-menu :disabled="$this->batches->total() === 0" />
+            </div>
         </div>
     </flux:card>
 

@@ -7,13 +7,12 @@ use App\Enums\ReportSection;
 use App\Enums\RequisitionStatus;
 use App\Enums\StockStatus;
 use App\Http\Requests\ReportFilterRequest;
+use App\Services\Exports\TableWorkbook;
 use App\Services\Reports\Charts\ReportCharts;
 use App\Services\Reports\ReportPeriod;
-use App\Support\PropertySettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Chart\Axis;
 use PhpOffice\PhpSpreadsheet\Chart\AxisText;
 use PhpOffice\PhpSpreadsheet\Chart\Chart;
@@ -25,57 +24,35 @@ use PhpOffice\PhpSpreadsheet\Chart\Layout;
 use PhpOffice\PhpSpreadsheet\Chart\Legend;
 use PhpOffice\PhpSpreadsheet\Chart\PlotArea;
 use PhpOffice\PhpSpreadsheet\Chart\Title;
-use PhpOffice\PhpSpreadsheet\Shared\Date;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Style\Color;
-use PhpOffice\PhpSpreadsheet\Style\Conditional;
-use PhpOffice\PhpSpreadsheet\Style\ConditionalFormatting\ConditionalColorScale;
-use PhpOffice\PhpSpreadsheet\Style\ConditionalFormatting\ConditionalFormatValueObject;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Font;
-use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Writes the report workbook with PhpSpreadsheet: a "Report Info" sheet, then one
- * sheet per section. Every sheet has the entity header (rows 1-3), a styled
- * table header in row 5 with an autofilter, and real number, currency, percent
- * and date cells. Sheets where a sum means something end in a totals row, and
- * the sections the PDF charts also get a native Excel chart.
+ * The report workbook (written by TableWorkbook): a "Report Info" sheet, then
+ * one sheet per section. Sheets where a sum means something end in a totals
+ * row, and the sections the PDF charts also get a native Excel chart.
  *
- * All text goes in as explicit string cells (never through setCellValue() or
- * fromArray(), whose value binder turns text starting with "=" into a formula),
- * so item or supplier names can never run as formulas. The only formulas in the
- * workbook are the SUM()s of the totals rows.
+ * @phpstan-import-type SheetTable from TableWorkbook
  *
- * @phpstan-type Column array{header: string, format: non-empty-string, align?: non-empty-string, maxWidth?: int}
- * @phpstan-type SheetTable array{columns: non-empty-list<Column>, rows: list<list<mixed>>, formats?: list<array<int, non-empty-string>>, totals?: non-empty-list<int<1, max>>, statusColumn?: int<0, max>, scaleColumn?: int<0, max>}
- * @phpstan-type SheetPlan array{name: string, reportType: string, subtitle: string, table: SheetTable, chart: ?ReportSection}
+ * @phpstan-type ReportSheet array{name: string, reportType: string, subtitle: string, table: SheetTable, chart: ?ReportSection}
  */
 class ReportSpreadsheet
 {
-    private const CURRENCY = '"₱"#,##0.00;[Red]-"₱"#,##0.00';
+    private const CURRENCY = TableWorkbook::CURRENCY;
 
-    private const INTEGER = '#,##0;[Red]-#,##0';
+    private const INTEGER = TableWorkbook::INTEGER;
 
-    private const DATE = 'mmm d, yyyy';
+    private const DATE = TableWorkbook::DATE;
 
-    private const PERCENT = '0.0%;[Red]-0.0%';
+    private const PERCENT = TableWorkbook::PERCENT;
 
-    private const TEXT = '@';
+    private const TEXT = TableWorkbook::TEXT;
 
-    /** The table header row; rows 1-3 are the title block and row 4 is empty. */
-    private const HEADER_ROW = 5;
+    private const HEADER_ROW = TableWorkbook::HEADER_ROW;
 
-    private const MIN_WIDTH = 10;
-
-    private const MAX_WIDTH = 45;
-
-    private const ROW_HEIGHT = 20;
+    private const ROW_HEIGHT = TableWorkbook::ROW_HEIGHT;
 
     /** Bar charts draw the first rows only; their tables are sorted biggest first. */
     private const CHART_BARS = 25;
@@ -83,40 +60,23 @@ class ReportSpreadsheet
     /** How many default-width columns a chart spans. */
     private const CHART_COLUMNS = 10;
 
-    /** Printable height of a landscape A4 page, in points, with the margins set here. */
+    /** Printable height of a landscape A4 page, in points, with TableWorkbook's margins. */
     private const PAGE_HEIGHT = 500;
 
     /** Line series with this many points or fewer show them; one point has no line. */
     private const MARKED_POINTS = 12;
 
-    /** The title block is merged at least this wide (column width units, about a portrait page). */
-    private const TITLE_WIDTH = 90;
-
     /** Value-axis labels for peso charts: short enough not to run together. */
     private const AXIS_CURRENCY = '[>=1000000]"₱"#,##0.0,,"M";[>=1000]"₱"#,##0.0,"K";"₱"#,##0';
 
-    /** @var array<string, string> Readable text shades of the StockStatus colours. */
-    private const STATUS_COLOURS = [
-        'red' => 'DC2626',
-        'orange' => 'EA580C',
-        'amber' => 'B45309',
-        'green' => '059669',
-    ];
+    public function __construct(private TableWorkbook $workbook = new TableWorkbook) {}
 
     /**
      * @param  list<array{section: ReportSection, data: mixed, chart: ?string}>  $blocks
      */
     public function download(ReportPeriod $period, array $blocks, ReportFilterRequest $request, string $generatedBy, string $filename): StreamedResponse
     {
-        return response()->streamDownload(function () use ($period, $blocks, $request, $generatedBy): void {
-            $path = $this->build($period, $blocks, $request, $generatedBy);
-
-            try {
-                readfile($path);
-            } finally {
-                @unlink($path);
-            }
-        }, $filename, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+        return $this->workbook->download(fn (): string => $this->build($period, $blocks, $request, $generatedBy), $filename);
     }
 
     /**
@@ -126,51 +86,18 @@ class ReportSpreadsheet
      */
     public function build(ReportPeriod $period, array $blocks, ReportFilterRequest $request, string $generatedBy): string
     {
-        $entity = PropertySettings::entityName();
         $plans = $this->plans($period, $blocks, $request, $generatedBy);
 
-        $spreadsheet = new Spreadsheet;
-        $spreadsheet->getDefaultStyle()->getFont()->setName('Calibri')->setSize(11);
-        $spreadsheet->getProperties()
-            ->setTitle('Inventory Analytics Report')
-            ->setSubject($this->clean($period->label()))
-            ->setCompany($this->clean((string) config('app.name')))
-            ->setCreator($this->clean($generatedBy))
-            ->setLastModifiedBy($this->clean($generatedBy));
-
-        $path = (string) tempnam(sys_get_temp_dir(), 'report-');
-
-        try {
-            foreach ($plans as $sheetIndex => $plan) {
-                $sheet = $sheetIndex === 0 ? $spreadsheet->getActiveSheet() : $spreadsheet->createSheet();
-                $sheet->setTitle($plan['name']);
-
-                $widths = $this->columnWidths($plan);
-
-                $this->setUpSheet($sheet, $widths, $plan['chart'] !== null);
-                $this->writeRows($sheet, $entity, $plan, $widths);
-
-                if ($plan['chart'] !== null) {
-                    $this->addChart($sheet, $plan['chart'], $plan['table']);
+        return $this->workbook->build(
+            ['title' => 'Inventory Analytics Report', 'subject' => $period->label(), 'creator' => $generatedBy],
+            // A chart sits beside the table, so it counts towards the printed width.
+            array_map(fn (array $plan): array => [...$plan, 'landscape' => $plan['chart'] !== null || count($plan['table']['columns']) > 6], $plans),
+            function (Worksheet $sheet, int $index) use ($plans): void {
+                if ($plans[$index]['chart'] !== null) {
+                    $this->addChart($sheet, $plans[$index]['chart'], $plans[$index]['table']);
                 }
-            }
-
-            $spreadsheet->setActiveSheetIndex(0);
-
-            $writer = new Xlsx($spreadsheet);
-            // The totals are the only formulas; calculating them stores their values.
-            $writer->setPreCalculateFormulas(true);
-            $writer->setIncludeCharts(true);
-            $writer->save($path);
-        } catch (\Throwable $exception) {
-            @unlink($path);
-
-            throw $exception;
-        } finally {
-            $spreadsheet->disconnectWorksheets();
-        }
-
-        return $path;
+            },
+        );
     }
 
     /* ------------------------------------------------------------------ */
@@ -179,7 +106,7 @@ class ReportSpreadsheet
 
     /**
      * @param  list<array{section: ReportSection, data: mixed, chart: ?string}>  $blocks
-     * @return list<SheetPlan>
+     * @return list<ReportSheet>
      */
     private function plans(ReportPeriod $period, array $blocks, ReportFilterRequest $request, string $generatedBy): array
     {
@@ -236,7 +163,7 @@ class ReportSpreadsheet
 
     /**
      * @param  list<array{section: ReportSection, data: mixed, chart: ?string}>  $blocks
-     * @return SheetPlan
+     * @return ReportSheet
      */
     private function infoPlan(ReportPeriod $period, array $blocks, ReportFilterRequest $request, string $generatedBy): array
     {
@@ -513,221 +440,6 @@ class ReportSpreadsheet
     }
 
     /* ------------------------------------------------------------------ */
-    /* Sheets and cells */
-    /* ------------------------------------------------------------------ */
-
-    /**
-     * @param  array<int<0, max>, float>  $widths
-     */
-    private function setUpSheet(Worksheet $sheet, array $widths, bool $hasChart): void
-    {
-        $sheet->setShowGridlines(false);
-        $sheet->getDefaultRowDimension()->setRowHeight(self::ROW_HEIGHT);
-
-        foreach ($widths as $index => $width) {
-            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($index + 1))->setWidth($width);
-        }
-
-        // A chart sits beside the table, so it counts towards the printed width.
-        $landscape = $hasChart || count($widths) > 6;
-
-        $sheet->getPageSetup()
-            ->setOrientation($landscape ? PageSetup::ORIENTATION_LANDSCAPE : PageSetup::ORIENTATION_PORTRAIT)
-            ->setPaperSize(PageSetup::PAPERSIZE_A4)
-            ->setFitToWidth(1)
-            ->setFitToHeight(0)
-            ->setHorizontalCentered(true)
-            ->setRowsToRepeatAtTopByStartAndEnd(self::HEADER_ROW, self::HEADER_ROW);
-
-        $sheet->getPageMargins()->setTop(0.6)->setBottom(0.6)->setLeft(0.4)->setRight(0.4)->setHeader(0.3)->setFooter(0.3);
-
-        $sheet->getHeaderFooter()->setOddFooter('&L&A&RPage &P of &N');
-    }
-
-    /**
-     * @param  SheetPlan  $plan
-     * @param  array<int<0, max>, float>  $widths
-     */
-    private function writeRows(Worksheet $sheet, string $entity, array $plan, array $widths): void
-    {
-        $columns = $plan['table']['columns'];
-        $rows = $plan['table']['rows'];
-        $formats = $plan['table']['formats'] ?? [];
-        $statusColumn = $plan['table']['statusColumn'] ?? null;
-        // Narrow tables borrow empty columns, which keep Excel's default width of about 9.
-        $titleColumns = max(count($columns), 4);
-        $titleWidth = array_sum($widths) + 9 * ($titleColumns - count($columns));
-
-        while ($titleWidth < self::TITLE_WIDTH) {
-            $titleColumns++;
-            $titleWidth += 9;
-        }
-
-        $lastTitleColumn = Coordinate::stringFromColumnIndex($titleColumns);
-
-        // Text, width of a character in column units, line height, padding, font.
-        $titles = [
-            1 => [$entity, 1.4, 20, 6, ['bold' => true, 'size' => 14, 'color' => ['rgb' => '111827']]],
-            2 => [$plan['reportType'], 1.2, 17, 5, ['bold' => true, 'size' => 12, 'color' => ['rgb' => '374151']]],
-            3 => [$plan['subtitle'], 0.95, 14, 6, ['size' => 10, 'color' => ['rgb' => '6B7280']]],
-        ];
-
-        foreach ($titles as $row => [$title, $characterWidth, $lineHeight, $padding, $font]) {
-            $lines = max(1, (int) ceil(mb_strlen($title) * $characterWidth / $titleWidth));
-
-            $this->text($sheet, 'A'.$row, $title);
-            $sheet->mergeCells("A{$row}:{$lastTitleColumn}{$row}");
-            $sheet->getRowDimension($row)->setRowHeight(min(409, $lineHeight * $lines + $padding));
-            $sheet->getStyle('A'.$row)->applyFromArray([
-                'font' => $font,
-                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
-            ]);
-        }
-
-        $sheet->getRowDimension(4)->setRowHeight(10);
-        $sheet->getRowDimension(self::HEADER_ROW)->setRowHeight(28);
-
-        $alignments = [];
-        $wraps = [];
-
-        foreach ($columns as $index => $column) {
-            $alignments[$index] = $column['align'] ?? ($this->isNumeric($column['format'], $formats, $index) ? Alignment::HORIZONTAL_RIGHT : Alignment::HORIZONTAL_LEFT);
-            $wraps[$index] = false;
-
-            foreach ($rows as $rowIndex => $values) {
-                if (($formats[$rowIndex][$index] ?? $column['format']) === self::TEXT && mb_strlen((string) ($values[$index] ?? '')) > $widths[$index] - 2) {
-                    $wraps[$index] = true;
-
-                    break;
-                }
-            }
-
-            $coordinate = Coordinate::stringFromColumnIndex($index + 1).self::HEADER_ROW;
-
-            $this->text($sheet, $coordinate, $column['header']);
-            $sheet->getStyle($coordinate)->applyFromArray([
-                'font' => ['bold' => true, 'color' => ['rgb' => '111827']],
-                'alignment' => ['horizontal' => $alignments[$index], 'vertical' => Alignment::VERTICAL_CENTER],
-                'borders' => ['bottom' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '9CA3AF']]],
-                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'E5E7EB']],
-            ]);
-        }
-
-        $statusColours = [];
-
-        foreach (StockStatus::cases() as $status) {
-            $statusColours[$status->label()] = self::STATUS_COLOURS[$status->color()] ?? '111827';
-        }
-
-        foreach ($rows as $rowIndex => $values) {
-            $row = self::HEADER_ROW + 1 + $rowIndex;
-            $lines = 1;
-
-            foreach ($columns as $index => $column) {
-                $format = $formats[$rowIndex][$index] ?? $column['format'];
-                $coordinate = Coordinate::stringFromColumnIndex($index + 1).$row;
-
-                $this->cell($sheet, $coordinate, $values[$index] ?? null, $format);
-
-                $style = ['alignment' => ['horizontal' => $alignments[$index], 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => $wraps[$index]]];
-
-                if ($wraps[$index] && $format === self::TEXT) {
-                    $lines = max($lines, (int) ceil(mb_strlen((string) ($values[$index] ?? '')) / ($widths[$index] - 2)));
-                }
-
-                if ($rowIndex % 2 === 1) {
-                    $style['fill'] = ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'F9FAFB']];
-                }
-
-                $statusColour = $index === $statusColumn ? ($statusColours[(string) ($values[$index] ?? '')] ?? null) : null;
-
-                if ($statusColour !== null) {
-                    $style['font'] = ['bold' => true, 'color' => ['rgb' => $statusColour]];
-                }
-
-                if ($format !== self::TEXT) {
-                    $style['numberFormat'] = ['formatCode' => $format];
-                }
-
-                $sheet->getStyle($coordinate)->applyFromArray($style);
-            }
-
-            // 409 points is the tallest row Excel allows.
-            $sheet->getRowDimension($row)->setRowHeight($lines === 1 ? self::ROW_HEIGHT : min(409, 15 * $lines + 5));
-        }
-
-        if ($rows !== []) {
-            $lastRow = self::HEADER_ROW + count($rows);
-
-            $sheet->setAutoFilter('A'.self::HEADER_ROW.':'.Coordinate::stringFromColumnIndex(count($columns)).$lastRow);
-
-            if (isset($plan['table']['totals'])) {
-                $this->writeTotals($sheet, $columns, $plan['table']['totals'], $alignments, $lastRow);
-            }
-
-            if (isset($plan['table']['scaleColumn'])) {
-                $this->addColourScale($sheet, Coordinate::stringFromColumnIndex($plan['table']['scaleColumn'] + 1), $lastRow);
-            }
-        }
-
-        $sheet->freezePane('A'.(self::HEADER_ROW + 1));
-        $sheet->setSelectedCells('A'.(self::HEADER_ROW + 1));
-    }
-
-    /**
-     * The row under the table. Its SUM()s are the only formulas in the workbook:
-     * they are built from column letters and row numbers, never from data.
-     *
-     * @param  non-empty-list<Column>  $columns
-     * @param  non-empty-list<int<1, max>>  $totals
-     * @param  array<int, string>  $alignments
-     */
-    private function writeTotals(Worksheet $sheet, array $columns, array $totals, array $alignments, int $lastRow): void
-    {
-        $row = $lastRow + 1;
-        $first = self::HEADER_ROW + 1;
-
-        $this->text($sheet, 'A'.$row, 'Total');
-
-        foreach ($columns as $index => $column) {
-            $letter = Coordinate::stringFromColumnIndex($index + 1);
-            $style = [
-                'font' => ['bold' => true],
-                'alignment' => ['horizontal' => $index === 0 ? Alignment::HORIZONTAL_LEFT : $alignments[$index], 'vertical' => Alignment::VERTICAL_CENTER],
-                'borders' => ['top' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '374151']]],
-            ];
-
-            if (in_array($index, $totals, true)) {
-                $sheet->getCell($letter.$row)->setValueExplicit("=SUM({$letter}{$first}:{$letter}{$lastRow})", DataType::TYPE_FORMULA);
-                $style['numberFormat'] = ['formatCode' => $column['format']];
-            }
-
-            $sheet->getStyle($letter.$row)->applyFromArray($style);
-        }
-
-        $sheet->getRowDimension($row)->setRowHeight(self::ROW_HEIGHT);
-    }
-
-    /** Red for the lowest values, through amber, to neutral for the highest. */
-    private function addColourScale(Worksheet $sheet, string $column, int $lastRow): void
-    {
-        $range = $column.(self::HEADER_ROW + 1).':'.$column.$lastRow;
-
-        $scale = (new ConditionalColorScale)
-            ->setMinimumConditionalFormatValueObject(new ConditionalFormatValueObject('min'))
-            ->setMidpointConditionalFormatValueObject(new ConditionalFormatValueObject('percentile', 50))
-            ->setMaximumConditionalFormatValueObject(new ConditionalFormatValueObject('max'))
-            ->setMinimumColor(new Color('FFFCA5A5'))
-            ->setMidpointColor(new Color('FFFDE68A'))
-            ->setMaximumColor(new Color('FFF9FAFB'))
-            ->setSqRef($range, $sheet);
-
-        $conditional = (new Conditional)->setConditionType(Conditional::CONDITION_COLORSCALE)->setColorScale($scale);
-
-        $sheet->getStyle($range)->setConditionalStyles([$conditional]);
-    }
-
-    /* ------------------------------------------------------------------ */
     /* Charts */
     /* ------------------------------------------------------------------ */
 
@@ -816,7 +528,7 @@ class ReportSpreadsheet
 
         $chart = new Chart(
             'chart-'.$section->value,
-            new Title($this->clean($section->label())),
+            new Title($this->workbook->clean($section->label())),
             $isBar ? null : new Legend($isLine ? Legend::POSITION_BOTTOM : Legend::POSITION_RIGHT),
             new PlotArea($isDoughnut ? (new Layout)->setShowVal(true) : null, [$dataSeries]),
             xAxis: $categoryAxis,
@@ -900,116 +612,6 @@ class ReportSpreadsheet
     private function hex(string $tone): string
     {
         return ltrim(ReportCharts::TONES[$tone] ?? ReportCharts::TONES['zinc'], '#');
-    }
-
-    /**
-     * Text is always an explicit string cell, so it can never be a formula.
-     * Text that starts with = + - @ or a tab / carriage return also gets a
-     * leading apostrophe, so it stays inert if the sheet is re-exported to CSV.
-     * So does text starting with an OOXML escape such as "_x003d_", which Excel
-     * decodes into the character it names.
-     */
-    private function text(Worksheet $sheet, string $coordinate, string $value): void
-    {
-        $value = $this->clean($value);
-
-        if ($value !== '' && (in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) || preg_match('/^_x[0-9a-f]{4}_/i', $value) === 1)) {
-            $value = "'".$value;
-        }
-
-        $sheet->getCell($coordinate)->setValueExplicit($value, DataType::TYPE_STRING);
-    }
-
-    /**
-     * Drop invalid UTF-8 and the characters XML 1.0 forbids, which would
-     * otherwise leave a workbook Excel cannot open.
-     */
-    private function clean(string $value): string
-    {
-        return (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]/u', '', mb_scrub($value, 'UTF-8'));
-    }
-
-    private function cell(Worksheet $sheet, string $coordinate, mixed $value, string $format): void
-    {
-        if ($value === null || $value === '') {
-            return;
-        }
-
-        if ($format === self::DATE) {
-            $date = $value instanceof \DateTimeInterface ? CarbonImmutable::instance($value) : CarbonImmutable::parse((string) $value);
-
-            $sheet->getCell($coordinate)->setValueExplicit(Date::PHPToExcel($date->startOfDay()), DataType::TYPE_NUMERIC);
-
-            return;
-        }
-
-        if (is_int($value) || is_float($value)) {
-            $sheet->getCell($coordinate)->setValueExplicit($value, DataType::TYPE_NUMERIC);
-
-            return;
-        }
-
-        $this->text($sheet, $coordinate, (string) $value);
-    }
-
-    /**
-     * @param  array<int, array<int, non-empty-string>>  $formats
-     */
-    private function isNumeric(string $columnFormat, array $formats, int $index): bool
-    {
-        if ($columnFormat !== self::TEXT) {
-            return true;
-        }
-
-        foreach ($formats as $row) {
-            if (isset($row[$index]) && $row[$index] !== self::TEXT) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Column widths from this sheet's own content, clamped.
-     *
-     * @param  SheetPlan  $plan
-     * @return array<int<0, max>, float>
-     */
-    private function columnWidths(array $plan): array
-    {
-        $rows = $plan['table']['rows'];
-        $formats = $plan['table']['formats'] ?? [];
-        $widths = [];
-
-        foreach ($plan['table']['columns'] as $index => $column) {
-            // Headers of a filtered table need room for the filter arrow too.
-            $width = mb_strlen($column['header']) + ($rows === [] ? 2 : 6);
-
-            foreach ($rows as $rowIndex => $row) {
-                $width = max($width, $this->displayLength($row[$index] ?? null, $formats[$rowIndex][$index] ?? $column['format']));
-            }
-
-            if ($rows !== [] && in_array($index, $plan['table']['totals'] ?? [], true)) {
-                $sum = array_sum(array_map(fn (array $row): float => (float) ($row[$index] ?? 0), $rows));
-                $width = max($width, $this->displayLength($sum, $column['format']) + 1);
-            }
-
-            $widths[$index] = (float) max(self::MIN_WIDTH, min($column['maxWidth'] ?? self::MAX_WIDTH, $width + 2));
-        }
-
-        return $widths;
-    }
-
-    private function displayLength(mixed $value, string $format): int
-    {
-        return match (true) {
-            $value === null => 0,
-            $format === self::DATE => 13,
-            $format === self::CURRENCY && is_numeric($value) => mb_strlen(number_format((float) $value, 2)) + 2,
-            is_int($value) || is_float($value) => mb_strlen(number_format((float) $value, $format === self::PERCENT ? 1 : 0)) + 1,
-            default => mb_strlen((string) $value),
-        };
     }
 
     /**

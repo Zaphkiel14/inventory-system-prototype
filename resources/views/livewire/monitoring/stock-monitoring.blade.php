@@ -25,10 +25,16 @@
 
     {{-- Header --}}
     <flux:card variant="default">
-        <flux:heading size="xl" level="2">Stock Monitoring</flux:heading>
-        <flux:text class="mt-1">
-            Usable, committed and free stock per item against its thresholds. Expand an item to see its batches in issue order.
-        </flux:text>
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+                <flux:heading size="xl" level="2">Stock Monitoring</flux:heading>
+                <flux:text class="mt-1">
+                    Usable, committed and free stock per item against its thresholds. Expand an item to see its batches in issue order.
+                </flux:text>
+            </div>
+
+            <x-export-menu :disabled="$this->items->total() === 0" />
+        </div>
     </flux:card>
 
     {{-- Status tiles (click to filter) --}}

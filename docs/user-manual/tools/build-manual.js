@@ -535,6 +535,7 @@ bullets([
     '**Usage / Day** and **Days of Cover** show how long free stock lasts at recent daily usage. Red means a week or less, amber a month or less.',
     'Expand an item to see its **Batches in issue order**: the order issuance will draw from them.',
     'Filter by **Needs attention** or category, and sort by urgency, days of cover, lowest stock or name.',
+    '**Export** saves the filtered item list as a **PDF** or **Excel (.xlsx)** file.',
 ]);
 h2('7.3 Expiration Monitoring');
 p('Track batches nearing expiry, see the value at risk, and write off expired stock.');
@@ -544,6 +545,7 @@ bullets([
     'The tiles show batches already expired and those expiring within 7, 30 and 90 days, with units and value. Click a tile to filter.',
     '**Value at risk** shows the value already expired and the value expiring in each of the next six months.',
     'Each batch shows the days left or how long ago it expired. Red is expired or due today; orange is within a week.',
+    '**Export** saves the filtered batch list as a **PDF** or **Excel (.xlsx)** file.',
 ]);
 h3('Writing off expired stock');
 steps([
@@ -561,7 +563,7 @@ bullets([
     'Search by item, batch, lot, delivery, PO, issuance or request number.',
     'Filter by **Period**, **Type**, **Direction** (Stock in / Stock out) and **Recorded by**. The totals show entries, units in, units out and the net change for your filters.',
     'Each entry links to its source document: the delivery, the issuance and request, or the adjustment.',
-    '**Export CSV** downloads exactly what you see.',
+    '**Export** saves the filtered entries as a **PDF** or **Excel (.xlsx)** file.',
 ]);
 h2('7.5 Stock Reconciliation');
 p('Checks that opening stock + received − issued ± adjusted equals the stock actually on hand.');
@@ -571,7 +573,7 @@ bullets([
     '**Expected** is worked out from the ledger; **Actual** is what the batches really hold; **Variance** is the difference.',
     '**Balanced** means every unit is accounted for. **Short** or **Overflow** means something moved without a matching ledger entry.',
     '**Ledger exceptions** lists individual entries and batches whose numbers do not add up.',
-    'Choose a period, category or location, or show only items with a problem. **Export PDF** prints the result.',
+    'Choose a period, category or location, or show only items with a problem. **Export** saves the result as a **PDF** or **Excel (.xlsx)** file.',
 ]);
 callout('tip', 'Fix a real discrepancy with a new adjustment, never by changing history. Expired stock is not an exception; it is tracked on Expiration Monitoring.');
 h2('7.6 Audit Logs');
@@ -583,6 +585,7 @@ bullets([
     'The **Reason** column shows the reason given for corrections, status changes and pattern overrides.',
     'Open the **Changes** count to see each changed field, with the old value struck through and the new value beside it.',
     'Search by user, document, property or RIS number, or filter by action, record type, date range or user.',
+    '**Export** saves the filtered log as a **PDF** or **Excel (.xlsx)** file.',
 ]);
 callout('note', 'The audit log is permanent: entries can never be edited or deleted.');
 

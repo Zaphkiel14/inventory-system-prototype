@@ -25,8 +25,8 @@
                 </flux:text>
             </div>
 
-            <flux:button size="sm" icon="document-arrow-down" data-tour="stock-reconciliation.export">
-                Export PDF
+            <flux:button size="sm" icon="arrow-down-tray" icon:trailing="chevron-down" data-tour="stock-reconciliation.export">
+                Export
             </flux:button>
         </div>
     </flux:card>
@@ -261,5 +261,5 @@
     ['anchor' => 'stock-reconciliation.expected', 'title' => 'Expected vs actual', 'description' => 'Expected is worked out from the ledger. Actual is the stock the batches really hold. Variance is the difference: red is short, amber is overflow.'],
     ['anchor' => 'stock-reconciliation.status', 'title' => 'Status per item', 'description' => 'Balanced means every unit is accounted for. Short or Overflow means something moved without a matching ledger entry.'],
     $exceptionsTip,
-    ['anchor' => 'stock-reconciliation.filters', 'title' => 'Pick a period', 'description' => 'Check any period, category or location, or show only the items with a problem. Export PDF prints the result.'],
+    ['anchor' => 'stock-reconciliation.filters', 'title' => 'Pick a period', 'description' => 'Check any period, category or location, or show only the items with a problem. Export saves the result as a PDF or Excel file.'],
 ]" />

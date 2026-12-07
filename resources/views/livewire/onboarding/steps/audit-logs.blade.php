@@ -20,11 +20,15 @@
 @endphp
 
 <flux:card variant="default" x-data="{ expanded: @js($firstWithChanges === false ? [] : [$firstWithChanges => true]) }">
-    <div class="mb-4">
-        <flux:heading size="xl" level="2">Audit Logs</flux:heading>
-        <flux:text class="mt-1">
-            Who changed what and when, with the reason and the old and new values. Covers ICS, PAR and RIS records.
-        </flux:text>
+    <div class="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+            <flux:heading size="xl" level="2">Audit Logs</flux:heading>
+            <flux:text class="mt-1">
+                Who changed what and when, with the reason and the old and new values. Covers ICS, PAR and RIS records.
+            </flux:text>
+        </div>
+
+        <flux:button size="sm" icon="arrow-down-tray" icon:trailing="chevron-down">Export</flux:button>
     </div>
 
     {{-- Filters --}}
