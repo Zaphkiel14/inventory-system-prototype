@@ -32,13 +32,13 @@ jobs:
 
               Run "git reset --hard origin/main"
 
-              Run "composer install --no-dev --optimize-autoloader"
+              Run "composer install --optimize-autoloader"
 
               Run "npm ci"
 
               Run "npm run build"
 
-              Run "php artisan migrate:fresh"
+              Run "php artisan migrate:fresh --seed"
 
               Run "php artisan optimize:clear"
 
