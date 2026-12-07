@@ -14,8 +14,11 @@ use App\Support\PropertySettings;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Testing\TestResponse;
-use OpenSpout\Reader\XLSX\Options;
-use OpenSpout\Reader\XLSX\Reader;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
+use PhpOffice\PhpSpreadsheet\RichText\RichText;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -83,6 +86,32 @@ function downloadedBody(TestResponse $response): string
     };
 }
 
+function loadSpreadsheet(TestResponse $response): Spreadsheet
+{
+    $path = (string) tempnam(sys_get_temp_dir(), 'report-test-');
+    file_put_contents($path, downloadedBody($response));
+
+    try {
+        return (new Xlsx)->load($path);
+    } finally {
+        @unlink($path);
+    }
+}
+
+/**
+ * Inline strings are read back as rich text, and dates as serial numbers.
+ */
+function cellValue(Cell $cell): mixed
+{
+    $value = $cell->getValue();
+
+    return match (true) {
+        $value instanceof RichText => $value->getPlainText(),
+        is_numeric($value) && Date::isDateTime($cell) => Date::excelToDateTimeObject($value)->format('M j, Y'),
+        default => $value,
+    };
+}
+
 /**
  * Read the xlsx download back into rows per sheet, keeping blank rows so the
  * list index is the spreadsheet row number minus one. Dates come back as strings.
@@ -91,31 +120,27 @@ function downloadedBody(TestResponse $response): string
  */
 function loadWorkbook(TestResponse $response): array
 {
-    $path = tempnam(sys_get_temp_dir(), 'report-test-').'.xlsx';
-    file_put_contents($path, downloadedBody($response));
-
-    $reader = new Reader(new Options(SHOULD_PRESERVE_EMPTY_ROWS: true));
-    $reader->open($path);
-
+    $spreadsheet = loadSpreadsheet($response);
     $sheets = [];
 
-    try {
-        foreach ($reader->getSheetIterator() as $sheet) {
-            $rows = [];
+    foreach ($spreadsheet->getWorksheetIterator() as $sheet) {
+        $rows = [];
 
-            foreach ($sheet->getRowIterator() as $row) {
-                $rows[] = array_map(
-                    fn ($value) => $value instanceof DateTimeInterface ? $value->format('M j, Y') : $value,
-                    $row->toArray(),
-                );
+        foreach ($sheet->getRowIterator() as $row) {
+            $values = [];
+
+            // Convert while iterating: a cell loses its style once the next one is fetched.
+            foreach ($row->getCellIterator() as $cell) {
+                $values[] = cellValue($cell);
             }
 
-            $sheets[$sheet->getName()] = $rows;
+            $rows[] = $values;
         }
-    } finally {
-        $reader->close();
-        @unlink($path);
+
+        $sheets[$sheet->getTitle()] = $rows;
     }
+
+    $spreadsheet->disconnectWorksheets();
 
     return $sheets;
 }
@@ -308,6 +333,34 @@ test('the summary sheet lists metrics with the change stored as a fraction', fun
         ->and($metrics['Units received'][1])->toEqual(40)
         ->and($metrics['Units received'][2])->toEqual(1.0)
         ->and($metrics['Stock value'][1])->toEqual(600);
+});
+
+test('numbers are stored as numeric cells and number-like names stay text', function () {
+    $supplier = Suppliers::factory()->create(['name' => '1E5']);
+    exportStockIn(40, 10, now()->subDays(3), $supplier);
+
+    $workbook = loadWorkbook($this->get(exportRoute('xlsx', ['range' => '30', 'sections' => ['receiving-by-supplier']])));
+
+    // Supplier, value received, units, purchased value, donated value, deliveries.
+    $row = array_values($workbook)[1][5];
+
+    expect($row[0])->toBe('1E5')
+        ->and($row[1])->not->toBeString()->toEqual(400)
+        ->and($row[2])->not->toBeString()->toEqual(40)
+        ->and($row[5])->not->toBeString()->toEqual(1);
+});
+
+test('only sheets with rows get an autofilter on their table', function () {
+    exportStockIn(40, 10, now()->subDays(3));
+
+    $spreadsheet = loadSpreadsheet($this->get(exportRoute('xlsx', [
+        'range' => '30', 'sections' => ['receiving-by-supplier', 'expiring'],
+    ])));
+
+    expect($spreadsheet->getSheetByName(ReportSection::ReceivingBySupplier->label())->getAutoFilter()->getRange())->toBe('A5:F6')
+        ->and($spreadsheet->getSheetByName(ReportSection::Expiring->label())->getAutoFilter()->getRange())->toBe('');
+
+    $spreadsheet->disconnectWorksheets();
 });
 
 test('every xml part in the xlsx is well-formed', function () {

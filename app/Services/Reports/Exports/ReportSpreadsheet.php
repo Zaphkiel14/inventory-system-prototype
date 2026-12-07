@@ -9,40 +9,27 @@ use App\Services\Reports\ReportPeriod;
 use App\Support\PropertySettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use OpenSpout\Common\Entity\Cell;
-use OpenSpout\Common\Entity\Cell\DateTimeCell;
-use OpenSpout\Common\Entity\Cell\EmptyCell;
-use OpenSpout\Common\Entity\Cell\NumericCell;
-use OpenSpout\Common\Entity\Cell\StringCell;
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Common\Entity\Style\Border;
-use OpenSpout\Common\Entity\Style\BorderName;
-use OpenSpout\Common\Entity\Style\BorderPart;
-use OpenSpout\Common\Entity\Style\BorderStyle;
-use OpenSpout\Common\Entity\Style\BorderWidth;
-use OpenSpout\Common\Entity\Style\CellAlignment;
-use OpenSpout\Common\Entity\Style\CellVerticalAlignment;
-use OpenSpout\Common\Entity\Style\Style;
-use OpenSpout\Writer\AutoFilter;
-use OpenSpout\Writer\XLSX\Entity\SheetView;
-use OpenSpout\Writer\XLSX\Options;
-use OpenSpout\Writer\XLSX\Options\HeaderFooter;
-use OpenSpout\Writer\XLSX\Options\PageOrientation;
-use OpenSpout\Writer\XLSX\Options\PageSetup;
-use OpenSpout\Writer\XLSX\Options\PaperSize;
-use OpenSpout\Writer\XLSX\Properties;
-use OpenSpout\Writer\XLSX\Writer;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Writes the report workbook with OpenSpout: a "Report Info" sheet, then one
+ * Writes the report workbook with PhpSpreadsheet: a "Report Info" sheet, then one
  * sheet per section. Every sheet has the entity header (rows 1-3), a styled
  * table header in row 5 with an autofilter, and real number, currency, percent
  * and date cells.
  *
- * All text goes in as explicit string cells (never through Cell::fromValue(),
- * which turns text starting with "=" into a formula), so item or supplier names
- * can never run as formulas.
+ * All text goes in as explicit string cells (never through setCellValue() or
+ * fromArray(), whose value binder turns text starting with "=" into a formula),
+ * so item or supplier names can never run as formulas.
  *
  * @phpstan-type Column array{header: string, format: non-empty-string}
  * @phpstan-type SheetTable array{columns: non-empty-list<Column>, rows: list<list<mixed>>, formats?: list<array<int, non-empty-string>>}
@@ -92,53 +79,40 @@ class ReportSpreadsheet
     {
         $entity = PropertySettings::entityName();
         $plans = $this->plans($period, $blocks, $request, $generatedBy);
+        $widths = $this->columnWidths($plans);
 
-        $options = new Options(
-            FALLBACK_STYLE: new Style(fontSize: 11, fontName: 'Calibri'),
-            DEFAULT_ROW_HEIGHT: 20,
-            pageSetup: new PageSetup(PageOrientation::PORTRAIT, PaperSize::A4, fitToHeight: 0, fitToWidth: 1),
-            headerFooter: new HeaderFooter(oddFooter: '&amp;L&amp;A&amp;RPage &amp;P of &amp;N'),
-            properties: new Properties(
-                title: 'Inventory Analytics Report',
-                subject: $period->label(),
-                application: config('app.name'),
-                creator: $generatedBy,
-                lastModifiedBy: $generatedBy,
-            ),
-        );
-
-        foreach ($this->columnWidths($plans) as $index => $width) {
-            $options->setColumnWidth($width, $index + 1);
-        }
-
-        foreach ($plans as $sheetIndex => $plan) {
-            $last = max(count($plan['table']['columns']), 4) - 1;
-
-            foreach ([1, 2, 3] as $row) {
-                $options->mergeCells(0, $row, $last, $row, $sheetIndex);
-            }
-        }
+        $spreadsheet = new Spreadsheet;
+        $spreadsheet->getDefaultStyle()->getFont()->setName('Calibri')->setSize(11);
+        $spreadsheet->getProperties()
+            ->setTitle('Inventory Analytics Report')
+            ->setSubject($this->clean($period->label()))
+            ->setCompany($this->clean((string) config('app.name')))
+            ->setCreator($this->clean($generatedBy))
+            ->setLastModifiedBy($this->clean($generatedBy));
 
         $path = (string) tempnam(sys_get_temp_dir(), 'report-');
 
-        $writer = new Writer($options);
-        $writer->openToFile($path);
+        try {
+            foreach ($plans as $sheetIndex => $plan) {
+                $sheet = $sheetIndex === 0 ? $spreadsheet->getActiveSheet() : $spreadsheet->createSheet();
+                $sheet->setTitle($plan['name']);
 
-        foreach ($plans as $sheetIndex => $plan) {
-            $sheet = $sheetIndex === 0 ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
-            $sheet->setName($plan['name']);
-            $sheet->setSheetView(new SheetView(showGridLines: false, tabSelected: $sheetIndex === 0, freezeRow: self::HEADER_ROW + 1));
-
-            $table = $plan['table'];
-
-            if ($table['rows'] !== []) {
-                $sheet->setAutoFilter(new AutoFilter(0, self::HEADER_ROW, count($table['columns']) - 1, self::HEADER_ROW + count($table['rows'])));
+                $this->setUpSheet($sheet, $widths);
+                $this->writeRows($sheet, $entity, $plan);
             }
 
-            $writer->addRows($this->rows($entity, $plan));
-        }
+            $spreadsheet->setActiveSheetIndex(0);
 
-        $writer->close();
+            $writer = new Xlsx($spreadsheet);
+            $writer->setPreCalculateFormulas(false);
+            $writer->save($path);
+        } catch (\Throwable $exception) {
+            @unlink($path);
+
+            throw $exception;
+        } finally {
+            $spreadsheet->disconnectWorksheets();
+        }
 
         return $path;
     }
@@ -442,93 +416,152 @@ class ReportSpreadsheet
     }
 
     /* ------------------------------------------------------------------ */
-    /* Rows and cells */
+    /* Sheets and cells */
     /* ------------------------------------------------------------------ */
 
     /**
-     * @param  SheetPlan  $plan
-     * @return list<Row>
+     * @param  array<int<0, max>, float>  $widths
      */
-    private function rows(string $entity, array $plan): array
+    private function setUpSheet(Worksheet $sheet, array $widths): void
+    {
+        $sheet->setShowGridlines(false);
+        $sheet->getDefaultRowDimension()->setRowHeight(20);
+
+        foreach ($widths as $index => $width) {
+            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($index + 1))->setWidth($width);
+        }
+
+        $sheet->getPageSetup()
+            ->setOrientation(PageSetup::ORIENTATION_PORTRAIT)
+            ->setPaperSize(PageSetup::PAPERSIZE_A4)
+            ->setFitToWidth(1)
+            ->setFitToHeight(0);
+
+        $sheet->getHeaderFooter()->setOddFooter('&L&A&RPage &P of &N');
+    }
+
+    /**
+     * @param  SheetPlan  $plan
+     */
+    private function writeRows(Worksheet $sheet, string $entity, array $plan): void
     {
         $columns = $plan['table']['columns'];
         $formats = $plan['table']['formats'] ?? [];
+        $lastTitleColumn = Coordinate::stringFromColumnIndex(max(count($columns), 4));
 
-        $rows = [
-            new Row([$this->text($entity, new Style(fontBold: true, fontSize: 14, fontColor: '111827', cellVerticalAlignment: CellVerticalAlignment::CENTER))], 26),
-            new Row([$this->text($plan['reportType'], new Style(fontBold: true, fontSize: 12, fontColor: '374151', cellVerticalAlignment: CellVerticalAlignment::CENTER))], 22),
-            new Row([$this->text($plan['subtitle'], new Style(fontSize: 10, fontColor: '6B7280', cellVerticalAlignment: CellVerticalAlignment::CENTER))], 20),
-            new Row([new EmptyCell(null)], 10),
+        $titles = [
+            1 => [$entity, 26, ['bold' => true, 'size' => 14, 'color' => ['rgb' => '111827']]],
+            2 => [$plan['reportType'], 22, ['bold' => true, 'size' => 12, 'color' => ['rgb' => '374151']]],
+            3 => [$plan['subtitle'], 20, ['size' => 10, 'color' => ['rgb' => '6B7280']]],
         ];
 
-        $headerBorder = new Border(new BorderPart(BorderName::BOTTOM, '9CA3AF', BorderWidth::THIN, BorderStyle::SOLID));
-        $headerCells = [];
-
-        foreach ($columns as $index => $column) {
-            $headerCells[$index] = $this->text($column['header'], new Style(
-                fontBold: true,
-                fontColor: '111827',
-                cellAlignment: $this->isNumeric($column['format'], $formats, $index) ? CellAlignment::RIGHT : CellAlignment::LEFT,
-                cellVerticalAlignment: CellVerticalAlignment::CENTER,
-                border: $headerBorder,
-                backgroundColor: 'E5E7EB',
-            ));
+        foreach ($titles as $row => [$title, $height, $font]) {
+            $this->text($sheet, 'A'.$row, $title);
+            $sheet->mergeCells("A{$row}:{$lastTitleColumn}{$row}");
+            $sheet->getRowDimension($row)->setRowHeight($height);
+            $sheet->getStyle('A'.$row)->applyFromArray([
+                'font' => $font,
+                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+            ]);
         }
 
-        $rows[] = new Row($headerCells, 28);
+        $sheet->getRowDimension(4)->setRowHeight(10);
+        $sheet->getRowDimension(self::HEADER_ROW)->setRowHeight(28);
+
+        $alignments = [];
+
+        foreach ($columns as $index => $column) {
+            $alignments[$index] = $this->isNumeric($column['format'], $formats, $index) ? Alignment::HORIZONTAL_RIGHT : Alignment::HORIZONTAL_LEFT;
+            $coordinate = Coordinate::stringFromColumnIndex($index + 1).self::HEADER_ROW;
+
+            $this->text($sheet, $coordinate, $column['header']);
+            $sheet->getStyle($coordinate)->applyFromArray([
+                'font' => ['bold' => true, 'color' => ['rgb' => '111827']],
+                'alignment' => ['horizontal' => $alignments[$index], 'vertical' => Alignment::VERTICAL_CENTER],
+                'borders' => ['bottom' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '9CA3AF']]],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'E5E7EB']],
+            ]);
+        }
 
         foreach ($plan['table']['rows'] as $rowIndex => $values) {
-            $cells = [];
-            $band = $rowIndex % 2 === 1 ? 'F9FAFB' : null;
+            $row = self::HEADER_ROW + 1 + $rowIndex;
 
             foreach ($columns as $index => $column) {
                 $format = $formats[$rowIndex][$index] ?? $column['format'];
-                $style = new Style(
-                    cellAlignment: $this->isNumeric($column['format'], $formats, $index) ? CellAlignment::RIGHT : CellAlignment::LEFT,
-                    cellVerticalAlignment: CellVerticalAlignment::CENTER,
-                    backgroundColor: $band,
-                    format: $format === self::TEXT ? null : $format,
-                );
-                $cells[$index] = $this->cell($values[$index] ?? null, $format, $style);
-            }
+                $coordinate = Coordinate::stringFromColumnIndex($index + 1).$row;
 
-            $rows[] = new Row($cells);
+                $this->cell($sheet, $coordinate, $values[$index] ?? null, $format);
+
+                $style = ['alignment' => ['horizontal' => $alignments[$index], 'vertical' => Alignment::VERTICAL_CENTER]];
+
+                if ($rowIndex % 2 === 1) {
+                    $style['fill'] = ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'F9FAFB']];
+                }
+
+                if ($format !== self::TEXT) {
+                    $style['numberFormat'] = ['formatCode' => $format];
+                }
+
+                $sheet->getStyle($coordinate)->applyFromArray($style);
+            }
         }
 
-        return $rows;
+        if ($plan['table']['rows'] !== []) {
+            $sheet->setAutoFilter('A'.self::HEADER_ROW.':'.Coordinate::stringFromColumnIndex(count($columns)).(self::HEADER_ROW + count($plan['table']['rows'])));
+        }
+
+        $sheet->freezePane('A'.(self::HEADER_ROW + 1));
+        $sheet->setSelectedCells('A'.(self::HEADER_ROW + 1));
     }
 
     /**
      * Text is always an explicit string cell, so it can never be a formula.
      * Text that starts with = + - @ or a tab / carriage return also gets a
      * leading apostrophe, so it stays inert if the sheet is re-exported to CSV.
+     * So does text starting with an OOXML escape such as "_x003d_", which Excel
+     * decodes into the character it names.
      */
-    private function text(string $value, ?Style $style = null): StringCell
+    private function text(Worksheet $sheet, string $coordinate, string $value): void
     {
-        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        $value = $this->clean($value);
+
+        if ($value !== '' && (in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) || preg_match('/^_x[0-9a-f]{4}_/i', $value) === 1)) {
             $value = "'".$value;
         }
 
-        return new StringCell($value, $style);
+        $sheet->getCell($coordinate)->setValueExplicit($value, DataType::TYPE_STRING);
     }
 
-    private function cell(mixed $value, string $format, Style $style): Cell
+    /**
+     * Drop invalid UTF-8 and the characters XML 1.0 forbids, which would
+     * otherwise leave a workbook Excel cannot open.
+     */
+    private function clean(string $value): string
+    {
+        return (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]/u', '', mb_scrub($value, 'UTF-8'));
+    }
+
+    private function cell(Worksheet $sheet, string $coordinate, mixed $value, string $format): void
     {
         if ($value === null || $value === '') {
-            return new EmptyCell(null, $style);
+            return;
         }
 
         if ($format === self::DATE) {
             $date = $value instanceof \DateTimeInterface ? CarbonImmutable::instance($value) : CarbonImmutable::parse((string) $value);
 
-            return new DateTimeCell($date->startOfDay(), $style);
+            $sheet->getCell($coordinate)->setValueExplicit(Date::PHPToExcel($date->startOfDay()), DataType::TYPE_NUMERIC);
+
+            return;
         }
 
         if (is_int($value) || is_float($value)) {
-            return new NumericCell($value, $style);
+            $sheet->getCell($coordinate)->setValueExplicit($value, DataType::TYPE_NUMERIC);
+
+            return;
         }
 
-        return $this->text((string) $value, $style);
+        $this->text($sheet, $coordinate, (string) $value);
     }
 
     /**
@@ -550,8 +583,8 @@ class ReportSpreadsheet
     }
 
     /**
-     * Column widths from content, clamped. OpenSpout widths are workbook-wide,
-     * so each column takes the widest need across all sheets.
+     * Column widths from content, clamped. Every sheet shares them, so each
+     * column takes the widest need across all sheets.
      *
      * @param  list<SheetPlan>  $plans
      * @return array<int<0, max>, float>

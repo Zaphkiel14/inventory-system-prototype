@@ -274,3 +274,95 @@ test('text that starts with a formula character is neutralised for CSV re-export
         expect($text === '' || ! in_array($text[0], ['=', '+', '-', '@', "\t", "\r"], true))->toBeTrue("Text starts with a formula character: {$text}");
     }
 });
+
+/**
+ * @return array<string, string> XML contents of the workbook, keyed by part name
+ */
+function securityXlsxParts(string $binary): array
+{
+    $path = tempnam(sys_get_temp_dir(), 'rep');
+    file_put_contents($path, $binary);
+
+    $zip = new ZipArchive;
+    expect($zip->open($path))->toBeTrue();
+
+    $parts = [];
+
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $parts[$zip->getNameIndex($i)] = (string) $zip->getFromIndex($i);
+    }
+
+    $zip->close();
+    @unlink($path);
+
+    return $parts;
+}
+
+test('data never becomes a link, an external reference, a macro or a header code', function () {
+    $hostile = 'http://evil.test/x \\evil.test\share [1]Sheet!A1 &G&Z&F';
+    PropertySettings::setEntityName($hostile);
+    InventoryItems::factory()->create(['name' => $hostile, 'minimum_stock' => 50, 'reorder_level' => 80, 'is_active' => true]);
+    Suppliers::factory()->create(['name' => 'mailto:x@evil.test']);
+
+    $response = $this->actingAs(User::factory()->create(['name' => $hostile]))
+        ->get(route('monitoring.reports.export', 'xlsx'));
+    $response->assertSuccessful();
+
+    $parts = securityXlsxParts($response->streamedContent());
+
+    expect(implode(' ', array_keys($parts)))->not->toContain('externalLink')->not->toContain('vbaProject')->not->toContain('connections');
+
+    $sheets = 0;
+
+    foreach ($parts as $name => $xml) {
+        expect($xml)->not->toContain('TargetMode="External"')->not->toContain('<hyperlink');
+
+        if (preg_match('~^xl/worksheets/sheet\d+\.xml$~', $name)) {
+            $sheets++;
+            $dom = new DOMDocument;
+            $dom->loadXML($xml, LIBXML_NONET);
+
+            expect($dom->getElementsByTagName('oddFooter')->item(0)?->textContent)->toBe('&L&A&RPage &P of &N')
+                ->and($dom->getElementsByTagName('oddHeader')->item(0)?->textContent ?? '')->toBe('');
+        }
+    }
+
+    expect($sheets)->toBeGreaterThan(1);
+});
+
+test('invalid UTF-8 and oversized text leave a well-formed workbook', function () {
+    $invalid = "bad\xC3\x28\xFF\xED\xA0\x80name";
+    InventoryItems::factory()->create(['name' => '='.str_repeat('A', 40000), 'minimum_stock' => 50, 'reorder_level' => 80, 'is_active' => true]);
+
+    $response = $this->actingAs(User::factory()->create(['name' => $invalid]))
+        ->get(route('monitoring.reports.export', 'xlsx'));
+    $response->assertSuccessful();
+
+    $xlsx = securityInspectXlsx($response->streamedContent());
+
+    $longest = collect($xlsx['texts'])->sortByDesc(fn (string $text): int => mb_strlen($text))->first();
+
+    expect($xlsx['formulas'])->toBe(0)
+        ->and(mb_strlen($longest))->toBeLessThanOrEqual(32767)
+        ->and($longest)->toStartWith("'=AAA");
+});
+
+test('literal OOXML escapes in a name are not decoded into a formula character', function () {
+    InventoryItems::factory()->create(['name' => '_x003D_1+1', 'minimum_stock' => 50, 'reorder_level' => 80, 'is_active' => true]);
+
+    $response = $this->actingAs(User::factory()->create())
+        ->get(route('monitoring.reports.export', ['format' => 'xlsx', 'sections' => ['reorder-items']]));
+
+    // _x005F_ is the escaped underscore, so spreadsheet apps show the literal text.
+    expect(securityInspectXlsx($response->streamedContent())['texts'])->toContain("'_x005F_x003D_1+1");
+});
+
+test('a lowercase OOXML escape cannot hide a leading formula character', function () {
+    // Excel decodes _x003d_ to "=", which skips the apostrophe prefix and the writer's uppercase-only escape.
+    InventoryItems::factory()->create(['name' => '_x003d_1+1', 'minimum_stock' => 50, 'reorder_level' => 80, 'is_active' => true]);
+
+    $response = $this->actingAs(User::factory()->create())
+        ->get(route('monitoring.reports.export', ['format' => 'xlsx', 'sections' => ['reorder-items']]));
+
+    expect(securityInspectXlsx($response->streamedContent())['texts'])->toContain("'_x003d_1+1");
+});
