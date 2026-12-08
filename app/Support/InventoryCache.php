@@ -128,16 +128,20 @@ final class InventoryCache
 
     /**
      * Remember a lookup list. With $followsLedger it is also rebuilt when the
-     * ledger version changes (lists that depend on stock or the ledger).
+     * ledger version changes (lists that depend on stock or the ledger). A list
+     * that also changes with the calendar passes the day as $asOf; like the
+     * ledger version it is stored in the value, so the key stays stable.
      *
      * @template TValue of array
      *
      * @param  Closure(): TValue  $callback
      * @return TValue
      */
-    public static function lookup(string $key, Closure $callback, bool $followsLedger = false): array
+    public static function lookup(string $key, Closure $callback, bool $followsLedger = false, string $asOf = ''): array
     {
-        return self::versioned($key, $followsLedger ? self::ledgerVersion() : '', self::LOOKUP_TTL, $callback);
+        $version = ($followsLedger ? self::ledgerVersion() : '').$asOf;
+
+        return self::versioned($key, $version, self::LOOKUP_TTL, $callback);
     }
 
     /**
@@ -150,12 +154,13 @@ final class InventoryCache
      * @param  Closure(): EloquentCollection<int, TModel>  $query
      * @return EloquentCollection<int, TModel>
      */
-    public static function models(string $key, string $model, Closure $query, bool $followsLedger = false): EloquentCollection
+    public static function models(string $key, string $model, Closure $query, bool $followsLedger = false, string $asOf = ''): EloquentCollection
     {
         return $model::hydrate(self::lookup(
             $key,
             fn (): array => $query()->map(fn (Model $row) => $row->getAttributes())->all(),
             $followsLedger,
+            $asOf,
         ));
     }
 
@@ -190,7 +195,9 @@ final class InventoryCache
     {
         return self::models(self::LOOKUP_PORTAL_ITEMS, InventoryItems::class,
             fn () => InventoryItems::query()->where('is_active', true)->withAvailableQty()->orderBy('name')->get(),
-            followsLedger: true);
+            followsLedger: true,
+            // Batches expire at midnight without any ledger write.
+            asOf: today()->toDateString());
     }
 
     /** @return EloquentCollection<int, User> users who have ledger entries (id, name), by name */

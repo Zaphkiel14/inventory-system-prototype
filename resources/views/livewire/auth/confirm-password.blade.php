@@ -7,16 +7,6 @@
 
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        @if (Laravel\Fortify\Features::canManagePasskeys())
-            <x-passkey-verify
-                options-route="passkey.confirm-options"
-                submit-route="passkey.confirm"
-                :label="__('Confirm with passkey')"
-                :loading-label="__('Confirming...')"
-                :separator="__('Or confirm with password')"
-            />
-        @endif
-
         <form method="POST" x-data="{ submitting: false }" x-on:submit="submitting = true" x-on:pageshow.window="submitting = false" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-6">
             @csrf
 

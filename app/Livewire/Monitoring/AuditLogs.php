@@ -14,6 +14,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Facades\Date;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -87,8 +88,10 @@ class AuditLogs extends Component
             ])
             ->when(AuditAction::tryFrom($this->action), fn (Builder $query, AuditAction $action) => $query->where('action', $action))
             ->when($this->user !== '', fn (Builder $query) => $query->where('user_id', (int) $this->user))
-            ->when($this->validDate($this->from), fn (Builder $query) => $query->whereDate('created_at', '>=', $this->from))
-            ->when($this->validDate($this->to), fn (Builder $query) => $query->whereDate('created_at', '<=', $this->to))
+            // Plain bounds rather than whereDate, so the created_at index is used.
+            ->when($this->validDate($this->from), fn (Builder $query) => $query->where('created_at', '>=', $this->from.' 00:00:00'))
+            // 9999-12-31 needs no upper bound, and the day after it has five digits that SQLite compares as text.
+            ->when($this->validDate($this->to) && $this->to < '9999-12-31', fn (Builder $query) => $query->where('created_at', '<', Date::parse($this->to)->addDay()->toDateTimeString()))
             // subject_type/subject_label are captured when the row is written, so
             // rows of deleted drafts and lines still match.
             ->when(in_array($this->auditableType, array_keys($this->typeOptions), true),
@@ -246,7 +249,8 @@ class AuditLogs extends Component
 
     private function validDate(string $value): bool
     {
-        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1;
+        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) === 1
+            && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
     }
 
     public function render(): View

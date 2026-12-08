@@ -19,6 +19,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
@@ -421,8 +422,10 @@ class PropertyTagQueue extends Component
             ->when(PropertyDocumentType::tryFrom($this->documentType), fn (Builder $query, PropertyDocumentType $type) => $query->where('documents.type', $type))
             ->when(trim($this->fundCluster) !== '', fn (Builder $query) => $query->whereRaw(Like::clause('documents.fund_cluster'), [Like::contains($this->fundCluster)]))
             ->when(trim($this->office) !== '', fn (Builder $query) => $query->whereRaw(Like::clause('requisitions.office'), [Like::contains($this->office)]))
-            ->when($this->validDate($this->from), fn (Builder $query) => $query->whereDate('documents.document_date', '>=', $this->from))
-            ->when($this->validDate($this->to), fn (Builder $query) => $query->whereDate('documents.document_date', '<=', $this->to))
+            // ">= day" / "< next day" match "Y-m-d" and "Y-m-d 00:00:00" values and can use an index.
+            ->when($this->validDate($this->from), fn (Builder $query) => $query->where('documents.document_date', '>=', $this->from))
+            // 9999-12-31 needs no upper bound, and the day after it has five digits that SQLite compares as text.
+            ->when($this->validDate($this->to) && $this->to < '9999-12-31', fn (Builder $query) => $query->where('documents.document_date', '<', Date::parse($this->to)->addDay()->toDateString()))
             ->when(trim($this->search) !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                 ->whereRaw(Like::clause('lines.property_number'), [$term])
                 ->whereRaw(Like::clause('lines.item_name'), [$term], 'or')
@@ -498,7 +501,8 @@ class PropertyTagQueue extends Component
 
     private function validDate(string $value): bool
     {
-        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1;
+        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) === 1
+            && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
     }
 
     public function render(): View

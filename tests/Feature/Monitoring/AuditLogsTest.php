@@ -61,6 +61,7 @@ it('lists audit rows newest first and narrows them with each filter', function (
     'requisitions' => ['auditableType', fn () => 'requisition', ['RIS 26102455']],
     'from a date' => ['from', fn () => '2026-11-10', ['ICS SPLV-2026-11-001', 'RIS 26102455', 'PAR 2026-11-003']],
     'up to a date' => ['to', fn () => '2026-11-01', ['Line LV2026-0001 on ICS SPLV-2026-11-001', 'ICS SPLV-2026-11-001']],
+    'an impossible date is ignored' => ['from', fn () => '2026-11-31', ['ICS SPLV-2026-11-001', 'RIS 26102455', 'PAR 2026-11-003', 'Line LV2026-0001 on ICS SPLV-2026-11-001', 'ICS SPLV-2026-11-001']],
     'user' => ['user', fn (array $users) => (string) $users['bob']->id, ['RIS 26102455', 'PAR 2026-11-003']],
     'search by document number' => ['search', fn () => 'SPLV-2026-11', ['ICS SPLV-2026-11-001', 'Line LV2026-0001 on ICS SPLV-2026-11-001', 'ICS SPLV-2026-11-001']],
     'search by property number' => ['search', fn () => 'LV2026-0001', ['Line LV2026-0001 on ICS SPLV-2026-11-001']],
@@ -81,6 +82,24 @@ it('combines a date range with a record type', function () {
 
     expect($logs->getCollection()->map(fn (AuditLogs $log) => $log->recordLabel())->all())
         ->toBe(['Line LV2026-0001 on ICS SPLV-2026-11-001', 'ICS SPLV-2026-11-001']);
+});
+
+it('includes both ends of the date range up to the last second, and nothing outside it', function () {
+    $requisition = Requisitions::factory()->approved()->create();
+
+    foreach (['2026-11-09 23:59:59', '2026-11-10 00:00:00', '2026-11-12 23:59:59', '2026-11-13 00:00:00'] as $moment) {
+        $this->travelTo($moment);
+        AuditLogs::record(AuditAction::RisPatternOverride, $requisition, [], [], $moment);
+    }
+
+    $logs = Livewire::test(AuditLogsPage::class)
+        ->set('action', AuditAction::RisPatternOverride->value)
+        ->set('from', '2026-11-10')
+        ->set('to', '2026-11-12')
+        ->instance()
+        ->logs;
+
+    expect($logs->getCollection()->pluck('reason')->all())->toBe(['2026-11-12 23:59:59', '2026-11-10 00:00:00']);
 });
 
 it('labels each audited record readably', function (Closure $arrange, Closure $expected) {

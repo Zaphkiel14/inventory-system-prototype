@@ -56,8 +56,6 @@
   "159": "layout.blade",
   "160": "desktop-user-menu.blade",
   "161": "header-user-menu.blade",
-  "162": "passkey-registration.blade",
-  "163": "passkey-verify.blade",
   "164": "pillbox.blade",
   "165": "placeholder-pattern.blade",
   "166": "empty.blade",
