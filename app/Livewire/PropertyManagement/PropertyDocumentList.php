@@ -234,7 +234,8 @@ abstract class PropertyDocumentList extends Component
             ->when($this->status !== '', fn (Builder $query) => $query->where('status', $this->status))
             ->when($this->renewalDue, fn (Builder $query) => $query
                 ->where('status', PropertyDocumentStatus::Active)
-                ->whereDate('renewal_due_on', '<=', today()->addDays(self::RENEWAL_WINDOW_DAYS)))
+                // "< the day after" includes the last day of the window and can use an index.
+                ->where('renewal_due_on', '<', today()->addDays(self::RENEWAL_WINDOW_DAYS + 1)->toDateString()))
             ->when($this->issuance, fn (Builder $query, int $issuance) => $query->where('stock_issuance_id', $issuance))
             ->when(trim($this->search) !== '', function (Builder $query) {
                 $term = Like::contains($this->search);

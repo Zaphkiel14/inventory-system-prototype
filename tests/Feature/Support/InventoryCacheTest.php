@@ -21,6 +21,7 @@ use App\Models\StockReceipts;
 use App\Models\StorageLocations;
 use App\Models\Suppliers;
 use App\Models\User;
+use App\Services\Inventory\StockMetrics;
 use App\Support\InventoryCache;
 use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Cache\FileStore;
@@ -384,6 +385,24 @@ it('updates the portal item stock after a release', function () {
 
     expect($portalStock())->toBe(16);
 });
+
+it('drops a batch from cached available stock once midnight passes its expiry date', function (Closure $availableQty) {
+    config(['services.administrative_areas.url' => 'https://areas.test/api/administrative-areas']);
+    Http::fake(['areas.test/*' => Http::response(['status' => 200, 'data' => []])]);
+    cacheStock($this->item, 5)->update(['expiration_date' => '2026-06-15']);
+
+    // Minutes apart, so neither the cache lifetime nor a stock change explains a rebuild.
+    $this->travelTo('2026-06-15 23:58:00');
+    expect($availableQty($this->item))->toBe(25);
+
+    $this->travelTo('2026-06-16 00:01:00');
+    expect($availableQty($this->item))->toBe(20);
+})->with([
+    'dashboard and reports figures' => fn (InventoryItems $item): int => (int) app(StockMetrics::class)
+        ->reorderItems()->firstWhere('id', $item->id)->available_qty,
+    'portal item list' => fn (InventoryItems $item): int => (int) Livewire::test(RequestForm::class)
+        ->instance()->inventoryItems->get($item->id)->available_qty,
+]);
 
 it('refreshes the transaction history user filter on a rename but not on a login save', function () {
     $users = fn () => Livewire::withoutLazyLoading()->test(TransactionHistory::class)->instance()->users->pluck('name')->all();

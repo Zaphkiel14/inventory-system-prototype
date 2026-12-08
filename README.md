@@ -53,7 +53,8 @@ It tracks supplies from the moment they are delivered to the moment they are han
 
 **Monitoring**
 - Dashboard, Reports, Stock Monitoring (days of cover), Expiration Monitoring (value at risk, write-offs).
-- Transaction History (the stock ledger, CSV export), Stock Reconciliation (PDF export) and Audit Logs.
+- Transaction History (the stock ledger), Stock Reconciliation and Audit Logs.
+- PDF and Excel (.xlsx) export on Stock Monitoring, Expiration Monitoring, Transaction History, Stock Reconciliation and Audit Logs.
 - E-mail stock alerts when an item drops to Reorder, Critical or Out of stock, plus a daily 06:00 expiry check.
 
 **Administration**

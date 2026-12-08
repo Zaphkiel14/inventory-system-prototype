@@ -13,8 +13,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
-use Laravel\Fortify\Contracts\PasskeyUser;
-use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Onboard\Concerns\GetsOnboarded;
 use Spatie\Onboard\Concerns\Onboardable;
@@ -40,10 +38,10 @@ use Spatie\Onboard\Concerns\Onboardable;
  */
 #[Fillable(['name', 'email', 'password', 'notify_stock_alerts'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, Onboardable, PasskeyUser
+class User extends Authenticatable implements MustVerifyEmail, Onboardable
 {
     /** @use HasFactory<UserFactory> */
-    use GetsOnboarded, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use GetsOnboarded, HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     protected static function booted(): void
     {

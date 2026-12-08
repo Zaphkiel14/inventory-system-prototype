@@ -2,7 +2,10 @@
 
 namespace App\Livewire\Monitoring;
 
+use App\Enums\ExportColumnType;
 use App\Enums\StockStatus;
+use App\Livewire\Concerns\ClampsPerPage;
+use App\Livewire\Concerns\ExportsTables;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
 use App\Services\Inventory\StockFigures;
@@ -17,6 +20,7 @@ use Livewire\Attributes\Defer;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Item-level stock monitoring: usable, committed and free stock against each
@@ -27,11 +31,14 @@ use Livewire\WithPagination;
  * request fired straight after paint.
  *
  * @property-read Collection<int, InventoryItems> $rows
+ * @property-read EloquentCollection<int, InventoryCategories> $categories
  * @property-read array<int, array{minimum_stock: int, reorder_level: int, available_qty: int, committed_qty: int, usable_batches: int, next_expiry: ?string, expired_qty: int, issued_recent: int, last_received_at: ?string, value: float}> $figures
  */
 #[Defer]
 class StockMonitoring extends Component
 {
+    use ClampsPerPage;
+    use ExportsTables;
     use WithPagination;
 
     /** Days of issuance history used for the usage rate and days of cover. */
@@ -138,19 +145,30 @@ class StockMonitoring extends Component
     {
         $figures = $this->figures;
         $service = app(StockFigures::class);
+
+        return $this->matchingItems()
+            ->with('inventoryCategory:inventory_categories.id,inventory_categories.name')
+            ->orderBy('name')
+            ->get()
+            ->each(fn (InventoryItems $item) => $service->decorate($item, $figures[$item->id] ?? null));
+    }
+
+    /**
+     * Active items matching the search and category.
+     *
+     * @return Builder<InventoryItems>
+     */
+    protected function matchingItems(): Builder
+    {
         $term = trim($this->search);
 
         return InventoryItems::query()
             ->where('is_active', true)
-            ->with('inventoryCategory:inventory_categories.id,inventory_categories.name')
             ->when($term !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->where('name', 'like', "%{$term}%")
                 ->orWhere('item_code', 'like', "%{$term}%")))
             ->when($this->category !== '', fn (Builder $q) => $q
-                ->whereHas('inventoryCategory', fn (Builder $c) => $c->whereKey((int) $this->category)))
-            ->orderBy('name')
-            ->get()
-            ->each(fn (InventoryItems $item) => $service->decorate($item, $figures[$item->id] ?? null));
+                ->whereHas('inventoryCategory', fn (Builder $c) => $c->whereKey((int) $this->category)));
     }
 
     /**
@@ -170,16 +188,20 @@ class StockMonitoring extends Component
         return $counts;
     }
 
-    /** @return LengthAwarePaginator<int, InventoryItems> */
-    #[Computed]
-    public function items(): LengthAwarePaginator
+    /**
+     * Every item the filters match, in the chosen order: what the table pages
+     * through and the export lists.
+     *
+     * @return Collection<int, InventoryItems>
+     */
+    protected function sortedRows(): Collection
     {
         // Search and category are already applied in SQL by rows().
         $filtered = $this->rows
             ->when($this->status === 'attention', fn (Collection $c) => $c->filter(fn (InventoryItems $i) => $i->stock_status->needsReorder()))
             ->when(! in_array($this->status, ['', 'attention'], true), fn (Collection $c) => $c->filter(fn (InventoryItems $i) => $i->stock_status->value === $this->status));
 
-        $sorted = match ($this->sort) {
+        return (match ($this->sort) {
             'name' => $filtered->sortBy(fn (InventoryItems $i) => mb_strtolower($i->name)),
             'stock' => $filtered->sortBy([['available', 'asc'], ['name', 'asc']]),
             // Items with no recent usage have no meaningful cover; keep them last.
@@ -193,12 +215,18 @@ class StockMonitoring extends Component
                 fn (InventoryItems $a, InventoryItems $b) => ($a->available / max(1, $a->reorder_level)) <=> ($b->available / max(1, $b->reorder_level)),
                 fn (InventoryItems $a, InventoryItems $b) => $a->name <=> $b->name,
             ]),
-        };
+        })->values();
+    }
 
+    /** @return LengthAwarePaginator<int, InventoryItems> */
+    #[Computed]
+    public function items(): LengthAwarePaginator
+    {
+        $sorted = $this->sortedRows();
         $page = $this->getPage();
 
         return new LengthAwarePaginator(
-            $sorted->values()->forPage($page, $this->perPage),
+            $sorted->forPage($page, $this->perPage),
             $sorted->count(),
             $this->perPage,
             $page,
@@ -211,6 +239,111 @@ class StockMonitoring extends Component
     public function categories(): EloquentCollection
     {
         return InventoryCache::categories()->where('is_active', true)->values();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Export */
+    /* ------------------------------------------------------------------ */
+
+    public function exportPdf(): ?StreamedResponse
+    {
+        return $this->exportFiltered('pdf');
+    }
+
+    public function exportXlsx(): ?StreamedResponse
+    {
+        return $this->exportFiltered('xlsx');
+    }
+
+    protected function exportSlug(): string
+    {
+        return 'stock-monitoring';
+    }
+
+    protected function exportRowCount(): int
+    {
+        $this->sanitizeFilters();
+
+        // The status comes from the stock figures, so filtering by it needs the rows.
+        return $this->status === '' ? $this->matchingItems()->count() : $this->sortedRows()->count();
+    }
+
+    /**
+     * @param  'pdf'|'xlsx'  $format
+     */
+    protected function exportFiltered(string $format): ?StreamedResponse
+    {
+        return $this->exportTable($format, function (): array {
+            $items = $this->sortedRows();
+
+            return [
+                'title' => 'Stock Monitoring',
+                'filters' => $this->filterLines(),
+                'summary' => [
+                    'Items' => number_format($items->count()),
+                    'Usable stock value' => ExportColumnType::Money->display($items->sum('value')),
+                ],
+                'sections' => [[
+                    'heading' => null,
+                    'columns' => [
+                        ['header' => 'Item Code', 'type' => ExportColumnType::Text],
+                        ['header' => 'Item', 'type' => ExportColumnType::Text],
+                        ['header' => 'Category', 'type' => ExportColumnType::Text],
+                        ['header' => 'Status', 'type' => ExportColumnType::Text],
+                        ['header' => 'Unit', 'type' => ExportColumnType::Text],
+                        ['header' => 'Usable Stock', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Minimum', 'type' => ExportColumnType::Integer, 'pdf' => false],
+                        ['header' => 'Reorder Level', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Committed', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Free', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Expired on Hand', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Usage / Day', 'type' => ExportColumnType::Decimal],
+                        ['header' => 'Days of Cover', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Next Expiry', 'type' => ExportColumnType::Date],
+                        ['header' => 'Last Received', 'type' => ExportColumnType::Date, 'pdf' => false],
+                        ['header' => 'Value', 'type' => ExportColumnType::Money],
+                    ],
+                    'rows' => array_values($items->map(fn (InventoryItems $item): array => [
+                        $item->item_code,
+                        $item->name,
+                        $item->inventoryCategory->pluck('name')->join(', '),
+                        $item->stock_status->label(),
+                        $item->unit,
+                        $item->available,
+                        (int) $item->minimum_stock,
+                        (int) $item->reorder_level,
+                        $item->committed,
+                        $item->free,
+                        $item->expired,
+                        $item->daily_usage > 0 ? $item->daily_usage : null,
+                        $item->cover_days,
+                        $item->next_expiry,
+                        $item->last_received_at,
+                        $item->value,
+                    ])->all()),
+                ]],
+            ];
+        });
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function filterLines(): array
+    {
+        $status = match ($this->status) {
+            '' => null,
+            'attention' => 'Needs attention',
+            default => StockStatus::from($this->status)->label(),
+        };
+
+        return array_values(array_filter([
+            'Stock as of '.today()->format('M d, Y'),
+            $status ? 'Status: '.$status : null,
+            $this->category !== '' ? 'Category: '.($this->categories->firstWhere('id', (int) $this->category)->name ?? '#'.$this->category) : null,
+            $this->searchFilterLine($this->search),
+            'Sort: '.self::SORTS[$this->sort],
+        ]));
     }
 
     /**

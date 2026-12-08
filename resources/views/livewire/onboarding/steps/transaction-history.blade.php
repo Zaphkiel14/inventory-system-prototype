@@ -25,8 +25,8 @@
                 </flux:text>
             </div>
 
-            <flux:button size="sm" icon="arrow-down-tray" data-tour="transaction-history.export">
-                Export CSV
+            <flux:button size="sm" icon="arrow-down-tray" icon:trailing="chevron-down" data-tour="transaction-history.export">
+                Export
             </flux:button>
         </div>
     </flux:card>
@@ -159,5 +159,5 @@
     ['anchor' => 'transaction-history.quantity', 'title' => 'Signed quantity and balance', 'description' => 'Green adds stock and red takes it away. Balance After is the item\'s total on hand right after that entry.'],
     ['anchor' => 'transaction-history.reference', 'title' => 'Source document', 'description' => 'Each entry links back to what caused it: the delivery, the issuance and request, or the adjustment and its reason.'],
     ['anchor' => 'transaction-history.totals', 'title' => 'Totals for your filters', 'description' => 'Entries, units in, units out and the net change for whatever period and filters you have chosen.', 'side' => 'bottom'],
-    ['anchor' => 'transaction-history.filters', 'title' => 'Filter the ledger', 'description' => 'Pick a period, a transaction type, stock in or out, or the person who recorded it. Export CSV downloads exactly what you see.'],
+    ['anchor' => 'transaction-history.filters', 'title' => 'Filter the ledger', 'description' => 'Pick a period, a transaction type, stock in or out, or the person who recorded it. Export saves the filtered entries as a PDF or Excel file.'],
 ]" />

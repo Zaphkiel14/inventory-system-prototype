@@ -15,13 +15,15 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Support\Timebox;
 use Laravel\Fortify\Fortify;
-use Laravel\Passkeys\Passkeys;
 use Livewire\Livewire;
 
 class FortifyServiceProvider extends ServiceProvider
 {
     /** Minimum time a failed password login takes (SessionGuard uses the same). */
     private const LOGIN_TIMEBOX_MICROSECONDS = 200_000;
+
+    /** Request attribute holding the user this request has already verified. */
+    private const VERIFIED_USER_ATTRIBUTE = 'auth.verified_login_user';
 
     /**
      * Register any application services.
@@ -67,15 +69,25 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
-     * Only active users may sign in, by password or by passkey.
+     * Only active users may sign in, by password.
      *
      * Unknown emails, wrong passwords and inactive accounts must take the same
      * time, so the email lookup can't be probed: an unknown email still pays
      * for one hash, and failures are padded by a Timebox like SessionGuard's.
+     *
+     * Fortify's login pipeline calls this twice per request (the two-factor
+     * redirect, then the sign-in), so a verified user is kept on the request
+     * to pay for one lookup and one hash check. Failures are never kept.
      */
     private function configureAuthentication(): void
     {
         Fortify::authenticateUsing(function (Request $request): ?User {
+            $verified = $request->attributes->get(self::VERIFIED_USER_ATTRIBUTE);
+
+            if ($verified instanceof User) {
+                return $verified;
+            }
+
             return (new Timebox)->call(function (Timebox $timebox) use ($request): ?User {
                 $password = (string) $request->input('password');
 
@@ -93,15 +105,12 @@ class FortifyServiceProvider extends ServiceProvider
                     return null;
                 }
 
+                $request->attributes->set(self::VERIFIED_USER_ATTRIBUTE, $user);
                 $timebox->returnEarly();
 
                 return $user;
             }, self::LOGIN_TIMEBOX_MICROSECONDS);
         });
-
-        Passkeys::authorizeLoginUsing(
-            fn (Request $request, mixed $user): bool => $user instanceof User && $user->is_active,
-        );
     }
 
     /**
@@ -130,14 +139,6 @@ class FortifyServiceProvider extends ServiceProvider
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
-        });
-
-        RateLimiter::for('passkeys', function (Request $request) {
-            $credentialId = $request->input('credential.id');
-
-            return Limit::perMinute(10)->by(
-                ($credentialId ?: $request->session()->getId()).'|'.$request->ip(),
-            );
         });
     }
 }

@@ -2,10 +2,11 @@
 
 namespace App\Livewire\Monitoring;
 
+use App\Enums\ExportColumnType;
+use App\Livewire\Concerns\ClampsPerPage;
+use App\Livewire\Concerns\ExportsTables;
 use App\Services\Inventory\StockReconciliation as ReconciliationService;
 use App\Support\InventoryCache;
-use App\Support\PdfPageNumbers;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonInterface;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -45,6 +46,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 #[Title('Stock Reconciliation')]
 class StockReconciliation extends Component
 {
+    use ClampsPerPage;
+    use ExportsTables;
     use WithPagination;
 
     public const RANGES = [
@@ -328,29 +331,134 @@ class StockReconciliation extends Component
         return $this->period[1]->toDateString() >= today()->toDateString();
     }
 
-    public function exportPdf(): StreamedResponse
+    public function exportPdf(): ?StreamedResponse
     {
-        $pdf = Pdf::loadView('pdf.stock-reconciliation', [
-            'rows' => $this->rows,
-            'exceptions' => $this->exceptions,
-            'totals' => $this->totals,
-            'period' => $this->period,
-            'filters' => $this->filters() + [
-                'category_name' => $this->category ? ($this->categories[$this->category] ?? null) : null,
-                'location_name' => $this->location ? ($this->locations[$this->location] ?? null) : null,
+        return $this->exportFiltered('pdf');
+    }
+
+    public function exportXlsx(): ?StreamedResponse
+    {
+        return $this->exportFiltered('xlsx');
+    }
+
+    protected function exportSlug(): string
+    {
+        return 'stock-reconciliation';
+    }
+
+    /** Both formats list the item rows and the ledger exceptions. */
+    protected function exportRowCount(): int
+    {
+        $this->sanitizeFilters();
+
+        return $this->rows->count() + $this->exceptions->count();
+    }
+
+    /**
+     * @param  'pdf'|'xlsx'  $format
+     */
+    protected function exportFiltered(string $format): ?StreamedResponse
+    {
+        return $this->exportTable($format, fn (): array => [
+            'title' => 'Stock Reconciliation',
+            'filters' => $this->filterLines(),
+            'summary' => [
+                'Items checked' => number_format($this->totals['items']),
+                'Balanced' => number_format($this->totals['balanced']),
+                'Short' => number_format($this->totals['short']),
+                'Overflow' => number_format($this->totals['overflow']),
+                'Unverified' => number_format($this->totals['unverified']),
+                'Exceptions' => number_format($this->exceptions->count()),
+                'Net variance' => ($this->totals['variance_units'] > 0 ? '+' : '').number_format($this->totals['variance_units']).' units',
             ],
-            'generatedBy' => auth()->user()->name,
-            'generatedAt' => now(),
-            'asOfToday' => $this->asOfToday,
-        ])->setPaper('a4', 'landscape');
+            'sections' => [
+                [
+                    'heading' => 'Items',
+                    'empty' => 'No items to reconcile.',
+                    ...($this->rows->isEmpty() ? [] : ['footer' => $this->itemTotals()]),
+                    'columns' => [
+                        ['header' => 'Item', 'type' => ExportColumnType::Text],
+                        ['header' => 'Unit', 'type' => ExportColumnType::Text],
+                        ['header' => 'Opening', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Received', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Issued', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Adjusted', 'type' => ExportColumnType::SignedInteger],
+                        ['header' => 'Expected', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Actual', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Variance', 'type' => ExportColumnType::SignedInteger],
+                        ['header' => 'Status', 'type' => ExportColumnType::Text],
+                        ['header' => 'Exceptions', 'type' => ExportColumnType::Integer],
+                    ],
+                    'rows' => array_values($this->rows->map(fn (array $row): array => [
+                        $row['name'],
+                        $row['unit'],
+                        $row['opening'],
+                        $row['received'],
+                        $row['issued'],
+                        $row['adjusted'],
+                        $row['expected'],
+                        $row['actual'],
+                        $row['variance'],
+                        ucfirst($row['status']),
+                        $row['exception_count'],
+                    ])->all()),
+                ],
+                [
+                    'heading' => 'Exceptions',
+                    'empty' => 'No ledger exceptions found.',
+                    'columns' => [
+                        ['header' => 'Issue', 'type' => ExportColumnType::Text],
+                        ['header' => 'Item', 'type' => ExportColumnType::Text],
+                        ['header' => 'Batch', 'type' => ExportColumnType::Text],
+                        ['header' => 'Date', 'type' => ExportColumnType::DateTime],
+                        ['header' => 'Expected', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Actual', 'type' => ExportColumnType::Integer],
+                        ['header' => 'Difference', 'type' => ExportColumnType::SignedInteger],
+                        ['header' => 'Details', 'type' => ExportColumnType::Text],
+                    ],
+                    'rows' => array_values($this->exceptions->map(fn (array $exception): array => [
+                        self::EXCEPTION_KINDS[$exception['kind']][0] ?? $exception['kind'],
+                        $exception['item_name'],
+                        $exception['batch_number'],
+                        $exception['occurred_at'],
+                        $exception['expected'],
+                        $exception['actual'],
+                        $exception['difference'],
+                        $exception['message'],
+                    ])->all()),
+                ],
+            ],
+        ]);
+    }
 
-        PdfPageNumbers::add($pdf);
+    /**
+     * The totals row under the items, one value per column. The PDF prints
+     * these; the xlsx sums the columns that have a number here.
+     *
+     * @return list<string|int|null>
+     */
+    protected function itemTotals(): array
+    {
+        // Unverified rows have no actual or variance; sum() counts them as 0.
+        $sum = fn (string $key): int => (int) $this->rows->sum($key);
 
-        return response()->streamDownload(
-            fn () => print ($pdf->output()),
-            'stock-reconciliation-'.now()->format('Ymd-His').'.pdf',
-            ['Content-Type' => 'application/pdf'],
-        );
+        return ['Total', null, $sum('opening'), $sum('received'), $sum('issued'), $sum('adjusted'), $sum('expected'), $sum('actual'), $sum('variance'), null, $sum('exception_count')];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function filterLines(): array
+    {
+        return array_values(array_filter([
+            'Period: '.self::RANGES[$this->range].' ('.$this->period[0]->format('M d, Y').' – '.$this->period[1]->format('M d, Y').')',
+            $this->category ? 'Category: '.($this->categories[$this->category] ?? '#'.$this->category) : null,
+            $this->location ? 'Location: '.($this->locations[$this->location] ?? '#'.$this->location) : null,
+            $this->searchFilterLine($this->search),
+            $this->status !== 'all' ? 'Status: '.self::STATUSES[$this->status] : null,
+            $this->asOfToday ? null : 'Actual = ledger balance recorded at end of period (batches only hold current stock)',
+            $this->totals['unverified'] > 0 ? 'Unverified: no per-location balance history for past dates.' : null,
+        ]));
     }
 
     /**

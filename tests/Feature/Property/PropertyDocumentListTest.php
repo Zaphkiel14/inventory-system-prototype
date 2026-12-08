@@ -132,6 +132,18 @@ it('shows active documents due for renewal within 30 days, including overdue one
         ->toBe(['SPLV-2026-11-001', 'SPLV-2026-11-003']);
 });
 
+it('counts a renewal due on the 30th day as due and one on the 31st as not', function () {
+    foreach (['SPLV-2026-11-030' => 30, 'SPLV-2026-11-031' => 31] as $number => $days) {
+        PropertyDocuments::factory()->ics(PropertyClass::Splv)->finalized()->create([
+            'document_number' => $number,
+            'renewal_due_on' => today()->addDays($days),
+        ]);
+    }
+
+    expect(listedNumbers(Livewire::test(InventoryCustodianSlips::class)->set('renewalDue', true)))
+        ->toBe(['SPLV-2026-11-030']);
+});
+
 it('shows only the documents drafted from the issuance in the address', function () {
     ['issuance' => $issuance] = listFixture();
 

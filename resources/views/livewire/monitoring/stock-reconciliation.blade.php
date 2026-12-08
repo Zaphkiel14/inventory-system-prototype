@@ -25,9 +25,7 @@
                 </flux:text>
             </div>
 
-            <flux:button size="sm" icon="document-arrow-down" wire:click="exportPdf">
-                Export PDF
-            </flux:button>
+            <x-export-menu :disabled="$rows->isEmpty() && $exceptions->isEmpty()" />
         </div>
     </flux:card>
 

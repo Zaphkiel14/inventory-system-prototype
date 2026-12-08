@@ -100,7 +100,19 @@ describe('the queue', function () {
         'office' => ['office', 'Emergency', ['fan']],
         'from a date' => ['from', '2026-11-20', ['chair', 'fridge']],
         'up to a date' => ['to', '2026-11-10', ['fan']],
+        'an impossible date is ignored' => ['from', '2026-11-31', ['fan', 'chair', 'fridge']],
     ]);
+
+    it('includes documents dated on either end of the range, and none a day outside it', function () {
+        $dayBefore = queuedTag(['document_date' => '2026-11-09']);
+        $fromDay = queuedTag(['document_date' => '2026-11-10']);
+        $toDay = queuedTag(['document_date' => '2026-11-12']);
+        $dayAfter = queuedTag(['document_date' => '2026-11-13']);
+
+        $page = tagQueue()->set('from', '2026-11-10')->set('to', '2026-11-12');
+
+        expect(queuedIds($page))->toBe([$fromDay->id, $toDay->id]);
+    });
 
     it('treats % and _ in a filter as literal characters', function (string $filter, string $value, array $expected) {
         $requisition = Requisitions::factory()->approved()->create(['office' => 'Ward_3 (100% occupancy)']);

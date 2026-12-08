@@ -2,7 +2,10 @@
 
 namespace App\Livewire\Monitoring;
 
+use App\Enums\ExportColumnType;
 use App\Enums\InventoryTransactionType;
+use App\Livewire\Concerns\ClampsPerPage;
+use App\Livewire\Concerns\ExportsTables;
 use App\Models\InventoryTransactions;
 use App\Models\StockIssuances;
 use App\Models\StockReceipts;
@@ -26,7 +29,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * The inventory ledger: every receipt, issuance and adjustment, searchable by
- * item, batch and the document that caused it, with totals and CSV export.
+ * item, batch and the document that caused it, with totals and PDF / Excel export.
  *
  * Deferred: the page paints a skeleton first and loads the ledger in a request
  * fired straight after paint.
@@ -39,6 +42,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 #[Defer]
 class TransactionHistory extends Component
 {
+    use ClampsPerPage;
+    use ExportsTables;
     use WithPagination;
 
     public const RANGES = [
@@ -318,53 +323,127 @@ class TransactionHistory extends Component
     /* Export */
     /* ------------------------------------------------------------------ */
 
-    public function export(): StreamedResponse
+    public function exportPdf(): ?StreamedResponse
     {
-        $filename = 'transactions-'.now()->format('Ymd-His').'.csv';
+        return $this->exportFiltered('pdf');
+    }
 
-        return response()->streamDownload(function () {
-            $handle = fopen('php://output', 'w');
+    public function exportXlsx(): ?StreamedResponse
+    {
+        return $this->exportFiltered('xlsx');
+    }
 
-            if ($handle === false) {
-                return;
-            }
+    protected function exportSlug(): string
+    {
+        return 'transaction-history';
+    }
 
-            fputcsv($handle, ['Date', 'Type', 'Item Code', 'Item', 'Batch No.', 'Lot No.', 'Quantity', 'Unit', 'Balance After', 'Reference', 'Details', 'Recorded By']);
+    protected function exportRowCount(): int
+    {
+        $this->sanitizeFilters();
 
-            $this->filtered()
-                ->with(['inventoryItem:id,name,item_code,unit', 'inventoryBatch:id,batch_number,lot_number', 'user:id,name'])
-                ->orderBy('inventory_transactions.created_at', $this->direction())
-                ->orderBy('inventory_transactions.id', $this->direction())
-                // Streamed 500 rows per query; each group of 500 resolves its
-                // reference documents together (one query per document type).
-                ->lazy(500)
-                ->chunk(500)
-                ->each(function (LazyCollection $rows) use ($handle) {
-                    $chunk = $rows->collect();
-                    $references = $this->resolveReferences($chunk);
+        return $this->filtered()->count();
+    }
 
-                    foreach ($chunk as $t) {
-                        $ref = $references[$t->reference_type.':'.$t->reference_id] ?? null;
+    /**
+     * @param  'pdf'|'xlsx'  $format
+     */
+    protected function exportFiltered(string $format): ?StreamedResponse
+    {
+        return $this->exportTable($format, fn (): array => [
+            'title' => 'Transaction History',
+            'filters' => $this->filterLines(),
+            'summary' => [
+                'Entries' => number_format($this->totals['entries']),
+                'Units in' => number_format($this->totals['in']),
+                'Units out' => number_format($this->totals['out']),
+                'Net units' => ExportColumnType::SignedInteger->display($this->totals['net']),
+            ],
+            'sections' => [[
+                'heading' => null,
+                'columns' => [
+                    ['header' => 'Date', 'type' => ExportColumnType::DateTime],
+                    ['header' => 'Type', 'type' => ExportColumnType::Text],
+                    ['header' => 'Item Code', 'type' => ExportColumnType::Text],
+                    ['header' => 'Item', 'type' => ExportColumnType::Text],
+                    ['header' => 'Batch No.', 'type' => ExportColumnType::Text],
+                    ['header' => 'Lot No.', 'type' => ExportColumnType::Text, 'pdf' => false],
+                    ['header' => 'Quantity', 'type' => ExportColumnType::SignedInteger],
+                    ['header' => 'Unit', 'type' => ExportColumnType::Text],
+                    ['header' => 'Balance After', 'type' => ExportColumnType::Integer],
+                    ['header' => 'Reference', 'type' => ExportColumnType::Text],
+                    ['header' => 'Details', 'type' => ExportColumnType::Text, 'pdf' => false],
+                    ['header' => 'Recorded By', 'type' => ExportColumnType::Text],
+                ],
+                'rows' => $this->exportRows(),
+            ]],
+        ]);
+    }
 
-                        fputcsv($handle, [
-                            $t->created_at?->format('Y-m-d H:i:s'),
-                            $t->type->label(),
-                            $t->inventoryItem?->item_code,
-                            $t->inventoryItem?->name,
-                            $t->inventoryBatch?->batch_number,
-                            $t->inventoryBatch?->lot_number,
-                            $t->quantity,
-                            $t->inventoryItem?->unit,
-                            $t->balance_after,
-                            $ref['label'] ?? null,
-                            $ref['detail'] ?? null,
-                            $t->user?->name,
-                        ]);
-                    }
-                });
+    /**
+     * Every ledger entry the filters match, in the table's order.
+     *
+     * @return list<list<mixed>>
+     */
+    protected function exportRows(): array
+    {
+        $rows = [];
 
-            fclose($handle);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        $this->filtered()
+            ->with(['inventoryItem:id,name,item_code,unit', 'inventoryBatch:id,batch_number,lot_number', 'user:id,name'])
+            ->orderBy('inventory_transactions.created_at', $this->direction())
+            ->orderBy('inventory_transactions.id', $this->direction())
+            // Read 500 rows per query; each group of 500 resolves its
+            // reference documents together (one query per document type).
+            ->lazy(500)
+            ->chunk(500)
+            ->each(function (LazyCollection $chunk) use (&$rows): void {
+                $transactions = $chunk->collect();
+                $references = $this->resolveReferences($transactions);
+
+                foreach ($transactions as $t) {
+                    $reference = $references[$t->reference_type.':'.$t->reference_id] ?? null;
+
+                    $rows[] = [
+                        $t->created_at,
+                        $t->type->label(),
+                        $t->inventoryItem?->item_code,
+                        $t->inventoryItem?->name,
+                        $t->inventoryBatch?->batch_number,
+                        $t->inventoryBatch?->lot_number,
+                        (int) $t->quantity,
+                        $t->inventoryItem?->unit,
+                        (int) $t->balance_after,
+                        $reference['label'] ?? null,
+                        $reference['detail'] ?? null,
+                        $t->user?->name,
+                    ];
+                }
+            });
+
+        return $rows;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function filterLines(): array
+    {
+        $period = $this->period;
+        $type = InventoryTransactionType::fromKey($this->type);
+
+        return array_values(array_filter([
+            'Period: '.self::RANGES[$this->range].($period ? ' ('.$period[0]->format('M d, Y').' – '.$period[1]->format('M d, Y').')' : ''),
+            $type ? 'Type: '.$type->label() : null,
+            match ($this->direction) {
+                'in' => 'Direction: Stock in',
+                'out' => 'Direction: Stock out',
+                default => null,
+            },
+            $this->user !== '' ? 'User: '.($this->users->firstWhere('id', (int) $this->user)->name ?? '#'.$this->user) : null,
+            $this->searchFilterLine($this->search),
+            'Order: '.($this->order === 'asc' ? 'Oldest first' : 'Newest first'),
+        ]));
     }
 
     /**

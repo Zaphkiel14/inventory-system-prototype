@@ -135,7 +135,8 @@ class StockMetrics
      */
     protected function activeItems(): array
     {
-        return InventoryCache::ledger('metrics:active-items', [], fn (): array => array_values(InventoryItems::query()
+        // Keyed by day too: batches expire at midnight without any ledger write.
+        return InventoryCache::ledger('metrics:active-items', [today()->toDateString()], fn (): array => array_values(InventoryItems::query()
             ->where('is_active', true)
             ->select(['id', 'name', 'item_code', 'unit', 'minimum_stock', 'reorder_level'])
             ->withAvailableQty()

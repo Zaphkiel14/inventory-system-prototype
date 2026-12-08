@@ -3,7 +3,6 @@
 use App\Livewire\Configurations\StorageLocationForm;
 use App\Models\StorageLocations;
 use App\Models\User;
-use Laravel\Passkeys\Passkeys;
 use Livewire\Livewire;
 
 use function Livewire\invade;
@@ -52,16 +51,3 @@ test('a deactivated user cannot run an action from an already-open page', functi
     $this->assertGuest();
     expect(StorageLocations::where('name', 'Cabinet Z')->exists())->toBeFalse();
 });
-
-test('passkey login is refused for an inactive user and allowed for an active one', function (bool $isActive) {
-    $passkeyModel = Passkeys::passkeyModel();
-    $passkey = (new $passkeyModel)->setRelation(
-        'user',
-        User::factory()->state(['is_active' => $isActive])->create(),
-    );
-
-    expect(Passkeys::allowsLogin(request(), $passkey))->toBe($isActive);
-})->with([
-    'active' => true,
-    'inactive' => false,
-]);

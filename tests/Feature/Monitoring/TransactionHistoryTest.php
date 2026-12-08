@@ -175,17 +175,30 @@ test('custom ranges filter by the given dates', function () {
     expect(historyIds($component))->toBe([$this->oldTxn->id]);
 });
 
-test('the export streams the filtered ledger as CSV', function () {
-    $response = Livewire::withoutLazyLoading()->test(TransactionHistory::class)
+test('the xlsx export holds the filtered ledger under its header row', function () {
+    $this->travelTo(now()->setTime(10, 30, 15));
+
+    $page = Livewire::withoutLazyLoading()->test(TransactionHistory::class)
         ->set('type', 'adjustment')
-        ->call('export')
-        ->assertFileDownloaded();
+        ->call('exportXlsx')
+        ->assertFileDownloaded('transaction-history-'.now()->format('Ymd-His').'.xlsx');
 
-    $csv = $response->effects['download']['content'] ?? '';
-    $csv = base64_decode($csv, true) ?: $csv;
+    $rows = collect(downloadedXlsxRows($page));
+    $cells = $rows->flatten()->implode("\n");
 
-    expect($csv)->toContain('Date,Type,"Item Code"')
-        ->and($csv)->toContain('Damage')
-        ->and($csv)->toContain('Water damage')
-        ->and($csv)->not->toContain('DR-555001');
+    expect($rows->contains(fn (array $row) => array_slice($row, 0, 3) === ['Date', 'Type', 'Item Code']))->toBeTrue()
+        ->and($cells)->toContain('Damage')
+        ->and($cells)->toContain('Water damage')
+        ->and($cells)->not->toContain('DR-555001');
+});
+
+test('the pdf export downloads a pdf named after the page', function () {
+    $this->travelTo(now()->setTime(10, 30, 15));
+
+    $page = Livewire::withoutLazyLoading()->test(TransactionHistory::class)
+        ->set('type', 'adjustment')
+        ->call('exportPdf')
+        ->assertFileDownloaded('transaction-history-'.now()->format('Ymd-His').'.pdf', contentType: 'application/pdf');
+
+    expect(base64_decode($page->effects['download']['content']))->toStartWith('%PDF');
 });

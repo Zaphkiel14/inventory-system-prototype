@@ -24,9 +24,7 @@
                 </flux:text>
             </div>
 
-            <flux:button size="sm" icon="arrow-down-tray" wire:click="export" :disabled="$totals['entries'] === 0">
-                Export CSV
-            </flux:button>
+            <x-export-menu :disabled="$totals['entries'] === 0" />
         </div>
     </flux:card>
 

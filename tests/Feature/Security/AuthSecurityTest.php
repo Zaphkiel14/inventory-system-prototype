@@ -1,7 +1,10 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Sleep;
+use Laravel\Fortify\Fortify;
 
 test('a self-registered guest cannot reach staff pages', function () {
     Notification::fake();
@@ -39,3 +42,46 @@ test('pages send basic security headers', function () {
     $response->assertHeader('X-Content-Type-Options', 'nosniff');
     expect($response->headers->get('X-Frame-Options') ?? $response->headers->get('Content-Security-Policy'))->not->toBeNull();
 })->skip('Open: no X-Frame-Options / CSP frame-ancestors / nosniff headers, so the app can be framed (clickjacking).');
+
+test('a client cannot supply the verified-user marker of the login pipeline', function () {
+    $user = User::factory()->create();
+    $marker = 'auth.verified_login_user';
+
+    $this->withHeader($marker, (string) $user->id)
+        ->withUnencryptedCookie($marker, (string) $user->id)
+        ->post(route('login.store', [$marker => $user->id]), [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+            $marker => $user->id,
+            'auth' => ['verified_login_user' => $user->id],
+        ])
+        ->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+});
+
+test('every failed credential check is hashed and padded again, never remembered', function (Closure $credentials) {
+    Sleep::fake();
+    $request = Request::create('/login', 'POST', $credentials());
+    $authenticate = Fortify::$authenticateUsingCallback;
+
+    expect($authenticate($request))->toBeNull()
+        ->and($authenticate($request))->toBeNull()
+        ->and($request->attributes->has('auth.verified_login_user'))->toBeFalse();
+
+    Sleep::assertSleptTimes(2);
+})->with([
+    'unknown email' => [fn () => ['email' => 'nobody@example.com', 'password' => 'password']],
+    'wrong password' => [fn () => ['email' => User::factory()->create()->email, 'password' => 'wrong-password']],
+    'inactive account' => [fn () => ['email' => User::factory()->inactive()->create()->email, 'password' => 'password']],
+]);
+
+test('reusing the verified user does not skip the two factor challenge', function () {
+    $user = User::factory()->withTwoFactor()->create();
+
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect(route('two-factor.login'));
+
+    $this->assertGuest();
+    $this->get(route('dashboard'))->assertRedirect(route('login'));
+});

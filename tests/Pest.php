@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Livewire\Features\SupportTesting\Testable;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 /*
@@ -74,6 +75,40 @@ function fakeAreaHierarchy(): void
             ],
         ]),
     ]);
+}
+
+/**
+ * The non-empty cells of every non-blank row, across all sheets, of the xlsx a
+ * Livewire action just downloaded.
+ *
+ * @return list<list<string>>
+ */
+function downloadedXlsxRows(Testable $page): array
+{
+    $path = (string) tempnam(sys_get_temp_dir(), 'export-test-');
+    file_put_contents($path, base64_decode($page->effects['download']['content']));
+
+    try {
+        $spreadsheet = IOFactory::load($path, readers: [IOFactory::READER_XLSX]);
+    } finally {
+        @unlink($path);
+    }
+
+    $rows = [];
+
+    foreach ($spreadsheet->getWorksheetIterator() as $sheet) {
+        foreach ($sheet->toArray(formatData: true) as $row) {
+            $values = array_values(array_filter(array_map(fn ($value) => (string) $value, $row), fn (string $value) => $value !== ''));
+
+            if ($values !== []) {
+                $rows[] = $values;
+            }
+        }
+    }
+
+    $spreadsheet->disconnectWorksheets();
+
+    return $rows;
 }
 
 /**
