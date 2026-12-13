@@ -16,6 +16,9 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 ### Changed
 - Deploys install Composer packages without dev dependencies.
 
+### Fixed
+- The first step of the Supply Requests page tour now highlights only the "Submit a request" / "Track a request" buttons instead of the full-width row around them.
+
 ## 2026-12-08
 
 ### Changed

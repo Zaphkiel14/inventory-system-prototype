@@ -12,8 +12,8 @@
     </div>
 
     {{-- Tabs (free Flux has no tabs component, so a button group switches them) --}}
-    <div class="flex justify-center" data-tour="portal.tabs">
-        <flux:button.group>
+    <div class="flex justify-center">
+        <flux:button.group data-tour="portal.tabs">
             <flux:button icon="clipboard-document-list" wire:click="$set('tab', 'request')"
                 :variant="$tab === 'request' ? 'primary' : 'filled'" aria-controls="tab-request"
                 :aria-pressed="$tab === 'request' ? 'true' : 'false'">
