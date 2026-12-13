@@ -119,6 +119,8 @@ class PropertyDocumentDrafter
             'to_name' => $issuance->received_by,
             'to_position' => $issuance->received_by_designation,
             'to_date' => $releasedOn,
+            'location_area_id' => $issuance->requisition?->office_area_id,
+            'location' => $issuance->requisition?->office,
         ]);
     }
 }

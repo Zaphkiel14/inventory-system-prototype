@@ -22,6 +22,7 @@ use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 beforeEach(function () {
+    fakeAreaHierarchy();
     $this->actingAs(User::factory()->create(['name' => 'Sam Custodian']));
     $this->travelTo('2026-11-27 09:00:00');
 });
@@ -42,6 +43,7 @@ function docHeader(Testable $page, string $number): Testable
     return $page
         ->set('form.document_number', $number)
         ->set('form.fund_cluster', '01 - Regular Agency Fund')
+        ->set('form.location_area_id', 11)
         ->set('form.from_name', 'Sam Custodian')
         ->set('form.from_position', 'Supply Officer III')
         ->set('form.to_name', 'Jane Requester')
@@ -497,7 +499,7 @@ describe('after finalizing', function () {
         editDocument($document)
             ->set('form.to_name', 'Juan Receiver')
             ->call('save')
-            ->assertHasErrors(['form.change_reason' => 'The reason for the change field is required.']);
+            ->assertHasErrors(['form.change_reason' => 'Give a reason for this change.']);
 
         expect($document->fresh()->to_name)->toBe('Jane Requester')
             ->and(AuditLogs::count())->toBe($logsBefore);

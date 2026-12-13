@@ -38,6 +38,9 @@ use LogicException;
  * @property string|null $to_name
  * @property string|null $to_position
  * @property CarbonImmutable|null $to_date
+ * @property int|null $location_area_id Administrative area where the property is kept
+ * @property string|null $location The area's label, snapshotted on save
+ * @property string|null $location_detail Room or other detail
  * @property PropertyDocumentStatus $status
  * @property CarbonImmutable|null $finalized_at
  * @property CarbonImmutable|null $renewal_due_on
@@ -64,6 +67,9 @@ class PropertyDocuments extends Model
         'to_name',
         'to_position',
         'to_date',
+        'location_area_id',
+        'location',
+        'location_detail',
         'status',
         'finalized_at',
         'renewal_due_on',
@@ -86,6 +92,7 @@ class PropertyDocuments extends Model
             'document_date' => 'date',
             'from_date' => 'date',
             'to_date' => 'date',
+            'location_area_id' => 'integer',
             'finalized_at' => 'datetime',
             'renewal_due_on' => 'date',
         ];
@@ -122,6 +129,22 @@ class PropertyDocuments extends Model
     public function isFinalized(): bool
     {
         return $this->finalized_at !== null;
+    }
+
+    /**
+     * "Area – detail", whichever of the two exist, or null.
+     */
+    public function locationLabel(): ?string
+    {
+        return self::joinLocation($this->location, $this->location_detail);
+    }
+
+    /** locationLabel() for rows that only selected the two columns. */
+    public static function joinLocation(?string $location, ?string $detail): ?string
+    {
+        $label = implode(' – ', array_filter([$location, $detail], filled(...)));
+
+        return $label === '' ? null : $label;
     }
 
     /**

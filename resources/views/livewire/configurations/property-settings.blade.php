@@ -79,6 +79,11 @@
                     <flux:input wire:model="form.renewal_years" type="number" min="1" max="50"
                         label="Renewal Period (Years)" field:class="sm:col-span-2" class="sm:max-w-xs"
                         description:trailing="ICS and PAR are due for renewal this long after the document date." required />
+
+                    <div class="sm:col-span-2">
+                        <flux:switch wire:model="form.tag_qr" align="left" label="QR code on property tags"
+                            description="Temporary: adds a box with a QR code of the Inventory Item No. / Property No. inside each tag. The field rows print narrower to make room." />
+                    </div>
                 </div>
             </flux:fieldset>
 

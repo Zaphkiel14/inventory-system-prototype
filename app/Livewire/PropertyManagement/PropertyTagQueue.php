@@ -13,6 +13,7 @@ use App\Services\Property\PropertyTagContent;
 use App\Services\Property\PropertyTagSheet;
 use App\Services\Property\TagSheetLayout;
 use App\Support\Like;
+use App\Support\PropertySettings;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
@@ -378,6 +379,15 @@ class PropertyTagQueue extends Component
 
         return PropertyTagSheet::orderedTags($this->awaitingConfirmation)
             ->each(fn (PropertyTags $tag) => $tag->setAttribute('content', PropertyTagContent::for($tag)));
+    }
+
+    /**
+     * Whether printed tags carry the QR panel (Property Settings).
+     */
+    #[Computed]
+    public function qrEnabled(): bool
+    {
+        return PropertySettings::tagQrEnabled();
     }
 
     #[Computed]

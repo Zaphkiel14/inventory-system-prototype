@@ -128,6 +128,32 @@
                     </flux:fieldset>
                 </div>
 
+                {{-- Location: keyed by document, so the picker's Alpine state never carries over to the next one --}}
+                <flux:fieldset class="rounded-lg border border-zinc-200 p-4 dark:border-white/10"
+                    wire:key="document-location-{{ $document?->id ?? 'new' }}">
+                    <flux:legend>Location</flux:legend>
+                    <flux:description>
+                        Where the property is kept, as shown in the Property Register.
+                        {{ $finalized ? 'Changing it needs a reason for the correction.' : 'An office is needed to finalize.' }}
+                    </flux:description>
+                    <div class="mt-3 grid gap-3 md:grid-cols-2">
+                        <div>
+                            <x-searchable-grouped-select wire:model="form.location_area_id" label="Office"
+                                placeholder="Select an office..." :groups="$this->locationOptions" />
+                            {{-- The saved office can drop out of the picker (areas API down, or office removed) --}}
+                            @if (filled($document?->location) && ! $this->locationOptions->contains(fn ($group) => isset($group['options'][$document->location_area_id])))
+                                <flux:text size="sm" class="mt-1">Recorded as {{ $document->location }}.</flux:text>
+                            @endif
+                            <flux:button size="xs" variant="ghost" icon="x-mark" class="mt-1" x-cloak
+                                x-show="$wire.form.location_area_id" x-on:click="$wire.form.location_area_id = ''">
+                                Clear office
+                            </flux:button>
+                        </div>
+                        <flux:input wire:model="form.location_detail" label="Room / location detail"
+                            placeholder="e.g. Room 204, stock cabinet" />
+                    </div>
+                </flux:fieldset>
+
                 {{-- Lines --}}
                 <div class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">

@@ -38,6 +38,9 @@ class PropertySettingsForm extends Form
 
     public string $par_pattern = '';
 
+    /** bool once loaded; junk from a hand-made request arrives as is, to be rejected by validation. */
+    public bool|int|string|null $tag_qr = false;
+
     /**
      * Fill the form when the page opens (stored values, else the defaults).
      */
@@ -62,6 +65,7 @@ class PropertySettingsForm extends Form
         $this->ris_pattern = PropertySettings::risPattern();
         $this->ics_pattern = PropertySettings::icsPattern();
         $this->par_pattern = PropertySettings::parPattern();
+        $this->tag_qr = PropertySettings::tagQrEnabled();
     }
 
     /**
@@ -82,6 +86,7 @@ class PropertySettingsForm extends Form
             'ris_pattern' => ['required', 'string', 'max:255', $this->validPattern()],
             'ics_pattern' => ['required', 'string', 'max:255', $this->validPattern()],
             'par_pattern' => ['required', 'string', 'max:255', $this->validPattern()],
+            'tag_qr' => ['boolean'],
         ];
     }
 
@@ -101,6 +106,7 @@ class PropertySettingsForm extends Form
             'ris_pattern' => 'RIS number pattern',
             'ics_pattern' => 'ICS number pattern',
             'par_pattern' => 'PAR number pattern',
+            'tag_qr' => 'QR code on property tags',
         ];
     }
 
@@ -122,6 +128,7 @@ class PropertySettingsForm extends Form
             PropertySettings::setRisPattern($this->ris_pattern);
             PropertySettings::setIcsPattern($this->ics_pattern);
             PropertySettings::setParPattern($this->par_pattern);
+            PropertySettings::setTagQrEnabled((bool) $this->tag_qr);
         });
     }
 

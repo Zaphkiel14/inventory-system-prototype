@@ -141,7 +141,12 @@
         {{-- Print panel --}}
         <div class="space-y-5 xl:sticky xl:top-4 xl:self-start">
             <flux:card size="sm" class="space-y-5">
-                <flux:heading>Print</flux:heading>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <flux:heading>Print</flux:heading>
+                    @if ($this->qrEnabled)
+                        <flux:badge size="sm" icon="qr-code">QR panel on</flux:badge>
+                    @endif
+                </div>
 
                 <flux:field>
                     <div class="flex items-center justify-between">

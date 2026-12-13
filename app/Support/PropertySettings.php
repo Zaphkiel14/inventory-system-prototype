@@ -31,6 +31,8 @@ final class PropertySettings
 
     public const RENEWAL_YEARS = 'property.renewal_years';
 
+    public const TAG_QR = 'property.tag_qr';
+
     public const RIS_PATTERN = 'property.ris_pattern';
 
     public const ICS_PATTERN = 'property.ics_pattern';
@@ -50,6 +52,7 @@ final class PropertySettings
         self::ICS_TAGGING => 'all',
         self::PAPER_SIZE => 'a4',
         self::RENEWAL_YEARS => 3,
+        self::TAG_QR => 0,
         self::RIS_PATTERN => '^\d{8}$',
         self::ICS_PATTERN => '^(SPLV|SPHV)-\d{4}-\d{2}-\d{3}$',
         self::PAR_PATTERN => '^\d{4}-\d{2}-\d{3}$',
@@ -134,6 +137,19 @@ final class PropertySettings
     public static function setRenewalYears(int $years): void
     {
         self::set(self::RENEWAL_YEARS, $years);
+    }
+
+    /**
+     * Whether property tags print a QR code of the property number beside them.
+     */
+    public static function tagQrEnabled(): bool
+    {
+        return (bool) (int) self::get(self::TAG_QR);
+    }
+
+    public static function setTagQrEnabled(bool $on): void
+    {
+        self::set(self::TAG_QR, $on ? 1 : 0);
     }
 
     public static function risPattern(): string

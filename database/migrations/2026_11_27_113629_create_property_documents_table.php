@@ -33,6 +33,11 @@ return new class extends Migration
             $table->string('to_name')->nullable();
             $table->string('to_position')->nullable();
             $table->date('to_date')->nullable();
+            // Where the property is kept: an administrative area (its label
+            // snapshotted, like requisitions.office) plus a free-text room or detail.
+            $table->unsignedInteger('location_area_id')->nullable();
+            $table->string('location')->nullable();
+            $table->string('location_detail')->nullable();
             $table->string('status')->default('draft');
             $table->dateTime('finalized_at')->nullable();
             $table->date('renewal_due_on')->nullable();
@@ -41,6 +46,8 @@ return new class extends Migration
             $table->unique(['type', 'document_number']);
             $table->index(['stock_issuance_id', 'type', 'ics_class']);
             $table->index(['status', 'renewal_due_on']);
+            // The Property Register filters by status and accountable person.
+            $table->index(['status', 'to_name']);
         });
     }
 

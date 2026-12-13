@@ -21,7 +21,8 @@ it('returns the defaults when no setting has been saved', function () {
         ->and(PropertySettings::renewalYears())->toBe(3)
         ->and(PropertySettings::risPattern())->toBe('^\d{8}$')
         ->and(PropertySettings::icsPattern())->toBe('^(SPLV|SPHV)-\d{4}-\d{2}-\d{3}$')
-        ->and(PropertySettings::parPattern())->toBe('^\d{4}-\d{2}-\d{3}$');
+        ->and(PropertySettings::parPattern())->toBe('^\d{4}-\d{2}-\d{3}$')
+        ->and(PropertySettings::tagQrEnabled())->toBeFalse();
 });
 
 it('renders the property settings page filled with the current settings', function () {
@@ -109,4 +110,32 @@ it('accepts a pattern given without slashes', function () {
         ->assertHasNoErrors();
 
     expect(PropertySettings::icsPattern())->toBe('^x$');
+});
+
+it('turns the tag QR panel on and off from the page', function () {
+    Livewire::test(PropertySettingsPage::class)
+        ->assertSet('form.tag_qr', false)
+        ->set('form.tag_qr', true)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(PropertySettings::tagQrEnabled())->toBeTrue();
+
+    Livewire::test(PropertySettingsPage::class)
+        ->assertSet('form.tag_qr', true)
+        ->set('form.tag_qr', false)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(PropertySettings::tagQrEnabled())->toBeFalse();
+});
+
+it('rejects a tag QR switch that is not a boolean', function () {
+    Livewire::test(PropertySettingsPage::class)
+        ->set('form.tag_qr', 'maybe')
+        ->call('save')
+        ->assertHasErrors(['form.tag_qr' => 'boolean'])
+        ->assertNotDispatched('property-settings-saved');
+
+    $this->assertDatabaseCount('settings', 0);
 });

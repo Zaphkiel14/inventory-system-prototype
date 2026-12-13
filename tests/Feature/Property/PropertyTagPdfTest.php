@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Property\PropertyTagPdfController;
+use App\Models\PropertyDocumentLines;
 use App\Models\PropertyTagPrints;
 use App\Models\PropertyTags;
 use App\Models\StickerSheetProfiles;
 use App\Models\User;
+use App\Support\PropertySettings;
 use Illuminate\Support\Facades\URL;
 
 beforeEach(function () {
@@ -28,6 +30,19 @@ it('streams each sticker sheet as an inline PDF without recording a print', func
     'blank stickers' => [fn () => PropertyTagPdfController::blankUrl(StickerSheetProfiles::default(), 12, 4), 'blank-stickers-20261127-090000.pdf'],
     'the calibration page' => [fn () => PropertyTagPdfController::calibrationUrl(StickerSheetProfiles::default()), 'tag-calibration-20261127-090000.pdf'],
 ]);
+
+it('streams a sheet with QR panels without recording a print', function () {
+    $this->actingAs(User::factory()->create());
+    PropertySettings::setTagQrEnabled(true);
+    $line = PropertyDocumentLines::factory()->create(['property_number' => 'SPLV-2026-11-001']);
+    $tag = PropertyTags::factory()->create(['property_document_line_id' => $line->id]);
+
+    $this->get(PropertyTagPdfController::sheetUrl(StickerSheetProfiles::default(), [$tag->id], 1))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf');
+
+    expect(PropertyTagPrints::count())->toBe(0);
+});
 
 it('refuses a link without a valid signature', function (Closure $url) {
     $this->actingAs(User::factory()->create());

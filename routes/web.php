@@ -25,6 +25,7 @@ use App\Livewire\Monitoring\TransactionHistory;
 use App\Livewire\Onboarding\Tour;
 use App\Livewire\PropertyManagement\InventoryCustodianSlips;
 use App\Livewire\PropertyManagement\PropertyAcknowledgmentReceipts;
+use App\Livewire\PropertyManagement\PropertyRegister;
 use App\Livewire\PropertyManagement\PropertyTagQueue;
 use App\Livewire\PublicPortal;
 use App\Livewire\Requisitions\Approvals;
@@ -94,6 +95,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->group(function () {
             Route::get('ics', InventoryCustodianSlips::class)->name('ics');
             Route::get('par', PropertyAcknowledgmentReceipts::class)->name('par');
+            Route::get('register', PropertyRegister::class)->name('register');
             Route::get('documents/batch-pdf', PropertyDocumentBatchPdfController::class)->name('documents.batch-pdf');
             Route::get('documents/{document}/pdf', PropertyDocumentPdfController::class)->name('documents.pdf');
             Route::get('tags', PropertyTagQueue::class)->name('tags');

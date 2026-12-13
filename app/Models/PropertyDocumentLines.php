@@ -35,6 +35,7 @@ use LogicException;
  * @property int|null $estimated_useful_life_years
  * @property CarbonImmutable|null $date_acquired
  * @property-read string $total_cost two-decimal amount, e.g. "2392.22"
+ * @property-read string|null $location_label its document's location, when the query selected it
  */
 class PropertyDocumentLines extends Model
 {
@@ -118,6 +119,20 @@ class PropertyDocumentLines extends Model
     {
         return Attribute::get(fn (): string => Money::fromCentavos(
             Money::centavos((string) $this->unit_cost) * (int) $this->quantity,
+        ));
+    }
+
+    /**
+     * The document's location for register rows, which select its two columns
+     * beside the line's own.
+     *
+     * @return Attribute<string|null, never>
+     */
+    protected function locationLabel(): Attribute
+    {
+        return Attribute::get(fn (): ?string => PropertyDocuments::joinLocation(
+            $this->getAttributes()['location'] ?? null,
+            $this->getAttributes()['location_detail'] ?? null,
         ));
     }
 
