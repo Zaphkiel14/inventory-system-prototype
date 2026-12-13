@@ -230,7 +230,7 @@ Pushing to **`main`** triggers `.github/workflows/deploy.yml` on a self-hosted W
 
 1. `php artisan down`
 2. `git reset --hard origin/main`
-3. `composer install --optimize-autoloader`, `npm ci`, `npm run build`
+3. `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`
 4. **`php artisan migrate:fresh --seed`**
 5. `php artisan optimize`, then `php artisan queue:restart`
 6. `php artisan up`

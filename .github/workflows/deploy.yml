@@ -32,7 +32,7 @@ jobs:
 
               Run "git reset --hard origin/main"
 
-              Run "composer install --optimize-autoloader"
+              Run "composer install --no-dev --optimize-autoloader"
 
               Run "npm ci"
 
