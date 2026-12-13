@@ -2,6 +2,7 @@
 
 namespace App\Services\Property;
 
+use App\Enums\PropertyDocumentType;
 use App\Models\PropertyTags;
 use App\Models\StickerSheetProfiles;
 use App\Support\DocumentLogo;
@@ -11,7 +12,9 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * View data for the sticker PDFs (pdf.property-tags, pdf.tag-calibration):
  * tags placed on sheets by TagSheetLayout, each slot carrying its tag's
- * content. Read-only: building a sheet never records a print.
+ * content. With the QR setting on, a tag's content also carries `qr` (data URI
+ * of its property number, null without one) and `number_label`.
+ * Read-only: building a sheet never records a print.
  */
 class PropertyTagSheet
 {
@@ -37,19 +40,34 @@ class PropertyTagSheet
 
     /**
      * @param  array<int, int>  $tagIds
-     * @return array{profile: StickerSheetProfiles, sheets: list<list<array{index: int, row: int, column: int, x_mm: float, y_mm: float, width_mm: float, height_mm: float, content: array<string, mixed>|null}>>, blank: bool, logo: ?string, entity_name: string}
+     * @return array{profile: StickerSheetProfiles, sheets: list<list<array{index: int, row: int, column: int, x_mm: float, y_mm: float, width_mm: float, height_mm: float, content: array<string, mixed>|null}>>, blank: bool, logo: ?string, entity_name: string, qr: bool}
      */
     public static function forTags(StickerSheetProfiles $profile, array $tagIds, int $startSlot = 1): array
     {
+        $qr = PropertySettings::tagQrEnabled();
+
         $contents = array_values(self::orderedTags($tagIds)
-            ->map(fn (PropertyTags $tag) => PropertyTagContent::for($tag))
+            ->map(fn (PropertyTags $tag) => $qr ? self::withQr($tag, PropertyTagContent::for($tag)) : PropertyTagContent::for($tag))
             ->all());
 
         return self::build($profile, $contents, $startSlot, blank: false);
     }
 
     /**
-     * @return array{profile: StickerSheetProfiles, sheets: list<list<array{index: int, row: int, column: int, x_mm: float, y_mm: float, width_mm: float, height_mm: float, content: array<string, mixed>|null}>>, blank: bool, logo: ?string, entity_name: string}
+     * @param  array<string, mixed>  $content  PropertyTagContent::for()
+     * @return array<string, mixed>
+     */
+    private static function withQr(PropertyTags $tag, array $content): array
+    {
+        return [
+            ...$content,
+            'qr' => TagQrCode::dataUri($content['property_number']),
+            'number_label' => $tag->line->document->type === PropertyDocumentType::Ics ? 'Inventory Item No.' : 'Property No.',
+        ];
+    }
+
+    /**
+     * @return array{profile: StickerSheetProfiles, sheets: list<list<array{index: int, row: int, column: int, x_mm: float, y_mm: float, width_mm: float, height_mm: float, content: array<string, mixed>|null}>>, blank: bool, logo: ?string, entity_name: string, qr: bool}
      */
     public static function blank(StickerSheetProfiles $profile, int $count, int $startSlot = 1): array
     {
@@ -81,7 +99,7 @@ class PropertyTagSheet
 
     /**
      * @param  list<array<string, mixed>|null>  $contents
-     * @return array{profile: StickerSheetProfiles, sheets: list<list<array{index: int, row: int, column: int, x_mm: float, y_mm: float, width_mm: float, height_mm: float, content: array<string, mixed>|null}>>, blank: bool, logo: ?string, entity_name: string}
+     * @return array{profile: StickerSheetProfiles, sheets: list<list<array{index: int, row: int, column: int, x_mm: float, y_mm: float, width_mm: float, height_mm: float, content: array<string, mixed>|null}>>, blank: bool, logo: ?string, entity_name: string, qr: bool}
      */
     private static function build(StickerSheetProfiles $profile, array $contents, int $startSlot, bool $blank): array
     {
@@ -100,6 +118,7 @@ class PropertyTagSheet
             'blank' => $blank,
             'logo' => DocumentLogo::dataUri(DocumentLogo::RIS_LEFT),
             'entity_name' => PropertySettings::entityName(),
+            'qr' => PropertySettings::tagQrEnabled(),
         ];
     }
 }

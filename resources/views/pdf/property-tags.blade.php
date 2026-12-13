@@ -1,7 +1,7 @@
 {{--
 Property tag sheets: one page per sheet, one tag per slot, positioned in mm
 by TagSheetLayout (calibration offsets already applied). $blank prints the
-design without values.
+design without values. $qr (temporary) adds a white QR box inside each tag.
 --}}
 <!DOCTYPE html>
 <html>
@@ -33,6 +33,9 @@ design without values.
                     'blank' => (bool) ($blank ?? false),
                     'logo' => $logo ?? null,
                     'entity_name' => $entity_name,
+                    'qr' => (bool) ($qr ?? false),
+                    'qr_image' => $slot['content']['qr'] ?? null,
+                    'number_label' => $slot['content']['number_label'] ?? null,
                 ])
             @endforeach
         </div>

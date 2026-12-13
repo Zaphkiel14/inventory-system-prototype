@@ -8,6 +8,8 @@ Expects:
   $blank                    true prints the design with empty value boxes (blank stickers)
   $logo                     data URI of the hospital seal, or null
   $entity_name              hospital name (Property Settings)
+  $qr                       true adds the white QR box beside the field rows (temporary)
+  $qr_image, $number_label  the QR data URI and the number's label, when $qr is true
 
 Design: emerald (#047857) sticker inside a yellow (#FACC15) border that sits
 inside $width × $height, so the outer size never changes. The header holds the
@@ -29,12 +31,15 @@ never adds a third line and nothing leaves its box.
 @php
     $blank = (bool) ($blank ?? false);
     $tag = $tag ?? [];
+    $qr = (bool) ($qr ?? false);
 
     $emerald = '#047857';
     $yellow = '#FACC15';
 
     $scale = Fitter::scaleFor($width, $height);
     $tableWidth = Fitter::tableWidthFor($width, $scale);
+    $rowsWidth = Fitter::rowsTableWidthFor($width, $height, $qr);
+    $labelPercent = round(Fitter::labelPercentFor($width, $height, $qr), 2);
     $boxHeight = Fitter::boxHeightFor($height, $scale);
     $headerTextWidth = Fitter::headerTextWidthFor($width, $scale);
     $headerName = Fitter::headerNameLines((string) ($entity_name ?? ''), $width, $height);
@@ -93,17 +98,17 @@ never adds a third line and nothing leaves its box.
         </div>
 
         {{-- Field rows: one table so each label stays beside its value box --}}
-        <table style="width: {{ round($tableWidth, 3) }}mm; margin: 0 {{ $mm(Fitter::SIDE_MM) }}; border-collapse: collapse; table-layout: fixed;">
+        <table style="width: {{ round($rowsWidth, 3) }}mm; margin: 0 {{ $mm(Fitter::SIDE_MM) }}; border-collapse: collapse; table-layout: fixed;">
             @foreach ($rows as [$label, $value, $mono, $labelPt])
                 @php
-                    $fitted = $blank ? ['size_pt' => Fitter::MAX_PT * $scale, 'lines' => []] : Fitter::fitForTag($value, $width, $height);
+                    $fitted = $blank ? ['size_pt' => Fitter::MAX_PT * $scale, 'lines' => []] : Fitter::fitForTag($value, $width, $height, $qr);
                     $padTop = max(0, ($boxHeight - max(1, count($fitted['lines'])) * $lineMm($fitted['size_pt'])) / 2);
                 @endphp
                 <tr>
-                    <td style="width: {{ Fitter::LABEL_PERCENT }}%; height: {{ round($boxHeight, 3) }}mm; padding: {{ $mm(Fitter::ROW_GAP_MM) }} 0 0 0; vertical-align: middle; font-size: {{ $pt($labelPt) }}; font-weight: bold; color: {{ $yellow }}; white-space: nowrap; overflow: hidden;">
+                    <td style="width: {{ $labelPercent }}%; height: {{ round($boxHeight, 3) }}mm; padding: {{ $mm(Fitter::ROW_GAP_MM) }} 0 0 0; vertical-align: middle; font-size: {{ $pt($labelPt) }}; font-weight: bold; color: {{ $yellow }}; white-space: nowrap; overflow: hidden;">
                         {{ $label }}
                     </td>
-                    <td style="width: {{ 100 - Fitter::LABEL_PERCENT }}%; height: {{ round($boxHeight, 3) }}mm; padding: {{ $mm(Fitter::ROW_GAP_MM) }} 0 0 0; vertical-align: top;">
+                    <td style="width: {{ 100 - $labelPercent }}%; height: {{ round($boxHeight, 3) }}mm; padding: {{ $mm(Fitter::ROW_GAP_MM) }} 0 0 0; vertical-align: top;">
                         <div style="height: {{ round($boxHeight, 3) }}mm; overflow: hidden; background-color: #FFFFFF; color: #000; padding: 0 {{ $mm(Fitter::BOX_PAD_MM) }}; text-align: left;">
                             <div style="padding-top: {{ round($padTop, 3) }}mm; font-size: {{ round($fitted['size_pt'], 2) }}pt; line-height: 1.1;{{ $mono ? " font-family: 'DejaVu Sans Mono', monospace;" : '' }}">
                                 @foreach ($fitted['lines'] as $line)
@@ -115,5 +120,13 @@ never adds a third line and nothing leaves its box.
                 </tr>
             @endforeach
         </table>
-    </div>
+    @includeWhen($qr, 'pdf.partials.property-tag-qr', [
+        'width' => $width,
+        'height' => $height,
+        'scale' => $scale,
+        'qr_image' => $qr_image ?? null,
+        'number' => $tag['property_number'] ?? null,
+        'number_label' => $number_label ?? null,
+        'blank' => $blank,
+    ])</div>
 </div>

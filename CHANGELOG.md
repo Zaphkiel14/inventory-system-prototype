@@ -1,0 +1,221 @@
+# Changelog
+
+All notable changes to the inventory system, grouped by date, newest first. Work that isn't committed yet sits under **Unreleased**. Earlier entries were rebuilt from the git history.
+
+## Unreleased
+
+## 2026-12-13
+
+### Added
+- QR panel on property tags (temporary). A switch at Configurations → Property Settings, off by default. When it is on, the sticker stays one piece: the green tag and its header keep their full width, the field rows narrow, and a white QR box sits beside them, lined up with the fields. The QR code holds the tag's Inventory Item No. (ICS) or Property No. (PAR), and the number is printed under it. With the switch off, stickers print exactly as before.
+- This changelog. The agent docs (CLAUDE.md, `.claude/agents/*`, ONBOARDING.md) now say to add an entry for every finished change.
+- Laravel Nightwatch monitoring.
+
+### Changed
+- Deploys install Composer packages without dev dependencies.
+
+## 2026-12-08
+
+### Changed
+- Faster login, new lookup indexes, and date filters that can use indexes.
+
+### Removed
+- Passkey sign-in.
+
+## 2026-12-07
+
+### Added
+- PDF and Excel exports on every Monitoring page: Stock Monitoring, Expiration Monitoring, Transaction History, Stock Reconciliation and Audit Logs.
+- Reports Excel export: totals rows, native charts and conditional formatting.
+- Public read-only Reports API v1, with a guide.
+
+### Changed
+- The Reports Excel export is written with PhpSpreadsheet.
+
+### Fixed
+- Deploy clears the config cache before seeding.
+
+### Security
+- Updated vite-plus to 1.9.0 (GHSA-p79r-mf8q-r78h, GHSA-5qr3-w62x-jmwx).
+
+## 2026-12-06
+
+### Added
+- Shared analytics service for Reports, with PDF and Excel exports.
+- Receiving requires a PO number for purchases.
+- The onboarding tour demonstrates the Add Category and Add Item modals.
+
+### Fixed
+- Migrations for the normalized serial-number unique index: the index is added before the old one is dropped, and its name is shorter.
+
+## 2026-12-04
+
+### Added
+- Batch printing of ICS and PAR documents.
+- Batch printing of RIS from requests, approvals and issuances.
+- Project README and a user manual with screenshots and tools to regenerate them.
+
+### Fixed
+- RIS serial numbers continue onto the next panel.
+- The onboarding tour describes user creation as it actually works.
+
+## 2026-12-02
+
+### Added
+- The onboarding tour has a Back button, an All steps list and real demo modals. It closes only from its X.
+- The single Monitoring step in the tour is now one step per page (Stock Monitoring, Expiration Monitoring, Transaction History, Stock Reconciliation, Reports, Audit Logs), each with demo data.
+
+## 2026-12-01
+
+### Added
+- An onboarding tour for guests and staff on how the system works.
+- Admin user management. Accounts are created by admins only.
+
+### Changed
+- Pages behind modals are dimmed, and date pickers stay inside modals.
+
+### Fixed
+- The Users sidebar item now shows as active when it should.
+
+## 2026-11-30
+
+### Added
+- PAR letterhead and signatures. ICS and PAR have thicker borders and 10/8 pt type.
+
+### Changed
+- Major UI improvements.
+
+### Fixed
+- ICS/PAR are drafted when stock is released, so issued property is never left without a document.
+- Charts draw on deferred pages after the loading skeleton is replaced.
+- Findings from the Property Management QA sweep.
+
+## 2026-11-29
+
+### Added
+- Emerald property tag sticker with a yellow border and a bold header.
+- RIS: landscape half-sheet panels, printing at every stage, and a letterhead with both logos.
+- ICS letterhead with the seal, a form box and a double rule.
+- Seed data for property items, requisitions and ICS/PAR.
+- GBTRGHSC and Bagong Pilipinas logos for property documents.
+- Loading states, transitions and modals that open instantly.
+
+### Fixed
+- Long RIS header and footer text wraps to fit, and the title row is centred.
+
+### Changed
+- Transaction History finds the receipt supplier and request number with a join, for speed.
+
+## 2026-11-27
+
+### Added
+- Property documents:
+  - Property Settings.
+  - A cost-based classifier: PPE, SPHV or SPLV.
+  - A property flag on items.
+- RIS (Requisition and Issue Slip) on the requisition flow.
+- ICS (Inventory Custodian Slip), PAR (Property Acknowledgment Receipt) and an audit trail.
+- Property tags with batch printing and sticker sheet profiles.
+- Laravel Debugbar for development (`DEBUGBAR_ENABLED`).
+
+### Changed
+- Sidebar pages are prefetched on hover.
+
+## 2026-11-26
+
+### Added
+- Laravel Telescope behind `TELESCOPE_ENABLED`.
+- A searchable batch picker on adjustments.
+
+### Changed
+- Faster data loading, queries, caching and navigation:
+  - Pages are deferred behind loading skeletons.
+  - Dashboard widgets load lazily.
+  - Components are compiled with Blaze.
+- The Instrument Sans font is bundled locally.
+- The receipt list, receipt details and follow-up modals are less cluttered.
+- Deploy resets to `origin/main` and seeds after `migrate:fresh`.
+
+### Fixed
+- Receiving shows the selected receipt type and always shows the batch fields.
+
+## 2026-11-25
+
+### Added
+- Stock Reconciliation page, with a PDF export and exception types per item.
+- Partial deliveries and the donation option when receiving stock.
+- Modals for receipt details and attachments, and for item details.
+- Receiving shows who received each receipt and links each receipt to its batches.
+- Inventory stock can be filtered by category.
+- Issuance releases are confirmed in a modal. Adjustment rows expand to show full details.
+
+## 2026-11-24
+
+### Added
+- Operational Dashboard.
+- Suppliers page: create, edit, deactivate and delete.
+- Email alerts when items fall to reorder level, critical or out of stock.
+- Email theme that works across email clients, with a configurable logo.
+- Date and date-time pickers. Receiving dates now include a time.
+- Switch between the homepage and the dashboard from the profile menu.
+- Claude Code onboarding guide with the agent team.
+
+### Changed
+- The app runs on Asia/Manila time.
+
+## 2026-11-23
+
+### Added
+- Public request and tracking portal on the welcome page.
+- Optional requester email, with status notifications.
+- Storage locations CRUD.
+- Searchable designation and item pickers on the request form.
+
+### Removed
+- Departments, sections and units, which are replaced by the administrative areas API.
+
+### Fixed
+- The administrative areas response is cached as a plain array and fetched from the full endpoint.
+- Database naming issues.
+
+## 2026-11-20
+
+### Added
+- Stock Monitoring, Transaction History, Reports and Expiration Monitoring pages.
+- Reusable chart components.
+- Factories and seeders for inventory.
+- GitHub Actions deploy workflow.
+
+### Fixed
+- Duplicate foreign keys and over-long pivot table names.
+
+## 2026-11-19
+
+### Added
+- Receiving item batches, with generated batch and lot numbers when left blank.
+- Inventory stock view with filters and search.
+- Adjustments.
+- Requests, and issuances that pick batches FEFO/FIFO.
+
+### Changed
+- FIFO or FEFO is now decided by `requires_expiry`, and the allocation-method field is gone.
+- Profile menu, theme toggle and breadcrumbs are in the secondary header.
+
+## 2026-11-18
+
+### Added
+- Inventory categories and items: create and edit, with a multi-select pillbox for categories.
+- Administrative areas from the external API, replacing the old organisation structure.
+- Page templates, routes and sidebar navigation.
+
+## 2026-11-17
+
+### Added
+- Migrations and models for inventory items, requests and approvals.
+- Livewire Form objects for inventory models.
+- Item management table and the Configurations section layout.
+
+## 2026-11-16
+
+### Added
+- Initial project, with the Flux UI Emerald/Zinc theme and the first inventory migrations.

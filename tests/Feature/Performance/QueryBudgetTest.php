@@ -35,6 +35,7 @@ use App\Models\StorageLocations;
 use App\Models\Suppliers;
 use App\Models\User;
 use App\Services\Inventory\StockStatusMonitor;
+use App\Support\InventoryCache;
 use Database\Seeders\InventoryAdjustmentsSeeder;
 use Database\Seeders\InventoryBatchesSeeder;
 use Database\Seeders\InventoryCategoriesSeeder;
@@ -729,6 +730,8 @@ it('renders the tag queue with a query count that does not grow with the tags', 
     };
 
     $addTags(13);
+    // Cached after its first read, so warm it: otherwise only the first render pays for it.
+    InventoryCache::settings();
     $withThirteen = perfQueries('Property: tag queue', fn () => Livewire::test(PropertyTagQueue::class)->assertHasNoErrors());
 
     $addTags(13);

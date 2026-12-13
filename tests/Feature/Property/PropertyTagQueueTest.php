@@ -11,6 +11,7 @@ use App\Models\PropertyTags;
 use App\Models\Requisitions;
 use App\Models\StickerSheetProfiles;
 use App\Models\User;
+use App\Support\PropertySettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
@@ -407,3 +408,11 @@ describe('blank and calibration sheets', function () {
         ]);
     });
 });
+
+it('says the QR panel is on only while the setting is on', function (bool $enabled) {
+    PropertySettings::setTagQrEnabled($enabled);
+
+    $page = Livewire::test(PropertyTagQueue::class);
+
+    $enabled ? $page->assertSee('QR panel on') : $page->assertDontSee('QR panel on');
+})->with(['off' => [false], 'on' => [true]]);

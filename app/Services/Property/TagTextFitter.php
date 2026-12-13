@@ -17,6 +17,16 @@ namespace App\Services\Property;
  * its white box is ROW_GAP_MM shorter (boxHeightFor()) and has BOX_PAD_MM
  * padding on the left and right.
  *
+ * With the QR setting on, the tag keeps the whole slot and its scale, and a
+ * white QR box sits inside it, right of the field rows: qrColumnWidthFor()
+ * wide, its top qrBoxTopFor() below the top of the emerald box (the top of the
+ * first white value box) and qrBoxHeightFor() high (down to the bottom of the
+ * last one). The rows table narrows to rowsTableWidthFor(), leaving QR_GAP_MM
+ * before the box. The label column keeps its width in mm, labelPercentFor(),
+ * so only the value column narrows. Inside the box, within QR_PAD_MM on every
+ * side: a label line, the square code (qrSizeFor()) and a number line, each
+ * line qrTextWidthFor() wide and qrTextHeightFor() high.
+ *
  *  - everything scales from a 90 × 55 mm reference tag;
  *  - one line may use up to 7.5 pt; two lines must both fit the box height,
  *    budgeting 1.4 em per rendered line; never below 3.8 pt;
@@ -79,6 +89,24 @@ class TagTextFitter
     /** Left and right padding inside each white value box. */
     public const BOX_PAD_MM = 0.8;
 
+    /** Width of the white QR box. */
+    public const QR_COLUMN_MM = 24;
+
+    /** Gap between the narrowed rows table and the QR box. */
+    public const QR_GAP_MM = 1.5;
+
+    /** Padding inside the QR box; the code's quiet zone. */
+    public const QR_PAD_MM = 1.5;
+
+    /** Height kept for the label above the QR code and for the number below it. */
+    public const QR_LINE_MM = 5;
+
+    /** Font size of the label above the QR code. */
+    public const QR_LABEL_PT = 4;
+
+    /** The QR box never takes so much that the rows table gets less than this share. */
+    private const QR_MIN_ROWS_SHARE = 0.6;
+
     private const STEP_PT = 0.25;
 
     public static function scaleFor(float $widthMm, float $heightMm): float
@@ -96,14 +124,101 @@ class TagTextFitter
     }
 
     /**
-     * Width a value's text may use in mm: the value column (the table minus
-     * the label column) minus the white box's left and right padding.
+     * Width of the QR box in mm.
      */
-    public static function valueWidthFor(float $widthMm, float $scale): float
+    public static function qrColumnWidthFor(float $widthMm, float $heightMm): float
+    {
+        return self::qrColumnWidth($widthMm, self::scaleFor($widthMm, $heightMm));
+    }
+
+    /**
+     * Width of the rows table in mm: tableWidthFor(), less the QR box and its
+     * gap when the tag carries one.
+     */
+    public static function rowsTableWidthFor(float $widthMm, float $heightMm, bool $qr): float
+    {
+        return self::rowsTableWidth($widthMm, self::scaleFor($widthMm, $heightMm), $qr);
+    }
+
+    /**
+     * The label column as a percentage of the rows table: LABEL_PERCENT, or
+     * with a QR box the larger share that keeps the labels' width in mm.
+     */
+    public static function labelPercentFor(float $widthMm, float $heightMm, bool $qr): float
+    {
+        if (! $qr) {
+            return self::LABEL_PERCENT;
+        }
+
+        $scale = self::scaleFor($widthMm, $heightMm);
+
+        return self::LABEL_PERCENT * self::tableWidthFor($widthMm, $scale) / self::rowsTableWidth($widthMm, $scale, true);
+    }
+
+    /**
+     * Width a value's text may use in mm: the value column (the rows table
+     * minus the label column) minus the white box's left and right padding.
+     */
+    public static function valueWidthFor(float $widthMm, float $scale, bool $qr = false): float
     {
         $valueColumn = self::tableWidthFor($widthMm, $scale) * (100 - self::LABEL_PERCENT) / 100;
 
+        if ($qr) {
+            $valueColumn -= self::tableWidthFor($widthMm, $scale) - self::rowsTableWidth($widthMm, $scale, true);
+        }
+
         return max($valueColumn - 2 * self::BOX_PAD_MM * $scale, 10);
+    }
+
+    /**
+     * Distance in mm from the top of the emerald box to the top of the QR box,
+     * level with the first white value box.
+     */
+    public static function qrBoxTopFor(float $widthMm, float $heightMm): float
+    {
+        return (self::HEADER_MM + self::ROW_GAP_MM) * self::scaleFor($widthMm, $heightMm);
+    }
+
+    /**
+     * Height of the QR box in mm: from the first white value box to the bottom
+     * of the last.
+     */
+    public static function qrBoxHeightFor(float $widthMm, float $heightMm): float
+    {
+        $scale = self::scaleFor($widthMm, $heightMm);
+
+        return self::ROW_COUNT * self::rowHeightFor($heightMm, $scale) - self::ROW_GAP_MM * $scale;
+    }
+
+    /**
+     * Width in mm of the label and number lines: the QR box inside its padding.
+     */
+    public static function qrTextWidthFor(float $widthMm, float $heightMm): float
+    {
+        $scale = self::scaleFor($widthMm, $heightMm);
+
+        return max(0.0, self::qrColumnWidth($widthMm, $scale) - 2 * self::QR_PAD_MM * $scale);
+    }
+
+    /**
+     * Height in mm of the label line, and of the number line.
+     */
+    public static function qrTextHeightFor(float $widthMm, float $heightMm): float
+    {
+        return self::QR_LINE_MM * self::scaleFor($widthMm, $heightMm);
+    }
+
+    /**
+     * Side of the square QR code in mm: what fits inside the box's padding,
+     * between the label line and the number line.
+     */
+    public static function qrSizeFor(float $widthMm, float $heightMm): float
+    {
+        $height = self::qrBoxHeightFor($widthMm, $heightMm)
+            - 2 * self::QR_PAD_MM * self::scaleFor($widthMm, $heightMm)
+            - 2 * self::qrTextHeightFor($widthMm, $heightMm);
+
+        return max(0.0, min(self::qrTextWidthFor($widthMm, $heightMm), $height));
     }
 
     /**
@@ -139,15 +254,16 @@ class TagTextFitter
 
     /**
      * fit() for a tag of the given size, deriving scale, value width and box
-     * height exactly as the partial does.
+     * height exactly as the partial does. $qr narrows the value for a tag
+     * carrying a QR box.
      *
      * @return array{size_pt: float, lines: list<string>}
      */
-    public static function fitForTag(?string $text, float $widthMm, float $heightMm): array
+    public static function fitForTag(?string $text, float $widthMm, float $heightMm, bool $qr = false): array
     {
         $scale = self::scaleFor($widthMm, $heightMm);
 
-        return self::fit($text, self::valueWidthFor($widthMm, $scale), $scale, self::boxHeightFor($heightMm, $scale));
+        return self::fit($text, self::valueWidthFor($widthMm, $scale, $qr), $scale, self::boxHeightFor($heightMm, $scale));
     }
 
     /**
@@ -256,6 +372,20 @@ class TagTextFitter
     public static function floorPt(float $size): float
     {
         return floor(round($size * 100, 6)) / 100;
+    }
+
+    private static function qrColumnWidth(float $widthMm, float $scale): float
+    {
+        $room = self::tableWidthFor($widthMm, $scale) * (1 - self::QR_MIN_ROWS_SHARE) - self::QR_GAP_MM * $scale;
+
+        return max(0.0, min(self::QR_COLUMN_MM * $scale, $room));
+    }
+
+    private static function rowsTableWidth(float $widthMm, float $scale, bool $qr): float
+    {
+        $table = self::tableWidthFor($widthMm, $scale);
+
+        return $qr ? $table - self::qrColumnWidth($widthMm, $scale) - self::QR_GAP_MM * $scale : $table;
     }
 
     /**
