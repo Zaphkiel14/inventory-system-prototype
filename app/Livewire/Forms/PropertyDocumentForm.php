@@ -7,9 +7,11 @@ use App\Enums\PropertyClass;
 use App\Enums\PropertyDocumentStatus;
 use App\Enums\PropertyDocumentType;
 use App\Events\PropertyDocumentFinalized;
+use App\Livewire\Concerns\ValidatesAdministrativeArea;
 use App\Models\AuditLogs;
 use App\Models\PropertyDocumentLines;
 use App\Models\PropertyDocuments;
+use App\Services\AdministrativeAreas\AdministrativeAreaService;
 use App\Services\Property\PropertyClassifier;
 use App\Support\AuditContext;
 use App\Support\Money;
@@ -32,6 +34,8 @@ use Livewire\Form;
  */
 class PropertyDocumentForm extends Form
 {
+    use ValidatesAdministrativeArea;
+
     /** Statuses an Active document can move to, each with a reason. */
     public const STATUS_TARGETS = [
         PropertyDocumentStatus::Returned,
@@ -74,6 +78,12 @@ class PropertyDocumentForm extends Form
 
     /** Y-m-d */
     public string $to_date = '';
+
+    /** @var int|string|null administrative area id (any level) where the property is kept */
+    public $location_area_id = null;
+
+    /** Room or other detail within that area. */
+    public string $location_detail = '';
 
     /**
      * @var array<int, array{id: ?int, issued_property_unit_id: ?int, inventory_item_id: ?int, quantity: mixed, unit: ?string, unit_cost: mixed, item_name: ?string, item_type: ?string, brand: ?string, model: ?string, serial_number: ?string, property_number: ?string, estimated_useful_life_years: mixed, date_acquired: ?string}>
@@ -123,6 +133,8 @@ class PropertyDocumentForm extends Form
         $this->to_name = (string) $document->to_name;
         $this->to_position = (string) $document->to_position;
         $this->to_date = (string) $document->to_date?->format('Y-m-d');
+        $this->location_area_id = $document->location_area_id;
+        $this->location_detail = (string) $document->location_detail;
 
         $this->lines = $document->lines->map(fn (PropertyDocumentLines $line) => [
             'id' => $line->id,
@@ -398,7 +410,7 @@ class PropertyDocumentForm extends Form
             $rules['change_reason'] = ['required', 'string', 'min:5', 'max:1000'];
         }
 
-        $this->validate($rules, attributes: $this->attributeNames());
+        $this->validate($rules, ['change_reason.required' => 'Give a reason for this change.'], $this->attributeNames());
     }
 
     /**
@@ -408,6 +420,12 @@ class PropertyDocumentForm extends Form
     {
         $required = $full ? 'required' : 'nullable';
         $type = $this->documentType();
+        $stored = $this->document();
+        $areaId = filled($this->location_area_id) ? (int) $this->location_area_id : null;
+        // Finalized before locations existed: it can be corrected without adding one.
+        $needsLocation = $full && ! ($stored?->isFinalized() && $stored->location_area_id === null);
+        // An unchanged area keeps its snapshot, even if the API no longer lists it.
+        $areaChanged = $areaId !== null && $areaId !== $stored?->location_area_id;
 
         return [
             'type' => ['required', Rule::enum(PropertyDocumentType::class)],
@@ -432,6 +450,11 @@ class PropertyDocumentForm extends Form
             'to_name' => [$required, 'string', 'max:255'],
             'to_position' => [$required, 'string', 'max:255'],
             'to_date' => ['nullable', 'date'],
+            'location_area_id' => [
+                $needsLocation ? 'required' : 'nullable', 'integer',
+                ...($areaChanged ? [$this->knownArea()] : []),
+            ],
+            'location_detail' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -490,6 +513,8 @@ class PropertyDocumentForm extends Form
             'from_position' => $this->documentType() === PropertyDocumentType::Ics ? 'received from (position)' : 'issued by (position)',
             'to_name' => 'received by (name)',
             'to_position' => 'received by (position)',
+            'location_area_id' => 'location',
+            'location_detail' => 'location detail',
             'change_reason' => 'reason for the change',
         ];
 
@@ -764,6 +789,8 @@ class PropertyDocumentForm extends Form
             'to_name' => $this->clean($this->to_name),
             'to_position' => $this->clean($this->to_position),
             'to_date' => $this->clean($this->to_date),
+            'location_detail' => $this->clean($this->location_detail),
+            ...$this->locationColumns($document),
         ];
 
         if ($document === null) {
@@ -812,6 +839,29 @@ class PropertyDocumentForm extends Form
         $this->document_id = $document->id;
 
         return $document;
+    }
+
+    /**
+     * The area id and its label, snapshotted when the area changes. Empty
+     * when it didn't, so the stored label stays as recorded.
+     *
+     * @return array{location_area_id?: int|null, location?: string|null}
+     */
+    protected function locationColumns(?PropertyDocuments $document): array
+    {
+        $areaId = filled($this->location_area_id) ? (int) $this->location_area_id : null;
+
+        if ($document !== null && $document->location_area_id === $areaId) {
+            return [];
+        }
+
+        $areas = app(AdministrativeAreaService::class);
+        $area = $areaId === null ? null : $areas->find($areaId);
+
+        return [
+            'location_area_id' => $area['id'] ?? null,
+            'location' => $area !== null ? $areas->shortLabel($area) : null,
+        ];
     }
 
     protected function auditPatternOverride(PropertyDocuments $document): void

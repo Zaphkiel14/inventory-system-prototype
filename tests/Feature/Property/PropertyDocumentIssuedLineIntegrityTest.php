@@ -15,6 +15,7 @@ use Livewire\Livewire;
  * posted value either: cost decides the class, and so which form a unit is on.
  */
 beforeEach(function () {
+    fakeAreaHierarchy();
     $this->actingAs(User::factory()->create());
 
     $this->unit = IssuedPropertyUnits::factory()->ofClass(PropertyClass::Splv)->create(['unit_cost' => '1196.11']);
@@ -67,6 +68,7 @@ it('ignores tampered values on finalize, so a SPLV unit cannot be pushed onto a 
         ->dispatch('edit-property-document', id: $this->document->id)
         ->set('form.document_number', 'SPLV-2026-10-062')
         ->set('form.fund_cluster', '01')
+        ->set('form.location_area_id', 11)
         ->set('form.from_name', 'Supply Officer')->set('form.from_position', 'Supply Officer III')
         ->set('form.to_name', 'Juan Dela Cruz')->set('form.to_position', 'Nurse II')
         ->set('form.lines', [tamperedLine($this->line, $this->otherUnit->id)])

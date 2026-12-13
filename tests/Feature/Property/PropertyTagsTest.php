@@ -17,6 +17,7 @@ use App\Support\PropertySettings;
 use Livewire\Livewire;
 
 beforeEach(function () {
+    fakeAreaHierarchy();
     $this->actingAs(User::factory()->create(['name' => 'Sam Custodian']));
     $this->travelTo('2026-11-27 09:00:00');
 });
@@ -37,6 +38,7 @@ function finalizeThroughEditor(string $type, ?string $icsClass, string $number, 
         ->call('create', $type, $icsClass)
         ->set('form.document_number', $number)
         ->set('form.fund_cluster', '01 - Regular Agency Fund')
+        ->set('form.location_area_id', 11)
         ->set('form.from_name', 'Sam Custodian')
         ->set('form.from_position', 'Supply Officer III')
         ->set('form.to_name', 'Jane Requester')

@@ -69,6 +69,10 @@
 
             <flux:sidebar.group expandable icon="document-text" heading="Property Management" class="grid">
 
+                <flux:sidebar.item :href="route('property-management.register')" wire:navigate.hover data-tour="nav.property-register">
+                    Property Register
+                </flux:sidebar.item>
+
                 <flux:sidebar.item :href="route('property-management.ics')" wire:navigate.hover data-tour="nav.property-documents-ics">
                     Inventory Custodian Slips
                 </flux:sidebar.item>

@@ -7,11 +7,14 @@ use App\Enums\PropertyDocumentStatus;
 use App\Enums\PropertyDocumentType;
 use App\Livewire\Forms\PropertyDocumentForm;
 use App\Models\PropertyDocuments;
+use App\Services\AdministrativeAreas\AdministrativeAreaService;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Throwable;
 
 /**
  * The ICS/PAR editor modal ("property-document-editor"): create a
@@ -22,6 +25,7 @@ use Livewire\Component;
  * @property-read array<string, string> $statusOptions
  * @property-read array<int, string|null> $lineClasses
  * @property-read PropertyDocuments|null $document
+ * @property-read Collection<int, array{label: string, options: Collection<array-key, string>}> $locationOptions
  */
 class PropertyDocumentEditor extends Component
 {
@@ -155,6 +159,23 @@ class PropertyDocumentEditor extends Component
             ->keys()
             ->mapWithKeys(fn (int $index) => [$index => $this->form->lineClass($index)?->value])
             ->all();
+    }
+
+    /**
+     * Offices for the location picker; empty when the areas API is down.
+     *
+     * @return Collection<int, array{label: string, options: Collection<array-key, string>}>
+     */
+    #[Computed]
+    public function locationOptions(): Collection
+    {
+        try {
+            return app(AdministrativeAreaService::class)->groupedOptions();
+        } catch (Throwable $e) {
+            report($e);
+
+            return collect();
+        }
     }
 
     /**

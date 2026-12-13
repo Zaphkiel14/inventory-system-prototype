@@ -7,6 +7,8 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 ## 2026-12-13
 
 ### Added
+- Property Register (Property Management → Property Register). It lists every item on a finalized ICS or PAR with its accountable person, location, document and status. Pick a person to see everything under their name, with their item count and total cost. Filter by type, location and status (Active by default), search by item, property or serial number, open the source document, and export to PDF or Excel.
+- ICS and PAR now record where the property is kept: an office (prefilled from the RIS office) and an optional room or detail. An office is required when finalizing, and changing it on a finalized document needs a reason, like any other correction.
 - QR panel on property tags (temporary). A switch at Configurations → Property Settings, off by default. When it is on, the sticker stays one piece: the green tag and its header keep their full width, the field rows narrow, and a white QR box sits beside them, lined up with the fields. The QR code holds the tag's Inventory Item No. (ICS) or Property No. (PAR), and the number is printed under it. With the switch off, stickers print exactly as before.
 - This changelog. The agent docs (CLAUDE.md, `.claude/agents/*`, ONBOARDING.md) now say to add an entry for every finished change.
 - Laravel Nightwatch monitoring.

@@ -5,6 +5,7 @@ namespace App\Livewire\Forms;
 use App\Enums\ApprovalDecision;
 use App\Enums\AuditAction;
 use App\Enums\RequisitionStatus;
+use App\Livewire\Concerns\ValidatesAdministrativeArea;
 use App\Models\Approvals;
 use App\Models\AuditLogs;
 use App\Models\InventoryItems;
@@ -19,7 +20,6 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Form;
-use Throwable;
 
 /**
  * Decides a pending requisition: the approver sets how much of each requested
@@ -31,6 +31,8 @@ use Throwable;
  */
 class ApprovalsForm extends Form
 {
+    use ValidatesAdministrativeArea;
+
     /** Set by load() only. */
     #[Locked]
     public ?int $requisition_id = null;
@@ -320,26 +322,6 @@ class ApprovalsForm extends Form
         return function (string $attribute, mixed $value, Closure $fail): void {
             if ($this->risPatternMismatch() && blank($this->pattern_override_reason)) {
                 $fail('The RIS No. does not match the expected format ('.PropertySettings::risPattern().'). Check it, or give an override reason to save it anyway.');
-            }
-        };
-    }
-
-    /**
-     * The area must exist in the administrative-areas API (any level).
-     */
-    protected function knownArea(): Closure
-    {
-        return function (string $attribute, mixed $value, Closure $fail): void {
-            try {
-                $area = app(AdministrativeAreaService::class)->find((int) $value);
-            } catch (Throwable) {
-                $fail('Administrative areas could not be loaded. Please try again later.');
-
-                return;
-            }
-
-            if ($area === null) {
-                $fail('Select a valid :attribute.');
             }
         };
     }

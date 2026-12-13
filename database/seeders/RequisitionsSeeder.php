@@ -74,18 +74,19 @@ class RequisitionsSeeder extends Seeder
 
     /**
      * Requesting offices, with plausible division/office snapshots (the
-     * administrative-areas API is never called while seeding).
+     * administrative-areas API is never called while seeding). location_detail is
+     * where the office keeps the property it is issued.
      *
-     * @var array<string, array{division: string, office: string, requester: string, position: string, rc_code: ?string}>
+     * @var array<string, array{division: string, office: string, requester: string, position: string, rc_code: ?string, location_detail: string}>
      */
     private const OFFICES = [
-        'it' => ['division' => 'Hospital Operations and Patient Support Service', 'office' => 'Information Technology Section', 'requester' => 'John Paul Reyes', 'position' => 'Computer Programmer II', 'rc_code' => '13-001-03-00016-07'],
-        'er' => ['division' => 'Nursing Service', 'office' => 'Emergency Room', 'requester' => 'Maria Teresa Dela Cruz', 'position' => 'Nurse III', 'rc_code' => '13-001-03-00016-02'],
-        'opd' => ['division' => 'Medical Service', 'office' => 'Outpatient Department', 'requester' => 'Dr. Ana Liza Santos', 'position' => 'Medical Officer III', 'rc_code' => null],
-        'rad' => ['division' => 'Medical Service', 'office' => 'Department of Radiology', 'requester' => 'Dr. Carlo Mendoza', 'position' => 'Medical Specialist II', 'rc_code' => '13-001-03-00016-04'],
-        'eng' => ['division' => 'Hospital Operations and Patient Support Service', 'office' => 'Engineering and Facilities Management Section', 'requester' => 'Ramon Villanueva', 'position' => 'Engineer II', 'rc_code' => null],
-        'acct' => ['division' => 'Finance Service', 'office' => 'Accounting Section', 'requester' => 'Rowena Bautista', 'position' => 'Accountant II', 'rc_code' => '13-001-03-00016-09'],
-        'adm' => ['division' => 'Office of the Medical Center Chief', 'office' => 'Administrative Section', 'requester' => 'Liza Marie Garcia', 'position' => 'Administrative Officer III', 'rc_code' => null],
+        'it' => ['division' => 'Hospital Operations and Patient Support Service', 'office' => 'Information Technology Section', 'requester' => 'John Paul Reyes', 'position' => 'Computer Programmer II', 'rc_code' => '13-001-03-00016-07', 'location_detail' => 'Room 204, Server Room'],
+        'er' => ['division' => 'Nursing Service', 'office' => 'Emergency Room', 'requester' => 'Maria Teresa Dela Cruz', 'position' => 'Nurse III', 'rc_code' => '13-001-03-00016-02', 'location_detail' => 'Triage Area'],
+        'opd' => ['division' => 'Medical Service', 'office' => 'Outpatient Department', 'requester' => 'Dr. Ana Liza Santos', 'position' => 'Medical Officer III', 'rc_code' => null, 'location_detail' => 'Consultation Room 3'],
+        'rad' => ['division' => 'Medical Service', 'office' => 'Department of Radiology', 'requester' => 'Dr. Carlo Mendoza', 'position' => 'Medical Specialist II', 'rc_code' => '13-001-03-00016-04', 'location_detail' => 'X-ray Room 1'],
+        'eng' => ['division' => 'Hospital Operations and Patient Support Service', 'office' => 'Engineering and Facilities Management Section', 'requester' => 'Ramon Villanueva', 'position' => 'Engineer II', 'rc_code' => null, 'location_detail' => 'Maintenance Workshop'],
+        'acct' => ['division' => 'Finance Service', 'office' => 'Accounting Section', 'requester' => 'Rowena Bautista', 'position' => 'Accountant II', 'rc_code' => '13-001-03-00016-09', 'location_detail' => 'Room 112'],
+        'adm' => ['division' => 'Office of the Medical Center Chief', 'office' => 'Administrative Section', 'requester' => 'Liza Marie Garcia', 'position' => 'Administrative Officer III', 'rc_code' => null, 'location_detail' => 'Room 101'],
     ];
 
     /**
@@ -564,13 +565,18 @@ class RequisitionsSeeder extends Seeder
                 throw new LogicException("{$number} does not match the {$document->type->value} pattern.");
             }
 
+            $office = collect(self::OFFICES)->firstWhere('office', $document->requisition?->office);
+
             $this->auditedUpdate($document, [
                 'document_number' => $number,
                 'document_date' => today()->toDateString(),
                 'fund_cluster' => $document->fund_cluster ?? self::FUND_CLUSTER,
+                // The area id stays null, as on the seeded requisitions.
+                'location' => $document->requisition?->office,
+                'location_detail' => $office['location_detail'] ?? null,
             ], AuditAction::Updated);
 
-            foreach (['fund_cluster', 'from_name', 'from_position', 'to_name', 'to_position'] as $field) {
+            foreach (['fund_cluster', 'location', 'from_name', 'from_position', 'to_name', 'to_position'] as $field) {
                 if (blank($document->getAttribute($field))) {
                     throw new LogicException("{$document->label()} has no {$field}.");
                 }

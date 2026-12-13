@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "app/Livewire/Forms/ApprovalsForm.php": {
-    "mtime": 1796006325.781853,
-    "seen": 1796006414.6293154,
-    "ast_hash": "527766799e7c0520f71e01260fd071bd",
+    "mtime": 1797133167.6498666,
+    "seen": 1797133335.5325792,
+    "ast_hash": "365f88161ea910612a7799cfb57486fe",
     "semantic_hash": ""
   },
   "app/Livewire/Forms/InventoryAdjustmentsForm.php": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "config/navigation.php": {
-    "mtime": 1796105484.7490907,
-    "seen": 1796106123.4264374,
-    "ast_hash": "23b0d9c19e741f3293132a60b27e59d6",
+    "mtime": 1797133069.802556,
+    "seen": 1797133122.6270454,
+    "ast_hash": "6e95bc36f075be77fd90d0d8afb9eda9",
     "semantic_hash": ""
   },
   "config/queue.php": {
@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "resources/views/layouts/app/sidebar.blade.php": {
-    "mtime": 1796178413.77214,
-    "seen": 1796187862.6660316,
-    "ast_hash": "fb68dd6481e7bbf588a7b8e84fbb219d",
+    "mtime": 1797133056.9373057,
+    "seen": 1797133122.6273215,
+    "ast_hash": "97d462f6e4ba8d61e0b54f7ce6de6041",
     "semantic_hash": ""
   },
   "resources/views/layouts/auth.blade.php": {
@@ -1224,9 +1224,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1796615428.6021376,
-    "seen": 1796616257.4411955,
-    "ast_hash": "0a92dc7fc24c1a64472208f99b95ae63",
+    "mtime": 1797133167.6696749,
+    "seen": 1797133335.5331337,
+    "ast_hash": "1de3777592a70fac237d5775e66bdb99",
     "semantic_hash": ""
   },
   "tests/Feature/Auth/AuthenticationTest.php": {
@@ -2196,21 +2196,21 @@
     "semantic_hash": ""
   },
   "app/Models/PropertyDocumentLines.php": {
-    "mtime": 1796027918.3417623,
-    "seen": 1796027947.076565,
-    "ast_hash": "a2685df1ebaf73c86691ce9695928d9a",
+    "mtime": 1797133167.6012971,
+    "seen": 1797133335.5326948,
+    "ast_hash": "bf9b6af1d3ec44a32ed4eac8f6b73dcc",
     "semantic_hash": ""
   },
   "app/Models/PropertyDocuments.php": {
-    "mtime": 1795751802.0215328,
-    "seen": 1795756070.5328016,
-    "ast_hash": "1424f0e4f39d97a118d93bfc15d3b743",
+    "mtime": 1797133435.0661817,
+    "seen": 1797133472.3186693,
+    "ast_hash": "8e6632e68e73ae5b67927bf910858146",
     "semantic_hash": ""
   },
   "app/Services/Property/PropertyDocumentDrafter.php": {
-    "mtime": 1795750650.7869692,
-    "seen": 1795750921.0801632,
-    "ast_hash": "ac6df5d5a544432b5b97f3ec138b1ec3",
+    "mtime": 1797133167.6039453,
+    "seen": 1797133335.5327444,
+    "ast_hash": "e02da576a4b2676cdb2bb1a9886c99e3",
     "semantic_hash": ""
   },
   "database/factories/PropertyDocumentLinesFactory.php": {
@@ -2226,9 +2226,9 @@
     "semantic_hash": ""
   },
   "database/migrations/2026_11_27_113629_create_property_documents_table.php": {
-    "mtime": 1795750604.2140512,
-    "seen": 1795750921.0802464,
-    "ast_hash": "1884f9510fdae2a8def661baea6be0b5",
+    "mtime": 1797138032.4065275,
+    "seen": 1797138158.086164,
+    "ast_hash": "d0f7ef8c7b33c8c02aecff926f56b9de",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_27_113630_create_property_document_lines_table.php": {
@@ -2310,9 +2310,9 @@
     "semantic_hash": ""
   },
   "app/Livewire/Forms/PropertyDocumentForm.php": {
-    "mtime": 1796027906.4738288,
-    "seen": 1796027947.0764563,
-    "ast_hash": "e422bcf7dbfc21f8915600aeae7c26c1",
+    "mtime": 1797133392.8891432,
+    "seen": 1797133418.7098103,
+    "ast_hash": "190b7fcdb1475b0119f0fb6407a84d1a",
     "semantic_hash": ""
   },
   "app/Livewire/PropertyManagement/InventoryCustodianSlips.php": {
@@ -2328,9 +2328,9 @@
     "semantic_hash": ""
   },
   "app/Livewire/PropertyManagement/PropertyDocumentEditor.php": {
-    "mtime": 1795751381.7948084,
-    "seen": 1795751569.936666,
-    "ast_hash": "719430c1521787958b75a10e6ef79b68",
+    "mtime": 1797133167.6641648,
+    "seen": 1797133335.532662,
+    "ast_hash": "bf70cd48594aba2bfb2ee879fb73f2bd",
     "semantic_hash": ""
   },
   "app/Livewire/PropertyManagement/PropertyDocumentList.php": {
@@ -2364,9 +2364,9 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/property-management/property-document-editor.blade.php": {
-    "mtime": 1796027918.6671708,
-    "seen": 1796027947.0770857,
-    "ast_hash": "cb9e6944230d3a3e9a5c1df65e36c77b",
+    "mtime": 1797133188.0044937,
+    "seen": 1797133335.5330617,
+    "ast_hash": "8f9415f044e766ae1342125dffd28dd2",
     "semantic_hash": ""
   },
   "tests/Feature/Property/PropertyDocumentDrafterTest.php": {
@@ -2472,15 +2472,15 @@
     "semantic_hash": ""
   },
   "tests/Feature/Property/PropertyDocumentEditorTest.php": {
-    "mtime": 1796093945.6893635,
-    "seen": 1796094391.2738106,
-    "ast_hash": "fc729b6e92ddaa1b91f2d8542261ed75",
+    "mtime": 1797133574.170945,
+    "seen": 1797133874.9985933,
+    "ast_hash": "1dbefd3821ef361de231e0b7e9143850",
     "semantic_hash": ""
   },
   "tests/Feature/Property/PropertyDocumentIssuedLineIntegrityTest.php": {
-    "mtime": 1795755918.1663003,
-    "seen": 1795756070.533306,
-    "ast_hash": "f48a0edafca71778699864098515a240",
+    "mtime": 1797133574.1023357,
+    "seen": 1797133874.9985948,
+    "ast_hash": "5ef11106a94a944f6f33308e0e964265",
     "semantic_hash": ""
   },
   "tests/Feature/Property/PropertyDocumentListTest.php": {
@@ -2586,9 +2586,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Property/PropertyTagsTest.php": {
-    "mtime": 1795756682.7153027,
-    "seen": 1795757195.1884377,
-    "ast_hash": "6b8a9dff1a025d7c8587cdad19256a8c",
+    "mtime": 1797133574.0078216,
+    "seen": 1797133874.9986048,
+    "ast_hash": "91048a0f784f8d570e0eb2a524f0127c",
     "semantic_hash": ""
   },
   "tests/Feature/Property/TagSheetLayoutTest.php": {
@@ -2682,9 +2682,9 @@
     "semantic_hash": ""
   },
   "database/seeders/RequisitionsSeeder.php": {
-    "mtime": 1795937317.7749288,
-    "seen": 1795937519.6022334,
-    "ast_hash": "06ca878f67faa91b7085288b18a0cff0",
+    "mtime": 1797133972.8879445,
+    "seen": 1797134031.2750664,
+    "ast_hash": "ce11b473c6cde011020ae49966b7df9f",
     "semantic_hash": ""
   },
   "resources/views/pdf/partials/ics-head.blade.php": {
@@ -3660,9 +3660,33 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797131890.5702972,
-    "seen": 1797131902.5309937,
-    "ast_hash": "eccc43da66edbc45d9a21352f636c0be",
+    "mtime": 1797133419.7354627,
+    "seen": 1797133472.3194263,
+    "ast_hash": "3b173782f88525d7fe8be84e6a54bd55",
+    "semantic_hash": ""
+  },
+  "app/Livewire/PropertyManagement/PropertyRegister.php": {
+    "mtime": 1797133435.062145,
+    "seen": 1797133472.3186135,
+    "ast_hash": "29aa9c178bad3d1a38b14a22726b416d",
+    "semantic_hash": ""
+  },
+  "resources/views/livewire/property-management/property-register.blade.php": {
+    "mtime": 1797133323.1558027,
+    "seen": 1797133335.5330627,
+    "ast_hash": "38ab27eeac6af6785dd9c8a981f55eed",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Property/PropertyRegisterTest.php": {
+    "mtime": 1797133578.6764238,
+    "seen": 1797133874.9985983,
+    "ast_hash": "d3e6befed106eb661b917b6bcb2b67ba",
+    "semantic_hash": ""
+  },
+  "app/Livewire/Concerns/ValidatesAdministrativeArea.php": {
+    "mtime": 1797133167.6383688,
+    "seen": 1797133335.5325687,
+    "ast_hash": "14100d5920307cc65fb5174dbcadaec1",
     "semantic_hash": ""
   },
   "docs/user-manual/tools/package-lock.json": {
