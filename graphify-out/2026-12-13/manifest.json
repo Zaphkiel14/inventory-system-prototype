@@ -2226,9 +2226,9 @@
     "semantic_hash": ""
   },
   "database/migrations/2026_11_27_113629_create_property_documents_table.php": {
-    "mtime": 1795750604.2140512,
-    "seen": 1795750921.0802464,
-    "ast_hash": "1884f9510fdae2a8def661baea6be0b5",
+    "mtime": 1797138032.4065275,
+    "seen": 1797138158.086164,
+    "ast_hash": "d0f7ef8c7b33c8c02aecff926f56b9de",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_27_113630_create_property_document_lines_table.php": {
@@ -3669,12 +3669,6 @@
     "mtime": 1797133435.062145,
     "seen": 1797133472.3186135,
     "ast_hash": "29aa9c178bad3d1a38b14a22726b416d",
-    "semantic_hash": ""
-  },
-  "database/migrations/2026_12_13_113759_add_location_to_property_documents_table.php": {
-    "mtime": 1797133125.3768547,
-    "seen": 1797133335.5328856,
-    "ast_hash": "4b0dc278d2796385f0ffe5e6c73898d1",
     "semantic_hash": ""
   },
   "resources/views/livewire/property-management/property-register.blade.php": {
