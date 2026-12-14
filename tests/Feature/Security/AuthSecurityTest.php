@@ -75,13 +75,3 @@ test('every failed credential check is hashed and padded again, never remembered
     'wrong password' => [fn () => ['email' => User::factory()->create()->email, 'password' => 'wrong-password']],
     'inactive account' => [fn () => ['email' => User::factory()->inactive()->create()->email, 'password' => 'password']],
 ]);
-
-test('reusing the verified user does not skip the two factor challenge', function () {
-    $user = User::factory()->withTwoFactor()->create();
-
-    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
-        ->assertRedirect(route('two-factor.login'));
-
-    $this->assertGuest();
-    $this->get(route('dashboard'))->assertRedirect(route('login'));
-});

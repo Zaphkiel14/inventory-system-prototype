@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\OnboardingStep;
 use App\Enums\RequisitionStatus;
 use App\Livewire\Forms\IssuancesForm;
+use App\Livewire\Onboarding\Tour;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\InventoryTransactions;
@@ -45,13 +46,17 @@ class Dashboard extends Component
      * Start the onboarding tour on a user's first visit. Only the dashboard
      * does this, and only on the initial page load, so deep links and
      * wire:navigate elsewhere are never hijacked.
+     *
+     * Once any tour step has been opened in this session, the dashboard stays
+     * put, so a user who leaves an unfinished tour isn't sent back to step one.
+     * The next login session starts it once more.
      */
     public function mount(): void
     {
         /** @var User $user */
         $user = Auth::user();
 
-        if ($user->needsOnboarding()) {
+        if ($user->needsOnboarding() && ! session()->has(Tour::STARTED_SESSION_KEY)) {
             $this->redirectRoute('onboarding.tour', ['step' => OnboardingStep::visibleTo($user)[0]->value]);
         }
     }

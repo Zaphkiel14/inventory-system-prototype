@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
-use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Onboard\Concerns\GetsOnboarded;
 use Spatie\Onboard\Concerns\Onboardable;
 
@@ -29,19 +28,16 @@ use Spatie\Onboard\Concerns\Onboardable;
  * @property list<string>|null $onboarding_progress
  * @property CarbonImmutable|null $onboarding_completed_at
  * @property CarbonImmutable|null $onboarding_dismissed_at
- * @property string|null $two_factor_secret
- * @property string|null $two_factor_recovery_codes
- * @property CarbonImmutable|null $two_factor_confirmed_at
  * @property string|null $remember_token
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['name', 'email', 'password', 'notify_stock_alerts'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, Onboardable
 {
     /** @use HasFactory<UserFactory> */
-    use GetsOnboarded, HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use GetsOnboarded, HasFactory, Notifiable;
 
     protected static function booted(): void
     {

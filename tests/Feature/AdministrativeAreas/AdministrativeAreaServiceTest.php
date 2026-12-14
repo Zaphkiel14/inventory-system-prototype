@@ -100,3 +100,100 @@ test('areas that share a name are told apart by their parent', function () {
         ->and($options[82])->toBe('— Emergency Unit (EU) · Nursing Service Division')
         ->and($options[40])->toBe('— Cardiology Unit (CU)');
 });
+
+/**
+ * Points the service at an API that can be taken down and brought back mid-test.
+ * Set ->down to one of the 'outages' dataset values; null answers with one office.
+ */
+function fakeSwitchableAreasApi(): stdClass
+{
+    $api = (object) ['down' => null, 'office' => 'Records Office'];
+    config(['services.administrative_areas.url' => 'https://switch.test/api/administrative-areas']);
+
+    Http::fake([
+        'switch.test/*' => fn ($request) => match ($api->down) {
+            'server error' => Http::response([], 500),
+            'unreachable' => Http::failedConnection()($request),
+            'no data' => Http::response(['message' => 'Maintenance']),
+            default => Http::response(['data' => [
+                ['id' => 1, 'name' => $api->office, 'abbreviation' => null, 'type' => 'office', 'parent_id' => null],
+            ]]),
+        },
+    ]);
+
+    return $api;
+}
+
+/** @return list<string> */
+function areaNamesInNewRequest(): array
+{
+    app()->forgetScopedInstances();
+
+    return app(AdministrativeAreaService::class)->all()->pluck('name')->all();
+}
+
+dataset('outages', ['server error', 'unreachable', 'no data']);
+
+test('the last good area list is served when the cache has expired and the API is down', function (string $outage) {
+    $api = fakeSwitchableAreasApi();
+    areaNamesInNewRequest();
+    $this->travel(7)->hours();
+    $api->down = $outage;
+
+    expect(areaNamesInNewRequest())->toBe(['Records Office']);
+    Http::assertSentCount(2);
+})->with('outages');
+
+test('a failed call is not repeated by later requests for a minute', function (string $outage) {
+    $api = fakeSwitchableAreasApi();
+    areaNamesInNewRequest();
+    $this->travel(7)->hours();
+    $api->down = $outage;
+    areaNamesInNewRequest();
+
+    $this->travel(30)->seconds();
+    expect(areaNamesInNewRequest())->toBe(['Records Office']);
+    Http::assertSentCount(2);
+
+    $api->down = null;
+    $api->office = 'Renamed Office';
+    $this->travel(31)->seconds();
+
+    expect(areaNamesInNewRequest())->toBe(['Renamed Office']);
+    Http::assertSentCount(3);
+})->with('outages');
+
+test('with no last good list an outage throws, and the API is not called again while it lasts', function (string $outage) {
+    $api = fakeSwitchableAreasApi();
+    $api->down = $outage;
+    $service = app(AdministrativeAreaService::class);
+
+    expect(fn () => $service->all())->toThrow(Exception::class)
+        ->and(fn () => $service->options())->toThrow(Exception::class)
+        ->and(fn () => areaNamesInNewRequest())->toThrow(Exception::class);
+    Http::assertSentCount(1);
+})->with('outages');
+
+test('refresh calls the API again during the outage pause and replaces the cached list', function () {
+    $api = fakeSwitchableAreasApi();
+    $api->down = 'server error';
+    expect(fn () => areaNamesInNewRequest())->toThrow(Exception::class);
+    $api->down = null;
+
+    $refreshed = app(AdministrativeAreaService::class)->refresh();
+
+    expect($refreshed->pluck('name')->all())->toBe(['Records Office'])
+        ->and(areaNamesInNewRequest())->toBe(['Records Office']);
+    Http::assertSentCount(2);
+});
+
+test('the public portal waits on a dead API only once', function () {
+    $api = fakeSwitchableAreasApi();
+    $api->down = 'unreachable';
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Designations could not be loaded');
+
+    Http::assertSentCount(1);
+});

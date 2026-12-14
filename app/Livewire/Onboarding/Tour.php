@@ -20,6 +20,9 @@ use Livewire\Component;
 #[Title('Onboarding')]
 class Tour extends Component
 {
+    /** Session flag: a tour step has been opened in this login session. */
+    public const STARTED_SESSION_KEY = 'onboarding.tour_started';
+
     /** The OnboardingStep value, validated in mount(). */
     #[Locked]
     public string $step;
@@ -31,6 +34,8 @@ class Tour extends Component
         abort_unless($stepEnum !== null && $stepEnum->isVisibleTo($this->user()), 404);
 
         $this->step = $stepEnum->value;
+
+        session()->put(self::STARTED_SESSION_KEY, true);
     }
 
     /**

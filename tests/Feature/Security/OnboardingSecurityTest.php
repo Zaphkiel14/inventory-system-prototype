@@ -351,7 +351,7 @@ describe('the mark-existing-users-as-onboarded migration', function () {
         $admin = User::factory()->admin()->needsOnboarding()->create(['is_active' => false]);
 
         $columns = ['name', 'email', 'password', 'remember_token', 'email_verified_at', 'is_admin', 'is_active',
-            'notify_stock_alerts', 'onboarding_progress', 'onboarding_dismissed_at', 'two_factor_secret'];
+            'notify_stock_alerts', 'onboarding_progress', 'onboarding_dismissed_at'];
         $snapshot = fn () => DB::table('users')->orderBy('id')->get($columns)->map(fn ($row) => (array) $row)->all();
         $before = $snapshot();
 

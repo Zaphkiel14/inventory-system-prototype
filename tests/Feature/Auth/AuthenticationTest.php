@@ -2,7 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Laravel\Fortify\Features;
+use Illuminate\Support\Facades\Route;
 
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
@@ -90,23 +90,16 @@ test('login is blocked after five attempts in a minute, even with the right pass
     $this->assertGuest();
 });
 
-test('users with two factor enabled are redirected to two factor challenge', function () {
-    $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+test('a valid login goes straight to the dashboard with no two factor challenge', function () {
+    $user = User::factory()->create();
 
-    Features::twoFactorAuthentication([
-        'confirm' => true,
-        'confirmPassword' => true,
-    ]);
-
-    $user = User::factory()->withTwoFactor()->create();
-
-    $response = $this->post(route('login.store'), [
+    $this->post(route('login.store'), [
         'email' => $user->email,
         'password' => 'password',
-    ]);
+    ])->assertRedirect(route('dashboard', absolute: false));
 
-    $response->assertRedirect(route('two-factor.login'));
-    $this->assertGuest();
+    $this->assertAuthenticatedAs($user);
+    expect(Route::has('two-factor.login'))->toBeFalse();
 });
 
 test('users can logout', function () {

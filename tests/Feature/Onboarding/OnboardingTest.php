@@ -134,6 +134,28 @@ test('a Livewire update on an open dashboard does not trigger the auto-start', f
     $dashboard->call('$refresh')->assertNoRedirect();
 });
 
+test('a user who already opened the tour this session can return to the dashboard', function () {
+    $user = User::factory()->needsOnboarding()->create();
+    $this->actingAs($user)->get(route('onboarding.tour', OnboardingStep::Categories))->assertOk();
+
+    $this->get(route('dashboard'))->assertOk();
+
+    expect($user->fresh()->needsOnboarding())->toBeTrue();
+});
+
+test('after replaying the tour and opening the real page, the dashboard does not send the user back', function () {
+    $user = User::factory()->create();
+
+    Livewire::actingAs($user)
+        ->test(Checklist::class)
+        ->call('replay')
+        ->assertRedirect(route('onboarding.tour', OnboardingStep::Categories));
+    $this->get(route('onboarding.tour', OnboardingStep::Categories))->assertOk();
+    $this->get(route(OnboardingStep::Categories->realRoute()))->assertOk();
+
+    $this->get(route('dashboard'))->assertOk();
+});
+
 test('a user who finished or skipped onboarding stays on the dashboard', function (array $state) {
     $user = User::factory()->needsOnboarding()->create($state);
 

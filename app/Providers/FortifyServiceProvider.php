@@ -75,9 +75,8 @@ class FortifyServiceProvider extends ServiceProvider
      * time, so the email lookup can't be probed: an unknown email still pays
      * for one hash, and failures are padded by a Timebox like SessionGuard's.
      *
-     * Fortify's login pipeline calls this twice per request (the two-factor
-     * redirect, then the sign-in), so a verified user is kept on the request
-     * to pay for one lookup and one hash check. Failures are never kept.
+     * A verified user is kept on the request, so calling this again in the same
+     * request costs no second lookup or hash check. Failures are never kept.
      */
     private function configureAuthentication(): void
     {
@@ -120,7 +119,6 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn () => view('livewire.auth.login'));
         Fortify::verifyEmailView(fn () => view('livewire.auth.verify-email'));
-        Fortify::twoFactorChallengeView(fn () => view('livewire.auth.two-factor-challenge'));
         Fortify::confirmPasswordView(fn () => view('livewire.auth.confirm-password'));
         Fortify::resetPasswordView(fn () => view('livewire.auth.reset-password'));
         Fortify::requestPasswordResetLinkView(fn () => view('livewire.auth.forgot-password'));
@@ -131,10 +129,6 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
-        });
-
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 

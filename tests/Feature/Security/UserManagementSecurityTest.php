@@ -95,20 +95,6 @@ describe('stale sessions and open pages', function () {
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     });
 
-    it('does not let a user deactivated mid 2FA challenge reach staff pages', function () {
-        $user = User::factory()->withTwoFactor()->create(['email' => 'twofa@example.com']);
-
-        $this->post(route('login.store'), ['email' => 'twofa@example.com', 'password' => 'password'])
-            ->assertRedirect(route('two-factor.login'));
-
-        $user->forceFill(['is_active' => false])->save();
-
-        $this->post(route('two-factor.login.store'), ['recovery_code' => 'recovery-code-1']);
-
-        $this->get(route('dashboard'))->assertRedirect(route('login'));
-        $this->assertGuest();
-    });
-
     it('signs out a stale session on its next Livewire request before any action can refresh its password hash', function () {
         $admin = User::factory()->admin()->create(['email' => 'stale.admin@example.com']);
         User::factory()->admin()->create();

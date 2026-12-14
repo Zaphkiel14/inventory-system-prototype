@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Signs out deactivated users on every web request, including Fortify's
-        // own routes (2FA, verification, password confirmation) and Livewire updates.
+        // own routes (verification, password confirmation) and Livewire updates.
         $middleware->web(append: [
             EnsureUserIsActive::class,
         ]);

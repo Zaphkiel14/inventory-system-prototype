@@ -7,9 +7,12 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 ## 2026-12-14
 
 ### Removed
+- Two-factor authentication. Signing in now takes only your email and password, with no authenticator code or recovery codes. The two-factor section is gone from Settings → Security, which now only changes your password. Anyone who had it switched on will just use their password from now on.
 - Laravel Nightwatch monitoring. Every page and dashboard update was waiting about half a second at the end to send monitoring data to an agent that wasn't running, so pages felt slow even when the work behind them took a fraction of that.
 
 ### Fixed
+- The request portal's home page no longer hangs for up to 17 seconds when the hospital intranet is slow or down. The department and section list now comes from the saved copy first. When it has to be fetched, the page waits at most about 5 seconds. If the intranet doesn't answer, the last list that loaded is shown and the intranet is left alone for a minute before the next try. The form only shows its "can't load designations" message if the list has never loaded at all.
+- Leaving the onboarding tour with "Open the real page" and then clicking Dashboard no longer sends you back to the first tour step. This happened every time after replaying the tour. The tour still starts by itself once per sign-in until you finish or skip it.
 - The first login after a deployment no longer shows a "500 Server Error" on the dashboard. The dashboard loads several sections at once. The first time after a deploy, those requests could clash while preparing the same page templates on the Windows server, and one of them failed. Now they share the work safely.
 
 ## 2026-12-13

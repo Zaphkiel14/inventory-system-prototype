@@ -2,13 +2,27 @@
 
 namespace App\Services\AdministrativeAreas;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
+use Throwable;
+use UnexpectedValueException;
 
 class AdministrativeAreaService
 {
+    /** The current list, kept for six hours. */
     protected const CACHE_KEY = 'administrative-areas';
+
+    /** The last list the API returned, kept until the next successful call. */
+    protected const LAST_GOOD_CACHE_KEY = 'administrative-areas.last-good';
+
+    /** Set after a failed call, so the API is left alone for a while. */
+    protected const UNAVAILABLE_CACHE_KEY = 'administrative-areas.unavailable';
+
+    protected const UNAVAILABLE_SECONDS = 60;
 
     /**
      * The areas pinned while options()/groupedOptions() build their lists, so the
@@ -18,22 +32,83 @@ class AdministrativeAreaService
      */
     protected ?Collection $areas = null;
 
+    /** Why there is no list, so a later call in this request doesn't retry. */
+    protected ?Throwable $failure = null;
+
     /**
+     * The area list: from the cache, else from the API. While the API is
+     * failing, the last list it returned is served instead.
+     *
+     * The result (or failure) is kept in memory. The service is bound scoped
+     * (AppServiceProvider), so that lasts one request or queue job.
+     *
      * @return Collection<int, array<mixed>>
+     *
+     * @throws Throwable when the API is unavailable and there is no earlier list
      */
     public function all(): Collection
     {
-        // Cache a plain array: config/cache.php disallows unserializing
-        // objects (serializable_classes = false), so a cached Collection
-        // would come back as __PHP_Incomplete_Class.
-        //
-        // Kept in memory after the first read. The service is bound scoped
-        // (AppServiceProvider), so the memo lasts one request or queue job.
-        return $this->areas ??= collect(Cache::remember(
-            self::CACHE_KEY,
-            now()->addHours(6),
-            fn () => $this->request()->all()
-        ));
+        if ($this->areas !== null) {
+            return $this->areas;
+        }
+
+        if ($this->failure !== null) {
+            throw $this->failure;
+        }
+
+        try {
+            return $this->areas = $this->load();
+        } catch (Throwable $e) {
+            $this->failure = $e;
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Cached as plain arrays: config/cache.php disallows unserializing objects
+     * (serializable_classes = false), so a cached Collection would come back as
+     * __PHP_Incomplete_Class.
+     *
+     * @return Collection<int, array<mixed>>
+     */
+    protected function load(): Collection
+    {
+        $cached = Cache::get(self::CACHE_KEY);
+
+        if (is_array($cached)) {
+            return collect($cached);
+        }
+
+        if (Cache::has(self::UNAVAILABLE_CACHE_KEY)) {
+            return $this->lastGood()
+                ?? throw new RuntimeException('The administrative areas API is unavailable.');
+        }
+
+        try {
+            $areas = $this->request();
+        } catch (ConnectionException|RequestException|UnexpectedValueException $e) {
+            Cache::put(self::UNAVAILABLE_CACHE_KEY, true, self::UNAVAILABLE_SECONDS);
+            report($e);
+
+            return $this->lastGood() ?? throw $e;
+        }
+
+        Cache::put(self::CACHE_KEY, $areas->all(), now()->addHours(6));
+        Cache::forever(self::LAST_GOOD_CACHE_KEY, $areas->all());
+        Cache::forget(self::UNAVAILABLE_CACHE_KEY);
+
+        return $areas;
+    }
+
+    /**
+     * @return Collection<int, array<mixed>>|null
+     */
+    protected function lastGood(): ?Collection
+    {
+        $areas = Cache::get(self::LAST_GOOD_CACHE_KEY);
+
+        return is_array($areas) ? collect($areas) : null;
     }
 
     /**
@@ -54,21 +129,28 @@ class AdministrativeAreaService
      * every area is an array keyed by field name.
      *
      * @return Collection<int, array<mixed>>
+     *
+     * @throws ConnectionException|RequestException|UnexpectedValueException
      */
     protected function request(): Collection
     {
         // ADMINISTRATIVE_AREAS_API_URL is the full list endpoint
         // (GET /api/administrative-areas), not just the host.
         $response = Http::acceptJson()
-            ->timeout(10)
+            ->connectTimeout((int) config('services.administrative_areas.connect_timeout', 3))
+            ->timeout((int) config('services.administrative_areas.timeout', 5))
             ->withOptions(['verify' => $this->verifyOption()])
             ->get(config('services.administrative_areas.url'));
 
         $response->throw();
 
-        $data = $response->json('data', []);
+        $data = $response->json('data');
 
-        return collect(is_array($data) ? $data : [])
+        if (! is_array($data)) {
+            throw new UnexpectedValueException('The administrative areas API returned no "data" list.');
+        }
+
+        return collect($data)
             ->filter(fn (mixed $area): bool => is_array($area))
             ->values();
     }
@@ -348,12 +430,18 @@ class AdministrativeAreaService
     }
 
     /**
+     * Reload from the API now, even if it failed a moment ago. The last good
+     * list is still served if this call fails too.
+     *
      * @return Collection<int, array<mixed>>
      */
     public function refresh(): Collection
     {
         Cache::forget(self::CACHE_KEY);
+        Cache::forget(self::UNAVAILABLE_CACHE_KEY);
         $this->areas = null;
+        $this->sharedNames = null;
+        $this->failure = null;
 
         return $this->all();
     }
