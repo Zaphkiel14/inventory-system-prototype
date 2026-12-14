@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Date;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -36,21 +37,27 @@ class AuditLogs extends Component
     use WithPagination;
 
     /** Matches user name, record label (document/property/RIS numbers) and reason. */
+    #[Url(as: 'q', except: '')]
     public string $search = '';
 
     /** '' or an AuditAction value. */
+    #[Url(except: '')]
     public string $action = '';
 
     /** '', 'ics', 'par' or 'requisition'. */
+    #[Url(as: 'type', except: '')]
     public string $auditableType = '';
 
     /** Y-m-d */
+    #[Url(except: '')]
     public string $from = '';
 
     /** Y-m-d */
+    #[Url(except: '')]
     public string $to = '';
 
     /** '' or a user id. */
+    #[Url(except: '')]
     public string $user = '';
 
     public int $perPage = 15;

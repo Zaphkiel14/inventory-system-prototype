@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Forms;
 
+use App\Enums\AuditAction;
 use App\Enums\InventoryTransactionType;
 use App\Enums\RequisitionStatus;
+use App\Models\AuditLogs;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\InventoryTransactions;
@@ -66,6 +68,9 @@ class IssuancesForm extends Form
     public string $received_by_designation = '';
 
     public string $remarks = '';
+
+    /** Why the remaining balance is being closed. */
+    public string $close_reason = '';
 
     public function initialize(): void
     {
@@ -253,6 +258,58 @@ class IssuancesForm extends Form
                 'form.units' => 'One of these serial numbers was just issued in another release. Review the serial numbers and release again.',
             ]);
         }
+    }
+
+    /**
+     * Give up on what is still outstanding: the request ends as Issued, with
+     * who closed it, when and why. Nothing is released, so no stock, batch or
+     * ledger row changes; the committed quantity drops because no line has
+     * anything outstanding any more.
+     */
+    public function closeRemaining(int $requisitionId): Requisitions
+    {
+        $this->close_reason = trim($this->close_reason);
+
+        $this->validate(
+            ['close_reason' => ['required', 'string', 'min:5', 'max:1000']],
+            attributes: ['close_reason' => 'reason'],
+        );
+
+        return DB::transaction(function () use ($requisitionId) {
+            $requisition = Requisitions::query()->lockForUpdate()->find($requisitionId);
+
+            if (! in_array($requisition?->status, self::RELEASABLE, true)) {
+                throw ValidationException::withMessages([
+                    'form.close_reason' => 'This request has nothing left to release.',
+                ]);
+            }
+
+            $oldStatus = $requisition->status;
+            $lines = $requisition->items()->orderBy('id')->lockForUpdate()->get();
+            $closedQty = (int) $lines->sum('outstanding_qty');
+
+            foreach ($lines as $line) {
+                $line->update(['outstanding_qty' => 0]);
+            }
+
+            // One update, so the status hook's email already carries the closure.
+            $requisition->update([
+                'status' => RequisitionStatus::Issued,
+                'closed_at' => now(),
+                'closed_by' => Auth::id(),
+                'close_reason' => $this->close_reason,
+            ]);
+
+            AuditLogs::record(
+                AuditAction::StatusChanged,
+                $requisition,
+                ['status' => $oldStatus->value, 'outstanding_qty' => $closedQty],
+                ['status' => $requisition->status->value, 'outstanding_qty' => 0],
+                $this->close_reason,
+            );
+
+            return $requisition;
+        });
     }
 
     /**

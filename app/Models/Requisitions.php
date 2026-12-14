@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Enums\RequisitionStatus;
+use App\Livewire\Forms\IssuancesForm;
 use App\Notifications\RequisitionStatusUpdated;
 use App\Services\Inventory\BatchCodeGenerator;
 use Carbon\CarbonImmutable;
 use Database\Factories\RequisitionsFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +31,9 @@ use Illuminate\Support\Facades\Notification;
  * @property string $purpose
  * @property CarbonImmutable $submitted_at
  * @property CarbonImmutable|null $cancelled_at
+ * @property CarbonImmutable|null $closed_at set when the remaining balance was closed
+ * @property int|null $closed_by
+ * @property string|null $close_reason
  * @property string|null $ris_number
  * @property string|null $fund_cluster
  * @property int|null $division_area_id
@@ -58,6 +63,9 @@ class Requisitions extends Model
         'purpose',
         'submitted_at',
         'cancelled_at',
+        'closed_at',
+        'closed_by',
+        'close_reason',
         'ris_number',
         'fund_cluster',
         'division_area_id',
@@ -98,6 +106,8 @@ class Requisitions extends Model
             'status' => RequisitionStatus::class,
             'submitted_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'closed_at' => 'datetime',
+            'closed_by' => 'integer',
             'division_area_id' => 'integer',
             'office_area_id' => 'integer',
             'approved_on' => 'date',
@@ -108,6 +118,45 @@ class Requisitions extends Model
     public function requester(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Who closed the remaining balance.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function closedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'closed_by');
+    }
+
+    /**
+     * The request ended with approved quantity that was never released. Its
+     * status is Issued, so check this to tell the two apart.
+     */
+    public function wasClosedWithBalance(): bool
+    {
+        return $this->closed_at !== null;
+    }
+
+    /**
+     * Requests waiting for a decision.
+     *
+     * @param  Builder<Requisitions>  $query
+     */
+    public function scopePendingApproval(Builder $query): void
+    {
+        $query->where('status', RequisitionStatus::Pending);
+    }
+
+    /**
+     * Requests with approved stock still to release.
+     *
+     * @param  Builder<Requisitions>  $query
+     */
+    public function scopeReleasable(Builder $query): void
+    {
+        $query->whereIn('status', IssuancesForm::RELEASABLE);
     }
 
     /** @return HasMany<RequisitionItems, $this> */

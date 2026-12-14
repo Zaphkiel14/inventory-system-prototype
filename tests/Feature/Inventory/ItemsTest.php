@@ -76,3 +76,42 @@ test('a tampered sort column or direction still renders the item list', function
     'direction' => ['sortDirection', 'desc; drop table inventory_items'],
     'column' => ['sortBy', 'name; drop table inventory_items'],
 ]);
+
+test('the status and category filters narrow the list and clear together', function () {
+    $category = InventoryCategories::create(['name' => 'Test Filtered', 'description' => null, 'is_active' => true]);
+    $retired = InventoryItems::factory()->create(['name' => 'Retired Stapler', 'is_active' => false]);
+    $retired->inventoryCategory()->sync([$category->id]);
+
+    Livewire::withoutLazyLoading()->test(Items::class)
+        ->set('status', 'active')
+        ->assertSee('Bond Paper A4')
+        ->assertDontSee('Retired Stapler')
+        ->set('status', 'inactive')
+        ->assertSee('Retired Stapler')
+        ->assertDontSee('Bond Paper A4')
+        ->set('status', '')
+        ->set('category', $category->id)
+        ->assertSee('Retired Stapler')
+        ->assertDontSee('Bond Paper A4')
+        ->set('search', 'nothing like this')
+        ->call('clearFilters')
+        ->assertSet('search', '')
+        ->assertSet('status', '')
+        ->assertSet('category', null)
+        ->assertSee('Retired Stapler')
+        ->assertSee('Bond Paper A4');
+});
+
+test('an empty list says whether the filters or the catalogue is empty', function () {
+    Livewire::withoutLazyLoading()->test(Items::class)
+        ->set('search', 'nothing like this')
+        ->assertSee('No items match your filters')
+        ->assertDontSee('No items yet');
+
+    InventoryBatches::query()->delete();
+    InventoryItems::query()->delete();
+
+    Livewire::withoutLazyLoading()->test(Items::class)
+        ->assertSee('No items yet')
+        ->assertDontSee('No items match your filters');
+});

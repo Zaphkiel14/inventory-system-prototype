@@ -59,3 +59,24 @@ test('each batch card shows its item categories', function () {
         // Card order: item name, its category badge, then the batch number.
         ->assertSeeInOrder(['Bleach 1L', 'Test Janitorial', 'BAT-BLEACH']);
 });
+
+test('a batch expiring today is still usable and not labelled expired', function () {
+    $this->travelTo('2026-12-14 09:00:00');
+    $this->bleachBatch->update(['expiration_date' => today()]);
+
+    Livewire::withoutLazyLoading()->test(Stocks::class)
+        ->set('search', 'BAT-BLEACH')
+        ->assertSeeInOrder(['Bleach 1L', 'Expiring Soon', 'BAT-BLEACH']);
+
+    expect(InventoryBatches::usable()->whereKey($this->bleachBatch->id)->exists())->toBeTrue();
+});
+
+test('a batch that expired yesterday is labelled expired', function () {
+    $this->travelTo('2026-12-14 09:00:00');
+    $this->bleachBatch->update(['expiration_date' => today()->subDay()]);
+
+    Livewire::withoutLazyLoading()->test(Stocks::class)
+        ->set('search', 'BAT-BLEACH')
+        ->assertSeeInOrder(['Bleach 1L', 'Expired', 'BAT-BLEACH'])
+        ->assertDontSee('Expiring Soon');
+});

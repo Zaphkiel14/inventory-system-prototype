@@ -26,6 +26,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -52,23 +53,30 @@ class PropertyTagQueue extends Component
     /** Most tags one preview (or "select all matching") takes. */
     public const MAX_SELECTION = 200;
 
+    #[Url(as: 'q', except: '')]
     public string $search = '';
 
     /** '' | 'pending' | 'printed' */
+    #[Url(except: 'pending')]
     public string $status = 'pending';
 
     /** '' | 'ics' | 'par' */
+    #[Url(as: 'type', except: '')]
     public string $documentType = '';
 
+    #[Url(as: 'fund', except: '')]
     public string $fundCluster = '';
 
     /** Matched against the source requisition's office. */
+    #[Url(except: '')]
     public string $office = '';
 
     /** Document date from, Y-m-d */
+    #[Url(except: '')]
     public string $from = '';
 
     /** Document date to, Y-m-d */
+    #[Url(except: '')]
     public string $to = '';
 
     public int $perPage = 25;

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -33,8 +34,10 @@ class Requests extends Component
     use SelectsRisForPrint;
     use WithPagination;
 
+    #[Url(as: 'q', except: '')]
     public string $search = '';
 
+    #[Url(except: '')]
     public string $status = '';
 
     public int $perPage = 10;
@@ -54,11 +57,21 @@ class Requests extends Component
 
     public function updatedStatus(): void
     {
+        $this->sanitizeStatus();
+        $this->resetPage();
+    }
+
+    /** A status from the page address or the browser is checked here. */
+    public function mount(): void
+    {
+        $this->sanitizeStatus();
+    }
+
+    protected function sanitizeStatus(): void
+    {
         if (RequisitionStatus::tryFrom($this->status) === null) {
             $this->status = '';
         }
-
-        $this->resetPage();
     }
 
     /**
@@ -165,6 +178,8 @@ class Requests extends Component
 
             return;
         }
+
+        $this->dispatch('request-cancelled');
 
         Flux::toast(
             text: "Request {$cancelled->request_number} cancelled.",

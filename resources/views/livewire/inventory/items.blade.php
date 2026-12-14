@@ -9,6 +9,20 @@
         <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <flux:input aria-label="Search items" class="w-full sm:w-64" icon="magnifying-glass" size="sm" placeholder="Search Items"
                 wire:model.live.debounce.500ms="search" />
+            <flux:select aria-label="Filter by status" size="sm" class="w-full sm:w-36" wire:model.live="status">
+                <flux:select.option value="">All statuses</flux:select.option>
+                <flux:select.option value="active">Active</flux:select.option>
+                <flux:select.option value="inactive">Inactive</flux:select.option>
+            </flux:select>
+            <flux:select aria-label="Filter by category" size="sm" class="w-full sm:w-48" wire:model.live="category">
+                <flux:select.option value="">All categories</flux:select.option>
+                @foreach ($this->categories as $categoryId => $categoryName)
+                    <flux:select.option value="{{ $categoryId }}">{{ $categoryName }}</flux:select.option>
+                @endforeach
+            </flux:select>
+            @if ($this->hasActiveFilters)
+                <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters">Clear filters</flux:button>
+            @endif
             <flux:modal.trigger name="create-item">
                 <flux:button size="sm" icon="plus">Add Item</flux:button>
             </flux:modal.trigger>
@@ -18,7 +32,7 @@
         </div>
     </div>
     <flux:table :paginate="$this->items" class="transition-opacity"
-        wire:loading.delay.class="opacity-60" wire:target="search,sort,gotoPage,nextPage,previousPage,setPage">
+        wire:loading.delay.class="opacity-60" wire:target="search,status,category,clearFilters,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns >
             <flux:table.column >
                 Item Code
@@ -113,12 +127,16 @@
                         <flux:icon name="inbox" variant="outline" class="size-8 text-zinc-400" />
 
                         <flux:heading size="sm">
-                            No items found
+                            {{ $this->hasActiveFilters ? 'No items match your filters' : 'No items yet' }}
                         </flux:heading>
 
                         <flux:text size="sm" class="text-zinc-500">
-                            There are currently no items to display.
+                            {{ $this->hasActiveFilters ? 'Try a different search or filter.' : 'Add an item to start receiving stock.' }}
                         </flux:text>
+
+                        @if ($this->hasActiveFilters)
+                            <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters">Clear filters</flux:button>
+                        @endif
                     </div>
                 </flux:table.cell>
             </flux:table.row>

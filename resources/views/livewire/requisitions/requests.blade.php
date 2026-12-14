@@ -133,9 +133,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <flux:heading size="lg">{{ $viewing->request_number }}</flux:heading>
 
-                        @if ($viewing->status)
-                            <flux:badge size="sm" :color="$viewing->status->color()">{{ $viewing->status->label() }}</flux:badge>
-                        @endif
+                        <x-requisition-status :requisition="$viewing" :released="$viewing->items->sum('released_qty')" />
                     </div>
 
                     <flux:text class="mt-1">
@@ -146,6 +144,8 @@
                 </div>
 
                 @include('livewire.requisitions.partials.requester-details', ['requisition' => $viewing])
+
+                <x-requisition-closed-note :requisition="$viewing" />
 
                 @if ($decision = $viewing->latestApproval)
                     <flux:callout :icon="$decision->decision === \App\Enums\ApprovalDecision::Approved ? 'check-circle' : 'x-circle'"

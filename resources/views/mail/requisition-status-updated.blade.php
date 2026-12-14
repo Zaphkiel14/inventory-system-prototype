@@ -1,9 +1,17 @@
 @php($format = 'M d, Y h:i A')
+@php($closed = $requisition->wasClosedWithBalance())
+@php($statusLabel = $closed ? 'Closed with balance' : $status->label())
 <x-mail::message :logo="\App\Support\MailLogo::src($message ?? null)">
-<x-slot:preheader>Your request {{ $requisition->request_number }} is now {{ $status->label() }}.</x-slot:preheader>
+<x-slot:preheader>Your request {{ $requisition->request_number }} is now {{ $statusLabel }}.</x-slot:preheader>
 # Hello {{ $requisition->requester_name }},
 
-Your request **{{ $requisition->request_number }}** is now: **{{ $status->label() }}**.
+Your request **{{ $requisition->request_number }}** is now: **{{ $statusLabel }}**.
+@if ($closed)
+
+The remaining items will not be released.
+
+**Reason:** {{ $requisition->close_reason }}
+@endif
 
 Tracking code: {{ $requisition->tracking_code }}  
 Submitted: {{ $requisition->submitted_at->format($format) }}

@@ -36,7 +36,7 @@ class RequisitionStatusUpdated extends Notification implements ShouldQueue
         $status = $requisition->status;
 
         return (new MailMessage)
-            ->subject("Request {$requisition->request_number}: {$status->label()}")
+            ->subject("Request {$requisition->request_number}: ".($requisition->wasClosedWithBalance() ? 'Closed with balance' : $status->label()))
             ->markdown('mail.requisition-status-updated', [
                 'requisition' => $requisition,
                 'status' => $status,

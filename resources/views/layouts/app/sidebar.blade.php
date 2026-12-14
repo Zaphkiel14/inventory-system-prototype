@@ -19,6 +19,10 @@
                 class="in-data-flux-sidebar-on-desktop:not-in-data-flux-sidebar-collapsed-desktop:-mr-2" />
         </flux:sidebar.header>
 
+        {{-- One instance each, outside the groups; see the component view --}}
+        <livewire:navigation.queue-badges queue="approvals" />
+        <livewire:navigation.queue-badges queue="issuances" />
+
         <flux:sidebar.nav>
             <flux:sidebar.item icon="home" :href="route('dashboard')" wire:navigate.hover>
                 {{ __('Dashboard') }}
@@ -59,11 +63,17 @@
                 </flux:sidebar.item>
 
                 <flux:sidebar.item :href="route('requisitions.approvals')" wire:navigate.hover data-tour="nav.approvals">
-                    Approvals
+                    <span class="flex items-center justify-between gap-2">
+                        Approvals
+                        <x-queue-count queue="approvals" label="waiting for approval" />
+                    </span>
                 </flux:sidebar.item>
 
                 <flux:sidebar.item :href="route('requisitions.issuances')" wire:navigate.hover data-tour="nav.issuances">
-                    Issuances
+                    <span class="flex items-center justify-between gap-2">
+                        Issuances
+                        <x-queue-count queue="issuances" label="waiting for release" />
+                    </span>
                 </flux:sidebar.item>
             </flux:sidebar.group>
 

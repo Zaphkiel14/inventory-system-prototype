@@ -1,5 +1,5 @@
 <div>
-    <flux:modal name="property-document-editor" class="w-[1200px] max-w-[95vw]" wire:close="close">
+    <flux:modal name="property-document-editor" class="w-[1200px] max-w-[95vw]" :dismissible="false" :escapable="false" wire:close="close">
         <x-skeleton.modal wire:loading.block wire:target="__dispatch" :fields="6" :columns="2" :table="3" label="Loading document…" />
 
         <div wire:loading.remove wire:target="__dispatch">

@@ -3,12 +3,15 @@
 namespace App\Livewire\Forms;
 
 use App\Models\InventoryCategories;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Form;
 
 class InventoryCategoriesForm extends Form
 {
-    public ?InventoryCategories $inventoryCategory;
+    /** The category being edited, set by load() only. */
+    #[Locked]
+    public ?int $categoryId = null;
 
     #[Validate('required|string|max:255')]
     public string $name = '';
@@ -19,15 +22,26 @@ class InventoryCategoriesForm extends Form
     #[Validate('required|boolean')]
     public bool $is_active = true;
 
+    public function initialize(): void
+    {
+        $this->reset();
+        $this->resetValidation();
+    }
+
+    public function load(InventoryCategories $category): void
+    {
+        $this->initialize();
+        $this->categoryId = $category->id;
+        $this->name = $category->name;
+        $this->description = $category->description;
+        $this->is_active = (bool) $category->is_active;
+    }
+
     public function store(): void
     {
         $this->validate();
 
-        InventoryCategories::create([
-            'name' => $this->name,
-            'description' => $this->normalizedDescription(),
-            'is_active' => $this->is_active,
-        ]);
+        InventoryCategories::create($this->attributes());
 
         $this->reset();
     }
@@ -36,11 +50,19 @@ class InventoryCategoriesForm extends Form
     {
         $this->validate();
 
-        $this->inventoryCategory->update([
+        InventoryCategories::query()->findOrFail($this->categoryId)->update($this->attributes());
+    }
+
+    /**
+     * @return array{name: string, description: ?string, is_active: bool}
+     */
+    protected function attributes(): array
+    {
+        return [
             'name' => $this->name,
             'description' => $this->normalizedDescription(),
             'is_active' => $this->is_active,
-        ]);
+        ];
     }
 
     /**
