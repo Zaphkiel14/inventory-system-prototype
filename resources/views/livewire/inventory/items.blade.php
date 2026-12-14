@@ -246,6 +246,17 @@
                     @endif
                 </div>
 
+                <div class="space-y-2">
+                    <flux:heading>Related records</flux:heading>
+                    <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                        @if ($viewed->inventory_batches_count > 0)
+                            <flux:link :href="route('inventory.stocks', ['item' => $viewed->id])" wire:navigate>Batches</flux:link>
+                            <flux:link :href="route('monitoring.transaction-history', ['item' => $viewed->id, 'range' => 'all'])" wire:navigate>Transaction history</flux:link>
+                        @endif
+                        <flux:link :href="route('monitoring.stock-monitoring', ['search' => $viewed->item_code, 'expanded' => $viewed->id])" wire:navigate>Stock monitoring</flux:link>
+                    </div>
+                </div>
+
                 <div class="flex justify-end gap-2">
                     <flux:modal.close>
                         <flux:button variant="ghost">Close</flux:button>

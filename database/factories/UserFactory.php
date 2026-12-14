@@ -31,6 +31,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'notify_stock_alerts' => true,
+            'notify_new_requests' => true,
             'is_admin' => false,
             'is_active' => true,
             'onboarding_progress' => null,

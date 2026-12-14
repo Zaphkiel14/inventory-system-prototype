@@ -3,9 +3,11 @@
 namespace App\Livewire\Inventory;
 
 use App\Enums\ReceiptStatus;
+use App\Livewire\Concerns\OpensFromAddress;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\StockReceipts;
+use App\Models\Suppliers;
 use App\Services\Inventory\DeliveryProgress;
 use Carbon\CarbonInterface;
 use Flux\Flux;
@@ -31,6 +33,7 @@ use Livewire\WithPagination;
 #[Defer]
 class Receiving extends Component
 {
+    use OpensFromAddress;
     use WithPagination;
 
     #[Url(as: 'q', except: '')]
@@ -39,6 +42,10 @@ class Receiving extends Component
     /** '' = all, 'purchase', 'donation'. */
     #[Url(except: '')]
     public string $type = '';
+
+    /** Limits the list to one supplier's deliveries (linked from the Suppliers page). */
+    #[Url(except: null)]
+    public mixed $supplier = null;
 
     public int $perPage = 10;
 
@@ -68,10 +75,44 @@ class Receiving extends Component
         $this->resetPage();
     }
 
-    /** A type from the page address or the browser is checked here. */
+    /** Values from the page address or the browser are checked here. */
     public function mount(): void
     {
         $this->sanitizeType();
+        $this->supplier = $this->addressId($this->supplier);
+        $this->openFromAddress();
+    }
+
+    public function updatedSupplier(): void
+    {
+        $this->supplier = $this->addressId($this->supplier);
+        $this->resetPage();
+    }
+
+    public function clearSupplier(): void
+    {
+        $this->supplier = null;
+        unset($this->supplierFilter);
+        $this->resetPage();
+    }
+
+    #[Computed]
+    public function supplierFilter(): ?Suppliers
+    {
+        $id = $this->addressId($this->supplier);
+
+        return $id ? Suppliers::query()->find($id) : null;
+    }
+
+    protected function openRecord(int $id): bool
+    {
+        if (! StockReceipts::query()->whereKey($id)->exists()) {
+            return false;
+        }
+
+        $this->view($id);
+
+        return true;
     }
 
     protected function sanitizeType(): void
@@ -271,6 +312,7 @@ class Receiving extends Component
                         ->orWhereHas('supplier', fn ($q) => $q->where('name', 'like', "%{$this->search}%"));
                 });
             })
+            ->when($this->supplier, fn ($query, $supplier) => $query->where('supplier_id', $supplier))
             ->when($this->type === 'donation', fn ($query) => $query->donations())
             ->when($this->type === 'purchase', fn ($query) => $query->where('is_donation', false))
             ->latest('received_date')

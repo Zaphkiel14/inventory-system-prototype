@@ -5,7 +5,7 @@ use App\Enums\RequisitionStatus;
 use App\Livewire\Portal\RequestForm;
 use App\Livewire\Portal\TrackRequest;
 use App\Livewire\PublicPortal;
-use App\Livewire\Requisitions\Issuances;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\Approvals;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
@@ -81,10 +81,10 @@ test('issuing a public request pre-fills the requester as receiver', function ()
     $this->requisition->update(['status' => RequisitionStatus::Approved]);
 
     $form = Livewire::actingAs(User::factory()->create())
-        ->test(Issuances::class)
-        ->call('open', $this->requisition->id);
+        ->test(RequisitionList::class)
+        ->call('openRequest', $this->requisition->id);
 
-    $form->assertSet('form.received_by', 'Juan Dela Cruz');
+    $form->assertSet('releaseForm.received_by', 'Juan Dela Cruz');
 });
 
 test('an unknown code shows a not-found message', function () {

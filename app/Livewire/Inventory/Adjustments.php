@@ -3,7 +3,9 @@
 namespace App\Livewire\Inventory;
 
 use App\Enums\AdjustmentType;
+use App\Livewire\Concerns\OpensFromAddress;
 use App\Models\InventoryAdjustments;
+use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
@@ -24,6 +26,7 @@ use Livewire\WithPagination;
 #[Defer]
 class Adjustments extends Component
 {
+    use OpensFromAddress;
     use WithPagination;
 
     #[Url(as: 'q', except: '')]
@@ -33,6 +36,9 @@ class Adjustments extends Component
     public string $type = '';
 
     public int $perPage = 15;
+
+    /** Adjustment shown in the read-only details window. */
+    public ?int $viewingId = null;
 
     #[On('adjustment-recorded')]
     public function refreshAdjustments(): void
@@ -55,6 +61,42 @@ class Adjustments extends Component
     public function mount(): void
     {
         $this->sanitizeType();
+        $this->openFromAddress();
+    }
+
+    public function view(int $adjustmentId): void
+    {
+        $this->viewingId = $adjustmentId;
+        unset($this->viewing);
+
+        Flux::modal('view-adjustment')->show();
+    }
+
+    public function closeView(): void
+    {
+        $this->viewingId = null;
+        unset($this->viewing);
+    }
+
+    #[Computed]
+    public function viewing(): ?InventoryAdjustments
+    {
+        return $this->viewingId
+            ? InventoryAdjustments::query()
+                ->with(['inventoryBatch.inventoryItem', 'inventoryBatch.storageLocation', 'recordedBy'])
+                ->find($this->viewingId)
+            : null;
+    }
+
+    protected function openRecord(int $id): bool
+    {
+        if (! InventoryAdjustments::query()->whereKey($id)->exists()) {
+            return false;
+        }
+
+        $this->view($id);
+
+        return true;
     }
 
     protected function sanitizeType(): void

@@ -23,6 +23,7 @@ use Spatie\Onboard\Concerns\Onboardable;
  * @property CarbonImmutable|null $email_verified_at
  * @property string $password
  * @property bool $notify_stock_alerts
+ * @property bool $notify_new_requests
  * @property bool $is_admin
  * @property bool $is_active
  * @property list<string>|null $onboarding_progress
@@ -32,7 +33,7 @@ use Spatie\Onboard\Concerns\Onboardable;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'notify_stock_alerts'])]
+#[Fillable(['name', 'email', 'password', 'notify_stock_alerts', 'notify_new_requests'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, Onboardable
 {
@@ -61,6 +62,7 @@ class User extends Authenticatable implements MustVerifyEmail, Onboardable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'notify_stock_alerts' => 'boolean',
+            'notify_new_requests' => 'boolean',
             'is_admin' => 'boolean',
             'is_active' => 'boolean',
             'onboarding_progress' => 'array',

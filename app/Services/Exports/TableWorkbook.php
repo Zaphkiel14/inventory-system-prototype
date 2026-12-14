@@ -75,6 +75,7 @@ class TableWorkbook
         'orange' => 'EA580C',
         'amber' => 'B45309',
         'green' => '059669',
+        'rose' => 'E11D48',
     ];
 
     /**

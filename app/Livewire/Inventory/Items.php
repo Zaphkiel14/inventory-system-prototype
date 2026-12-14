@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory;
 
+use App\Livewire\Concerns\OpensFromAddress;
 use App\Models\InventoryItems;
 use App\Support\InventoryCache;
 use Flux\Flux;
@@ -23,6 +24,7 @@ use Livewire\WithPagination;
 #[Defer]
 class Items extends Component
 {
+    use OpensFromAddress;
     use WithPagination;
 
     #[Url(as: 'q', except: '')]
@@ -95,6 +97,18 @@ class Items extends Component
     public function mount(): void
     {
         $this->sanitizeStatus();
+        $this->openFromAddress();
+    }
+
+    protected function openRecord(int $id): bool
+    {
+        if (! InventoryItems::query()->whereKey($id)->exists()) {
+            return false;
+        }
+
+        $this->view($id);
+
+        return true;
     }
 
     protected function sanitizeStatus(): void

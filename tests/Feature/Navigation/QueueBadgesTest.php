@@ -2,7 +2,7 @@
 
 use App\Enums\RequisitionStatus;
 use App\Livewire\Navigation\QueueBadges;
-use App\Livewire\Requisitions\Requests;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\Requisitions;
 use App\Models\User;
 use Livewire\Livewire;
@@ -18,34 +18,32 @@ beforeEach(function () {
     Requisitions::factory()->approved()->create();
 });
 
-test('each badge counts its own queue', function (string $queue, int $expected) {
-    $badge = Livewire::test(QueueBadges::class, ['queue' => $queue]);
+test('the badge counts every request that needs action', function () {
+    $badge = Livewire::test(QueueBadges::class, ['queue' => 'requisitions']);
 
-    expect($badge->instance()->count)->toBe($expected);
-})->with([
-    'pending approvals' => ['approvals', 1],
-    'releasable requests' => ['issuances', 3],
-]);
+    // 1 pending, 2 approved and 1 partially issued.
+    expect($badge->instance()->count)->toBe(4);
+});
 
 test('a badge recounts on each workflow event', function (string $event) {
-    $badge = Livewire::test(QueueBadges::class, ['queue' => 'approvals']);
+    $badge = Livewire::test(QueueBadges::class, ['queue' => 'requisitions']);
     Requisitions::factory()->pending()->create();
 
     $badge->dispatch($event);
 
-    expect($badge->instance()->count)->toBe(2);
+    expect($badge->instance()->count)->toBe(5);
 })->with(['request-submitted', 'request-reviewed', 'request-cancelled', 'stock-issued', 'requisition-closed']);
 
 test('cancelling a request tells the badges to recount', function () {
     $requisition = Requisitions::factory()->pending()->create(['user_id' => auth()->id()]);
 
-    Livewire::withoutLazyLoading()->test(Requests::class)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
         ->call('cancel', $requisition->id)
         ->assertDispatched('request-cancelled');
 });
 
-test('the sidebar carries both badges', function () {
-    $this->get(route('requisitions.approvals'))
+test('the sidebar carries the requisitions badge', function () {
+    $this->get(route('requisitions.index'))
         ->assertOk()
         ->assertSee('wire:name="navigation.queue-badges"', false);
 });

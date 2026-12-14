@@ -11,7 +11,7 @@ use App\Livewire\Monitoring\StockMonitoring;
 use App\Livewire\Monitoring\StockReconciliation;
 use App\Livewire\Monitoring\TransactionHistory;
 use App\Livewire\Portal\RequestForm;
-use App\Livewire\Requisitions\Issuances;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
@@ -178,7 +178,7 @@ function cacheOpenRelease(array $lines): Testable
         ]);
     }
 
-    return Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id);
+    return Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id);
 }
 
 /**

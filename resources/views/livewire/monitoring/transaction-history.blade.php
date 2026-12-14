@@ -3,7 +3,7 @@
 
     $totals = $this->totals;
     $period = $this->period;
-    $filtered = $search !== '' || $type !== '' || $direction !== '' || $user !== '' || $range !== '30' || $order !== 'desc';
+    $filtered = $search !== '' || $type !== '' || $direction !== '' || $user !== '' || $range !== '30' || $order !== 'desc' || $this->item !== null;
 @endphp
 
 <div class="flex flex-col gap-6">
@@ -49,6 +49,16 @@
     {{-- Ledger --}}
     <flux:card>
         <div class="mb-4 space-y-3">
+            @if ($this->itemFilter !== null)
+                <div class="flex flex-wrap items-center gap-2">
+                    <flux:text size="sm">Showing movements of</flux:text>
+                    <flux:badge size="sm" color="sky">
+                        {{ $this->itemFilter->name }}
+                        <flux:badge.close class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="clearItem" aria-label="Show all items" />
+                    </flux:badge>
+                </div>
+            @endif
+
             <div class="flex flex-col gap-2 lg:flex-row lg:items-center">
                 <div class="lg:flex-1">
                     <flux:input aria-label="Search transactions" icon="magnifying-glass" size="sm"
@@ -157,7 +167,11 @@
 
                                 <flux:table.cell class="max-w-72">
                                     @if ($ref)
-                                        <div class="truncate text-zinc-800 dark:text-white">{{ $ref['label'] }}</div>
+                                        @if ($ref['url'] ?? null)
+                                            <flux:link :href="$ref['url']" class="block truncate" wire:navigate>{{ $ref['label'] }}</flux:link>
+                                        @else
+                                            <div class="truncate text-zinc-800 dark:text-white">{{ $ref['label'] }}</div>
+                                        @endif
                                         @if (filled($ref['detail']))
                                             <flux:text size="sm" class="truncate" title="{{ $ref['detail'] }}">{{ $ref['detail'] }}</flux:text>
                                         @endif

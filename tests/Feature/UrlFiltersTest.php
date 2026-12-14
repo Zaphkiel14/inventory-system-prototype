@@ -6,9 +6,7 @@ use App\Livewire\Inventory\Items;
 use App\Livewire\Inventory\Receiving;
 use App\Livewire\Monitoring\AuditLogs;
 use App\Livewire\PropertyManagement\PropertyTagQueue;
-use App\Livewire\Requisitions\Approvals;
-use App\Livewire\Requisitions\Issuances;
-use App\Livewire\Requisitions\Requests;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -24,9 +22,9 @@ test('list filters are restored from the page address', function (string $compon
         $page->assertSet($property, $value);
     }
 })->with([
-    'requests' => [Requests::class, ['q' => 'ward', 'status' => 'approved'], ['search' => 'ward', 'status' => 'approved']],
-    'approvals' => [Approvals::class, ['q' => 'ward', 'status' => 'rejected'], ['search' => 'ward', 'status' => 'rejected']],
-    'issuances' => [Issuances::class, ['q' => 'ward', 'status' => 'issued'], ['search' => 'ward', 'status' => 'issued']],
+    'requisitions, approved' => [RequisitionList::class, ['q' => 'ward', 'status' => 'approved'], ['search' => 'ward', 'status' => 'approved']],
+    'requisitions, rejected' => [RequisitionList::class, ['q' => 'ward', 'status' => 'rejected'], ['search' => 'ward', 'status' => 'rejected']],
+    'requisitions, to release' => [RequisitionList::class, ['q' => 'ward', 'status' => 'release'], ['search' => 'ward', 'status' => 'release']],
     'receiving' => [Receiving::class, ['q' => 'DR-1', 'type' => 'donation'], ['search' => 'DR-1', 'type' => 'donation']],
     'adjustments' => [Adjustments::class, ['q' => 'BAT', 'type' => 'damage'], ['search' => 'BAT', 'type' => 'damage']],
     'items' => [Items::class, ['q' => 'pen', 'status' => 'inactive'], ['search' => 'pen', 'status' => 'inactive']],
@@ -41,9 +39,7 @@ test('a junk filter in the page address falls back to the default', function (st
         ->test($component)
         ->assertSet($property, $default);
 })->with([
-    'requests' => [Requests::class, 'status', ''],
-    'approvals' => [Approvals::class, 'status', 'pending'],
-    'issuances' => [Issuances::class, 'status', 'releasable'],
+    'requisitions' => [RequisitionList::class, 'status', 'action'],
     'receiving' => [Receiving::class, 'type', ''],
     'adjustments' => [Adjustments::class, 'type', ''],
     'items' => [Items::class, 'status', ''],

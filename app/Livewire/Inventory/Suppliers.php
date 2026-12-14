@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory;
 
+use App\Livewire\Concerns\OpensFromAddress;
 use App\Models\Suppliers as Supplier;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -23,6 +24,7 @@ use Livewire\WithPagination;
 #[Defer]
 class Suppliers extends Component
 {
+    use OpensFromAddress;
     use WithPagination;
 
     public string $search = '';
@@ -45,6 +47,22 @@ class Suppliers extends Component
     public string $sortDirection = 'asc';
 
     public int $perPage = 10;
+
+    public function mount(): void
+    {
+        $this->openFromAddress();
+    }
+
+    protected function openRecord(int $id): bool
+    {
+        if (! Supplier::query()->whereKey($id)->exists()) {
+            return false;
+        }
+
+        $this->dispatch('edit-supplier', id: $id);
+
+        return true;
+    }
 
     public function sort(string $column): void
     {

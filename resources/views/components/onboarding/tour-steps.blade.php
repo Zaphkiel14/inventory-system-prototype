@@ -24,9 +24,7 @@ and Next buttons in the tour header. Finishing the last popover calls $wire.comp
         'stocks' => 'Find Inventory Stock under Inventory in the main menu.',
         'adjustments' => 'Find Adjustments under Inventory in the main menu.',
         'storage-locations' => 'Find Storage Locations under Configurations in the main menu.',
-        'requests' => 'Find Requests under Requisitions in the main menu.',
-        'approvals' => 'Find Approvals under Requisitions in the main menu.',
-        'issuances' => 'Find Issuances under Requisitions in the main menu.',
+        'requests', 'approvals', 'issuances' => 'This work is on the Requisitions page in the main menu.',
         'property-documents' => 'Find Property Acknowledgment Receipts and Inventory Custodian Slips under Property Management in the main menu.',
         'property-tags' => 'Find Property Tags under Property Management in the main menu.',
         'stock-monitoring' => 'Find Stock Monitoring under Monitoring in the main menu.',
@@ -41,7 +39,8 @@ and Next buttons in the tour header. Finishing the last popover calls $wire.comp
 
     $tour = [
         [
-            'anchor' => 'nav.'.$step->value,
+            // Requests, approvals and issuances share one menu item.
+            'anchor' => 'nav.'.(in_array($step->value, ['requests', 'approvals', 'issuances'], true) ? 'requisitions' : $step->value),
             'title' => $step->label(),
             'description' => $navHint.' The screen below is a demo copy, so feel free to look around.',
             'side' => 'right',

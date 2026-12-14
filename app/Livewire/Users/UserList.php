@@ -108,7 +108,7 @@ class UserList extends Component
     public function users(): LengthAwarePaginator
     {
         return User::query()
-            ->select(['id', 'name', 'email', 'is_admin', 'is_active', 'notify_stock_alerts', 'created_at'])
+            ->select(['id', 'name', 'email', 'is_admin', 'is_active', 'notify_stock_alerts', 'notify_new_requests', 'created_at'])
             ->when($this->search, function ($query) {
                 $query->where(function ($query) {
                     $query->where('name', 'like', "%{$this->search}%")

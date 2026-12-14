@@ -2,8 +2,7 @@
 
 use App\Enums\AuditAction;
 use App\Enums\RequisitionStatus;
-use App\Livewire\Requisitions\Issuances;
-use App\Livewire\Requisitions\Requests;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\AuditLogs;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
@@ -50,9 +49,9 @@ function closableRequest(RequisitionStatus $status, array $attributes = []): Req
 
 function closeModal(Requisitions $requisition, string $reason = 'Ward no longer needs the rest.'): Testable
 {
-    return Livewire::withoutLazyLoading()->test(Issuances::class)
+    return Livewire::withoutLazyLoading()->test(RequisitionList::class)
         ->call('confirmClose', $requisition->id)
-        ->set('form.close_reason', $reason);
+        ->set('releaseForm.close_reason', $reason);
 }
 
 function committedQty(): int
@@ -104,11 +103,11 @@ test('staff can close an approved or partly issued request without moving stock'
 test('a closed request leaves the release list', function () {
     $requisition = closableRequest(RequisitionStatus::Approved, ['request_number' => 'REQ-CLOSE-LIST']);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)->assertSee('REQ-CLOSE-LIST');
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->assertSee('REQ-CLOSE-LIST');
 
     closeModal($requisition)->call('closeRemaining');
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)->assertDontSee('REQ-CLOSE-LIST');
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->assertDontSee('REQ-CLOSE-LIST');
 });
 
 test('closing needs a reason of at least five characters', function (string $reason, string $rule) {
@@ -116,7 +115,7 @@ test('closing needs a reason of at least five characters', function (string $rea
 
     closeModal($requisition, $reason)
         ->call('closeRemaining')
-        ->assertHasErrors(['form.close_reason' => $rule]);
+        ->assertHasErrors(['releaseForm.close_reason' => $rule]);
 
     expect($requisition->fresh()->status)->toBe(RequisitionStatus::Approved)
         ->and($requisition->fresh()->closed_at)->toBeNull()
@@ -131,10 +130,10 @@ test('closing needs a reason of at least five characters', function (string $rea
 test('only approved or partly issued requests can be closed', function (RequisitionStatus $status) {
     $requisition = closableRequest($status);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
         ->call('confirmClose', $requisition->id)
         ->assertSet('closingId', null)
-        ->set('form.close_reason', 'Trying anyway')
+        ->set('releaseForm.close_reason', 'Trying anyway')
         ->call('closeRemaining');
 
     expect($requisition->fresh()->status)->toBe($status)
@@ -152,7 +151,7 @@ test('a request cannot be closed twice from a stale window', function () {
     $second = closeModal($requisition, 'Second reason given');
 
     $first->call('closeRemaining')->assertHasNoErrors();
-    $second->call('closeRemaining')->assertHasErrors('form.close_reason');
+    $second->call('closeRemaining')->assertHasErrors('releaseForm.close_reason');
 
     expect($requisition->fresh()->close_reason)->toBe('First reason given')
         ->and(AuditLogs::query()->where('action', AuditAction::StatusChanged)->count())->toBe(1);
@@ -190,8 +189,8 @@ test('the requester is emailed the closure and its reason', function () {
 test('the release window offers to close an open balance', function () {
     $requisition = closableRequest(RequisitionStatus::Approved);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
         ->assertSee('Close remaining balance');
 });
 
@@ -200,12 +199,12 @@ test('staff see who closed a request and why', function () {
     $requisition = closableRequest(RequisitionStatus::PartiallyIssued);
     closeModal($requisition, 'Ward closed for repairs.')->call('closeRemaining');
 
-    Livewire::withoutLazyLoading()->test(Requests::class)
-        ->call('view', $requisition->id)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
         ->assertSee('Closed with balance by Sam Closer')
         ->assertSee('Ward closed for repairs.');
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
         ->set('status', 'issued')
         ->assertSee('Closed with balance');
 });

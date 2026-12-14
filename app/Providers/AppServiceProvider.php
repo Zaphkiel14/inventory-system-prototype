@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\TransactionRolledBack;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
@@ -61,6 +62,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureTrustedProxies();
         $this->configureBlaze();
         $this->configureLedgerBumps();
         $this->configureGates();
@@ -70,6 +72,19 @@ class AppServiceProvider extends ServiceProvider
     /**
      * The reports API is open to anonymous callers, so it's throttled per IP.
      */
+    /**
+     * Believe forwarded headers only from the configured proxies. Set here
+     * because bootstrap/app.php runs its middleware setup before config loads.
+     */
+    protected function configureTrustedProxies(): void
+    {
+        $trusted = config('app.trusted_proxies');
+
+        if (is_string($trusted) && filled($trusted)) {
+            TrustProxies::at($trusted === '*' ? '*' : array_map(trim(...), explode(',', $trusted)));
+        }
+    }
+
     protected function configureRateLimiters(): void
     {
         RateLimiter::for('reports-api', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));

@@ -2,7 +2,7 @@
 
 use App\Enums\AuditAction;
 use App\Enums\RequisitionStatus;
-use App\Livewire\Requisitions\Approvals as ApprovalsPage;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\Approvals;
 use App\Models\AuditLogs;
 use App\Models\InventoryBatches;
@@ -40,16 +40,16 @@ function reviewing(array $attributes = []): Testable
 
     test()->requisition = $requisition;
 
-    return Livewire::withoutLazyLoading()->test(ApprovalsPage::class)->call('review', $requisition->id);
+    return Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id);
 }
 
 it('saves the RIS header on approval without an audit entry when the RIS No. matches the pattern', function () {
     reviewing()
-        ->assertSet('form.approved_by_name', 'Mark Approver')
-        ->assertSet('form.approved_on', '2026-11-27')
-        ->set('form.ris_number', ' 26102455 ')
-        ->set('form.fund_cluster', ' 01 - Regular Agency Fund ')
-        ->set('form.approved_by_designation', 'Chief Administrative Officer')
+        ->assertSet('approvalForm.approved_by_name', 'Mark Approver')
+        ->assertSet('approvalForm.approved_on', '2026-11-27')
+        ->set('approvalForm.ris_number', ' 26102455 ')
+        ->set('approvalForm.fund_cluster', ' 01 - Regular Agency Fund ')
+        ->set('approvalForm.approved_by_designation', 'Chief Administrative Officer')
         ->call('approve')
         ->assertHasNoErrors();
 
@@ -71,9 +71,9 @@ it('requires the RIS No., fund cluster and approver designation', function () {
     reviewing()
         ->call('approve')
         ->assertHasErrors([
-            'form.ris_number' => 'The RIS No. field is required.',
-            'form.fund_cluster' => 'The fund cluster field is required.',
-            'form.approved_by_designation' => 'The approved by (designation) field is required.',
+            'approvalForm.ris_number' => 'The RIS No. field is required.',
+            'approvalForm.fund_cluster' => 'The fund cluster field is required.',
+            'approvalForm.approved_by_designation' => 'The approved by (designation) field is required.',
         ]);
 
     expect($this->requisition->fresh()->status)->toBe(RequisitionStatus::Pending)
@@ -84,18 +84,18 @@ it('rejects a RIS No. already used by another requisition', function () {
     Requisitions::factory()->approved()->create(['ris_number' => '26102455']);
 
     fillRisHeader(reviewing())
-        ->set('form.ris_number', '26102455')
+        ->set('approvalForm.ris_number', '26102455')
         ->call('approve')
-        ->assertHasErrors(['form.ris_number' => 'The RIS No. has already been taken.']);
+        ->assertHasErrors(['approvalForm.ris_number' => 'The RIS No. has already been taken.']);
 
     expect($this->requisition->fresh()->status)->toBe(RequisitionStatus::Pending);
 });
 
 it('accepts the RIS No. the requisition already holds', function () {
-    $page = reviewing(['ris_number' => '26102455'])->assertSet('form.ris_number', '26102455');
+    $page = reviewing(['ris_number' => '26102455'])->assertSet('approvalForm.ris_number', '26102455');
 
     fillRisHeader($page)
-        ->set('form.ris_number', '26102455')
+        ->set('approvalForm.ris_number', '26102455')
         ->call('approve')
         ->assertHasNoErrors();
 
@@ -104,10 +104,10 @@ it('accepts the RIS No. the requisition already holds', function () {
 
 it('blocks a RIS No. off the pattern until an override reason is given', function () {
     fillRisHeader(reviewing())
-        ->set('form.ris_number', 'RIS-2026-11')
+        ->set('approvalForm.ris_number', 'RIS-2026-11')
         ->assertSet('risPatternMismatch', true)
         ->call('approve')
-        ->assertHasErrors(['form.ris_number' => 'The RIS No. does not match the expected format (^\d{8}$). Check it, or give an override reason to save it anyway.']);
+        ->assertHasErrors(['approvalForm.ris_number' => 'The RIS No. does not match the expected format (^\d{8}$). Check it, or give an override reason to save it anyway.']);
 
     expect($this->requisition->fresh()->status)->toBe(RequisitionStatus::Pending);
     $this->assertDatabaseCount('audit_logs', 0);
@@ -115,8 +115,8 @@ it('blocks a RIS No. off the pattern until an override reason is given', functio
 
 it('saves a RIS No. off the pattern with an override reason and logs it once', function () {
     fillRisHeader(reviewing())
-        ->set('form.ris_number', 'RIS-2026-11')
-        ->set('form.pattern_override_reason', '  Legacy number from the paper logbook  ')
+        ->set('approvalForm.ris_number', 'RIS-2026-11')
+        ->set('approvalForm.pattern_override_reason', '  Legacy number from the paper logbook  ')
         ->call('approve')
         ->assertHasNoErrors();
 
@@ -132,8 +132,8 @@ it('saves a RIS No. off the pattern with an override reason and logs it once', f
 
 it('accepts any administrative area as division and office and snapshots their labels', function (int $divisionId, int $officeId, string $division, string $office) {
     fillRisHeader(reviewing())
-        ->set('form.division_area_id', $divisionId)
-        ->set('form.office_area_id', $officeId)
+        ->set('approvalForm.division_area_id', $divisionId)
+        ->set('approvalForm.office_area_id', $officeId)
         ->call('approve')
         ->assertHasNoErrors();
 
@@ -149,9 +149,9 @@ it('accepts any administrative area as division and office and snapshots their l
 
 it('rejects a division or office the areas API does not list', function (string $field, string $message) {
     fillRisHeader(reviewing())
-        ->set("form.{$field}", 999)
+        ->set("approvalForm.{$field}", 999)
         ->call('approve')
-        ->assertHasErrors(["form.{$field}" => $message]);
+        ->assertHasErrors(["approvalForm.{$field}" => $message]);
 
     expect($this->requisition->fresh()->status)->toBe(RequisitionStatus::Pending);
 })->with([
@@ -166,20 +166,20 @@ it('pre-fills the RC Code from the latest other requisition for the same office'
     Requisitions::factory()->approved()->create(['office_area_id' => 48, 'rc_code' => 'RC-ACCT']);
 
     reviewing(['office_area_id' => 11])
-        ->assertSet('form.rc_code', 'RC-NEW')
-        ->set('form.rc_code', '')
-        ->set('form.office_area_id', 48)
-        ->assertSet('form.rc_code', 'RC-ACCT');
+        ->assertSet('approvalForm.rc_code', 'RC-NEW')
+        ->set('approvalForm.rc_code', '')
+        ->set('approvalForm.office_area_id', 48)
+        ->assertSet('approvalForm.rc_code', 'RC-ACCT');
 });
 
 it('leaves the RC Code empty when no other requisition for the office has one', function () {
-    reviewing(['office_area_id' => 10])->assertSet('form.rc_code', '');
+    reviewing(['office_area_id' => 10])->assertSet('approvalForm.rc_code', '');
 });
 
 it('warns without blocking when the approver name matches the requester', function () {
     fillRisHeader(reviewing())
         ->assertSet('approverMatchesRequester', false)
-        ->set('form.approved_by_name', '  JANE requester ')
+        ->set('approvalForm.approved_by_name', '  JANE requester ')
         ->assertSet('approverMatchesRequester', true)
         ->call('approve')
         ->assertHasNoErrors();

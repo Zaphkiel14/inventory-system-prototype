@@ -44,6 +44,7 @@
             <flux:table.column>Reason</flux:table.column>
             <flux:table.column>Requested By</flux:table.column>
             <flux:table.column>Approved By</flux:table.column>
+            <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
         </flux:table.columns>
 
         <flux:table.rows>
@@ -100,12 +101,19 @@
 
                     <flux:table.cell>{{ $adjustment->requested_by ?: '—' }}</flux:table.cell>
                     <flux:table.cell>{{ $adjustment->approved_by ?: '—' }}</flux:table.cell>
+                    <flux:table.cell align="end">
+                        <flux:button size="xs" variant="ghost" icon="eye"
+                            x-on:click="$flux.modal('view-adjustment').show(); $wire.view({{ $adjustment->id }})"
+                            aria-label="View adjustment of {{ $batch?->inventoryItem?->name }}">
+                            View
+                        </flux:button>
+                    </flux:table.cell>
                 </flux:table.row>
 
                 {{-- Expanded details --}}
                 <flux:table.row :key="$adjustment->id.'-details'" id="adjustment-details-{{ $adjustment->id }}"
                     x-show="open === {{ $adjustment->id }}" style="display: none">
-                    <flux:table.cell colspan="10" class="whitespace-normal">
+                    <flux:table.cell colspan="11" class="whitespace-normal">
                         <div class="grid gap-6 rounded-lg bg-zinc-50 p-4 md:grid-cols-3 dark:bg-white/5">
                             <div class="space-y-2 md:col-span-2">
                                 <flux:text size="sm">Reason</flux:text>
@@ -147,7 +155,7 @@
                 </flux:table.row>
             @empty
                 <flux:table.row>
-                    <flux:table.cell colspan="10">
+                    <flux:table.cell colspan="11">
                         <div class="flex flex-col items-center justify-center gap-2 py-8 text-center">
                             <flux:icon name="clipboard-document-list" variant="outline" class="size-8 text-zinc-400" />
                             <flux:heading size="sm">No adjustments found</flux:heading>
@@ -161,4 +169,80 @@
         </flux:table.rows>
     </flux:table>
     </div>
+
+    {{-- Read-only details; also what ?open=ID shows --}}
+    <flux:modal name="view-adjustment" class="w-[640px] max-w-[95vw]" wire:close="closeView">
+        <x-skeleton.modal wire:loading.block wire:target="view" :fields="6" :columns="2" label="Loading adjustment…" />
+
+        <div wire:loading.remove wire:target="view">
+        @if ($viewed = $this->viewing)
+            @php $viewedBatch = $viewed->inventoryBatch; @endphp
+
+            <div class="space-y-6" wire:key="view-adjustment-{{ $viewed->id }}">
+                <div class="pr-8">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <flux:heading size="lg">{{ $viewedBatch?->inventoryItem?->name ?? 'Stock adjustment' }}</flux:heading>
+                        @if ($viewed->type)
+                            <flux:badge size="sm" :color="$viewed->type->color()">{{ $viewed->type->label() }}</flux:badge>
+                        @endif
+                    </div>
+                    <flux:text class="mt-1">Recorded {{ $viewed->created_at->format('M d, Y h:i A') }}</flux:text>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <flux:card size="sm">
+                        <flux:text size="sm">Previous Qty</flux:text>
+                        <flux:heading size="lg" class="tabular-nums">{{ number_format($viewed->previous_qty) }}</flux:heading>
+                    </flux:card>
+                    <flux:card size="sm">
+                        <flux:text size="sm">Change</flux:text>
+                        <flux:heading size="lg" class="tabular-nums">
+                            <flux:text inline size="lg" :color="$viewed->changed_qty < 0 ? 'red' : 'green'">
+                                {{ $viewed->changed_qty > 0 ? '+' : '' }}{{ number_format($viewed->changed_qty) }}
+                            </flux:text>
+                        </flux:heading>
+                    </flux:card>
+                    <flux:card size="sm">
+                        <flux:text size="sm">New Qty</flux:text>
+                        <flux:heading size="lg" class="tabular-nums">{{ number_format($viewed->new_qty) }}</flux:heading>
+                    </flux:card>
+                </div>
+
+                <div>
+                    <flux:text size="sm">Reason</flux:text>
+                    <flux:text variant="strong" class="whitespace-pre-line break-words">{{ $viewed->reason }}</flux:text>
+                </div>
+
+                <div class="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+                    @foreach ([
+                        'Batch No.' => $viewedBatch?->batch_number,
+                        'Lot No.' => $viewedBatch?->lot_number,
+                        'Location' => $viewedBatch?->storageLocation?->name,
+                        'Requested By' => $viewed->requested_by ?: null,
+                        'Approved By' => $viewed->approved_by ?: null,
+                        'Recorded By' => $viewed->recordedBy?->name,
+                    ] as $label => $value)
+                        <div class="min-w-0">
+                            <flux:text size="sm">{{ $label }}</flux:text>
+                            <flux:text variant="strong" class="break-words">{{ $value ?? '—' }}</flux:text>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2">
+                    @if ($viewedBatch)
+                        <flux:button variant="ghost" icon="cube" class="me-auto" wire:navigate
+                            :href="route('inventory.stocks', ['batch' => $viewedBatch->id])">
+                            View in Inventory Stock
+                        </flux:button>
+                    @endif
+
+                    <flux:modal.close>
+                        <flux:button variant="ghost">Close</flux:button>
+                    </flux:modal.close>
+                </div>
+            </div>
+        @endif
+        </div>
+    </flux:modal>
 </flux:card>

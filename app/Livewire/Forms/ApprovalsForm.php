@@ -211,7 +211,7 @@ class ApprovalsForm extends Form
             $total = 0;
 
             foreach ($lines as $line) {
-                $key = "form.approved.{$line->id}";
+                $key = "{$this->getPropertyName()}.approved.{$line->id}";
 
                 if (! array_key_exists($line->id, $this->approved)) {
                     $errors[$key] = 'Enter an approved quantity.';
@@ -232,7 +232,7 @@ class ApprovalsForm extends Form
             }
 
             if ($errors === [] && $total === 0) {
-                $errors['form.approved'] = 'Approve at least one item, or reject the request instead.';
+                $errors[$this->getPropertyName().'.approved'] = 'Approve at least one item, or reject the request instead.';
             }
 
             if ($errors !== []) {
@@ -332,7 +332,7 @@ class ApprovalsForm extends Form
 
         if ($requisition?->status !== RequisitionStatus::Pending) {
             throw ValidationException::withMessages([
-                'form.requisition_id' => 'This request is no longer pending — it was cancelled or already decided.',
+                $this->getPropertyName().'.requisition_id' => 'This request is no longer pending — it was cancelled or already decided.',
             ]);
         }
 

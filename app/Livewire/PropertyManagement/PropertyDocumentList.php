@@ -4,6 +4,7 @@ namespace App\Livewire\PropertyManagement;
 
 use App\Enums\PropertyDocumentStatus;
 use App\Enums\PropertyDocumentType;
+use App\Livewire\Concerns\OpensFromAddress;
 use App\Models\PropertyDocumentLines;
 use App\Models\PropertyDocuments;
 use App\Support\Like;
@@ -35,6 +36,7 @@ use Livewire\WithPagination;
  */
 abstract class PropertyDocumentList extends Component
 {
+    use OpensFromAddress;
     use WithPagination;
 
     /** Columns the list can be sorted by. */
@@ -76,6 +78,22 @@ abstract class PropertyDocumentList extends Component
      * @return view-string
      */
     abstract protected function viewName(): string;
+
+    public function mount(): void
+    {
+        $this->openFromAddress();
+    }
+
+    protected function openRecord(int $id): bool
+    {
+        if (! PropertyDocuments::query()->where('type', $this->documentType())->whereKey($id)->exists()) {
+            return false;
+        }
+
+        $this->dispatch('edit-property-document', id: $id);
+
+        return true;
+    }
 
     public function updated(string $property): void
     {

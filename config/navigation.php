@@ -32,9 +32,7 @@ return [
         'requisitions' => [
             'label' => 'Requisitions',
             'pages' => [
-                'requisitions.requests' => 'Requests',
-                'requisitions.approvals' => 'Approvals',
-                'requisitions.issuances' => 'Issuances',
+                'requisitions.index' => 'Requisitions',
             ],
         ],
 

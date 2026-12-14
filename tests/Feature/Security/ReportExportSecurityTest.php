@@ -411,7 +411,8 @@ function securitySeedChartData(array $names): User
     $user = User::factory()->create();
 
     foreach ($names as $index => $name) {
-        $item = InventoryItems::factory()->create(['name' => $name]);
+        // Explicit code: the unique(true) below forgets which codes faker already used.
+        $item = InventoryItems::factory()->create(['name' => $name, 'item_code' => sprintf('INV-CHART-%03d', $index)]);
         $supplier = Suppliers::factory()->create(['name' => $name]);
         $quantity = 500 - $index;
         // The location factory draws from a small unique pool even when the name is given.

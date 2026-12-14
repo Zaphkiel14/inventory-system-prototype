@@ -19,7 +19,7 @@ test('a self-registered guest cannot reach staff pages', function () {
     expect(User::where('email', 'visitor@example.com')->exists())->toBeFalse();
     $this->assertGuest();
     $this->get(route('inventory.adjustments'))->assertRedirect(route('login'));
-    $this->get(route('requisitions.issuances'))->assertRedirect(route('login'));
+    $this->get(route('requisitions.index'))->assertRedirect(route('login'));
     $this->get(route('monitoring.audit-logs'))->assertRedirect(route('login'));
 });
 

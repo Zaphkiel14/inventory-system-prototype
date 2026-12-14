@@ -122,7 +122,7 @@ function fillRisHeader(Testable $page): Testable
     $sequence++;
 
     return $page
-        ->set('form.ris_number', sprintf('2611%04d', $sequence))
-        ->set('form.fund_cluster', '01 - Regular Agency Fund')
-        ->set('form.approved_by_designation', 'Chief Administrative Officer');
+        ->set('approvalForm.ris_number', sprintf('2611%04d', $sequence))
+        ->set('approvalForm.fund_cluster', '01 - Regular Agency Fund')
+        ->set('approvalForm.approved_by_designation', 'Chief Administrative Officer');
 }

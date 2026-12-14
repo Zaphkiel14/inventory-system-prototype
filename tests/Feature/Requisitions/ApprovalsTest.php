@@ -2,7 +2,7 @@
 
 use App\Enums\ApprovalDecision;
 use App\Enums\RequisitionStatus;
-use App\Livewire\Requisitions\Approvals as ApprovalsPage;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\Approvals;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
@@ -78,18 +78,19 @@ function pendingRequest(array $lines, ?User $by = null, string $purpose = 'Month
     return $requisition->load('items');
 }
 
-test('the approvals page renders', function () {
-    $this->get(route('requisitions.approvals'))->assertOk()->assertSee('Requisition Approvals');
+test('the requisitions page renders', function () {
+    $this->get(route('requisitions.index'))->assertOk()->assertSee('Requisitions');
 });
 
-test('the queue lists pending requests only by default', function () {
+test('the pending filter lists pending requests only', function () {
     pendingRequest([[$this->paper, 1]], purpose: 'Waiting one');
     pendingRequest([[$this->paper, 1]], purpose: 'Done one')->update(['status' => RequisitionStatus::Approved]);
 
-    Livewire::withoutLazyLoading()->test(ApprovalsPage::class)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->set('status', 'pending')
         ->assertSee('Waiting one')
         ->assertDontSee('Done one')
-        ->set('status', '')
+        ->set('status', 'all')
         ->assertSee('Done one');
 });
 
@@ -97,20 +98,20 @@ test('reviewing pre-fills approved quantities capped by free stock', function ()
     $requisition = pendingRequest([[$this->paper, 20], [$this->pens, 15]]);
     [$paper, $pens] = $requisition->items;
 
-    Livewire::withoutLazyLoading()->test(ApprovalsPage::class)
-        ->call('review', $requisition->id)
-        ->assertSet("form.approved.{$paper->id}", 20)
-        ->assertSet("form.approved.{$pens->id}", 10);
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->assertSet("approvalForm.approved.{$paper->id}", 20)
+        ->assertSet("approvalForm.approved.{$pens->id}", 10);
 });
 
 test('approving records the decision and keeps every quantity', function () {
     $requisition = pendingRequest([[$this->paper, 20], [$this->pens, 15]]);
     [$paper, $pens] = $requisition->items;
 
-    fillRisHeader(Livewire::withoutLazyLoading()->test(ApprovalsPage::class)->call('review', $requisition->id))
-        ->set("form.approved.{$paper->id}", 12)
-        ->set("form.approved.{$pens->id}", 0)
-        ->set('form.remarks', 'Pens next month')
+    fillRisHeader(Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id))
+        ->set("approvalForm.approved.{$paper->id}", 12)
+        ->set("approvalForm.approved.{$pens->id}", 0)
+        ->set('approvalForm.remarks', 'Pens next month')
         ->call('approve')
         ->assertHasNoErrors();
 
@@ -135,7 +136,7 @@ test('approving records the decision and keeps every quantity', function () {
 test('approval never moves stock', function () {
     $requisition = pendingRequest([[$this->paper, 20]]);
 
-    fillRisHeader(Livewire::withoutLazyLoading()->test(ApprovalsPage::class)->call('review', $requisition->id))
+    fillRisHeader(Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id))
         ->call('approve')
         ->assertHasNoErrors();
 
@@ -147,10 +148,10 @@ test('cannot approve more than was requested', function () {
     $requisition = pendingRequest([[$this->paper, 5]]);
     $line = $requisition->items->first();
 
-    fillRisHeader(Livewire::withoutLazyLoading()->test(ApprovalsPage::class)->call('review', $requisition->id))
-        ->set("form.approved.{$line->id}", 6)
+    fillRisHeader(Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id))
+        ->set("approvalForm.approved.{$line->id}", 6)
         ->call('approve')
-        ->assertHasErrors("form.approved.{$line->id}");
+        ->assertHasErrors("approvalForm.approved.{$line->id}");
 
     expect($requisition->fresh()->status)->toBe(RequisitionStatus::Pending);
 });
@@ -159,35 +160,35 @@ test('stock already committed to another request cannot be approved twice', func
     $first = pendingRequest([[$this->paper, 40]]);
     $second = pendingRequest([[$this->paper, 40]]);
 
-    fillRisHeader(Livewire::withoutLazyLoading()->test(ApprovalsPage::class)->call('review', $first->id))->call('approve')->assertHasNoErrors();
+    fillRisHeader(Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $first->id))->call('approve')->assertHasNoErrors();
 
     $line = $second->items->first();
 
-    fillRisHeader(Livewire::withoutLazyLoading()->test(ApprovalsPage::class)->call('review', $second->id))
-        ->assertSet("form.approved.{$line->id}", 10) // 50 on hand - 40 committed
-        ->set("form.approved.{$line->id}", 11)
+    fillRisHeader(Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $second->id))
+        ->assertSet("approvalForm.approved.{$line->id}", 10) // 50 on hand - 40 committed
+        ->set("approvalForm.approved.{$line->id}", 11)
         ->call('approve')
-        ->assertHasErrors("form.approved.{$line->id}");
+        ->assertHasErrors("approvalForm.approved.{$line->id}");
 });
 
 test('approving nothing at all is refused', function () {
     $requisition = pendingRequest([[$this->paper, 5]]);
     $line = $requisition->items->first();
 
-    fillRisHeader(Livewire::withoutLazyLoading()->test(ApprovalsPage::class)->call('review', $requisition->id))
-        ->set("form.approved.{$line->id}", 0)
+    fillRisHeader(Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id))
+        ->set("approvalForm.approved.{$line->id}", 0)
         ->call('approve')
-        ->assertHasErrors('form.approved');
+        ->assertHasErrors('approvalForm.approved');
 });
 
 test('rejecting requires remarks and records the decision', function () {
     $requisition = pendingRequest([[$this->paper, 5]]);
 
-    Livewire::withoutLazyLoading()->test(ApprovalsPage::class)
-        ->call('review', $requisition->id)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
         ->call('reject')
-        ->assertHasErrors('form.remarks')
-        ->set('form.remarks', 'Not in budget')
+        ->assertHasErrors('approvalForm.remarks')
+        ->set('approvalForm.remarks', 'Not in budget')
         ->call('reject')
         ->assertHasNoErrors();
 
@@ -200,12 +201,12 @@ test('rejecting requires remarks and records the decision', function () {
 test('a request that is no longer pending cannot be decided', function () {
     $requisition = pendingRequest([[$this->paper, 5]]);
 
-    $page = fillRisHeader(Livewire::withoutLazyLoading()->test(ApprovalsPage::class)->call('review', $requisition->id));
+    $page = fillRisHeader(Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id));
 
     // The requester cancels while the approver has the request open.
     $requisition->update(['status' => RequisitionStatus::Cancelled]);
 
-    $page->call('approve')->assertHasErrors('form.requisition_id');
+    $page->call('approve')->assertHasErrors('approvalForm.requisition_id');
 
     expect($requisition->fresh()->status)->toBe(RequisitionStatus::Cancelled)
         ->and(Approvals::count())->toBe(0);
@@ -213,7 +214,7 @@ test('a request that is no longer pending cannot be decided', function () {
 
 test('approval decisions are permanent', function () {
     $requisition = pendingRequest([[$this->paper, 5]]);
-    fillRisHeader(Livewire::withoutLazyLoading()->test(ApprovalsPage::class)->call('review', $requisition->id))
+    fillRisHeader(Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id))
         ->call('approve')
         ->assertHasNoErrors();
 

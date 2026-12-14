@@ -1,7 +1,7 @@
 <?php
 
 use App\Enums\PaperSize;
-use App\Livewire\Requisitions\Issuances;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\Requisitions;
@@ -106,14 +106,14 @@ it('maps the RIS header, lines and signatories from the requisition and its late
         ->load('items');
     [$fanLine, $paperLine] = $requisition->items->all();
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->set("form.release.{$paperLine->id}", 0)
-        ->set("form.units.{$fanLine->id}.0.brand", 'Asahi')
-        ->set("form.units.{$fanLine->id}.0.model", 'EF-1600')
-        ->set("form.units.{$fanLine->id}.0.serial_number", 'SN-0001')
-        ->set("form.units.{$fanLine->id}.1.serial_number", 'SN-0002')
-        ->set("form.issue_remarks.{$paperLine->id}", 'To follow')
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set("releaseForm.release.{$paperLine->id}", 0)
+        ->set("releaseForm.units.{$fanLine->id}.0.brand", 'Asahi')
+        ->set("releaseForm.units.{$fanLine->id}.0.model", 'EF-1600')
+        ->set("releaseForm.units.{$fanLine->id}.0.serial_number", 'SN-0001')
+        ->set("releaseForm.units.{$fanLine->id}.1.serial_number", 'SN-0002')
+        ->set("releaseForm.issue_remarks.{$paperLine->id}", 'To follow')
         ->call('release')
         ->assertHasNoErrors();
 

@@ -2,7 +2,7 @@
 
 use App\Enums\InventoryTransactionType;
 use App\Enums\RequisitionStatus;
-use App\Livewire\Requisitions\Issuances;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
@@ -85,20 +85,17 @@ function approvedRequest(array $lines): Requisitions
     return $requisition->load('items');
 }
 
-test('the issuances page renders', function () {
-    $this->get(route('requisitions.issuances'))->assertOk()->assertSee('Requisition Issuance');
-});
-
-test('the queue only lists requests with approved stock to release', function () {
+test('the to-release filter only lists requests with approved stock to release', function () {
     approvedRequest([[$this->paper, 1]])->update(['purpose' => 'Ready one']);
     approvedRequest([[$this->paper, 1]])->update(['purpose' => 'Pending one', 'status' => RequisitionStatus::Pending]);
     approvedRequest([[$this->paper, 1]])->update(['purpose' => 'Done one', 'status' => RequisitionStatus::Issued]);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->set('status', 'release')
         ->assertSee('Ready one')
         ->assertDontSee('Pending one')
         ->assertDontSee('Done one')
-        ->set('status', '')
+        ->set('status', 'issued')
         ->assertSee('Done one')
         ->assertDontSee('Pending one');
 });
@@ -108,10 +105,10 @@ test('opening a request pre-fills outstanding quantities and the requester as re
     $requisition = approvedRequest([[$this->paper, 8]]);
     $line = $requisition->items->first();
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->assertSet("form.release.{$line->id}", 5) // capped by stock on hand
-        ->assertSet('form.received_by', 'Jane Requester');
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->assertSet("releaseForm.release.{$line->id}", 5) // capped by stock on hand
+        ->assertSet('releaseForm.received_by', 'Jane Requester');
 });
 
 test('items without expiry are released FIFO, oldest batch first', function () {
@@ -119,7 +116,7 @@ test('items without expiry are released FIFO, oldest batch first', function () {
     $older = batchOf($this->paper, 'P-OLD', 4, now()->subDays(5));
     $requisition = approvedRequest([[$this->paper, 6]]);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id)->call('release')->assertHasNoErrors();
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id)->call('release')->assertHasNoErrors();
 
     expect($older->fresh()->remaining_qty)->toBe(0)
         ->and($newer->fresh()->remaining_qty)->toBe(8);
@@ -131,7 +128,7 @@ test('items with expiry are released FEFO and expired batches are skipped', func
     $sooner = batchOf($this->alcohol, 'A-SOON', 3, now(), today()->addWeek()); // newest, but expires first
     $requisition = approvedRequest([[$this->alcohol, 5]]);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id)->call('release')->assertHasNoErrors();
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id)->call('release')->assertHasNoErrors();
 
     expect($sooner->fresh()->remaining_qty)->toBe(0)
         ->and($later->fresh()->remaining_qty)->toBe(8)
@@ -146,10 +143,10 @@ test('releasing records the issuance, stock transactions and every quantity', fu
     $requisition = approvedRequest([[$this->paper, 20]]);
     $line = $requisition->items->first();
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->set('form.received_by', 'Juan Receiver')
-        ->set('form.remarks', 'Picked up at counter')
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set('releaseForm.received_by', 'Juan Receiver')
+        ->set('releaseForm.remarks', 'Picked up at counter')
         ->call('release')
         ->assertHasNoErrors();
 
@@ -181,9 +178,9 @@ test('a requisition can be released over several issuances', function () {
     $requisition = approvedRequest([[$this->paper, 20]]);
     $line = $requisition->items->first();
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->set("form.release.{$line->id}", 12)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set("releaseForm.release.{$line->id}", 12)
         ->call('release')
         ->assertHasNoErrors();
 
@@ -191,9 +188,9 @@ test('a requisition can be released over several issuances', function () {
         ->and($line->fresh()->released_qty)->toBe(12)
         ->and($line->fresh()->outstanding_qty)->toBe(8);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->assertSet("form.release.{$line->id}", 8)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->assertSet("releaseForm.release.{$line->id}", 8)
         ->call('release')
         ->assertHasNoErrors();
 
@@ -208,11 +205,11 @@ test('cannot release more than is outstanding', function () {
     $requisition = approvedRequest([[$this->paper, 5]]);
     $line = $requisition->items->first();
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->set("form.release.{$line->id}", 6)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set("releaseForm.release.{$line->id}", 6)
         ->call('release')
-        ->assertHasErrors("form.release.{$line->id}");
+        ->assertHasErrors("releaseForm.release.{$line->id}");
 
     expect(StockIssuances::count())->toBe(0);
 });
@@ -223,11 +220,11 @@ test('a shortfall on one line releases nothing at all', function () {
     $requisition = approvedRequest([[$this->paper, 5], [$this->alcohol, 4]]);
     [$paper, $alcohol] = $requisition->items;
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->set("form.release.{$alcohol->id}", 4)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set("releaseForm.release.{$alcohol->id}", 4)
         ->call('release')
-        ->assertHasErrors("form.release.{$alcohol->id}");
+        ->assertHasErrors("releaseForm.release.{$alcohol->id}");
 
     expect(StockIssuances::count())->toBe(0)
         ->and(InventoryTransactions::count())->toBe(0)
@@ -240,21 +237,21 @@ test('releasing nothing is refused', function () {
     $requisition = approvedRequest([[$this->paper, 5]]);
     $line = $requisition->items->first();
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->set("form.release.{$line->id}", 0)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set("releaseForm.release.{$line->id}", 0)
         ->call('release')
-        ->assertHasErrors('form.release');
+        ->assertHasErrors('releaseForm.release');
 });
 
 test('requests that are not approved cannot be released', function () {
     batchOf($this->paper, 'P-1', 50, now());
     $requisition = approvedRequest([[$this->paper, 5]]);
 
-    $page = Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id);
+    $page = Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id);
     $requisition->update(['status' => RequisitionStatus::Issued]);
 
-    $page->call('release')->assertHasErrors('form.requisition_id');
+    $page->call('release')->assertHasErrors('releaseForm.requisition_id');
 
     expect(StockIssuances::count())->toBe(0);
 });
@@ -265,7 +262,7 @@ test('released stock is no longer counted as committed for approvals', function 
 
     expect((int) InventoryItems::whereKey($this->paper->id)->withCommittedQty()->value('committed_qty'))->toBe(20);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id)->call('release');
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id)->call('release');
 
     $item = InventoryItems::whereKey($this->paper->id)->withCommittedQty()->withAvailableQty()->first();
     expect((int) $item->committed_qty)->toBe(0)
@@ -275,7 +272,7 @@ test('released stock is no longer counted as committed for approvals', function 
 test('issuances are permanent', function () {
     batchOf($this->paper, 'P-1', 50, now());
     $requisition = approvedRequest([[$this->paper, 5]]);
-    Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id)->call('release');
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id)->call('release');
 
     expect(fn () => StockIssuances::sole()->update(['received_by' => 'x']))->toThrow(LogicException::class)
         ->and(fn () => StockIssuances::sole()->delete())->toThrow(LogicException::class);
@@ -286,7 +283,7 @@ test('releasing asks for confirmation in a modal instead of a browser dialog', f
     batchOf($this->paper, 'P-NEW', 10, now());
     $requisition = approvedRequest([[$this->paper, 6]]);
 
-    $page = Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id);
+    $page = Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id);
 
     expect($page->html())->not->toContain('wire:confirm');
 
@@ -311,11 +308,11 @@ test('the release confirmation does not open while required fields are missing',
     batchOf($this->paper, 'P-1', 10, now());
     $requisition = approvedRequest([[$this->paper, 3]]);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->set('form.received_by', '')
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set('releaseForm.received_by', '')
         ->call('confirmRelease')
-        ->assertHasErrors(['form.received_by' => 'required'])
+        ->assertHasErrors(['releaseForm.received_by' => 'required'])
         ->assertNotDispatched('modal-show', name: 'confirm-release');
 
     expect(StockIssuances::count())->toBe(0);
@@ -344,7 +341,7 @@ test('balance_after counts down with each batch drawn and ends at the stock left
     batchOf($this->paper, 'P-4', 5, now()->subDay());
     $requisition = approvedRequest([[$this->paper, 11]]);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id)->call('release')->assertHasNoErrors();
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id)->call('release')->assertHasNoErrors();
 
     expect(issuanceLedger($this->paper))->toBe([
         [$first->id, -4, 13],
@@ -359,7 +356,7 @@ test('balance_after stays a running total when two lines draw on the same item',
     $third = batchOf($this->paper, 'P-3', 4, now()->subDay());
     $requisition = approvedRequest([[$this->paper, 5], [$this->paper, 4]]);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id)->call('release')->assertHasNoErrors();
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id)->call('release')->assertHasNoErrors();
 
     expect([$first->fresh()->remaining_qty, $second->fresh()->remaining_qty, $third->fresh()->remaining_qty])
         ->toBe([0, 0, 3], 'the second line must not draw again from a batch the first line emptied');
@@ -380,7 +377,7 @@ test('a release writes one signed ledger row for every batch it draws from', fun
     batchOf($this->alcohol, 'A-2', 10, now(), today()->addMonth());
     $requisition = approvedRequest([[$this->paper, 5], [$this->alcohol, 4]]);
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id)->call('release')->assertHasNoErrors();
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id)->call('release')->assertHasNoErrors();
 
     $issuance = StockIssuances::sole();
     $drawn = StockIssuanceBatches::query()
@@ -410,8 +407,8 @@ test('the release preview never offers an expired batch', function () {
     $requisition = approvedRequest([[$this->alcohol, 5]]);
     $line = $requisition->items->first();
 
-    $preview = Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
+    $preview = Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
         ->instance()
         ->preview;
 
@@ -428,7 +425,7 @@ test('the preview of a mixed FEFO and FIFO release matches the batches actually 
     $alcoholLate = batchOf($this->alcohol, 'A-LATE', 10, now()->subDays(10), today()->addMonths(4));
     $requisition = approvedRequest([[$this->paper, 7], [$this->alcohol, 5]]);
 
-    $page = Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id);
+    $page = Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id);
     $previewed = collect($page->instance()->preview)
         ->map(fn (array $plan) => $plan['allocations']->map(fn (array $draw) => [$draw['batch']->id, $draw['quantity']])->all())
         ->all();
@@ -466,7 +463,7 @@ test('two lines for the same item preview cumulatively and match what is drawn',
     $requisition = approvedRequest([[$this->paper, 5], [$this->paper, 4]]);
     [$lineOne, $lineTwo] = $requisition->items->all();
 
-    $page = Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id);
+    $page = Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id);
     $previewed = collect($page->instance()->preview)
         ->map(fn (array $plan) => $plan['allocations']->map(fn (array $draw) => [$draw['batch']->id, $draw['quantity']])->all())
         ->all();
@@ -498,10 +495,10 @@ test('lines for one item that together exceed its stock release nothing at all',
     $requisition = approvedRequest([[$this->paper, 8], [$this->paper, 8]]);
     [$lineOne, $lineTwo] = $requisition->items->all();
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->set("form.release.{$lineOne->id}", 8)
-        ->set("form.release.{$lineTwo->id}", 8)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set("releaseForm.release.{$lineOne->id}", 8)
+        ->set("releaseForm.release.{$lineTwo->id}", 8)
         ->call('release')
         ->assertHasErrors();
 

@@ -130,7 +130,7 @@ class Dashboard extends Component
                 'note' => 'requests awaiting a decision',
                 'icon' => 'clipboard-document-check',
                 'tone' => 'amber',
-                'href' => route('requisitions.approvals'),
+                'href' => route('requisitions.index', ['status' => RequisitionStatus::Pending->value]),
             ],
             [
                 'label' => 'Ready to release',
@@ -138,7 +138,7 @@ class Dashboard extends Component
                 'note' => 'approved, not fully issued',
                 'icon' => 'arrow-up-tray',
                 'tone' => 'sky',
-                'href' => route('requisitions.issuances'),
+                'href' => route('requisitions.index', ['status' => 'release']),
             ],
             [
                 'label' => 'Out of stock / critical',

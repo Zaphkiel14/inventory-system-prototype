@@ -2,7 +2,7 @@
 
 use App\Enums\RequisitionStatus;
 use App\Livewire\Portal\RequestForm;
-use App\Livewire\Requisitions\Requests;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
@@ -110,11 +110,11 @@ test('the welcome page shows the request and tracking tabs to guests', function 
         ->assertSeeInOrder(['Finance Office (FO)', 'Accounting Section (AS)']);
 });
 
-test('the staff requests page renders without a create button', function () {
+test('the staff requisitions page renders without a create button', function () {
     $this->actingAs($this->user)
-        ->get(route('requisitions.requests'))
+        ->get(route('requisitions.index'))
         ->assertOk()
-        ->assertSee('Requisition Requests')
+        ->assertSee('Requisitions')
         ->assertDontSee('New Request');
 });
 
@@ -269,7 +269,7 @@ test('a signed-in requester can cancel their own pending request', function () {
 
     expect($requisition->user_id)->toBe($this->user->id);
 
-    Livewire::withoutLazyLoading()->test(Requests::class)->call('cancel', $requisition->id);
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('cancel', $requisition->id);
 
     $requisition->refresh();
     expect($requisition->status)->toBe(RequisitionStatus::Cancelled)
@@ -282,7 +282,7 @@ test('a request cannot be cancelled once it has been acted on', function () {
     $requisition = Requisitions::sole();
     $requisition->update(['status' => RequisitionStatus::Approved]);
 
-    Livewire::withoutLazyLoading()->test(Requests::class)->call('cancel', $requisition->id);
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('cancel', $requisition->id);
 
     expect($requisition->fresh()->status)->toBe(RequisitionStatus::Approved);
 });
@@ -292,7 +292,7 @@ test('staff cannot cancel public requests or ones made by someone else', functio
     $requisition = Requisitions::sole();
 
     $this->actingAs(User::factory()->create());
-    Livewire::withoutLazyLoading()->test(Requests::class)->call('cancel', $requisition->id);
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('cancel', $requisition->id);
 
     expect($requisition->fresh()->status)->toBe(RequisitionStatus::Pending);
 });
@@ -303,7 +303,8 @@ test('the staff list shows every request, including public ones', function () {
     $this->actingAs($this->user);
     submitRequest([[$this->paper, 5]], 'From staff');
 
-    Livewire::withoutLazyLoading()->test(Requests::class)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->set('status', 'all')
         ->assertSee('From the public')
         ->assertSee('From staff')
         ->assertSee('Juan Dela Cruz');
@@ -317,7 +318,8 @@ test('the list can be searched by item, requester and tracking code, and filtere
 
     $this->actingAs($this->user);
 
-    Livewire::withoutLazyLoading()->test(Requests::class)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->set('status', 'all')
         ->set('search', 'Ballpoint')
         ->assertSee('Pen run')
         ->assertDontSee('Paper run')
@@ -337,12 +339,15 @@ test('viewing a request shows the requester details and every quantity stage', f
     submitRequest([[$this->paper, 80]]);
     $requisition = Requisitions::sole();
     RequisitionItems::sole()->update(['approved_qty' => 40, 'released_qty' => 15, 'outstanding_qty' => 25]);
+    // The read-only summary shows every stage; open requests show their review or release panel.
+    $requisition->update(['status' => RequisitionStatus::Issued]);
 
     $this->actingAs($this->user);
 
-    Livewire::withoutLazyLoading()->test(Requests::class)
-        ->call('view', $requisition->id)
-        ->assertSet('viewingId', $requisition->id)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->assertSet('openId', $requisition->id)
+        ->assertSet('panel', 'summary')
         ->assertSeeInOrder(['Juan Dela Cruz', $requisition->tracking_code, 'Maria Santos', 'Accounting Section'])
         ->assertSeeInOrder(['A4 Copy Paper', '80', '50', '40', '15', '25']);
 });
