@@ -1,5 +1,5 @@
 {{--
-Selection bar for batch printing RIS, shared by the Requests, Approvals and Issuances lists (SelectsRisForPrint).
+Selection bar for batch printing RIS on the Requisitions list (SelectsRisForPrint).
 The selection is kept across pages, searches and filters, so the bar stays while anything is ticked.
 As on the ICS/PAR list, the selection is owned by the browser (deferred wire:model) so quick ticks never get
 morphed away; the count and buttons read it live, and any wire:click sends it along with the call.

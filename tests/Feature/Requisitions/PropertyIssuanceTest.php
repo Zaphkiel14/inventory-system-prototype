@@ -4,7 +4,7 @@ use App\Enums\InventoryTransactionType;
 use App\Enums\PropertyClass;
 use App\Enums\PropertyDocumentType;
 use App\Enums\RequisitionStatus;
-use App\Livewire\Requisitions\Issuances;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\InventoryTransactions;
@@ -47,7 +47,7 @@ function approvedFor(InventoryItems $item, int $qty): Requisitions
 
 function openRelease(Requisitions $requisition): Testable
 {
-    return Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id);
+    return Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id);
 }
 
 /**
@@ -95,15 +95,15 @@ it('releases one property unit row per unit with the cost and class of the batch
     $line = $requisition->items->sole();
 
     openRelease($requisition)
-        ->assertSet("form.units.{$line->id}.0.property_class", 'splv')
-        ->assertSet("form.units.{$line->id}.2.property_class", 'sphv')
-        ->set("form.units.{$line->id}.0.brand", ' Asahi ')
-        ->set("form.units.{$line->id}.0.model", 'EF-1600')
-        ->set("form.units.{$line->id}.0.serial_number", 'SN-0001')
-        ->set("form.units.{$line->id}.1.serial_number", 'SN-0002')
-        ->set("form.units.{$line->id}.2.brand", 'Hanabishi')
-        ->set("form.units.{$line->id}.2.serial_number", 'SN-0003')
-        ->set("form.issue_remarks.{$line->id}", ' For the ER nurses station ')
+        ->assertSet("releaseForm.units.{$line->id}.0.property_class", 'splv')
+        ->assertSet("releaseForm.units.{$line->id}.2.property_class", 'sphv')
+        ->set("releaseForm.units.{$line->id}.0.brand", ' Asahi ')
+        ->set("releaseForm.units.{$line->id}.0.model", 'EF-1600')
+        ->set("releaseForm.units.{$line->id}.0.serial_number", 'SN-0001')
+        ->set("releaseForm.units.{$line->id}.1.serial_number", 'SN-0002')
+        ->set("releaseForm.units.{$line->id}.2.brand", 'Hanabishi')
+        ->set("releaseForm.units.{$line->id}.2.serial_number", 'SN-0003')
+        ->set("releaseForm.issue_remarks.{$line->id}", ' For the ER nurses station ')
         ->call('release')
         ->assertHasNoErrors()
         ->assertDispatched('stock-issued', propertyDrafts: 2);
@@ -132,13 +132,13 @@ it('renders the unit, remarks and designation inputs in the release modal', func
     $line = $requisition->items->sole();
 
     openRelease($requisition)
-        ->assertSeeHtml("wire:model=\"form.units.{$line->id}.0.brand\"")
-        ->assertSeeHtml("wire:model=\"form.units.{$line->id}.0.model\"")
-        ->assertSeeHtml("wire:model=\"form.units.{$line->id}.0.serial_number\"")
-        ->assertSeeHtml("wire:model=\"form.units.{$line->id}.1.serial_number\"")
-        ->assertSeeHtml("wire:model=\"form.issue_remarks.{$line->id}\"")
-        ->assertSeeHtml('wire:model="form.received_by_designation"')
-        ->assertSeeHtml('wire:model="form.released_by_designation"');
+        ->assertSeeHtml("wire:model=\"releaseForm.units.{$line->id}.0.brand\"")
+        ->assertSeeHtml("wire:model=\"releaseForm.units.{$line->id}.0.model\"")
+        ->assertSeeHtml("wire:model=\"releaseForm.units.{$line->id}.0.serial_number\"")
+        ->assertSeeHtml("wire:model=\"releaseForm.units.{$line->id}.1.serial_number\"")
+        ->assertSeeHtml("wire:model=\"releaseForm.issue_remarks.{$line->id}\"")
+        ->assertSeeHtml('wire:model="releaseForm.received_by_designation"')
+        ->assertSeeHtml('wire:model="releaseForm.released_by_designation"');
 });
 
 it('never plans or issues property units from an expired batch', function () {
@@ -150,8 +150,8 @@ it('never plans or issues property units from an expired batch', function () {
     $line = $requisition->items->sole();
 
     openRelease($requisition)
-        ->assertSet("form.units.{$line->id}.0.batch_id", $soon->id)
-        ->assertSet("form.units.{$line->id}.1.batch_id", $late->id)
+        ->assertSet("releaseForm.units.{$line->id}.0.batch_id", $soon->id)
+        ->assertSet("releaseForm.units.{$line->id}.1.batch_id", $late->id)
         ->call('release')
         ->assertHasNoErrors();
 
@@ -171,7 +171,7 @@ it('releases items that are not property without unit rows', function () {
     $requisition = approvedFor($paper, 4);
 
     openRelease($requisition)
-        ->assertSet('form.units', [])
+        ->assertSet('releaseForm.units', [])
         ->call('release')
         ->assertHasNoErrors()
         ->assertDispatched('stock-issued', propertyDrafts: 0);
@@ -187,10 +187,10 @@ it('rejects a serial number entered twice in one release, ignoring case', functi
     $line = $requisition->items->sole();
 
     openRelease($requisition)
-        ->set("form.units.{$line->id}.0.serial_number", 'SN-0001')
-        ->set("form.units.{$line->id}.1.serial_number", 'sn-0001')
+        ->set("releaseForm.units.{$line->id}.0.serial_number", 'SN-0001')
+        ->set("releaseForm.units.{$line->id}.1.serial_number", 'sn-0001')
         ->call('release')
-        ->assertHasErrors(["form.units.{$line->id}.1.serial_number" => 'Serial number sn-0001 is entered more than once.']);
+        ->assertHasErrors(["releaseForm.units.{$line->id}.1.serial_number" => 'Serial number sn-0001 is entered more than once.']);
 
     expect(StockIssuances::count())->toBe(0)
         ->and(IssuedPropertyUnits::count())->toBe(0)
@@ -205,9 +205,9 @@ it('rejects a serial number already issued for the same item, ignoring case', fu
     $before = [StockIssuances::count(), IssuedPropertyUnits::count(), InventoryTransactions::count()];
 
     openRelease($requisition)
-        ->set("form.units.{$line->id}.0.serial_number", $entered)
+        ->set("releaseForm.units.{$line->id}.0.serial_number", $entered)
         ->call('release')
-        ->assertHasErrors(["form.units.{$line->id}.0.serial_number" => "Serial number {$entered} was already issued for this item."]);
+        ->assertHasErrors(["releaseForm.units.{$line->id}.0.serial_number" => "Serial number {$entered} was already issued for this item."]);
 
     expect([StockIssuances::count(), IssuedPropertyUnits::count(), InventoryTransactions::count()])->toBe($before);
 })->with([
@@ -222,7 +222,7 @@ it('accepts a serial number already issued for a different item', function () {
     $line = $requisition->items->sole();
 
     openRelease($requisition)
-        ->set("form.units.{$line->id}.0.serial_number", 'SN-0001')
+        ->set("releaseForm.units.{$line->id}.0.serial_number", 'SN-0001')
         ->call('release')
         ->assertHasNoErrors();
 
@@ -236,17 +236,17 @@ it('releases nothing when another issuance takes the planned batch first, then r
     $line = $requisition->items->sole();
 
     $page = openRelease($requisition)
-        ->assertSet("form.units.{$line->id}.0.batch_id", $cheap->id)
-        ->assertSet("form.units.{$line->id}.1.batch_id", $cheap->id);
+        ->assertSet("releaseForm.units.{$line->id}.0.batch_id", $cheap->id)
+        ->assertSet("releaseForm.units.{$line->id}.1.batch_id", $cheap->id);
 
     // Another custodian releases both FAN-OLD units in the meantime.
     openRelease(approvedFor($this->fan, 2))->call('release')->assertHasNoErrors();
     $before = [StockIssuances::count(), IssuedPropertyUnits::count(), InventoryTransactions::count()];
 
     $page->call('release')
-        ->assertHasErrors(["form.units.{$line->id}" => 'Stock changed since this was opened, so the units no longer match the batches. Review the units and release again.'])
+        ->assertHasErrors(["releaseForm.units.{$line->id}" => 'Stock changed since this was opened, so the units no longer match the batches. Review the units and release again.'])
         ->assertNotDispatched('stock-issued')
-        ->assertSet("form.units.{$line->id}.0.batch_id", $dear->id);
+        ->assertSet("releaseForm.units.{$line->id}.0.batch_id", $dear->id);
 
     expect([StockIssuances::count(), IssuedPropertyUnits::count(), InventoryTransactions::count()])->toBe($before)
         ->and($dear->fresh()->remaining_qty)->toBe(5)
@@ -266,7 +266,7 @@ it('drafts the ICS and PAR for a release and opens the list it belongs on', func
     openRelease($requisition)->call('release')->assertHasNoErrors();
     $issuance = StockIssuances::sole();
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
         ->call('draftPropertyDocuments', $issuance->id)
         ->assertRedirect(route($route, ['issuance' => $issuance->id]));
 
@@ -283,7 +283,7 @@ it('says so when a release has no property units waiting for a document', functi
     openRelease(approvedFor($paper, 2))->call('release')->assertHasNoErrors();
     $issuance = StockIssuances::sole();
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
         ->call('draftPropertyDocuments', $issuance->id)
         ->assertRedirect(route('property-management.ics', ['issuance' => $issuance->id]));
 
@@ -333,9 +333,9 @@ it('drafts nothing when the release fails validation', function () {
     $line = $requisition->items->sole();
 
     openRelease($requisition)
-        ->set("form.release.{$line->id}", 2)
+        ->set("releaseForm.release.{$line->id}", 2)
         ->call('release')
-        ->assertHasErrors(["form.release.{$line->id}"])
+        ->assertHasErrors(["releaseForm.release.{$line->id}"])
         ->assertNotDispatched('stock-issued');
 
     expect(PropertyDocuments::count())->toBe(0)
@@ -350,7 +350,7 @@ it('drafts each partial issuance of a requisition on its own documents', functio
     $line = $requisition->items->sole();
 
     openRelease($requisition)
-        ->set("form.release.{$line->id}", 2)
+        ->set("releaseForm.release.{$line->id}", 2)
         ->call('release')
         ->assertHasNoErrors()
         ->assertDispatched('stock-issued', propertyDrafts: 1);

@@ -5,7 +5,11 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 ## Unreleased
 
 ### Added
-- Close a request's remaining balance (Requisitions → Issuances, in the release window). When approved stock will never be released, give a reason and close it. The request ends as Issued with a "Closed with balance" note, the reserved quantity goes back to free stock, no stock moves, and the requester gets an email with the reason. The request tracker shows the closure too.
+- Requests, Approvals and Issuances are now one Requisitions page. Click a status chip (Needs action, Pending, Approved, Partially Issued, Issued, Rejected, Cancelled, All) to filter, with live counts. Open any request to review and approve it, release it, close its balance, cancel it or print its RIS in one window that follows its status. The old addresses still work and send you to the matching filter, and the sidebar has a single Requisitions item with a count of what needs action.
+- Staff get an email for each new request, with a button that opens it. Turn it on or off with "New request alerts" in your profile settings, or in user management.
+- Records now link to each other. Ledger references (receipt, issuance, adjustment) open their record. Items link to their batches and history, stock batches to their item and receipt, suppliers to their deliveries, and a request lists its issuances, RIS, ICS/PAR documents and audit entries. Links open the record straight away, and an unknown record shows a "not found" message.
+- "Adjust" on a batch in Inventory Stock, Stock Monitoring and Expiration Monitoring opens the adjustment window with that batch already chosen (expired batches start as an expiry write-off). Adjustments can also be opened for viewing from the list.
+- Close a request's remaining balance (Requisitions, in the window of an approved or partly issued request). When approved stock will never be released, give a reason and close it. The request ends as Issued with a "Closed with balance" note, the reserved quantity goes back to free stock, no stock moves, and the requester gets an email with the reason. The request tracker shows the closure too.
 - Categories can now be edited, deactivated and reactivated from the menu on each row.
 - The sidebar shows how many requests wait for approval and how many are ready to release.
 - Items can be filtered by status and category, with a clear-filters button. Empty lists now say whether nothing matches your filters or nothing exists yet.
@@ -13,10 +17,15 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - Receive Stock now has a searchable item picker.
 
 ### Changed
+- The guided tour's requisition steps now show the single Requisitions page, its status chips and its request window.
+- The old Requests, Approvals and Issuances addresses are gone. Use Requisitions and its status chips.
+- The site can be shared through Herd Expose with correct https links, when TRUSTED_PROXIES is set locally. Unset, as in production, forwarded headers are ignored.
+- Cancelled requests now show in rose, and "Needs action" in orange, everywhere a status is shown.
 - The receiving, adjustment and ICS/PAR windows no longer close by accident from Esc or a click outside while you are typing. Use Cancel or the X.
 - The request tracker is clearer. A cancelled request says Cancelled, "Released" is only ticked when the whole request is released ("Partly released" otherwise), and each status says what happens next.
 
 ### Fixed
+- The count beside Requisitions in the sidebar now appears on the first page load.
 - A batch that expires today no longer shows "Expired" on Inventory Stock. It can still be issued that day, and the label now agrees with that.
 
 ## 2026-12-14

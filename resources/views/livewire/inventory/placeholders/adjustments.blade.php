@@ -21,7 +21,7 @@
             </div>
         </div>
 
-        <x-skeleton.table-rows :rows="15" :columns="10" />
+        <x-skeleton.table-rows :rows="15" :columns="11" />
 
         <div class="mt-6 flex items-center justify-between gap-4" aria-hidden="true">
             <flux:skeleton.line class="w-40" />

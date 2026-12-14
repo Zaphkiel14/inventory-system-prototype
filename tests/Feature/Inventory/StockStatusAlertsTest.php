@@ -6,7 +6,7 @@ use App\Enums\StockStatus;
 use App\Livewire\Inventory\AdjustmentCreateForm;
 use App\Livewire\Inventory\ItemEditForm;
 use App\Livewire\Inventory\ReceivingCreateForm;
-use App\Livewire\Requisitions\Issuances;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
@@ -111,8 +111,8 @@ function alertIssue(array $lines): void
         ]);
     }
 
-    Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
         ->call('release')
         ->assertHasNoErrors();
 }

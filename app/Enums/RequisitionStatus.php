@@ -36,7 +36,7 @@ enum RequisitionStatus: string
             self::Rejected => 'red',
             self::PartiallyIssued => 'violet',
             self::Issued => 'green',
-            self::Cancelled => 'zinc',
+            self::Cancelled => 'rose',
         };
     }
 

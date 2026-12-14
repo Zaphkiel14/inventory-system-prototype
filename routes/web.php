@@ -28,9 +28,7 @@ use App\Livewire\PropertyManagement\PropertyAcknowledgmentReceipts;
 use App\Livewire\PropertyManagement\PropertyRegister;
 use App\Livewire\PropertyManagement\PropertyTagQueue;
 use App\Livewire\PublicPortal;
-use App\Livewire\Requisitions\Approvals;
-use App\Livewire\Requisitions\Issuances;
-use App\Livewire\Requisitions\Requests;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Livewire\Users\UserList;
 use Illuminate\Support\Facades\Route;
 
@@ -71,9 +69,8 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::prefix('requisitions')
         ->name('requisitions.')
         ->group(function () {
-            Route::get('requests', Requests::class)->name('requests');
-            Route::get('approvals', Approvals::class)->name('approvals');
-            Route::get('issuances', Issuances::class)->name('issuances');
+            Route::get('/', RequisitionList::class)->name('index');
+
             Route::get('ris-batch', RisBatchPdfController::class)->name('ris-batch');
             Route::get('{requisition}/ris', RisPdfController::class)->name('ris');
         });

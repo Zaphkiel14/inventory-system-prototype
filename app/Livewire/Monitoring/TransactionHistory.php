@@ -6,6 +6,8 @@ use App\Enums\ExportColumnType;
 use App\Enums\InventoryTransactionType;
 use App\Livewire\Concerns\ClampsPerPage;
 use App\Livewire\Concerns\ExportsTables;
+use App\Livewire\Concerns\ReadsAddressIds;
+use App\Models\InventoryItems;
 use App\Models\InventoryTransactions;
 use App\Models\StockIssuances;
 use App\Models\StockReceipts;
@@ -44,6 +46,7 @@ class TransactionHistory extends Component
 {
     use ClampsPerPage;
     use ExportsTables;
+    use ReadsAddressIds;
     use WithPagination;
 
     public const RANGES = [
@@ -82,6 +85,10 @@ class TransactionHistory extends Component
     #[Url(except: 'desc')]
     public string $order = 'desc';
 
+    /** Limits the ledger to one item (linked from the Items page). */
+    #[Url(except: null)]
+    public mixed $item = null;
+
     public int $perPage = 25;
 
     public function mount(): void
@@ -108,6 +115,8 @@ class TransactionHistory extends Component
 
     protected function sanitizeFilters(): void
     {
+        $this->item = $this->addressId($this->item);
+
         if (! array_key_exists($this->range, self::RANGES)) {
             $this->range = '30';
         }
@@ -147,8 +156,23 @@ class TransactionHistory extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'type', 'direction', 'user', 'range', 'from', 'to', 'order');
+        $this->reset('search', 'type', 'direction', 'user', 'range', 'from', 'to', 'order', 'item');
         $this->resetPage();
+    }
+
+    public function clearItem(): void
+    {
+        $this->item = null;
+        unset($this->itemFilter);
+        $this->resetPage();
+    }
+
+    #[Computed]
+    public function itemFilter(): ?InventoryItems
+    {
+        $id = $this->addressId($this->item);
+
+        return $id ? InventoryItems::query()->find($id) : null;
     }
 
     /* ------------------------------------------------------------------ */
@@ -225,6 +249,10 @@ class TransactionHistory extends Component
             'out' => $query->where('inventory_transactions.quantity', '<', 0),
             default => null,
         };
+
+        if ($this->item !== null) {
+            $query->where('inventory_transactions.inventory_item_id', $this->item);
+        }
 
         if ($this->user !== '') {
             $query->where('inventory_transactions.user_id', (int) $this->user);
@@ -312,7 +340,7 @@ class TransactionHistory extends Component
      * Look up the document behind each entry, one query per document type.
      *
      * @param  Collection<int, InventoryTransactions>  $transactions
-     * @return array<string, array{label: string, detail: ?string}>
+     * @return array<string, array{label: string, detail: ?string, url: string}>
      */
     protected function resolveReferences(Collection $transactions): array
     {

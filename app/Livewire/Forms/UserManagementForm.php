@@ -43,6 +43,8 @@ class UserManagementForm extends Form
 
     public bool $notify_stock_alerts = true;
 
+    public bool $notify_new_requests = true;
+
     /**
      * Blank state for a new user.
      */
@@ -62,6 +64,7 @@ class UserManagementForm extends Form
         $this->is_admin = $user->is_admin;
         $this->is_active = $user->is_active;
         $this->notify_stock_alerts = $user->notify_stock_alerts;
+        $this->notify_new_requests = $user->notify_new_requests;
     }
 
     /**
@@ -78,6 +81,7 @@ class UserManagementForm extends Form
             'is_admin' => ['boolean'],
             'is_active' => ['boolean'],
             'notify_stock_alerts' => ['boolean'],
+            'notify_new_requests' => ['boolean'],
         ];
     }
 
@@ -96,6 +100,7 @@ class UserManagementForm extends Form
                 'email' => $this->email,
                 'password' => $this->password,
                 'notify_stock_alerts' => $this->notify_stock_alerts,
+                'notify_new_requests' => $this->notify_new_requests,
             ]);
             $user->is_admin = $this->is_admin;
             $user->is_active = $this->is_active;
@@ -144,6 +149,7 @@ class UserManagementForm extends Form
                 'name' => $this->name,
                 'email' => $this->email,
                 'notify_stock_alerts' => $this->notify_stock_alerts,
+                'notify_new_requests' => $this->notify_new_requests,
             ]);
 
             if ($this->password !== '') {

@@ -5,6 +5,8 @@ namespace App\Livewire\Forms;
 use App\Enums\RequisitionStatus;
 use App\Models\InventoryItems;
 use App\Models\Requisitions;
+use App\Models\User;
+use App\Notifications\NewRequisitionSubmitted;
 use App\Notifications\RequisitionReceived;
 use App\Services\AdministrativeAreas\AdministrativeAreaService;
 use App\Services\Inventory\BatchCodeGenerator;
@@ -222,6 +224,22 @@ class RequisitionsForm extends Form
             Notification::route('mail', $email)->notify(new RequisitionReceived($requisition));
         }
 
+        $this->alertStaff($requisition);
+
         return $requisition;
+    }
+
+    /**
+     * Tell opted-in staff a request is waiting, except whoever filed it.
+     */
+    protected function alertStaff(Requisitions $requisition): void
+    {
+        $recipients = User::query()
+            ->where('is_active', true)
+            ->where('notify_new_requests', true)
+            ->when($requisition->user_id, fn ($query, $creatorId) => $query->whereKeyNot($creatorId))
+            ->get();
+
+        Notification::send($recipients, new NewRequisitionSubmitted($requisition));
     }
 }

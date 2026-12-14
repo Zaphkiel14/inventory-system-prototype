@@ -25,6 +25,8 @@ class Profile extends Component
 
     public bool $notify_stock_alerts = true;
 
+    public bool $notify_new_requests = true;
+
     /** Required only when the email changes. */
     public string $current_password = '';
 
@@ -36,6 +38,7 @@ class Profile extends Component
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
         $this->notify_stock_alerts = (bool) Auth::user()->notify_stock_alerts;
+        $this->notify_new_requests = (bool) Auth::user()->notify_new_requests;
     }
 
     /**
@@ -57,6 +60,7 @@ class Profile extends Component
             $validated = $this->validate([
                 ...$this->profileRules($user->id),
                 'notify_stock_alerts' => ['required', 'boolean'],
+                'notify_new_requests' => ['required', 'boolean'],
                 ...($emailChanged ? ['current_password' => $this->currentPasswordRules()] : []),
             ]);
         } finally {

@@ -27,6 +27,9 @@
 
                 <flux:switch wire:model="form.notify_stock_alerts" label="Email stock alerts"
                     description="Send an email when an item drops to Reorder, Critical or Out of stock." />
+
+                <flux:switch wire:model="form.notify_new_requests" label="New request alerts"
+                    description="Send an email when a new requisition request is submitted." />
             </div>
 
             <div class="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">

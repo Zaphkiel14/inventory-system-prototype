@@ -73,7 +73,16 @@
                         </flux:text>
                     </flux:table.cell>
 
-                    <flux:table.cell>{{ number_format($supplier->stock_receipts_count) }}</flux:table.cell>
+                    <flux:table.cell>
+                        @if ($supplier->stock_receipts_count > 0)
+                            <flux:link :href="route('inventory.receiving', ['supplier' => $supplier->id])" wire:navigate
+                                aria-label="View deliveries from {{ $supplier->name }}">
+                                {{ number_format($supplier->stock_receipts_count) }}
+                            </flux:link>
+                        @else
+                            0
+                        @endif
+                    </flux:table.cell>
 
                     <flux:table.cell :variant="$supplier->stock_receipts_max_received_date ? null : 'muted'">
                         {{ $supplier->stock_receipts_max_received_date

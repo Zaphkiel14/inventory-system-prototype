@@ -37,7 +37,7 @@
                     :icon="$sortDirection === 'asc' ? 'bars-arrow-up' : 'bars-arrow-down'"
                     :tooltip="$sortDirection === 'asc' ? 'Ascending' : 'Descending'" />
 
-                @if ($search !== '' || $expiry !== '' || $receipt !== null || $this->batch !== null || $category !== null)
+                @if ($search !== '' || $expiry !== '' || $receipt !== null || $this->batch !== null || $this->item !== null || $category !== null)
                     <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters"
                         tooltip="Clear filters" />
                 @endif
@@ -53,6 +53,16 @@
                         · {{ $this->receiptFilter->supplier->name }}
                     @endif
                     <flux:badge.close class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="clearReceipt" aria-label="Show all receipts" />
+                </flux:badge>
+            </div>
+        @endif
+
+        @if ($this->itemFilter !== null)
+            <div class="flex flex-wrap items-center gap-2">
+                <flux:text size="sm">Showing batches of</flux:text>
+                <flux:badge size="sm" color="sky">
+                    {{ $this->itemFilter->name }}
+                    <flux:badge.close class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="clearItem" aria-label="Show all items" />
                 </flux:badge>
             </div>
         @endif
@@ -127,7 +137,13 @@
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <flux:text size="sm">{{ $item?->item_code }}</flux:text>
-                        <flux:heading class="truncate">{{ $item?->name ?? 'Unknown item' }}</flux:heading>
+                        <flux:heading class="truncate">
+                            @if ($item)
+                                <flux:link :href="route('inventory.items', ['open' => $item->id])" wire:navigate>{{ $item->name }}</flux:link>
+                            @else
+                                Unknown item
+                            @endif
+                        </flux:heading>
                         @if ($item?->inventoryCategory->isNotEmpty())
                             <div class="mt-1 flex flex-wrap gap-1">
                                 @foreach ($item->inventoryCategory as $itemCategory)
@@ -161,7 +177,13 @@
                     @foreach ($identifiers as $label => $value)
                         <div class="min-w-0">
                             <flux:text size="sm">{{ $label }}</flux:text>
-                            <flux:text variant="strong" class="font-medium break-all">{{ $value ?? '—' }}</flux:text>
+                            <flux:text variant="strong" class="font-medium break-all">
+                                @if ($label === 'Reference No.' && $receipt)
+                                    <flux:link :href="route('inventory.receiving', ['open' => $receipt->id])" wire:navigate>{{ $value }}</flux:link>
+                                @else
+                                    {{ $value ?? '—' }}
+                                @endif
+                            </flux:text>
                         </div>
                     @endforeach
                 </div>
@@ -179,13 +201,21 @@
                         </div>
                     @endforeach
                 </div>
+
+                <div class="mt-auto flex justify-end">
+                    <flux:button size="xs" variant="ghost" icon="adjustments-horizontal" wire:navigate
+                        :href="route('inventory.adjustments', ['batch' => $batch->id] + ($stateLabel === 'Expired' ? ['adjust_type' => 'expiry_write_off'] : []))"
+                        aria-label="Adjust batch {{ $batch->batch_number }}">
+                        Adjust
+                    </flux:button>
+                </div>
             </flux:card>
         @empty
             <div class="col-span-full flex flex-col items-center justify-center gap-2 py-12 text-center">
                 <flux:icon name="inbox" variant="outline" class="size-8 text-zinc-400" />
                 <flux:heading size="sm">No batches found</flux:heading>
                 <flux:text size="sm" class="text-zinc-500">
-                    {{ $search !== '' || $expiry !== '' || $receipt !== null || $this->batch !== null || $category !== null ? 'Try a different search or filter.' : 'Received stock will appear here.' }}
+                    {{ $search !== '' || $expiry !== '' || $receipt !== null || $this->batch !== null || $this->item !== null || $category !== null ? 'Try a different search or filter.' : 'Received stock will appear here.' }}
                 </flux:text>
             </div>
         @endforelse

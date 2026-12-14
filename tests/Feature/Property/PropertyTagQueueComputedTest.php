@@ -2,8 +2,7 @@
 
 use App\Livewire\PropertyManagement\PropertyDocumentEditor;
 use App\Livewire\PropertyManagement\PropertyTagQueue;
-use App\Livewire\Requisitions\Approvals;
-use App\Livewire\Requisitions\Issuances;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\PropertyDocumentLines;
 use App\Models\PropertyDocuments;
 use App\Models\PropertyTags;
@@ -71,6 +70,8 @@ it('locks the ids only the server sets', function (string $component, string $pr
     'document id' => [PropertyDocumentEditor::class, 'form.document_id', 1],
     'document type' => [PropertyDocumentEditor::class, 'form.type', 'par'],
     'ICS class' => [PropertyDocumentEditor::class, 'form.ics_class', 'sphv'],
-    'issuance requisition' => [Issuances::class, 'form.requisition_id', 1],
-    'approval requisition' => [Approvals::class, 'form.requisition_id', 1],
+    'issuance requisition' => [RequisitionList::class, 'releaseForm.requisition_id', 1],
+    'approval requisition' => [RequisitionList::class, 'approvalForm.requisition_id', 1],
+    'open requisition' => [RequisitionList::class, 'openId', 1],
+    'closing requisition' => [RequisitionList::class, 'closingId', 1],
 ]);

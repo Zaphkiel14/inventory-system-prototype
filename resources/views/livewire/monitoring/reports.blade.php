@@ -13,6 +13,7 @@
         'amber' => 'text-amber-500 dark:text-amber-400',
         'orange' => 'text-orange-500 dark:text-orange-400',
         'red' => 'text-red-500 dark:text-red-400',
+        'rose' => 'text-rose-500 dark:text-rose-400',
         'violet' => 'text-violet-500 dark:text-violet-400',
         'zinc' => 'text-zinc-400 dark:text-zinc-500',
     ];

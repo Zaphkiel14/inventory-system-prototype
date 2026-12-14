@@ -20,8 +20,7 @@
         </flux:sidebar.header>
 
         {{-- One instance each, outside the groups; see the component view --}}
-        <livewire:navigation.queue-badges queue="approvals" />
-        <livewire:navigation.queue-badges queue="issuances" />
+        <livewire:navigation.queue-badges queue="requisitions" />
 
         <flux:sidebar.nav>
             <flux:sidebar.item icon="home" :href="route('dashboard')" wire:navigate.hover>
@@ -56,26 +55,12 @@
 
             </flux:sidebar.group>
 
-            <flux:sidebar.group expandable icon="document-text" heading="Requisitions" class="grid">
-
-                <flux:sidebar.item :href="route('requisitions.requests')" wire:navigate.hover data-tour="nav.requests">
-                    Requests
-                </flux:sidebar.item>
-
-                <flux:sidebar.item :href="route('requisitions.approvals')" wire:navigate.hover data-tour="nav.approvals">
-                    <span class="flex items-center justify-between gap-2">
-                        Approvals
-                        <x-queue-count queue="approvals" label="waiting for approval" />
-                    </span>
-                </flux:sidebar.item>
-
-                <flux:sidebar.item :href="route('requisitions.issuances')" wire:navigate.hover data-tour="nav.issuances">
-                    <span class="flex items-center justify-between gap-2">
-                        Issuances
-                        <x-queue-count queue="issuances" label="waiting for release" />
-                    </span>
-                </flux:sidebar.item>
-            </flux:sidebar.group>
+            <flux:sidebar.item icon="clipboard-document-list" :href="route('requisitions.index')" wire:navigate.hover data-tour="nav.requisitions">
+                <span class="flex items-center justify-between gap-2">
+                    Requisitions
+                    <x-queue-count queue="requisitions" label="needing action" />
+                </span>
+            </flux:sidebar.item>
 
             <flux:sidebar.group expandable icon="document-text" heading="Property Management" class="grid">
 

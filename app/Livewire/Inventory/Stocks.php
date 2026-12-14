@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Inventory;
 
+use App\Livewire\Concerns\ReadsAddressIds;
 use App\Models\InventoryBatches;
+use App\Models\InventoryItems;
 use App\Models\StockReceipts;
 use App\Support\InventoryCache;
 use Illuminate\Contracts\View\View;
@@ -29,6 +31,7 @@ use Livewire\WithPagination;
 #[Defer]
 class Stocks extends Component
 {
+    use ReadsAddressIds;
     use WithPagination;
 
     /**
@@ -65,6 +68,10 @@ class Stocks extends Component
     #[Url]
     public ?int $batch = null;
 
+    /** Limits the batches to one item (linked from the Items page). */
+    #[Url(except: null)]
+    public mixed $item = null;
+
     /** Limits the list to items in one inventory category. */
     #[Url]
     public ?int $category = null;
@@ -80,6 +87,32 @@ class Stocks extends Component
     public string $sortDirection = 'desc';
 
     public int $perPage = 9;
+
+    public function mount(): void
+    {
+        $this->item = $this->addressId($this->item);
+    }
+
+    public function updatedItem(): void
+    {
+        $this->item = $this->addressId($this->item);
+        $this->resetPage();
+    }
+
+    public function clearItem(): void
+    {
+        $this->item = null;
+        unset($this->itemFilter);
+        $this->resetPage();
+    }
+
+    #[Computed]
+    public function itemFilter(): ?InventoryItems
+    {
+        $id = $this->addressId($this->item);
+
+        return $id ? InventoryItems::query()->find($id) : null;
+    }
 
     public function updatedSearch(): void
     {
@@ -120,7 +153,7 @@ class Stocks extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'receipt', 'batch', 'category', 'expiry', 'expiryFrom', 'expiryTo');
+        $this->reset('search', 'item', 'receipt', 'batch', 'category', 'expiry', 'expiryFrom', 'expiryTo');
         $this->resetPage();
     }
 
@@ -205,6 +238,7 @@ class Stocks extends Component
                             ->orWhereHas('inventoryCategory', fn ($c) => $c->where('name', 'like', $term)));
                 });
             })
+            ->when($this->item, fn ($query, $item) => $query->where('inventory_batches.inventory_item_id', $item))
             ->when($this->receipt, fn ($query) => $query->where('inventory_batches.stock_receipt_id', $this->receipt))
             ->when($this->batch, fn ($query) => $query->where('inventory_batches.id', $this->batch))
             ->when($this->category, fn ($query) => $query->whereHas('inventoryItem.inventoryCategory', fn ($c) => $c

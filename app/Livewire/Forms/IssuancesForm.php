@@ -199,7 +199,7 @@ class IssuancesForm extends Form
                 $serial = $this->clean($row['serial_number'] ?? null);
 
                 if ($serial !== null && isset($itemIds[$lineId])) {
-                    $entered[] = ['key' => "form.units.{$lineId}.{$i}.serial_number", 'item' => (int) $itemIds[$lineId], 'serial' => $serial];
+                    $entered[] = ['key' => "{$this->getPropertyName()}.units.{$lineId}.{$i}.serial_number", 'item' => (int) $itemIds[$lineId], 'serial' => $serial];
                 }
             }
         }
@@ -255,7 +255,7 @@ class IssuancesForm extends Form
             }
 
             throw ValidationException::withMessages([
-                'form.units' => 'One of these serial numbers was just issued in another release. Review the serial numbers and release again.',
+                $this->getPropertyName().'.units' => 'One of these serial numbers was just issued in another release. Review the serial numbers and release again.',
             ]);
         }
     }
@@ -280,7 +280,7 @@ class IssuancesForm extends Form
 
             if (! in_array($requisition?->status, self::RELEASABLE, true)) {
                 throw ValidationException::withMessages([
-                    'form.close_reason' => 'This request has nothing left to release.',
+                    $this->getPropertyName().'.close_reason' => 'This request has nothing left to release.',
                 ]);
             }
 
@@ -322,7 +322,7 @@ class IssuancesForm extends Form
 
             if (! in_array($requisition?->status, self::RELEASABLE, true)) {
                 throw ValidationException::withMessages([
-                    'form.requisition_id' => 'This request has nothing left to release.',
+                    $this->getPropertyName().'.requisition_id' => 'This request has nothing left to release.',
                 ]);
             }
 
@@ -339,7 +339,7 @@ class IssuancesForm extends Form
 
             foreach ($lines as $line) {
                 $qty = (int) ($this->release[$line->id] ?? 0);
-                $key = "form.release.{$line->id}";
+                $key = "{$this->getPropertyName()}.release.{$line->id}";
 
                 if ($qty === 0) {
                     continue;
@@ -360,7 +360,7 @@ class IssuancesForm extends Form
                 }
 
                 if ($line->inventoryItem->is_property && ! $this->unitsMatch($line->id, $plan['allocations'])) {
-                    $errors["form.units.{$line->id}"] = 'Stock changed since this was opened, so the units no longer match the batches. Review the units and release again.';
+                    $errors["{$this->getPropertyName()}.units.{$line->id}"] = 'Stock changed since this was opened, so the units no longer match the batches. Review the units and release again.';
 
                     continue;
                 }
@@ -369,7 +369,7 @@ class IssuancesForm extends Form
             }
 
             if ($errors === [] && $plans === []) {
-                $errors['form.release'] = 'Enter a quantity to release for at least one item.';
+                $errors[$this->getPropertyName().'.release'] = 'Enter a quantity to release for at least one item.';
             }
 
             if ($errors !== []) {

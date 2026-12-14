@@ -18,7 +18,7 @@ use App\Livewire\Portal\RequestForm;
 use App\Livewire\PropertyManagement\InventoryCustodianSlips;
 use App\Livewire\PropertyManagement\PropertyAcknowledgmentReceipts;
 use App\Livewire\PropertyManagement\PropertyTagQueue;
-use App\Livewire\Requisitions\Issuances;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\Approvals;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
@@ -95,13 +95,14 @@ const PERF_QUERY_BUDGETS = [
     'Monitoring: StockReconciliation' => 10,
     'Monitoring: Reports' => 9,
     'Monitoring: TransactionHistory' => 12,
-    'Requisitions: Issuances list' => 4,
+    'Requisitions: Issuances list' => 5, // one grouped query for the status chip counts
     // The preview loads batch queues with BatchAllocator::queueFor(): one query per
     // allocation method in the requisition, so a FEFO (requires_expiry) batch query
     // comes and goes depending on whether the seeded requisition mixes perishable and
     // non-perishable items. The seeders shuffle with Laravel's secure randomizer,
     // which mt_srand() does not seed, so the mix varies between runs (12-13 / 1-2).
-    'Requisitions: Issuances open (render + preview)' => 14,
+    // Includes the status chip count query on the re-rendered list.
+    'Requisitions: Issuances open (render + preview)' => 15,
     'Requisitions: Issuances preview() alone' => 3,
     'Receiving: create form' => 4,
     'Portal: RequestForm' => 2,
@@ -255,15 +256,15 @@ function perfSeed(int $scale = 1): Requisitions
             ->all();
 
         foreach ([$fullOne, $fullTwo] as $requisition) {
-            Livewire::withoutLazyLoading()->test(Issuances::class)
-                ->call('open', $requisition->id)
+            Livewire::withoutLazyLoading()->test(RequisitionList::class)
+                ->call('openRequest', $requisition->id)
                 ->call('release')
                 ->assertHasNoErrors();
         }
 
-        Livewire::withoutLazyLoading()->test(Issuances::class)
-            ->call('open', $partial->id)
-            ->set("form.release.{$partial->items->first()->id}", 1)
+        Livewire::withoutLazyLoading()->test(RequisitionList::class)
+            ->call('openRequest', $partial->id)
+            ->set("releaseForm.release.{$partial->items->first()->id}", 1)
             ->call('release')
             ->assertHasNoErrors();
     }
@@ -667,10 +668,10 @@ it('opens a multi-line requisition for release and previews its batches', functi
 
     $page = null;
     perfQueries('Requisitions: Issuances list', function () use (&$page) {
-        $page = Livewire::withoutLazyLoading()->test(Issuances::class);
+        $page = Livewire::withoutLazyLoading()->test(RequisitionList::class);
     });
 
-    perfQueries('Requisitions: Issuances open (render + preview)', fn () => $page->call('open', $requisition->id)->assertHasNoErrors());
+    perfQueries('Requisitions: Issuances open (render + preview)', fn () => $page->call('openRequest', $requisition->id)->assertHasNoErrors());
 
     $component = $page->instance();
     unset($component->preview);
@@ -776,7 +777,7 @@ it('times the write paths on a 5x dataset', function () {
 
             $released[] = $requisition->id;
 
-            return Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id);
+            return Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id);
         },
         fn ($page) => $page->call('release')->assertHasNoErrors(),
     );
@@ -843,7 +844,7 @@ it('times the read paths on a 5x dataset', function () {
         'Monitoring: StockReconciliation' => StockReconciliation::class,
         'Monitoring: Reports' => Reports::class,
         'Monitoring: TransactionHistory' => TransactionHistory::class,
-        'Requisitions: Issuances list' => Issuances::class,
+        'Requisitions: Issuances list' => RequisitionList::class,
     ];
 
     foreach ($pages as $label => $component) {
@@ -868,14 +869,14 @@ it('times the read paths on a 5x dataset', function () {
 
     perfMeasureColdWarm(
         'Requisitions: Issuances open (render + preview)',
-        fn () => Livewire::withoutLazyLoading()->test(Issuances::class),
-        fn ($page) => $page->call('open', $requisition->id)->assertHasNoErrors(),
+        fn () => Livewire::withoutLazyLoading()->test(RequisitionList::class),
+        fn ($page) => $page->call('openRequest', $requisition->id)->assertHasNoErrors(),
     );
 
     perfMeasureColdWarm(
         'Requisitions: Issuances preview() alone',
         function () use ($requisition) {
-            $component = Livewire::withoutLazyLoading()->test(Issuances::class)->call('open', $requisition->id)->instance();
+            $component = Livewire::withoutLazyLoading()->test(RequisitionList::class)->call('openRequest', $requisition->id)->instance();
             unset($component->preview);
 
             return $component;

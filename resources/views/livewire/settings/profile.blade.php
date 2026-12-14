@@ -34,6 +34,12 @@
                 :description="__('Get an email when an item drops to Reorder, Critical or Out of stock.')"
             />
 
+            <flux:switch
+                wire:model="notify_new_requests"
+                :label="__('New request alerts')"
+                :description="__('Get an email when a new requisition request is submitted.')"
+            />
+
             <div class="flex items-center gap-4">
                 <flux:button variant="primary" type="submit">{{ __('Save') }}</flux:button>
             </div>

@@ -3,6 +3,7 @@
 namespace App\Livewire\Inventory;
 
 use App\Enums\AdjustmentType;
+use App\Livewire\Concerns\ReadsAddressIds;
 use App\Livewire\Forms\InventoryAdjustmentsForm;
 use App\Models\InventoryBatches;
 use Flux\Flux;
@@ -10,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
@@ -28,10 +30,19 @@ use Livewire\Component;
  */
 class AdjustmentCreateForm extends Component
 {
+    use ReadsAddressIds;
+
     /** Most batches the picker lists at once. */
     public const BATCH_LIMIT = 50;
 
     public InventoryAdjustmentsForm $form;
+
+    /** "Adjust this batch" links: the batch, and optionally the adjustment type. */
+    #[Url(except: '')]
+    public mixed $batch = '';
+
+    #[Url(as: 'adjust_type', except: '')]
+    public mixed $adjustType = '';
 
     /** Batch number, lot number or item name typed into the picker. */
     public string $batchSearch = '';
@@ -47,6 +58,34 @@ class AdjustmentCreateForm extends Component
     public function mount(): void
     {
         $this->form->initialize();
+        $this->prefillFromAddress();
+    }
+
+    /**
+     * Open the form on the batch the address names. An unknown batch or type is
+     * ignored, and the values are used only once.
+     */
+    protected function prefillFromAddress(): void
+    {
+        $batchId = $this->addressId($this->batch);
+        $type = is_string($this->adjustType) ? AdjustmentType::tryFrom($this->adjustType) : null;
+        $this->batch = $this->adjustType = '';
+
+        $batch = $batchId === null ? null : InventoryBatches::query()->find($batchId);
+
+        if (! $batch) {
+            return;
+        }
+
+        $this->form->batch_id = (string) $batch->id;
+
+        if ($type) {
+            $this->form->type = $type->value;
+            // Runs the same auto-fill as choosing the type by hand.
+            $this->updated('form.type');
+        }
+
+        Flux::modal('create-adjustment')->show();
     }
 
     public function updated(string $property): void

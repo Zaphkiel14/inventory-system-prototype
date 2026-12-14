@@ -110,7 +110,7 @@
                                     <flux:icon.x-circle variant="mini" class="mt-0.5 size-5 shrink-0 text-red-500 dark:text-red-400" />
                                     @break
                                 @case('cancelled')
-                                    <flux:icon.no-symbol variant="mini" class="mt-0.5 size-5 shrink-0 text-zinc-400" />
+                                    <flux:icon.no-symbol variant="mini" class="mt-0.5 size-5 shrink-0 {{ $status === \App\Enums\RequisitionStatus::Cancelled ? 'text-rose-500 dark:text-rose-400' : 'text-zinc-400' }}" />
                                     @break
                                 @default
                                     <flux:icon.clock variant="mini" class="mt-0.5 size-5 shrink-0 text-zinc-400" />

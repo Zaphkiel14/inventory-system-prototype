@@ -201,7 +201,11 @@
                                     <flux:badge size="sm" :color="$color">{{ $badge }}</flux:badge>
                                 </flux:table.cell>
 
-                                <flux:table.cell align="end">
+                                <flux:table.cell align="end" class="whitespace-nowrap">
+                                    <flux:button size="xs" variant="ghost" icon="adjustments-horizontal" tooltip="Adjust this batch" wire:navigate
+                                        aria-label="Adjust batch {{ $batch->batch_number }}"
+                                        :href="route('inventory.adjustments', ['batch' => $batch->id] + ($expired ? ['adjust_type' => 'expiry_write_off'] : []))" />
+
                                     @if ($expired)
                                         <flux:button size="xs" variant="ghost" icon="trash" tooltip="Write off"
                                             aria-label="Write off batch {{ $batch->batch_number }}"

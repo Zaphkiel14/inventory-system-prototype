@@ -19,7 +19,7 @@ class TransactionReferences
      * Keys are "{reference_type}:{reference_id}".
      *
      * @param  Collection<int, InventoryTransactions>  $transactions
-     * @return array<string, array{label: string, detail: ?string}>
+     * @return array<string, array{label: string, detail: ?string, url: string}>
      */
     public function resolve(Collection $transactions): array
     {
@@ -35,6 +35,7 @@ class TransactionReferences
                 ->each(function (object $r) use (&$out) {
                     $out[StockReceipts::class.':'.$r->id] = [
                         'label' => $r->reference_number,
+                        'url' => route('inventory.receiving', ['open' => $r->id]),
                         'detail' => collect([$r->is_donation ? 'Donation' : null, $r->supplier_name, $r->purchase_order_number ? 'PO '.$r->purchase_order_number : null])->filter()->join(' · '),
                     ];
                 });
@@ -45,10 +46,11 @@ class TransactionReferences
                 ->leftJoin('requisitions', 'requisitions.id', '=', 'stock_issuances.requisition_id')
                 ->whereIn('stock_issuances.id', $issuances)
                 ->toBase()
-                ->get(['stock_issuances.id', 'stock_issuances.issuance_number', 'stock_issuances.received_by', 'requisitions.request_number'])
+                ->get(['stock_issuances.id', 'stock_issuances.issuance_number', 'stock_issuances.received_by', 'stock_issuances.requisition_id', 'requisitions.request_number'])
                 ->each(function (object $i) use (&$out) {
                     $out[StockIssuances::class.':'.$i->id] = [
                         'label' => $i->issuance_number,
+                        'url' => route('requisitions.index', ['open' => $i->requisition_id]),
                         'detail' => collect([$i->request_number, $i->received_by ? 'to '.$i->received_by : null])->filter()->join(' · '),
                     ];
                 });
@@ -59,6 +61,7 @@ class TransactionReferences
                 ->each(function (InventoryAdjustments $a) use (&$out) {
                     $out[InventoryAdjustments::class.':'.$a->id] = [
                         'label' => $a->type->label(),
+                        'url' => route('inventory.adjustments', ['open' => $a->id]),
                         'detail' => $a->reason,
                     ];
                 });

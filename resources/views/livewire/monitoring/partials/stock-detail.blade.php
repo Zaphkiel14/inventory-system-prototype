@@ -81,6 +81,7 @@
                             <th class="px-3 py-2 text-right font-medium">Remaining</th>
                             <th class="px-3 py-2 text-right font-medium">Reserved</th>
                             <th class="px-3 py-2 font-medium">Expires</th>
+                            <th class="px-3 py-2"><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-zinc-100 dark:divide-white/5">
@@ -124,6 +125,11 @@
                                     'text-amber-600 dark:text-amber-400' => $soon,
                                     'text-zinc-600 dark:text-zinc-300' => ! $row['expired'] && ! $soon,
                                 ])>{{ $batch->expiration_date?->format('M d, Y') ?? '—' }}</td>
+                                <td class="px-3 py-2 text-right">
+                                    <flux:button size="xs" variant="ghost" icon="adjustments-horizontal" tooltip="Adjust this batch" wire:navigate
+                                        aria-label="Adjust batch {{ $batch->batch_number }}"
+                                        :href="route('inventory.adjustments', ['batch' => $batch->id] + ($row['expired'] ? ['adjust_type' => 'expiry_write_off'] : []))" />
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

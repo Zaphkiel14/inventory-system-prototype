@@ -13,8 +13,8 @@
             <div class="flex flex-wrap gap-2">
                 <flux:button size="sm" icon="arrow-down-tray" :href="route('inventory.receiving')" wire:navigate>New receipt</flux:button>
                 <flux:button size="sm" icon="adjustments-horizontal" :href="route('inventory.adjustments')" wire:navigate>New adjustment</flux:button>
-                <flux:button size="sm" icon="clipboard-document-check" :href="route('requisitions.approvals')" wire:navigate>Review approvals</flux:button>
-                <flux:button size="sm" variant="primary" icon="arrow-up-tray" :href="route('requisitions.issuances')" wire:navigate>Issue stock</flux:button>
+                <flux:button size="sm" icon="clipboard-document-check" :href="route('requisitions.index', ['status' => 'pending'])" wire:navigate>Review approvals</flux:button>
+                <flux:button size="sm" variant="primary" icon="arrow-up-tray" :href="route('requisitions.index', ['status' => 'release'])" wire:navigate>Issue stock</flux:button>
             </div>
         </div>
     </flux:card>
@@ -91,7 +91,7 @@
                             <flux:heading>Requisition queue</flux:heading>
                             <flux:text size="sm">Oldest requests waiting for approval or release</flux:text>
                         </div>
-                        <flux:link size="sm" :href="route('requisitions.approvals')" wire:navigate class="shrink-0 text-sm">View all</flux:link>
+                        <flux:link size="sm" :href="route('requisitions.index')" wire:navigate class="shrink-0 text-sm">View all</flux:link>
                     </div>
 
                     @if ($this->queue->isNotEmpty())
@@ -351,7 +351,11 @@
                                         </flux:table.cell>
                                         <flux:table.cell>
                                             @if ($entry->reference)
-                                                <div>{{ $entry->reference['label'] }}</div>
+                                                @if ($entry->reference['url'] ?? null)
+                                                    <flux:link :href="$entry->reference['url']" wire:navigate>{{ $entry->reference['label'] }}</flux:link>
+                                                @else
+                                                    <div>{{ $entry->reference['label'] }}</div>
+                                                @endif
                                                 @if (filled($entry->reference['detail']))
                                                     <flux:text size="sm">{{ $entry->reference['detail'] }}</flux:text>
                                                 @endif

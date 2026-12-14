@@ -3,7 +3,7 @@
 use App\Enums\PropertyClass;
 use App\Enums\PropertyDocumentStatus;
 use App\Enums\PropertyDocumentType;
-use App\Livewire\Requisitions\Issuances;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\InventoryTransactions;
@@ -48,15 +48,15 @@ function releaseMixedFans(): StockIssuances
         ->load('items');
     $line = $requisition->items->sole();
 
-    $page = Livewire::withoutLazyLoading()->test(Issuances::class)
-        ->call('open', $requisition->id)
-        ->set('form.released_by_designation', 'Supply Officer III')
-        ->set('form.received_by_designation', 'Nurse II');
+    $page = Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set('releaseForm.released_by_designation', 'Supply Officer III')
+        ->set('releaseForm.received_by_designation', 'Nurse II');
 
     foreach (range(0, 3) as $i) {
-        $page->set("form.units.{$line->id}.{$i}.brand", 'Asahi')
-            ->set("form.units.{$line->id}.{$i}.model", 'EF-1600')
-            ->set("form.units.{$line->id}.{$i}.serial_number", 'SN-000'.($i + 1));
+        $page->set("releaseForm.units.{$line->id}.{$i}.brand", 'Asahi')
+            ->set("releaseForm.units.{$line->id}.{$i}.model", 'EF-1600')
+            ->set("releaseForm.units.{$line->id}.{$i}.serial_number", 'SN-000'.($i + 1));
     }
 
     $page->call('release')->assertHasNoErrors();

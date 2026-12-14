@@ -1,6 +1,6 @@
 <flux:card variant="default" x-data="{ expanded: {} }">
     @php
-        $hasFilters = $search !== '' || $action !== '' || $auditableType !== '' || $from !== '' || $to !== '' || $user !== '';
+        $hasFilters = $search !== '' || $action !== '' || $auditableType !== '' || $from !== '' || $to !== '' || $user !== '' || $subject !== '';
         $display = function ($value): string {
             if ($value === null || $value === '') {
                 return '—';
@@ -29,6 +29,16 @@
 
     {{-- Filters --}}
     <div class="mb-4 space-y-2">
+        @if ($this->subjectLabel !== null)
+            <div class="flex flex-wrap items-center gap-2">
+                <flux:text size="sm">Showing changes to</flux:text>
+                <flux:badge size="sm" color="sky">
+                    {{ $this->subjectLabel }}
+                    <flux:badge.close class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="clearSubject" aria-label="Show all records" />
+                </flux:badge>
+            </div>
+        @endif
+
         <div class="flex flex-col gap-2 md:flex-row md:items-center">
             <div class="md:flex-1">
                 <flux:input aria-label="Search audit log" icon="magnifying-glass" size="sm" placeholder="Search user, document / property / RIS no., reason"

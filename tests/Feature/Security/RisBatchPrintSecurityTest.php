@@ -1,8 +1,6 @@
 <?php
 
-use App\Livewire\Requisitions\Approvals;
-use App\Livewire\Requisitions\Issuances;
-use App\Livewire\Requisitions\Requests;
+use App\Livewire\Requisitions\RequisitionList;
 use App\Models\InventoryItems;
 use App\Models\Requisitions;
 use App\Models\User;
@@ -13,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Livewire\Exceptions\MethodNotFoundException;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 function securityRisRequisition(int $lines = 1): Requisitions
@@ -23,11 +22,12 @@ function securityRisRequisition(int $lines = 1): Requisitions
     return $requisition;
 }
 
-dataset('ris list components', [
-    'Requests' => [Requests::class],
-    'Approvals' => [Approvals::class],
-    'Issuances' => [Issuances::class],
-]);
+dataset('ris list filters', ['all', 'pending', 'release']);
+
+function securityRisList(string $status): Testable
+{
+    return Livewire::withoutLazyLoading()->test(RequisitionList::class)->set('status', $status);
+}
 
 test('a guest gets no batch, whatever the ids', function (array $query) {
     securityRisRequisition();
@@ -114,12 +114,12 @@ test('requester text is escaped in the batch print view', function () {
     expect($html)->not->toContain('<img src="file:')->not->toContain('<script');
 });
 
-test('a tampered selection is reduced to real positive ids before printing', function (string $component) {
+test('a tampered selection is reduced to real positive ids before printing', function (string $status) {
     $this->actingAs(User::factory()->create());
     fakeAreaHierarchy();
     $requisition = securityRisRequisition();
 
-    Livewire::withoutLazyLoading()->test($component)
+    securityRisList($status)
         ->set('selected', [
             -$requisition->id, 0, "{$requisition->id} OR 1=1", "-{$requisition->id}", 1.5, true, null,
             [$requisition->id], ['id' => $requisition->id], '99999999999999999999999',
@@ -134,27 +134,28 @@ test('a tampered selection is reduced to real positive ids before printing', fun
         ->call('printSelected')
         ->assertHasNoErrors()
         ->assertDispatched('open-pdf', url: route('requisitions.ris-batch', ['ids' => (string) $requisition->id]));
-})->with('ris list components');
+})->with('ris list filters');
 
-test('an oversized tampered selection cannot get past the cap', function (string $component) {
+test('an oversized tampered selection cannot get past the cap', function (string $status) {
     $this->actingAs(User::factory()->create());
     fakeAreaHierarchy();
     $ids = collect(range(1, RisBatch::MAX_SELECTION + 1))->map(fn () => securityRisRequisition()->id)->all();
 
-    Livewire::withoutLazyLoading()->test($component)
+    securityRisList($status)
         ->set('selected', [...$ids, ...range(100000, 102000)])
         ->call('printSelected')
         ->assertHasErrors('selected')
         ->assertNotDispatched('open-pdf')
         ->call('selectPage')
         ->assertCount('selected', RisBatch::MAX_SELECTION);
-})->with('ris list components');
+})->with('ris list filters');
 
-test('the selection helpers cannot be called from the browser', function (string $component, string $method) {
+test('internal helpers cannot be called from the browser', function (string $method) {
     $this->actingAs(User::factory()->create());
     fakeAreaHierarchy();
 
-    Livewire::withoutLazyLoading()->test($component)->call($method, [1]);
-})->with('ris list components')->with([
-    'select', 'warnWhenCut', 'selectedIds', 'listQuery', 'applyListSort',
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)->call($method, [1]);
+})->with([
+    'select', 'warnWhenCut', 'selectedIds', 'listQuery', 'applyListSort', 'filteredStatuses', 'sanitizeStatus',
+    'resetWindow', 'openFromAddress', 'loadReview', 'loadRelease', 'closeReview', 'forgetReviewing', 'forgetReleasing', 'forgetList',
 ])->throws(MethodNotFoundException::class);

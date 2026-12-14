@@ -1,97 +1,27 @@
-{{-- Replica of livewire/requisitions/issuances.blade.php (list) plus its release modal (the FEFO pick and the
-     property unit serials) as a demo <flux:modal>. Fed by $demo. Read-only: no wire: actions, nothing submits. --}}
+{{-- The Requisitions page with an approved request, plus the request window on its release panel (the FEFO
+     pick and the property unit serials) as a demo <flux:modal>. Fed by $demo. Read-only: no wire: actions. --}}
 @php
-    $first = ($demo['rows'] ?? [])[0] ?? [];
+    $row = (($demo['rows'] ?? [])[0] ?? []) + (\App\Support\Onboarding\DemoScenario::requests()['rows'][0] ?? []);
     $picksByItem = collect($demo['picks'] ?? [])->groupBy('item');
 @endphp
 
 <div class="space-y-6">
-    <flux:card variant="default">
-        <div class="mb-4">
-            <div class="flex flex-wrap items-center gap-2">
-                <flux:heading size="xl" level="2">Requisition Issuance</flux:heading>
-                <flux:badge size="sm" color="sky">1 to release</flux:badge>
-            </div>
-            <flux:text class="mt-1">
-                Release approved quantities. Stock is drawn from batches automatically — FEFO for items with an expiry date, FIFO for everything else.
-            </flux:text>
-        </div>
-
-        <div class="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
-            <div class="md:flex-1">
-                <flux:input aria-label="Search requests and issuances" icon="magnifying-glass" size="sm"
-                    placeholder="Search request no., issuance no., purpose, item, requester, receiver" />
-            </div>
-            <flux:select aria-label="Filter by status" size="sm" class="md:w-48">
-                <flux:select.option value="releasable" selected>Ready to release</flux:select.option>
-                @foreach ([\App\Enums\RequisitionStatus::Approved, \App\Enums\RequisitionStatus::PartiallyIssued, \App\Enums\RequisitionStatus::Issued] as $option)
-                    <flux:select.option value="{{ $option->value }}">{{ $option->label() }}</flux:select.option>
-                @endforeach
-                <flux:select.option value="">All</flux:select.option>
-            </flux:select>
-        </div>
-
-        <flux:table data-tour="issuances.table">
-            <flux:table.columns>
-                <flux:table.column>Request No.</flux:table.column>
-                <flux:table.column>Requested By</flux:table.column>
-                <flux:table.column>Approved</flux:table.column>
-                <flux:table.column>Purpose</flux:table.column>
-                <flux:table.column align="end">Items</flux:table.column>
-                <flux:table.column align="end">Approved Qty</flux:table.column>
-                <flux:table.column align="end">Released</flux:table.column>
-                <flux:table.column align="end">Outstanding</flux:table.column>
-                <flux:table.column>Status</flux:table.column>
-                <flux:table.column></flux:table.column>
-            </flux:table.columns>
-
-            <flux:table.rows>
-                @foreach ($demo['rows'] ?? [] as $row)
-                    <flux:table.row :key="'demo-issuance-'.$loop->index">
-                        <flux:table.cell variant="strong" class="whitespace-nowrap font-medium">{{ $row['request_number'] ?? '' }}</flux:table.cell>
-                        <flux:table.cell>{{ $row['requested_by'] ?? '' }}</flux:table.cell>
-                        <flux:table.cell class="whitespace-nowrap">{{ $row['approved_at'] ?? '' }}</flux:table.cell>
-                        <flux:table.cell class="max-w-56">
-                            <flux:text class="truncate">{{ $row['purpose'] ?? '' }}</flux:text>
-                        </flux:table.cell>
-                        <flux:table.cell align="end">{{ $row['items'] ?? 0 }}</flux:table.cell>
-                        <flux:table.cell align="end">{{ $row['approved_qty'] ?? 0 }}</flux:table.cell>
-                        <flux:table.cell align="end">{{ $row['released'] ?? 0 }}</flux:table.cell>
-                        <flux:table.cell align="end" variant="strong">{{ $row['outstanding'] ?? 0 }}</flux:table.cell>
-                        <flux:table.cell>
-                            <flux:badge size="sm" :color="$row['status_color'] ?? 'zinc'">{{ $row['status_label'] ?? '' }}</flux:badge>
-                        </flux:table.cell>
-                        <flux:table.cell align="end" class="whitespace-nowrap">
-                            <flux:button type="button" size="xs" variant="ghost" icon="printer" aria-label="Print RIS" />
-                            <flux:button type="button" size="xs" variant="primary" icon="truck"
-                                :data-tour="$loop->first ? 'issuances.release' : null"
-                                x-on:click="$flux.modal('demo-release').show()">Release</flux:button>
-                        </flux:table.cell>
-                    </flux:table.row>
-                @endforeach
-            </flux:table.rows>
-        </flux:table>
-    </flux:card>
+    @include('livewire.onboarding.partials.requisition-list', [
+        'row' => $row,
+        'status' => \App\Enums\RequisitionStatus::Approved,
+        'modal' => 'demo-release',
+        'anchors' => ['table' => 'issuances.table', 'action' => 'issuances.release'],
+    ])
 </div>
 
-{{-- Replica of the release modal (livewire/requisitions/issuances.blade.php, "release-request") for an approved request.
-     Opened by Release or by the tour. No <form>, no submit: fields are read-only and Release Items is inert. --}}
+{{-- Opened by Release or by the tour. No <form>, no submit: fields are read-only and every button is inert. --}}
 <flux:modal name="demo-release" class="w-[1100px] max-w-[95vw]" :dismissible="false">
     <div class="space-y-6">
-        <div class="pr-8">
-            <div class="flex flex-wrap items-center gap-2">
-                <flux:heading size="lg">{{ $first['request_number'] ?? '' }}</flux:heading>
-                <flux:badge size="sm" :color="$first['status_color'] ?? 'zinc'">{{ $first['status_label'] ?? '' }}</flux:badge>
-            </div>
-            <flux:text class="mt-1">
-                Requested by {{ $first['requested_by'] ?? '—' }} · Approved on {{ $first['approved_at'] ?? '—' }}
-            </flux:text>
-        </div>
+        @include('livewire.onboarding.partials.requisition-header', ['row' => $row])
 
-        <div>
-            <flux:text size="sm">Purpose</flux:text>
-            <flux:text variant="strong">{{ $first['purpose'] ?? '' }}</flux:text>
-        </div>
+        <flux:callout icon="check-circle" color="sky">
+            <flux:callout.heading>Approved on {{ $row['approved_at'] ?? '—' }}</flux:callout.heading>
+        </flux:callout>
 
         <div data-tour="issuances.picks">
             <flux:table>
@@ -213,18 +143,32 @@
 
         <flux:separator variant="subtle" />
 
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-2">
+            <flux:button type="button" variant="ghost" icon="archive-box-x-mark" class="me-auto text-red-600! dark:text-red-400!"
+                data-tour="issuances.close">
+                Close remaining balance
+            </flux:button>
             <flux:modal.close>
                 <flux:button type="button" variant="ghost">Cancel</flux:button>
             </flux:modal.close>
             <flux:button type="button" variant="primary" icon="truck" data-tour="issuances.confirm">Release Items</flux:button>
         </div>
+
+        <div class="space-y-2" data-tour="issuances.related">
+            <flux:heading>Related records</flux:heading>
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <flux:text size="sm" class="w-24 shrink-0">History</flux:text>
+                <flux:link as="button" type="button" class="text-sm">Audit log entries</flux:link>
+            </div>
+        </div>
     </div>
 </flux:modal>
 
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
-    ['anchor' => 'issuances.release', 'title' => 'Release approved stock', 'description' => 'Approved requests wait here. Release opens the issuance form for the outstanding quantities.', 'side' => 'left'],
+    ['anchor' => 'issuances.release', 'title' => 'Release approved stock', 'description' => 'Approved requests stay under Needs action. Release opens the same window on its issuance form.', 'side' => 'left'],
     ['anchor' => 'issuances.picks', 'title' => 'Batches are picked for you', 'description' => 'Items that expire are drawn FEFO, earliest expiry first. Others go FIFO. If any line is short, nothing is released.', 'side' => 'top', 'modal' => 'demo-release'],
     ['anchor' => 'issuances.units', 'title' => 'Serials for property', 'description' => 'Each property unit needs a brand, model and serial. Its cost and class come from the batch it was drawn from.', 'side' => 'top', 'modal' => 'demo-release'],
     ['anchor' => 'issuances.confirm', 'title' => 'Only issuance moves stock', 'description' => 'Releasing deducts the batches and writes the ledger. A request can be released over several partial issuances.', 'side' => 'top', 'align' => 'end', 'modal' => 'demo-release'],
+    ['anchor' => 'issuances.close', 'title' => 'Close the balance', 'description' => 'If the rest will never be released, close it with a reason. It goes back to free stock and nothing is issued.', 'side' => 'top', 'modal' => 'demo-release'],
+    ['anchor' => 'issuances.related', 'title' => 'Related records', 'description' => 'The window links to the audit history, and once stock is released, to each issuance and its ICS or PAR.', 'side' => 'top', 'modal' => 'demo-release'],
 ]" />

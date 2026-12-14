@@ -21,6 +21,16 @@
         </div>
     </div>
 
+    @if ($this->supplierFilter !== null)
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+            <flux:text size="sm">Showing deliveries from</flux:text>
+            <flux:badge size="sm" color="sky">
+                {{ $this->supplierFilter->name }}
+                <flux:badge.close class="data-loading:opacity-50 data-loading:pointer-events-none" wire:click="clearSupplier" aria-label="Show all suppliers" />
+            </flux:badge>
+        </div>
+    @endif
+
     <flux:table :paginate="$this->receipts" class="transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,type,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
