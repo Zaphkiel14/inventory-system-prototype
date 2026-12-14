@@ -6,6 +6,9 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 
 ## 2026-12-14
 
+### Removed
+- Laravel Nightwatch monitoring. Every page and dashboard update was waiting about half a second at the end to send monitoring data to an agent that wasn't running, so pages felt slow even when the work behind them took a fraction of that.
+
 ### Fixed
 - The first login after a deployment no longer shows a "500 Server Error" on the dashboard. The dashboard loads several sections at once. The first time after a deploy, those requests could clash while preparing the same page templates on the Windows server, and one of them failed. Now they share the work safely.
 
