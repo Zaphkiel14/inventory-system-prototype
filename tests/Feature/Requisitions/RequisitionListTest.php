@@ -287,21 +287,12 @@ test('a junk status falls back to needs action', function (mixed $status) {
         ->assertSet('status', 'action');
 })->with(['text' => ['bogus'], 'old value' => ['releasable']]);
 
-test('the old page addresses redirect to the matching filter', function (string $route, string $status) {
-    $this->get(route($route))->assertRedirect(route('requisitions.index', ['status' => $status]));
-})->with([
-    'requests' => ['requisitions.requests', 'all'],
-    'approvals' => ['requisitions.approvals', 'pending'],
-    'issuances' => ['requisitions.issuances', 'release'],
-]);
+test('the old page addresses are gone', function (string $path) {
+    $this->get($path)->assertNotFound();
+})->with(['/requisitions/requests', '/requisitions/approvals', '/requisitions/issuances']);
 
-test('an old address keeps its own status and search', function () {
-    $this->get(route('requisitions.approvals', ['status' => 'rejected', 'q' => 'ward']))
-        ->assertRedirect(route('requisitions.index', ['status' => 'rejected', 'q' => 'ward']));
-});
-
-test('guests are sent to the login page', function (string $route) {
+test('guests are sent to the login page', function () {
     auth()->logout();
 
-    $this->get(route($route))->assertRedirect(route('login'));
-})->with(['requisitions.index', 'requisitions.requests', 'requisitions.approvals', 'requisitions.issuances']);
+    $this->get(route('requisitions.index'))->assertRedirect(route('login'));
+});

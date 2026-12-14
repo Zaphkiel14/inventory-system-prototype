@@ -3,6 +3,7 @@
 use App\Enums\InventoryTransactionType;
 use App\Enums\RequisitionStatus;
 use App\Livewire\Dashboard;
+use App\Livewire\Inventory\Receiving;
 use App\Livewire\Monitoring\StockMonitoring;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
@@ -280,6 +281,20 @@ describe('metrics', function () {
         expect($html)->toContain('Gauze Pads')
             ->not->toContain('activity-'.$oldest->id.'"')
             ->and(strpos($html, 'activity-'.$last->id.'"'))->toBeLessThan(strpos($html, 'activity-'.($last->id - 1).'"'));
+    });
+
+    test('recent activity links each entry to the record behind it', function () {
+        $batch = dashBatch(dashItem(), 10);
+        $entry = dashLedger($batch, InventoryTransactionType::Receipt, 10, now());
+        $entry->forceFill(['reference_type' => StockReceipts::class, 'reference_id' => $this->receipt->id])->saveQuietly();
+        $url = route('inventory.receiving', ['open' => $this->receipt->id]);
+
+        expect(dashIsland('activity'))->toContain('href="'.e($url).'"');
+
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+        Livewire::withoutLazyLoading()->withQueryParams($query)->test(Receiving::class)
+            ->assertSet('viewingId', $this->receipt->id)
+            ->assertDispatched('modal-show', name: 'view-receipt');
     });
 
     test('the page renders populated widgets', function () {

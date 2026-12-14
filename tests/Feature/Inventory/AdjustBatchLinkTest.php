@@ -4,6 +4,7 @@ use App\Enums\AdjustmentType;
 use App\Livewire\Inventory\AdjustmentCreateForm;
 use App\Livewire\Inventory\Stocks;
 use App\Livewire\Monitoring\ExpirationMonitoring;
+use App\Livewire\Monitoring\StockDetail;
 use App\Models\InventoryAdjustments;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
@@ -140,4 +141,20 @@ test('the stock cards and expiration rows link to the adjustment form', function
 
     Livewire::withoutLazyLoading()->test(ExpirationMonitoring::class)
         ->assertSeeHtml(e(route('inventory.adjustments', ['batch' => $expired->id, 'adjust_type' => 'expiry_write_off'])));
+});
+
+test('an expired stock card links straight to the write-off', function () {
+    $expired = adjustableBatch(8, ['expiration_date' => today()->subDay()]);
+
+    Livewire::withoutLazyLoading()->test(Stocks::class)
+        ->assertSeeHtml(e(route('inventory.adjustments', ['batch' => $expired->id, 'adjust_type' => 'expiry_write_off'])));
+});
+
+test('the stock monitoring batch table links to the adjustment form', function () {
+    $usable = adjustableBatch(20, ['expiration_date' => today()->addDays(90)]);
+    $expired = adjustableBatch(8, ['expiration_date' => today()->subDay()]);
+
+    Livewire::withoutLazyLoading()->test(StockDetail::class, ['itemId' => $this->item->id])
+        ->assertSeeHtml('href="'.e(route('inventory.adjustments', ['batch' => $usable->id])).'"')
+        ->assertSeeHtml('href="'.e(route('inventory.adjustments', ['batch' => $expired->id, 'adjust_type' => 'expiry_write_off'])).'"');
 });

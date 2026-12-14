@@ -17,11 +17,15 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - Receive Stock now has a searchable item picker.
 
 ### Changed
+- The guided tour's requisition steps now show the single Requisitions page, its status chips and its request window.
+- The old Requests, Approvals and Issuances addresses are gone. Use Requisitions and its status chips.
+- The site can be shared through Herd Expose with correct https links, when TRUSTED_PROXIES is set locally. Unset, as in production, forwarded headers are ignored.
 - Cancelled requests now show in rose, and "Needs action" in orange, everywhere a status is shown.
 - The receiving, adjustment and ICS/PAR windows no longer close by accident from Esc or a click outside while you are typing. Use Cancel or the X.
 - The request tracker is clearer. A cancelled request says Cancelled, "Released" is only ticked when the whole request is released ("Partly released" otherwise), and each status says what happens next.
 
 ### Fixed
+- The count beside Requisitions in the sidebar now appears on the first page load.
 - A batch that expires today no longer shows "Expired" on Inventory Stock. It can still be issued that day, and the label now agrees with that.
 
 ## 2026-12-14

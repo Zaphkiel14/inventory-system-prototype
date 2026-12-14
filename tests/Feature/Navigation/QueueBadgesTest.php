@@ -47,3 +47,13 @@ test('the sidebar carries the requisitions badge', function () {
         ->assertOk()
         ->assertSee('wire:name="navigation.queue-badges"', false);
 });
+
+test('the sidebar badge shows the count the feeder stores', function () {
+    Livewire::withoutLazyLoading()->test(QueueBadges::class, ['queue' => 'requisitions'])
+        ->assertSeeHtml("Alpine.store('queue-requisitions', 4)");
+
+    $this->get(route('requisitions.index'))
+        ->assertSeeHtml("x-show=\"\$store['queue-requisitions'] > 0\"")
+        ->assertSeeHtml("x-text=\"\$store['queue-requisitions']\"")
+        ->assertSee('needing action');
+});

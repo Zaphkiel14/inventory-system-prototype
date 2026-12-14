@@ -298,3 +298,30 @@ test('ledger tables and record windows render their links', function () {
     Livewire::withoutLazyLoading()->test(TransactionHistory::class)
         ->assertSeeHtml(e(route('inventory.receiving', ['open' => $this->receipt->id])));
 });
+
+test('the adjustment window can be opened and closed from the list', function () {
+    $adjustment = linkedAdjustment();
+
+    Livewire::withoutLazyLoading()->test(Adjustments::class)
+        ->call('view', $adjustment->id)
+        ->assertSet('viewingId', $adjustment->id)
+        ->assertDispatched('modal-show', name: 'view-adjustment')
+        ->assertSee('Water damage')
+        ->call('closeView')
+        ->assertSet('viewingId', null);
+});
+
+test('clearing the audit subject brings the other records back', function () {
+    [$mine, $other] = Requisitions::factory()->count(2)->pending()->create();
+
+    foreach ([$mine, $other] as $requisition) {
+        AuditLog::record(AuditAction::StatusChanged, $requisition, ['status' => 'pending'], ['status' => 'cancelled']);
+    }
+
+    $page = followLink(route('monitoring.audit-logs', ['subject' => 'requisition:'.$mine->id]), AuditLogs::class);
+    $filtered = $page->instance()->logs->total();
+
+    $page->call('clearSubject')->assertSet('subject', '');
+
+    expect($page->instance()->logs->total())->toBeGreaterThan($filtered);
+});

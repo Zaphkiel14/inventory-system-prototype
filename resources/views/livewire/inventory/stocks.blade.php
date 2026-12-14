@@ -204,7 +204,7 @@
 
                 <div class="mt-auto flex justify-end">
                     <flux:button size="xs" variant="ghost" icon="adjustments-horizontal" wire:navigate
-                        :href="route('inventory.adjustments', ['batch' => $batch->id])"
+                        :href="route('inventory.adjustments', ['batch' => $batch->id] + ($stateLabel === 'Expired' ? ['adjust_type' => 'expiry_write_off'] : []))"
                         aria-label="Adjust batch {{ $batch->batch_number }}">
                         Adjust
                     </flux:button>

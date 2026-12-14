@@ -1056,9 +1056,9 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/inventory/stocks.blade.php": {
-    "mtime": 1797233035.8137863,
-    "seen": 1797233615.3910248,
-    "ast_hash": "5c98910e6974ef621cff2ee72e2989b0",
+    "mtime": 1797234628.0387845,
+    "seen": 1797234684.6092446,
+    "ast_hash": "b08dbca44bed51fac49d181b53f9b890",
     "semantic_hash": ""
   },
   "resources/views/livewire/monitoring/audit-logs.blade.php": {
@@ -1170,9 +1170,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797229829.260872,
-    "seen": 1797230046.5619297,
-    "ast_hash": "9693c9fc62a195b1ddc27cd61a6ccf96",
+    "mtime": 1797234637.8359234,
+    "seen": 1797234684.6093798,
+    "ast_hash": "cfbfe8945e5da18ada20673ce3036a31",
     "semantic_hash": ""
   },
   "tests/Feature/Auth/AuthenticationTest.php": {
@@ -1206,9 +1206,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/DashboardTest.php": {
-    "mtime": 1795682355.751729,
-    "seen": 1795740217.206837,
-    "ast_hash": "63e9ef4ae2331208af7ace5df2697bb2",
+    "mtime": 1797234579.4347372,
+    "seen": 1797234619.114509,
+    "ast_hash": "792a7463503ddacd679cc4f4db31c7f8",
     "semantic_hash": ""
   },
   "tests/Feature/ExampleTest.php": {
@@ -2856,9 +2856,9 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/onboarding/steps/approvals.blade.php": {
-    "mtime": 1796170612.2426744,
-    "seen": 1796170709.731485,
-    "ast_hash": "27d91bf8b96e76456671a473239469a9",
+    "mtime": 1797234754.5503256,
+    "seen": 1797235573.4475205,
+    "ast_hash": "0bc68f18b883b8bdc3cb995e80e3ecb3",
     "semantic_hash": ""
   },
   "resources/views/livewire/onboarding/steps/categories.blade.php": {
@@ -2868,9 +2868,9 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/onboarding/steps/issuances.blade.php": {
-    "mtime": 1796170506.0628288,
-    "seen": 1796170575.0673573,
-    "ast_hash": "245f2e98d9f164ad47518418ceac53d4",
+    "mtime": 1797234754.5536218,
+    "seen": 1797235573.4475253,
+    "ast_hash": "b69444d4bc6e56b5316d6a119e5fd3b7",
     "semantic_hash": ""
   },
   "resources/views/livewire/onboarding/steps/items.blade.php": {
@@ -2898,9 +2898,9 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/onboarding/steps/requests.blade.php": {
-    "mtime": 1796107123.5021052,
-    "seen": 1796107178.6628864,
-    "ast_hash": "080fb3e6ccfa1ac3f7effa71b4f45f1d",
+    "mtime": 1797234754.5476444,
+    "seen": 1797235573.447532,
+    "ast_hash": "548f03b950f871991ce3c69f6c44be76",
     "semantic_hash": ""
   },
   "resources/views/livewire/onboarding/steps/stocks.blade.php": {
@@ -3582,9 +3582,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797227442.21778,
-    "seen": 1797227469.3335378,
-    "ast_hash": "0fb6ab6fac58332e0131e943ef1dc144",
+    "mtime": 1797235603.820974,
+    "seen": 1797235944.3456497,
+    "ast_hash": "226f28b4b080ab577c932357a2d9ac64",
     "semantic_hash": ""
   },
   "app/Livewire/PropertyManagement/PropertyRegister.php": {
@@ -3648,9 +3648,9 @@
     "semantic_hash": ""
   },
   "resources/views/components/queue-count.blade.php": {
-    "mtime": 1797227021.7339127,
-    "seen": 1797227289.9654958,
-    "ast_hash": "9d0e238b94992c302bb927c69bbe5236",
+    "mtime": 1797235128.0991092,
+    "seen": 1797235573.447426,
+    "ast_hash": "445233f65af9f19b93307fa778216301",
     "semantic_hash": ""
   },
   "resources/views/components/requisition-closed-note.blade.php": {
@@ -3678,9 +3678,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Navigation/QueueBadgesTest.php": {
-    "mtime": 1797229922.1200778,
-    "seen": 1797230046.5620196,
-    "ast_hash": "5425025a20d681de8f205ae9d3923b18",
+    "mtime": 1797235926.5734408,
+    "seen": 1797235944.3455186,
+    "ast_hash": "e2276a57ce7a0b5ca4970ea85e43c112",
     "semantic_hash": ""
   },
   "tests/Feature/Requisitions/CloseRemainingBalanceTest.php": {
@@ -3768,9 +3768,9 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/partials/status-filters.blade.php": {
-    "mtime": 1797230258.7065034,
-    "seen": 1797230641.2851574,
-    "ast_hash": "1d4d5950845a77c684547fa4de2dfff9",
+    "mtime": 1797234754.2402515,
+    "seen": 1797235573.4475644,
+    "ast_hash": "9665965b5bc5c3a66f17177d6cbc6ce8",
     "semantic_hash": ""
   },
   "resources/views/livewire/requisitions/partials/summary-panel.blade.php": {
@@ -3816,9 +3816,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Requisitions/RequisitionListTest.php": {
-    "mtime": 1797230248.2309768,
-    "seen": 1797230641.2854006,
-    "ast_hash": "49ceae812afec46afa909c359bd75442",
+    "mtime": 1797234630.7613213,
+    "seen": 1797234684.6094692,
+    "ast_hash": "91a935fee344b604ef96292dbf9fdc0d",
     "semantic_hash": ""
   },
   "app/Livewire/Concerns/OpensFromAddress.php": {
@@ -3840,15 +3840,33 @@
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/AdjustBatchLinkTest.php": {
-    "mtime": 1797233488.996611,
-    "seen": 1797233615.3913968,
-    "ast_hash": "7ee453b0aa8c1cd96d4de394f4e4e7aa",
+    "mtime": 1797234579.5819435,
+    "seen": 1797234619.1145167,
+    "ast_hash": "613d12b21c073ed297301258fc42ce25",
     "semantic_hash": ""
   },
   "tests/Feature/Navigation/RecordLinksTest.php": {
-    "mtime": 1797233496.9983032,
-    "seen": 1797233615.3914573,
-    "ast_hash": "69c76834201159a7fabf3778b01d97d9",
+    "mtime": 1797234579.684684,
+    "seen": 1797234619.1145642,
+    "ast_hash": "e7c13c31a2223e4b9d4ad55b4afacdac",
+    "semantic_hash": ""
+  },
+  "resources/views/components/requisition-status-chip.blade.php": {
+    "mtime": 1797234754.1797917,
+    "seen": 1797235573.4474316,
+    "ast_hash": "a5858ed077abfe81942849446776b50a",
+    "semantic_hash": ""
+  },
+  "resources/views/livewire/onboarding/partials/requisition-header.blade.php": {
+    "mtime": 1797234754.3694003,
+    "seen": 1797235573.4475167,
+    "ast_hash": "5242cba29cabab756730a7f38e962b1f",
+    "semantic_hash": ""
+  },
+  "resources/views/livewire/onboarding/partials/requisition-list.blade.php": {
+    "mtime": 1797234754.3042243,
+    "seen": 1797235573.4475179,
+    "ast_hash": "0a5d0db35d206b5b73303f4a2cfede54",
     "semantic_hash": ""
   },
   "docs/user-manual/tools/package-lock.json": {

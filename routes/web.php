@@ -30,7 +30,6 @@ use App\Livewire\PropertyManagement\PropertyTagQueue;
 use App\Livewire\PublicPortal;
 use App\Livewire\Requisitions\RequisitionList;
 use App\Livewire\Users\UserList;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Public welcome page: submit a supply request or track one (no account needed).
@@ -71,14 +70,6 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->name('requisitions.')
         ->group(function () {
             Route::get('/', RequisitionList::class)->name('index');
-
-            // The three former pages: old links and bookmarks land on the matching filter.
-            foreach (['requests' => 'all', 'approvals' => 'pending', 'issuances' => 'release'] as $page => $status) {
-                Route::get($page, fn (Request $request) => to_route('requisitions.index', [
-                    'status' => $status,
-                    ...$request->query(),
-                ]))->name($page);
-            }
 
             Route::get('ris-batch', RisBatchPdfController::class)->name('ris-batch');
             Route::get('{requisition}/ris', RisPdfController::class)->name('ris');
