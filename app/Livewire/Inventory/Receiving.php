@@ -14,6 +14,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -32,9 +33,11 @@ class Receiving extends Component
 {
     use WithPagination;
 
+    #[Url(as: 'q', except: '')]
     public string $search = '';
 
     /** '' = all, 'purchase', 'donation'. */
+    #[Url(except: '')]
     public string $type = '';
 
     public int $perPage = 10;
@@ -61,11 +64,21 @@ class Receiving extends Component
 
     public function updatedType(): void
     {
+        $this->sanitizeType();
+        $this->resetPage();
+    }
+
+    /** A type from the page address or the browser is checked here. */
+    public function mount(): void
+    {
+        $this->sanitizeType();
+    }
+
+    protected function sanitizeType(): void
+    {
         if (! in_array($this->type, ['', 'purchase', 'donation'], true)) {
             $this->type = '';
         }
-
-        $this->resetPage();
     }
 
     public function view(int $receiptId): void

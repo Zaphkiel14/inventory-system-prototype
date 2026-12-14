@@ -1,4 +1,4 @@
-<flux:modal name="create-adjustment" class="w-[720px] max-w-[95vw]">
+<flux:modal name="create-adjustment" class="w-[720px] max-w-[95vw]" :dismissible="false" :escapable="false">
     <div class="space-y-6">
 
         <div>

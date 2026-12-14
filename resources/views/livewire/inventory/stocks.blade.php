@@ -91,7 +91,7 @@
 
                 if ($batch->remaining_qty <= 0) {
                     [$stateLabel, $stateColor] = ['Depleted', 'zinc'];
-                } elseif ($batch->expiration_date?->isPast()) {
+                } elseif ($batch->expiration_date?->lt(today())) {
                     [$stateLabel, $stateColor] = ['Expired', 'red'];
                 } elseif ($batch->expiration_date && $batch->expiration_date->lte(today()->addDays(30))) {
                     [$stateLabel, $stateColor] = ['Expiring Soon', 'amber'];

@@ -4,6 +4,21 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 
 ## Unreleased
 
+### Added
+- Close a request's remaining balance (Requisitions → Issuances, in the release window). When approved stock will never be released, give a reason and close it. The request ends as Issued with a "Closed with balance" note, the reserved quantity goes back to free stock, no stock moves, and the requester gets an email with the reason. The request tracker shows the closure too.
+- Categories can now be edited, deactivated and reactivated from the menu on each row.
+- The sidebar shows how many requests wait for approval and how many are ready to release.
+- Items can be filtered by status and category, with a clear-filters button. Empty lists now say whether nothing matches your filters or nothing exists yet.
+- Search and filters on Requests, Approvals, Issuances, Receiving, Adjustments, Items, Categories, Audit Logs and the tag queue are kept in the page address, so refreshing or going back keeps them and a filtered view can be bookmarked or shared.
+- Receive Stock now has a searchable item picker.
+
+### Changed
+- The receiving, adjustment and ICS/PAR windows no longer close by accident from Esc or a click outside while you are typing. Use Cancel or the X.
+- The request tracker is clearer. A cancelled request says Cancelled, "Released" is only ticked when the whole request is released ("Partly released" otherwise), and each status says what happens next.
+
+### Fixed
+- A batch that expires today no longer shows "Expired" on Inventory Stock. It can still be issued that day, and the label now agrees with that.
+
 ## 2026-12-14
 
 ### Removed

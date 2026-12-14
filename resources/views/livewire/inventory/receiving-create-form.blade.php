@@ -4,7 +4,7 @@
     $isPartial = ! $isFollowUp && $form->status === \App\Enums\ReceiptStatus::Partial->value;
 @endphp
 
-<flux:modal name="create-receiving" class="w-[1100px] max-w-[95vw]">
+<flux:modal name="create-receiving" class="w-[1100px] max-w-[95vw]" :dismissible="false" :escapable="false">
     <div class="space-y-6">
 
         <div class="pr-8">
@@ -208,6 +208,15 @@
                         <flux:text size="sm">Enter what was ordered and what arrived now. Lines can receive 0.</flux:text>
                     @endif
 
+                    @php
+                        $itemOptions = $this->inventoryItems
+                            ->map(fn ($inventoryItem) => [
+                                'value' => $inventoryItem->id,
+                                'label' => $inventoryItem->item_code.' — '.$inventoryItem->name,
+                            ])
+                            ->values();
+                    @endphp
+
                     @foreach ($form->items as $i => $row)
                         @php
                             $item = $this->inventoryItems->get($row['inventory_item_id']);
@@ -225,14 +234,10 @@
                             </div>
 
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                <flux:select wire:model.live="form.items.{{ $i }}.inventory_item_id" label="Item"
-                                    placeholder="Select item">
-                                    @foreach ($this->inventoryItems as $inventoryItem)
-                                        <flux:select.option value="{{ $inventoryItem->id }}">
-                                            {{ $inventoryItem->item_code }} — {{ $inventoryItem->name }}
-                                        </flux:select.option>
-                                    @endforeach
-                                </flux:select>
+                                {{-- Keyed by position too: the binding path is fixed when Alpine starts --}}
+                                <x-searchable-select wire:model.live="form.items.{{ $i }}.inventory_item_id"
+                                    wire:key="receipt-item-{{ $row['uid'] ?? 'index' }}-{{ $i }}" label="Item"
+                                    placeholder="Select item" :options="$itemOptions" />
 
                                 <flux:select wire:model="form.items.{{ $i }}.storage_location_id"
                                     label="Storage Location" placeholder="Select location">

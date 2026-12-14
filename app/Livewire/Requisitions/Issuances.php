@@ -21,6 +21,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -45,12 +47,18 @@ class Issuances extends Component
 
     public IssuancesForm $form;
 
+    #[Url(as: 'q', except: '')]
     public string $search = '';
 
     /** 'releasable' = approved or partially issued (the release queue), '' = all issuance-stage requests. */
+    #[Url(except: 'releasable')]
     public string $status = 'releasable';
 
     public int $perPage = 10;
+
+    /** Request in the close-balance modal; set by confirmClose() only. */
+    #[Locked]
+    public ?int $closingId = null;
 
     /**
      * The requisition open() already loaded with everything the release modal
@@ -65,13 +73,23 @@ class Issuances extends Component
 
     public function updatedStatus(): void
     {
+        $this->sanitizeStatus();
+        $this->resetPage();
+    }
+
+    /** A status from the page address or the browser is checked here. */
+    public function mount(): void
+    {
+        $this->sanitizeStatus();
+    }
+
+    protected function sanitizeStatus(): void
+    {
         $allowed = ['', 'releasable', ...array_map(fn ($s) => $s->value, $this->stages())];
 
         if (! in_array($this->status, $allowed, true)) {
             $this->status = 'releasable';
         }
-
-        $this->resetPage();
     }
 
     /**
@@ -95,7 +113,64 @@ class Issuances extends Component
             return $this->requests->total();
         }
 
-        return Requisitions::query()->whereIn('status', IssuancesForm::RELEASABLE)->count();
+        return Requisitions::query()->releasable()->count();
+    }
+
+    /**
+     * Ask for the reason before closing a request's remaining balance.
+     */
+    public function confirmClose(int $id): void
+    {
+        $requisition = Requisitions::query()->releasable()->find($id);
+
+        if ($requisition === null) {
+            Flux::toast(text: 'This request has nothing left to release.', heading: 'Unable to close', variant: 'danger');
+
+            return;
+        }
+
+        Flux::modal('release-request')->close();
+
+        $this->form->initialize();
+        $this->forgetReleasing();
+        $this->closingId = $requisition->id;
+        unset($this->closing);
+
+        Flux::modal('close-balance')->show();
+    }
+
+    public function closeRemaining(): void
+    {
+        if ($this->closingId === null) {
+            return;
+        }
+
+        $requisition = $this->form->closeRemaining($this->closingId);
+
+        $this->dispatch('requisition-closed', requisitionId: $requisition->id);
+
+        $this->form->initialize();
+        $this->closingId = null;
+        unset($this->closing, $this->requests, $this->releasableCount);
+
+        Flux::modal('close-balance')->close();
+
+        Flux::toast(
+            text: "Request {$requisition->request_number} closed. Nothing more will be released.",
+            heading: 'Balance closed',
+            variant: 'success'
+        );
+    }
+
+    /**
+     * The requisition in the close-balance modal.
+     */
+    #[Computed]
+    public function closing(): ?Requisitions
+    {
+        return $this->closingId
+            ? Requisitions::query()->with('items.inventoryItem')->find($this->closingId)
+            : null;
     }
 
     /**

@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Throwable;
@@ -41,9 +42,11 @@ class Approvals extends Component
 
     public ApprovalsForm $form;
 
+    #[Url(as: 'q', except: '')]
     public string $search = '';
 
     /** Defaults to the approval queue; '' shows every status. */
+    #[Url(except: 'pending')]
     public string $status = 'pending';
 
     public int $perPage = 10;
@@ -68,11 +71,21 @@ class Approvals extends Component
 
     public function updatedStatus(): void
     {
+        $this->sanitizeStatus();
+        $this->resetPage();
+    }
+
+    /** A status from the page address or the browser is checked here. */
+    public function mount(): void
+    {
+        $this->sanitizeStatus();
+    }
+
+    protected function sanitizeStatus(): void
+    {
         if ($this->status !== '' && RequisitionStatus::tryFrom($this->status) === null) {
             $this->status = 'pending';
         }
-
-        $this->resetPage();
     }
 
     /**
@@ -266,6 +279,7 @@ class Approvals extends Component
     {
         $requisition = $this->form->approve();
 
+        $this->dispatch('request-reviewed');
         $this->closeReview();
 
         Flux::toast(
@@ -279,6 +293,7 @@ class Approvals extends Component
     {
         $requisition = $this->form->reject();
 
+        $this->dispatch('request-reviewed');
         $this->closeReview();
 
         Flux::toast(

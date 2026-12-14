@@ -3,11 +3,13 @@
 namespace App\Livewire\Inventory;
 
 use App\Models\InventoryCategories;
+use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -22,6 +24,7 @@ class Categories extends Component
 {
     use WithPagination;
 
+    #[Url(as: 'q', except: '')]
     public string $search = '';
 
     /** Columns the list can be sorted by; anything else falls back to name. */
@@ -58,6 +61,47 @@ class Categories extends Component
     public function refreshItems(): void
     {
         $this->resetPage();
+    }
+
+    #[On('inventory-category-updated')]
+    public function refreshCategories(): void
+    {
+        unset($this->categories);
+    }
+
+    /**
+     * Inactive categories are no longer offered on items; items already in
+     * them keep the link, so this is always allowed.
+     */
+    public function toggleActive(int $id): void
+    {
+        $category = InventoryCategories::query()->findOrFail($id);
+        $category->update(['is_active' => ! $category->is_active]);
+
+        unset($this->categories);
+
+        Flux::toast(
+            text: $category->is_active
+                ? "{$category->name} is active again and can be picked for items."
+                : "{$category->name} is deactivated and won't be offered for items.",
+            heading: 'Success',
+            variant: 'success'
+        );
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset('search');
+        $this->resetPage();
+    }
+
+    /**
+     * Whether an empty list means "nothing matches" rather than "none yet".
+     */
+    #[Computed]
+    public function hasActiveFilters(): bool
+    {
+        return $this->search !== '';
     }
 
     public function updatedSearch(): void

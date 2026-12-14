@@ -13,11 +13,12 @@
                 <flux:button size="sm" icon="plus">Add Category</flux:button>
             </flux:modal.trigger>
             @livewire('inventory.category-create-form')
+            @livewire('inventory.category-edit-form')
 
         </div>
     </div>
     <flux:table :paginate="$this->categories" class="transition-opacity"
-        wire:loading.delay.class="opacity-60" wire:target="search,sort,gotoPage,nextPage,previousPage,setPage">
+        wire:loading.delay.class="opacity-60" wire:target="search,clearFilters,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns sticky>
             <flux:table.column sticky sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
                 wire:click="sort('name')">
@@ -55,7 +56,21 @@
                 </flux:table.cell>
 
                 <flux:table.cell>
-                    <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" />
+                    <flux:dropdown position="bottom" align="end">
+                        <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal"
+                            aria-label="Actions for {{ $category->name }}" />
+
+                        <flux:menu>
+                            <flux:menu.item icon="pencil-square"
+                                wire:click="$dispatch('edit-inventory-category', { categoryId: {{ $category->id }} })">
+                                Edit
+                            </flux:menu.item>
+                            <flux:menu.item :icon="$category->is_active ? 'no-symbol' : 'check-circle'"
+                                wire:click="toggleActive({{ $category->id }})">
+                                {{ $category->is_active ? 'Deactivate' : 'Activate' }}
+                            </flux:menu.item>
+                        </flux:menu>
+                    </flux:dropdown>
                 </flux:table.cell>
             </flux:table.row>
             @empty
@@ -65,12 +80,16 @@
                         <flux:icon name="inbox" variant="outline" class="size-8 text-zinc-400" />
 
                         <flux:heading size="sm">
-                            No categories found
+                            {{ $this->hasActiveFilters ? 'No categories match your filters' : 'No categories yet' }}
                         </flux:heading>
 
                         <flux:text size="sm" class="text-zinc-500">
-                            There are currently no categories to display.
+                            {{ $this->hasActiveFilters ? 'Try a different search.' : 'Add a category to group your items.' }}
                         </flux:text>
+
+                        @if ($this->hasActiveFilters)
+                            <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters">Clear filters</flux:button>
+                        @endif
                     </div>
                 </flux:table.cell>
             </flux:table.row>

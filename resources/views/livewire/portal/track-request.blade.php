@@ -33,7 +33,9 @@
                     </flux:text>
                 </div>
 
-                @if ($request->status)
+                @if ($request->closed_at && $request->stockIssuances->isEmpty())
+                    <flux:badge color="zinc" data-test="tracking-status">{{ __('Closed') }}</flux:badge>
+                @elseif ($request->status)
                     <flux:badge :color="$request->status->color()" data-test="tracking-status">{{ $request->status->label() }}</flux:badge>
                 @endif
             </div>
@@ -51,32 +53,89 @@
 
             {{-- Progress through the stages --}}
             @php
+                $status = $request->status;
                 $decision = $request->latestApproval;
                 $lastIssuance = $request->stockIssuances->sortByDesc('released_at')->first();
+                $closed = $request->closed_at !== null;
+
+                $decisionStep = match (true) {
+                    $status === \App\Enums\RequisitionStatus::Cancelled => [__('Cancelled'), 'cancelled', $request->cancelled_at],
+                    $status === \App\Enums\RequisitionStatus::Rejected => [__('Rejected'), 'rejected', $decision?->decided_at],
+                    (bool) $decision => [$decision->decision->label(), 'done', $decision->decided_at],
+                    default => [__('Awaiting approval'), 'pending', null],
+                };
+
+                // A request closed with balance is stored as Issued, so check the closure first.
+                $releaseStep = match (true) {
+                    $closed && ! $lastIssuance => [__('Closed'), 'cancelled', $request->closed_at],
+                    $closed => [__('Closed with balance'), 'partial', $lastIssuance?->released_at],
+                    $status === \App\Enums\RequisitionStatus::PartiallyIssued => [__('Partly released'), 'partial', $lastIssuance?->released_at],
+                    $status === \App\Enums\RequisitionStatus::Issued => [__('Released'), 'done', $lastIssuance?->released_at],
+                    default => [__('Released'), 'pending', null],
+                };
+
                 $steps = [
-                    ['label' => __('Submitted'), 'done' => true, 'date' => $request->submitted_at],
-                    ['label' => $decision?->decision?->label() ?? __('Awaiting approval'), 'done' => (bool) $decision, 'date' => $decision?->decided_at],
-                    ['label' => __('Released'), 'done' => (bool) $lastIssuance, 'date' => $lastIssuance?->released_at],
+                    'submitted' => [__('Submitted'), 'done', $request->submitted_at],
+                    'decision' => $decisionStep,
+                    'release' => $releaseStep,
                 ];
+
+                $nextStep = $closed
+                    ? __('This request is closed. The remaining items will not be released.')
+                    : match ($status) {
+                        \App\Enums\RequisitionStatus::Pending => __('Waiting for the supply office to review your request.'),
+                        \App\Enums\RequisitionStatus::Approved => __('Approved. Waiting for the supply office to release your items.'),
+                        \App\Enums\RequisitionStatus::PartiallyIssued => __('Some items have been released. The rest are waiting for release.'),
+                        \App\Enums\RequisitionStatus::Issued => __('All approved items have been released.'),
+                        \App\Enums\RequisitionStatus::Rejected => $decision?->remarks
+                            ? __('This request was not approved. See the approver remarks or submit a new request.')
+                            : __('This request was not approved. Submit a new request if you still need the items.'),
+                        \App\Enums\RequisitionStatus::Cancelled => __('This request was cancelled. Submit a new request if you still need the items.'),
+                        default => null,
+                    };
             @endphp
 
-            <ol class="grid gap-3 sm:grid-cols-3">
-                @foreach ($steps as $step)
-                    <li class="flex items-start gap-2">
-                        @if ($step['done'])
-                            <flux:icon.check-circle variant="mini" class="mt-0.5 size-5 shrink-0 text-(--color-accent-content)" />
-                        @else
-                            <flux:icon.clock variant="mini" class="mt-0.5 size-5 shrink-0 text-zinc-400" />
-                        @endif
-                        <div>
-                            <flux:text variant="strong">{{ $step['label'] }}</flux:text>
-                            @if ($step['date'])
-                                <flux:text size="sm">{{ $step['date']->format('M d, Y h:i A') }}</flux:text>
-                            @endif
-                        </div>
-                    </li>
-                @endforeach
-            </ol>
+            <div class="space-y-3">
+                <ol class="grid gap-3 sm:grid-cols-3">
+                    @foreach ($steps as $key => [$label, $state, $date])
+                        <li class="flex items-start gap-2" data-test="tracking-step" data-step="{{ $key }}" data-state="{{ $state }}">
+                            @switch($state)
+                                @case('done')
+                                    <flux:icon.check-circle variant="mini" class="mt-0.5 size-5 shrink-0 text-(--color-accent-content)" />
+                                    @break
+                                @case('partial')
+                                    <flux:icon.minus-circle variant="mini" class="mt-0.5 size-5 shrink-0 text-violet-500 dark:text-violet-400" />
+                                    @break
+                                @case('rejected')
+                                    <flux:icon.x-circle variant="mini" class="mt-0.5 size-5 shrink-0 text-red-500 dark:text-red-400" />
+                                    @break
+                                @case('cancelled')
+                                    <flux:icon.no-symbol variant="mini" class="mt-0.5 size-5 shrink-0 text-zinc-400" />
+                                    @break
+                                @default
+                                    <flux:icon.clock variant="mini" class="mt-0.5 size-5 shrink-0 text-zinc-400" />
+                            @endswitch
+                            <div>
+                                <flux:text variant="strong">{{ $label }}</flux:text>
+                                @if ($date)
+                                    <flux:text size="sm">{{ $date->format('M d, Y h:i A') }}</flux:text>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+
+                @if ($nextStep)
+                    <flux:text data-test="tracking-next-step">{{ $nextStep }}</flux:text>
+                @endif
+            </div>
+
+            @if ($closed)
+                <flux:callout icon="archive-box-x-mark" variant="secondary" data-test="tracking-closed-note">
+                    <flux:callout.heading>{{ $lastIssuance ? __('Closed with balance') : __('Closed') }}</flux:callout.heading>
+                    <flux:callout.text>{{ $request->close_reason }}</flux:callout.text>
+                </flux:callout>
+            @endif
 
             @if ($decision?->remarks)
                 <flux:callout icon="chat-bubble-left-ellipsis" variant="secondary">

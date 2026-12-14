@@ -3,12 +3,14 @@
 namespace App\Livewire\Inventory;
 
 use App\Models\InventoryItems;
+use App\Support\InventoryCache;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -23,7 +25,15 @@ class Items extends Component
 {
     use WithPagination;
 
+    #[Url(as: 'q', except: '')]
     public string $search = '';
+
+    /** '' = all, 'active' or 'inactive'. */
+    #[Url(except: '')]
+    public string $status = '';
+
+    #[Url(except: null)]
+    public ?int $category = null;
 
     /** Columns the list can be sorted by; anything else falls back to name. */
     private const SORTABLE = [
@@ -68,6 +78,56 @@ class Items extends Component
     public function updatedSearch(): void
     {
         $this->resetPage();
+    }
+
+    public function updatedStatus(): void
+    {
+        $this->sanitizeStatus();
+        $this->resetPage();
+    }
+
+    public function updatedCategory(): void
+    {
+        $this->resetPage();
+    }
+
+    /** A status from the page address or the browser is checked here. */
+    public function mount(): void
+    {
+        $this->sanitizeStatus();
+    }
+
+    protected function sanitizeStatus(): void
+    {
+        if (! in_array($this->status, ['', 'active', 'inactive'], true)) {
+            $this->status = '';
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset('search', 'status', 'category');
+        $this->resetPage();
+    }
+
+    /**
+     * Whether an empty list means "nothing matches" rather than "no items yet".
+     */
+    #[Computed]
+    public function hasActiveFilters(): bool
+    {
+        return $this->search !== '' || $this->status !== '' || $this->category !== null;
+    }
+
+    /**
+     * Category filter choices (id => name).
+     *
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function categories(): array
+    {
+        return InventoryCache::categories()->pluck('name', 'id')->all();
     }
 
     /** Item shown in the read-only details modal. */
@@ -121,6 +181,11 @@ class Items extends Component
                         ->orWhere('name', 'like', "%{$this->search}%");
                 });
             })
+            ->when($this->status !== '', fn ($query) => $query->where('is_active', $this->status === 'active'))
+            ->when($this->category !== null, fn ($query) => $query->whereHas(
+                'inventoryCategory',
+                fn ($query) => $query->whereKey($this->category),
+            ))
             ->orderBy($this->sortColumn(), $this->sortDirection === 'desc' ? 'desc' : 'asc')
             ->paginate($this->perPage);
     }
