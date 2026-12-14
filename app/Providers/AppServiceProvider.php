@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\AdministrativeAreas\AdministrativeAreaService;
 use App\Services\Inventory\StockStatusMonitor;
 use App\Support\InventoryCache;
+use App\Support\RaceSafeFilesystem;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Compiled views are replaced by parallel requests; see RaceSafeFilesystem.
+        $this->app->singleton('files', fn (): RaceSafeFilesystem => new RaceSafeFilesystem);
+
         $this->app->singleton(StockStatusMonitor::class);
 
         // One instance per request / queue job, so its in-memory area list

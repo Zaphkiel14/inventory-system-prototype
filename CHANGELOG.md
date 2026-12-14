@@ -4,6 +4,11 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 
 ## Unreleased
 
+## 2026-12-14
+
+### Fixed
+- The first login after a deployment no longer shows a "500 Server Error" on the dashboard. The dashboard loads several sections at once. The first time after a deploy, those requests could clash while preparing the same page templates on the Windows server, and one of them failed. Now they share the work safely.
+
 ## 2026-12-13
 
 ### Added
