@@ -73,6 +73,7 @@ class InventoryAdjustmentsForm extends Form
             'quantity' => [
                 'required',
                 'integer',
+                'max:1000000',
                 $this->adjustmentType() === AdjustmentType::CountCorrection ? 'min:0' : 'min:1',
             ],
             'reason' => ['required', 'string', 'max:1000'],

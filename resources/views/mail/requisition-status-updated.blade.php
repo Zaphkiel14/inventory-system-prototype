@@ -1,16 +1,17 @@
+{{-- Names and reasons are typed by people, so they are shown as plain text, never as Markdown. --}}
 @php($format = 'M d, Y h:i A')
 @php($closed = $requisition->wasClosedWithBalance())
 @php($statusLabel = $closed ? 'Closed with balance' : $status->label())
 <x-mail::message :logo="\App\Support\MailLogo::src($message ?? null)">
 <x-slot:preheader>Your request {{ $requisition->request_number }} is now {{ $statusLabel }}.</x-slot:preheader>
-# Hello {{ $requisition->requester_name }},
+# Hello {{ \App\Support\MailMarkdown::text($requisition->requester_name) }},
 
 Your request **{{ $requisition->request_number }}** is now: **{{ $statusLabel }}**.
 @if ($closed)
 
 The remaining items will not be released.
 
-**Reason:** {{ $requisition->close_reason }}
+**Reason:** {{ \App\Support\MailMarkdown::text($requisition->close_reason) }}
 @endif
 
 Tracking code: {{ $requisition->tracking_code }}  
@@ -26,7 +27,7 @@ Last released: {{ $releasedAt->format($format) }}
 | Item | Requested | Approved | Released |
 | :--- | ---: | ---: | ---: |
 @foreach ($requisition->items as $item)
-| {{ $item->inventoryItem?->name ?? 'Item' }} | {{ $item->requested_qty }} | {{ $item->approved_qty ?? '-' }} | {{ $item->released_qty }} |
+| {{ \App\Support\MailMarkdown::text($item->inventoryItem?->name ?? 'Item') }} | {{ $item->requested_qty }} | {{ $item->approved_qty ?? '-' }} | {{ $item->released_qty }} |
 @endforeach
 </x-mail::table>
 

@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "app/Livewire/Forms/InventoryAdjustmentsForm.php": {
-    "mtime": 1796006325.7944703,
-    "seen": 1796006414.6293166,
-    "ast_hash": "019990fe0ad945ab673cb172ddb31d3d",
+    "mtime": 1797405687.876727,
+    "seen": 1797406096.81768,
+    "ast_hash": "1722f4c884fde688c8730e49988a46f2",
     "semantic_hash": ""
   },
   "app/Livewire/Forms/InventoryCategoriesForm.php": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "app/Livewire/Forms/StockReceiptsForm.php": {
-    "mtime": 1796361152.3442712,
-    "seen": 1796361192.4280713,
-    "ast_hash": "64e3e41a44fa9dbcf6dd06d6037b11a1",
+    "mtime": 1797405687.8804035,
+    "seen": 1797406096.8176892,
+    "ast_hash": "e3561f3d9351f752cc878a2ae31f822b",
     "semantic_hash": ""
   },
   "app/Livewire/Inventory/AdjustmentCreateForm.php": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "app/Providers/FortifyServiceProvider.php": {
-    "mtime": 1797220336.2648814,
-    "seen": 1797220346.400741,
-    "ast_hash": "5da6101d246a7a9d3c445f451d7a85c0",
+    "mtime": 1797405687.8737862,
+    "seen": 1797406096.8177826,
+    "ast_hash": "4e3adf56e87c56aab5c30d7bf73ec236",
     "semantic_hash": ""
   },
   "app/Services/AdministrativeAreas/AdministrativeAreaService.php": {
@@ -378,9 +378,9 @@
     "semantic_hash": "e66bb13691f6184c762c196427d8e685"
   },
   "bootstrap/app.php": {
-    "mtime": 1797233749.627853,
-    "seen": 1797233794.119977,
-    "ast_hash": "4e246c971ae28a21918c800cfa5f79f8",
+    "mtime": 1797405687.8737862,
+    "seen": 1797406096.817839,
+    "ast_hash": "aaa7753ff4ee79141147dc4be26b623c",
     "semantic_hash": ""
   },
   "bootstrap/providers.php": {
@@ -1344,9 +1344,9 @@
     "semantic_hash": ""
   },
   "app/Livewire/Portal/TrackRequest.php": {
-    "mtime": 1795914577.4496987,
-    "seen": 1795914763.438159,
-    "ast_hash": "cbe88eab0878fcdea6c963948c768fb7",
+    "mtime": 1797404481.2101817,
+    "seen": 1797405518.9421132,
+    "ast_hash": "6cee8117f624b34145af077f543e8e18",
     "semantic_hash": ""
   },
   "app/Livewire/PublicPortal.php": {
@@ -1422,15 +1422,15 @@
     "semantic_hash": ""
   },
   "resources/views/mail/requisition-received.blade.php": {
-    "mtime": 1795595142.8650613,
-    "seen": 1795740217.20681,
-    "ast_hash": "1c95b5f23092302976064e326925b31b",
+    "mtime": 1797404481.2136872,
+    "seen": 1797405518.9425354,
+    "ast_hash": "4d44811c286705e6f1775949574f9f02",
     "semantic_hash": ""
   },
   "resources/views/mail/requisition-status-updated.blade.php": {
-    "mtime": 1797237334.7928107,
-    "seen": 1797382447.8159163,
-    "ast_hash": "3e8b4723c5b313d27037121905b555e6",
+    "mtime": 1797404481.2162635,
+    "seen": 1797405518.9425364,
+    "ast_hash": "6c1d719a082c156cc673cf9f26ec0865",
     "semantic_hash": ""
   },
   "tests/Feature/Portal/RequestEmailNotificationsTest.php": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/ReceivingTest.php": {
-    "mtime": 1796361143.5498397,
-    "seen": 1796361192.4287858,
-    "ast_hash": "8e729ccc549659009e7d42b87b4d771c",
+    "mtime": 1797405788.7715364,
+    "seen": 1797406096.8182287,
+    "ast_hash": "83fff9b41efbae423668acf2f59c13dd",
     "semantic_hash": ""
   },
   "resources/js/datetime-picker.js": {
@@ -2064,9 +2064,9 @@
     "semantic_hash": ""
   },
   "app/Models/IssuedPropertyUnits.php": {
-    "mtime": 1795751707.1240895,
-    "seen": 1795756070.5327969,
-    "ast_hash": "940ec66ae0d5a9bb96d8ce07efb2d84e",
+    "mtime": 1797406247.3095546,
+    "seen": 1797406558.1780653,
+    "ast_hash": "5e348a82bf305a9a4533c134c5fc3750",
     "semantic_hash": ""
   },
   "app/Services/Property/RisDocument.php": {
@@ -2658,27 +2658,27 @@
     "semantic_hash": ""
   },
   "tests/Feature/Security/AuthSecurityTest.php": {
-    "mtime": 1797237336.3648102,
-    "seen": 1797382447.8160543,
-    "ast_hash": "6c12f56c8bab4fed8b6f2717949f4915",
+    "mtime": 1797405687.9186232,
+    "seen": 1797406096.818298,
+    "ast_hash": "f9f12e3f9ca6026608423dc63589ee18",
     "semantic_hash": ""
   },
   "tests/Feature/Security/InventorySecurityTest.php": {
-    "mtime": 1797139084.9055896,
-    "seen": 1797140017.7472897,
-    "ast_hash": "4fb8c458b67c198a495235fb56e4c864",
+    "mtime": 1797405687.9207246,
+    "seen": 1797406096.8183002,
+    "ast_hash": "74df209d5f1b6e7f0ed106a744a06b9b",
     "semantic_hash": ""
   },
   "tests/Feature/Security/PortalSecurityTest.php": {
-    "mtime": 1796020709.3487973,
-    "seen": 1796020801.3959036,
-    "ast_hash": "99f3b933c0140230982693c9d195ddf8",
+    "mtime": 1797404470.3196518,
+    "seen": 1797405518.9426775,
+    "ast_hash": "6e8cb77ccb4dc9b7dd2f72b0ebf247c7",
     "semantic_hash": ""
   },
   "tests/Feature/Security/PropertySecurityTest.php": {
-    "mtime": 1796347038.9471524,
-    "seen": 1796347232.5591528,
-    "ast_hash": "7d084aec17f8cb13751cc69047074bfd",
+    "mtime": 1797406254.3710954,
+    "seen": 1797406558.178624,
+    "ast_hash": "0d2f1835e316cbbf565acb1a0f2e29ca",
     "semantic_hash": ""
   },
   "app/Http/Middleware/EnsureUserIsActive.php": {
@@ -3558,9 +3558,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797401008.7571604,
-    "seen": 1797401021.6329527,
-    "ast_hash": "dff29230c85a5faa993355b9535031ca",
+    "mtime": 1797406247.3283741,
+    "seen": 1797406558.1786494,
+    "ast_hash": "8b3a098d51b5c47bd55329e88a4e3607",
     "semantic_hash": ""
   },
   "app/Livewire/PropertyManagement/PropertyRegister.php": {
@@ -3768,9 +3768,9 @@
     "semantic_hash": ""
   },
   "resources/views/mail/new-requisition-submitted.blade.php": {
-    "mtime": 1797237336.322341,
-    "seen": 1797382447.8159142,
-    "ast_hash": "de2d791fcf181022a3d3bb4a635fbf8f",
+    "mtime": 1797404481.212181,
+    "seen": 1797405518.9425344,
+    "ast_hash": "919fbb77689ffd40091dab2209492a0d",
     "semantic_hash": ""
   },
   "tests/Feature/Requisitions/NewRequestAlertTest.php": {
@@ -3969,6 +3969,24 @@
     "mtime": 1797392502.65506,
     "seen": 1797399002.1261444,
     "ast_hash": "c749431f23c4d3f0cc0ebd30e50669b4",
+    "semantic_hash": ""
+  },
+  "app/Support/MailMarkdown.php": {
+    "mtime": 1797404067.4803417,
+    "seen": 1797404396.5862536,
+    "ast_hash": "8cb6e06d22e62ba6dfbb7d085c621b38",
+    "semantic_hash": ""
+  },
+  "app/Http/Middleware/AddSecurityHeaders.php": {
+    "mtime": 1797405687.0578675,
+    "seen": 1797406096.8176544,
+    "ast_hash": "41df01bb22db2c6958580f9e91c40bef",
+    "semantic_hash": ""
+  },
+  "app/Http/Responses/GenericPasswordResetLinkResponse.php": {
+    "mtime": 1797405687.0159378,
+    "seen": 1797406096.8176599,
+    "ast_hash": "ec895861d274a2f178f4218174c1bc99",
     "semantic_hash": ""
   },
   "docs/user-manual/tools/package-lock.json": {

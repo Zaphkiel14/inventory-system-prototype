@@ -38,6 +38,12 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - The request tracker is clearer. A cancelled request says Cancelled, "Released" is only ticked when the whole request is released ("Partly released" otherwise), and each status says what happens next.
 
 ### Fixed
+- Serial numbers that only look the same are now caught as duplicates. Full-width letters, hidden characters (such as zero-width spaces) and odd spaces no longer let the same serial be issued twice for one item.
+- Every page now stops other websites from embedding it in a frame, so it can't be used for look-alike click tricks.
+- "Forgot password" gives the same answer whether or not the email has an account, so nobody can use it to find out who has one.
+- Adjustments and receiving now reject absurdly large quantities (over 1,000,000) with a clear message, instead of failing in the database.
+- The public request tracker only opens a request through its tracking number. Before, a crafted request could open someone else's by guessing its id.
+- Names and other text typed on the public request form always show as plain text in emails. Before, typed formatting could become a real link in an email sent by the system.
 - The count beside Requisitions in the sidebar now appears on the first page load.
 - A batch that expires today no longer shows "Expired" on Inventory Stock. It can still be issued that day, and the label now agrees with that.
 

@@ -160,7 +160,7 @@ class StockReceiptsForm extends Form
             'items.*.inventory_item_id' => ['required', 'exists:inventory_items,id'],
             'items.*.batch_number' => ['nullable', 'string', 'max:255'],
             'items.*.lot_number' => ['nullable', 'string', 'max:255'],
-            'items.*.quantity' => ['required', 'integer', 'min:'.$minQuantity],
+            'items.*.quantity' => ['required', 'integer', 'min:'.$minQuantity, 'max:1000000'],
             'items.*.manufactured_date' => ['nullable', 'date'],
         ];
 
@@ -186,7 +186,7 @@ class StockReceiptsForm extends Form
             $rules["items.$i.expiration_date"] = $expiry;
 
             if ($partialNew) {
-                $rules["items.$i.ordered_qty"] = ['required', 'integer', 'min:1'];
+                $rules["items.$i.ordered_qty"] = ['required', 'integer', 'min:1', 'max:1000000'];
 
                 if (is_numeric($row['quantity'] ?? null)) {
                     $rules["items.$i.ordered_qty"][] = "gte:items.$i.quantity";

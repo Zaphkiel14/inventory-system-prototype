@@ -424,3 +424,12 @@ describe('line row uids', function () {
             ->and(array_key_exists('uid', StockReceipts::sole()->getAttributes()))->toBeFalse();
     });
 });
+
+it('rejects a received quantity above the one million limit', function () {
+    receivingForm()
+        ->set('form.items.0.quantity', 2_000_000_000_000)
+        ->call('save')
+        ->assertHasErrors(['form.items.0.quantity' => 'max']);
+
+    expect(StockReceipts::count())->toBe(0);
+});

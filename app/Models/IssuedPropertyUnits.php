@@ -43,12 +43,24 @@ class IssuedPropertyUnits extends Model
     }
 
     /**
-     * The form of a serial number that uniqueness is checked on: trimmed and
-     * lowercased, or null when empty.
+     * The form of a serial number that uniqueness is checked on, or null when
+     * empty. Look-alikes collapse to one value: full-width and other
+     * compatibility letters become plain ones (NFKC), invisible characters
+     * (zero-width spaces, BOM, soft hyphen, control codes) are dropped, any
+     * Unicode space becomes a single plain space, and the result is trimmed
+     * and lowercased.
      */
     public static function normalizeSerial(?string $serial): ?string
     {
-        $serial = mb_strtolower(trim((string) $serial));
+        $serial = (string) $serial;
+
+        if (class_exists(\Normalizer::class)) {
+            $serial = \Normalizer::normalize($serial, \Normalizer::FORM_KC) ?: $serial;
+        }
+
+        $serial = (string) preg_replace('/[\p{Z}\s]+/u', ' ', $serial);
+        $serial = (string) preg_replace('/[\p{Cf}\p{Cc}\p{Co}]+/u', '', $serial);
+        $serial = mb_strtolower(trim($serial));
 
         return $serial === '' ? null : $serial;
     }

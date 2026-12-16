@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\RequirePasswordConfirmation;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // own routes (verification, password confirmation) and Livewire updates.
         $middleware->web(append: [
             EnsureUserIsActive::class,
+            AddSecurityHeaders::class,
         ]);
 
         // Also blocks JSON-accepting Livewire updates once confirmation lapses.

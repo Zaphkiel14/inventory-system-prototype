@@ -1,5 +1,5 @@
 {{-- The requester types these values on the public form, so Markdown in them is escaped before it reaches staff. --}}
-@php($text = fn ($value) => preg_replace('/([\\\\`*_\[\]|])/', '\\\\$1', \Illuminate\Support\Str::squish((string) $value)))
+@php($text = \App\Support\MailMarkdown::text(...))
 <x-mail::message :logo="\App\Support\MailLogo::src($message ?? null)">
 <x-slot:preheader>{{ $requisition->requester_name }} submitted request {{ $requisition->request_number }}. It's waiting for review.</x-slot:preheader>
 # New requisition request
@@ -7,7 +7,7 @@
 **{{ $requisition->request_number }}** is waiting for review.
 
 **Requested by:** {{ $text($requisition->requester_name) }}<br>
-**Designation:** {{ $text($requisition->designation) ?: '—' }}<br>
+**Designation:** {{ $text($requisition->designation ?: '—') }}<br>
 **Purpose:** {{ $text($requisition->purpose) }}
 
 <x-mail::table>
