@@ -262,5 +262,5 @@ tests/Feature/             Pest feature tests, including Security/
 
 This repository is set up for [Claude Code](https://claude.com/claude-code):
 
-- [`ONBOARDING.md`](ONBOARDING.md) explains the setup and the agent team (orchestrator, planning, coder, designer, tester, quality-assurance and security-engineer), including how to run it. The agent definitions in `.claude/` are kept locally and are not committed.
+- [`ONBOARDING.md`](ONBOARDING.md) explains the setup and the agent team (orchestrator, planning, coder, designer, tester, quality-assurance, security-engineer and critique), including how to run it. The agent definitions in `.claude/` are kept locally and are not committed.
 - `graphify-out/` holds a knowledge graph of the codebase (`graphify query "<question>"`). It is rebuilt with `graphify update .` after code changes, and the large diffs to it are expected.
