@@ -1,10 +1,7 @@
 <section class="w-full">
-    @include('partials.configuration-heading')
+    @include('partials.configuration-heading', ['title' => __('Property Settings'), 'subtitle' => __('Entity details, classification thresholds and numbering rules for RIS, ICS and PAR forms')])
 
-    <flux:heading level="2" class="sr-only">{{ __('Property Settings') }}</flux:heading>
-
-    <x-configurations.layout :heading="__('Property Settings')"
-        :subheading="__('Entity details, classification thresholds and numbering rules for RIS, ICS and PAR forms')">
+    <x-configurations.layout>
 
         <form wire:submit="save" class="max-w-2xl space-y-8">
 

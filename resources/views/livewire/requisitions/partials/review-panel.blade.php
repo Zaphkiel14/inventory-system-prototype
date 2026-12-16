@@ -2,14 +2,11 @@
 @php $reviewing = $this->reviewing; @endphp
 
 <div class="space-y-6" wire:key="review-panel-{{ $reviewing->id }}">
-    <flux:table>
+    <flux:table class="stack-table">
         <flux:table.columns>
             <flux:table.column>Item</flux:table.column>
             <flux:table.column align="end">Requested</flux:table.column>
-            <flux:table.column align="end">Available*</flux:table.column>
-            <flux:table.column align="end">On Hand Now</flux:table.column>
-            <flux:table.column align="end">Committed</flux:table.column>
-            <flux:table.column align="end">Free</flux:table.column>
+            <flux:table.column align="end">Free to approve</flux:table.column>
             <flux:table.column align="end" class="w-36">Approve</flux:table.column>
         </flux:table.columns>
 
@@ -19,17 +16,40 @@
 
                 <flux:table.row :key="'review-line-'.$line->id">
                     <flux:table.cell>
-                        <flux:text variant="strong" class="font-medium">{{ $line->inventoryItem?->name ?? '—' }}</flux:text>
-                        <flux:text size="sm">
-                            {{ $line->inventoryItem?->item_code }} · {{ $line->inventoryItem?->unit }}
-                        </flux:text>
+                        <div x-data="{ details: false }">
+                            <flux:text variant="strong" class="font-medium">{{ $line->inventoryItem?->name ?? '—' }}</flux:text>
+                            <flux:text size="sm">
+                                {{ $line->inventoryItem?->item_code }} · {{ $line->inventoryItem?->unit }}
+                            </flux:text>
+
+                            <button type="button" x-on:click="details = ! details" :aria-expanded="details"
+                                class="mt-1 inline-flex items-center gap-1 rounded-sm text-xs font-medium text-zinc-500 underline decoration-dotted underline-offset-2 hover:text-zinc-800 focus-visible:outline-2 focus-visible:outline-accent dark:text-zinc-400 dark:hover:text-white">
+                                <flux:icon.chevron-right variant="micro" class="size-3 transition-transform" x-bind:class="details && 'rotate-90'" />
+                                <span x-text="details ? 'Hide details' : 'Details'">Details</span>
+                            </button>
+
+                            <dl x-show="details" x-cloak class="mt-2 space-y-1 text-xs text-zinc-600 dark:text-zinc-300">
+                                <div class="flex justify-between gap-4">
+                                    <dt>On hand now</dt>
+                                    <dd class="font-medium tabular-nums">{{ number_format($stock['on_hand']) }}</dd>
+                                </div>
+                                <div class="flex justify-between gap-4">
+                                    <dt>Committed to other requests</dt>
+                                    <dd class="font-medium tabular-nums">{{ number_format($stock['committed']) }}</dd>
+                                </div>
+                                <div class="flex justify-between gap-4">
+                                    <dt>On hand when this was submitted</dt>
+                                    <dd class="font-medium tabular-nums">{{ number_format($line->available_qty) }}</dd>
+                                </div>
+                            </dl>
+                            <p x-show="details" x-cloak class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                Committed means approved for other requests but not yet released.
+                                Free to approve = on hand now − committed.
+                            </p>
+                        </div>
                     </flux:table.cell>
 
                     <flux:table.cell align="end" variant="strong">{{ number_format($line->requested_qty) }}</flux:table.cell>
-                    <flux:table.cell align="end">{{ number_format($line->available_qty) }}</flux:table.cell>
-
-                    <flux:table.cell align="end">{{ number_format($stock['on_hand']) }}</flux:table.cell>
-                    <flux:table.cell align="end">{{ number_format($stock['committed']) }}</flux:table.cell>
                     <flux:table.cell align="end">
                         <flux:text inline :color="$stock['free'] < $line->requested_qty ? 'amber' : null"
                             class="font-medium">
@@ -47,24 +67,19 @@
         </flux:table.rows>
     </flux:table>
 
-    <flux:text size="sm">
-        * Stock on hand when the request was submitted.
-        Committed = approved for other requests but not yet released. Free = on hand − committed.
-    </flux:text>
-
     <flux:error name="approvalForm.approved" :deep="false" />
 
     {{-- RIS header: required to approve, ignored when rejecting --}}
     <flux:fieldset>
         <flux:legend>Requisition and Issue Slip</flux:legend>
-        <flux:description>Needed to approve. Leave blank when rejecting.</flux:description>
+        <flux:description>Fields marked Required are needed to approve. Leave them blank when rejecting.</flux:description>
 
         <div class="mt-4 space-y-4">
             <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model.blur="approvalForm.ris_number" label="RIS No." class:input="font-mono"
+                <flux:input wire:model.blur="approvalForm.ris_number" label="RIS No." badge="Required" class:input="font-mono"
                     placeholder="e.g. 26102455" />
 
-                <flux:input wire:model="approvalForm.fund_cluster" label="Fund Cluster"
+                <flux:input wire:model="approvalForm.fund_cluster" label="Fund Cluster" badge="Required"
                     placeholder="e.g. 05 - Internally Generated Funds" />
             </div>
 
@@ -93,11 +108,11 @@
             @endif
 
             <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <x-searchable-grouped-select wire:model="approvalForm.division_area_id" label="Division"
+                <x-searchable-grouped-select wire:model="approvalForm.division_area_id" label="Division" badge="Optional"
                     :groups="$this->areaGroups" placeholder="Select an area..."
                     empty-message="No areas found." :disabled="$this->areaGroups->isEmpty()" />
 
-                <x-searchable-grouped-select wire:model.live="approvalForm.office_area_id" label="Office"
+                <x-searchable-grouped-select wire:model.live="approvalForm.office_area_id" label="Office" badge="Optional"
                     :groups="$this->areaGroups" placeholder="Select an area..."
                     empty-message="No areas found." :disabled="$this->areaGroups->isEmpty()" />
 
@@ -106,11 +121,11 @@
             </div>
 
             <div class="grid gap-4 sm:grid-cols-3">
-                <flux:input wire:model.blur="approvalForm.approved_by_name" label="Approved By" />
+                <flux:input wire:model.blur="approvalForm.approved_by_name" label="Approved By" badge="Required" />
 
-                <flux:input wire:model="approvalForm.approved_by_designation" label="Designation" />
+                <flux:input wire:model="approvalForm.approved_by_designation" label="Designation" badge="Required" />
 
-                <x-date-picker wire:model="approvalForm.approved_on" label="Date Approved" />
+                <x-date-picker wire:model="approvalForm.approved_on" label="Date Approved" badge="Required" />
             </div>
 
             @if ($this->approverMatchesRequester)
@@ -123,23 +138,33 @@
         </div>
     </flux:fieldset>
 
-    <flux:textarea wire:model="approvalForm.remarks" label="Remarks" rows="2"
-        placeholder="Optional when approving, required when rejecting" />
+    <flux:textarea wire:model="approvalForm.remarks" label="Remarks" badge="Required when rejecting" rows="2"
+        description:trailing="Optional when approving." />
 
     <flux:separator variant="subtle" />
 
-    <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <flux:button variant="ghost" size="sm" icon="arrow-path" wire:click="fillMaximum">
             Fill maximum
         </flux:button>
 
-        <div class="flex gap-2">
-            <flux:button variant="danger" icon="x-mark" wire:click="reject"
-                wire:confirm="Reject request {{ $reviewing->request_number }}? This cannot be undone.">
-                Reject
+        <div class="flex flex-wrap items-center gap-3">
+            <flux:button variant="ghost" icon="x-mark" class="text-red-600! dark:text-red-400!" x-on:click="$dispatch('confirm-action', {
+                    title: 'Reject this request?',
+                    message: {{ \Illuminate\Support\Js::from('Request '.$reviewing->request_number.' will be rejected. This cannot be undone.') }},
+                    confirmLabel: 'Reject request',
+                    cancelLabel: 'Go back',
+                    destructive: true,
+                    run: () => $wire.reject(),
+                })">
+                Reject request
             </flux:button>
 
-            <flux:button variant="primary" icon="check" wire:click="approve">Approve</flux:button>
+            <flux:separator vertical class="my-1 max-sm:hidden" />
+
+            <flux:button variant="primary" icon="check" wire:click="confirmApprove" data-focus-return="confirm-approve">
+                Approve
+            </flux:button>
         </div>
     </div>
 </div>

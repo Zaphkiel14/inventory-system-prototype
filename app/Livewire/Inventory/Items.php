@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -22,6 +23,7 @@ use Livewire\WithPagination;
  * fired straight after paint.
  */
 #[Defer]
+#[Title('Items')]
 class Items extends Component
 {
     use OpensFromAddress;

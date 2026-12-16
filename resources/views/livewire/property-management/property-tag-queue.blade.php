@@ -12,9 +12,9 @@
     @endphp
 
     <div class="mb-4">
-        <flux:heading size="xl" level="2">Property Tags</flux:heading>
+        <flux:heading size="xl" level="1">Property Tags</flux:heading>
         <flux:text class="mt-1">
-            Tags from finalized ICS and PAR documents. Select tags, pick the sticker sheet and the first free slot, then print and confirm which came out right.
+            Tags from finalized <x-term-tip term="ICS" /> and <x-term-tip term="PAR" /> documents. Select tags, pick the sticker sheet and the first free slot, then print and confirm which came out right.
         </flux:text>
     </div>
 
@@ -64,7 +64,7 @@
 
             <flux:error name="selected" />
 
-            <flux:table :paginate="$this->tags" class="transition-opacity"
+            <flux:table :paginate="$this->tags" class="stack-table transition-opacity"
                 wire:loading.delay.class="opacity-60"
                 wire:target="search,status,documentType,fundCluster,office,from,to,gotoPage,nextPage,previousPage,setPage">
                 <flux:table.columns>
@@ -246,7 +246,7 @@
 
             <div class="space-y-5" x-data="{ printed: @js(array_map('strval', $awaitingConfirmation)), busy: false }">
                 <div class="pr-8">
-                    <flux:heading size="lg">Did these tags print correctly?</flux:heading>
+                    <flux:heading size="lg" level="2">Did these tags print correctly?</flux:heading>
                     <flux:text class="mt-1">
                         Untick any that came out wrong. Ticked tags are marked Printed; unticked tags stay Pending so you can print them again.
                     </flux:text>

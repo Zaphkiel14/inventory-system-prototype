@@ -12,7 +12,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
     x-on:open-pdf.window="pdfUrl = $event.detail.url; pdfSelection = JSON.stringify($wire.selected); window.open($event.detail.url, '_blank')">
     <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-            <flux:heading size="xl" level="2">{{ $heading }}</flux:heading>
+            <flux:heading size="xl" level="1">{{ $heading }}</flux:heading>
             <flux:text class="mt-1">{{ $intro }}</flux:text>
         </div>
 
@@ -83,7 +83,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
 
             <div class="flex flex-wrap items-center gap-3 sm:ms-auto">
                 <flux:text size="sm">Up to {{ \App\Livewire\PropertyManagement\PropertyDocumentList::MAX_SELECTION }} documents or {{ number_format(\App\Livewire\PropertyManagement\PropertyDocumentList::MAX_BATCH_LINES) }} lines per batch</flux:text>
-                <flux:button size="sm" variant="primary" icon="printer" wire:click="printSelected"
+                <flux:button size="sm" icon="printer" wire:click="printSelected"
                     x-bind:disabled="$wire.selected.length === 0">
                     Print selected
                 </flux:button>
@@ -101,7 +101,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
     </div>
 
     <div x-on:document-selection-changed.debounce.400ms="$wire.$commit()">
-        <flux:table :paginate="$this->documents" class="transition-opacity"
+        <flux:table :paginate="$this->documents" class="stack-table transition-opacity"
             wire:loading.delay.class="opacity-60"
             wire:target="search,status,renewalDue,sort,clearIssuance,gotoPage,nextPage,previousPage,setPage">
             <flux:table.columns>

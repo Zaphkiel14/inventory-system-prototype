@@ -4,9 +4,10 @@
 
     <flux:skeleton.group animate="pulse">
         <div class="mb-4">
-            <flux:heading size="xl" level="2">Requisitions</flux:heading>
+            <flux:heading size="xl" level="1">Requisitions</flux:heading>
             <flux:text class="mt-1">
-                Review requests, release approved quantities and print the RIS. Only a release moves stock, drawn FEFO for items with an expiry date and FIFO for everything else.
+                Review requests, release approved quantities and print the <x-term-tip term="RIS" />.
+            <x-term-tip term="How stock is released">Only a release moves stock. Items with an expiry date go out <b>FEFO</b> (first expired, first out). Everything else goes out <b>FIFO</b> (first in, first out).</x-term-tip>
             </flux:text>
         </div>
 

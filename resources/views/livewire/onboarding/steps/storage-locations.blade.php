@@ -1,8 +1,8 @@
 {{-- Replica of livewire/configurations/storage-locations.blade.php, fed by $demo. Read-only: no wire: actions. --}}
 <section class="w-full">
     <div class="relative mb-6 w-full">
-        <flux:heading size="xl" level="2">Configurations</flux:heading>
-        <flux:subheading size="lg" class="mb-6">Storage locations, property document rules and sticker sheet layouts</flux:subheading>
+        <flux:heading size="xl" level="2">Storage Locations</flux:heading>
+        <flux:subheading size="lg" class="mb-6">Rooms, shelves and bins where stock is kept.</flux:subheading>
         <flux:separator variant="subtle" />
     </div>
 
@@ -18,10 +18,7 @@
         <flux:separator class="md:hidden" />
 
         <div class="flex-1 self-stretch max-md:pt-6">
-            <flux:heading>Storage Locations</flux:heading>
-            <flux:subheading>Rooms, shelves and bins where stock is kept.</flux:subheading>
-
-            <div class="mt-5 w-full">
+            <div class="w-full">
                 <div class="mb-4 flex items-center justify-between gap-2">
                     <flux:input aria-label="Search storage locations" class="max-w-64" icon="magnifying-glass" size="sm"
                         placeholder="Search storage locations" />

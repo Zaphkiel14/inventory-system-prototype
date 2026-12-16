@@ -1,7 +1,7 @@
 <flux:card variant="default">
 
     <div class="mb-4">
-        <flux:heading size="xl" level="2">Stock Adjustments</flux:heading>
+        <flux:heading size="xl" level="1">Adjustments</flux:heading>
         <flux:text class="mt-1">
             Permanent record of damage, losses, expiry write-offs, count corrections and returns.
         </flux:text>
@@ -23,7 +23,7 @@
             </flux:select>
 
             <flux:modal.trigger name="create-adjustment">
-                <flux:button size="sm" icon="plus">New Adjustment</flux:button>
+                <flux:button size="sm" variant="primary" icon="plus">New Adjustment</flux:button>
             </flux:modal.trigger>
         </div>
     </div>
@@ -31,7 +31,7 @@
     @livewire('inventory.adjustment-create-form')
 
     <div x-data="{ open: null, toggle(id) { this.open = this.open === id ? null : id } }">
-    <flux:table :paginate="$this->adjustments" class="transition-opacity"
+    <flux:table :paginate="$this->adjustments" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,type,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
             <flux:table.column class="w-8"><span class="sr-only">Details</span></flux:table.column>
@@ -181,7 +181,7 @@
             <div class="space-y-6" wire:key="view-adjustment-{{ $viewed->id }}">
                 <div class="pr-8">
                     <div class="flex flex-wrap items-center gap-2">
-                        <flux:heading size="lg">{{ $viewedBatch?->inventoryItem?->name ?? 'Stock adjustment' }}</flux:heading>
+                        <flux:heading size="lg" level="2">{{ $viewedBatch?->inventoryItem?->name ?? 'Stock adjustment' }}</flux:heading>
                         @if ($viewed->type)
                             <flux:badge size="sm" :color="$viewed->type->color()">{{ $viewed->type->label() }}</flux:badge>
                         @endif

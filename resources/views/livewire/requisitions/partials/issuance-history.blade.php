@@ -20,7 +20,7 @@
                     </flux:text>
                 </div>
 
-                <flux:table>
+                <flux:table class="stack-table">
                     <flux:table.columns>
                         <flux:table.column>Item</flux:table.column>
                         <flux:table.column align="end">Released</flux:table.column>

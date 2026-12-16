@@ -10,9 +10,9 @@
 
     <div class="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-            <flux:heading size="xl" level="2">Property Register</flux:heading>
+            <flux:heading size="xl" level="1">Property Register</flux:heading>
             <flux:text class="mt-1">
-                Every item on a finalized ICS or PAR, with who is accountable for it and where it is kept.
+                Every item on a finalized <x-term-tip term="ICS" /> or <x-term-tip term="PAR" />, with who is accountable for it and where it is kept.
             </flux:text>
         </div>
 
@@ -99,7 +99,7 @@
         </div>
     </flux:card>
 
-    <flux:table :paginate="$this->lines" class="transition-opacity"
+    <flux:table :paginate="$this->lines" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
         wire:target="search,accountable,type,location,status,sort,clearAccountable,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>

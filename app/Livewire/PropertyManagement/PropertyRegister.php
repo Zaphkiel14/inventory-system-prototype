@@ -20,6 +20,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -40,6 +41,7 @@ use Throwable;
  * @property-read Summary $summary
  * @property-read array<array-key, array{name: string, position: ?string}> $accountables
  */
+#[Title('Property Register')]
 class PropertyRegister extends Component
 {
     use ClampsPerPage;

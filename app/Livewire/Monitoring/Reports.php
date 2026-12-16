@@ -13,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -32,6 +33,7 @@ use Livewire\Component;
  * @property-read Collection<int, InventoryItems> $reorderItems
  */
 #[Defer]
+#[Title('Reports')]
 class Reports extends Component
 {
     /**

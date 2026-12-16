@@ -56,7 +56,9 @@ function adjust(InventoryBatches $batch, AdjustmentType $type, int $qty)
 }
 
 test('the adjustments page renders', function () {
-    $this->get(route('inventory.adjustments'))->assertOk()->assertSee('Stock Adjustments');
+    $html = $this->get(route('inventory.adjustments'))->assertOk()->getContent();
+
+    expect(preg_match('~<h1[^>]*>\s*Adjustments\s*</h1>~', $html))->toBe(1);
 });
 
 test('damage records previous, change and new quantity and updates the batch', function () {

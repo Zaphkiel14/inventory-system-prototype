@@ -26,6 +26,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -46,6 +47,7 @@ use Livewire\WithPagination;
  * @property-read array{columns: int, rows: int} $profileGrid
  * @property-read Collection<int, PropertyTags> $awaitingTags
  */
+#[Title('Property Tags')]
 class PropertyTagQueue extends Component
 {
     use WithPagination;

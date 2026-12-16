@@ -2,7 +2,7 @@
 @php $viewing = $this->viewing; @endphp
 
 <div class="space-y-6" wire:key="summary-panel-{{ $viewing->id }}">
-    <flux:table>
+    <flux:table class="stack-table">
         <flux:table.columns>
             <flux:table.column>Item</flux:table.column>
             <flux:table.column align="end">Requested</flux:table.column>

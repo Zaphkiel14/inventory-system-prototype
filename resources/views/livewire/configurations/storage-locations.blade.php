@@ -1,21 +1,18 @@
 <section class="w-full">
-    @include('partials.configuration-heading')
+    @include('partials.configuration-heading', ['title' => __('Storage Locations'), 'subtitle' => __('Rooms, shelves and bins where stock is kept.')])
 
-    <flux:heading level="2" class="sr-only">{{ __('Storage Locations') }}</flux:heading>
-
-    <x-configurations.layout :heading="__('Storage Locations')"
-        :subheading=" __('Rooms, shelves and bins where stock is kept.')">
+    <x-configurations.layout>
 
         <div class="flex items-center justify-between gap-2 mb-4">
             <flux:input aria-label="Search storage locations" class="max-w-64" icon="magnifying-glass" size="sm" placeholder="Search storage locations"
                 wire:model.live.debounce.500ms="search" />
 
-            <flux:button size="sm" icon="plus" x-on:click="$flux.modal('storage-location-form').show(); $dispatch('add-storage-location')">
+            <flux:button size="sm" variant="primary" icon="plus" x-on:click="$flux.modal('storage-location-form').show(); $dispatch('add-storage-location')">
                 Add Storage Location
             </flux:button>
         </div>
 
-        <flux:table :paginate="$this->locations" class="transition-opacity"
+        <flux:table :paginate="$this->locations" class="stack-table transition-opacity"
             wire:loading.delay.class="opacity-60" wire:target="search,sort,delete,gotoPage,nextPage,previousPage,setPage">
             <flux:table.columns>
                 <flux:table.column sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
@@ -61,8 +58,14 @@
                                     <flux:menu.separator />
 
                                     <flux:menu.item icon="trash" variant="danger"
-                                        wire:click="delete({{ $location->id }})"
-                                        wire:confirm="Delete {{ $location->name }}? This cannot be undone.">
+                                        x-on:click="$dispatch('confirm-action', {
+                                            title: 'Delete this storage location?',
+                                            message: {{ \Illuminate\Support\Js::from($location->name.' will be deleted. This cannot be undone.') }},
+                                            confirmLabel: 'Delete storage location',
+                                            cancelLabel: 'Keep storage location',
+                                            destructive: true,
+                                            run: () => $wire.delete({{ \Illuminate\Support\Js::from($location->id) }}),
+                                        })">
                                         Delete
                                     </flux:menu.item>
                                 </flux:menu>

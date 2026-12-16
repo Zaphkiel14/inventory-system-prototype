@@ -17,6 +17,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -35,6 +36,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read array<int, array{minimum_stock: int, reorder_level: int, available_qty: int, committed_qty: int, usable_batches: int, next_expiry: ?string, expired_qty: int, issued_recent: int, last_received_at: ?string, value: float}> $figures
  */
 #[Defer]
+#[Title('Stock Monitoring')]
 class StockMonitoring extends Component
 {
     use ClampsPerPage;

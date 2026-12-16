@@ -3,7 +3,7 @@
 
         {{-- Header --}}
         <div>
-            <flux:heading size="lg">Edit Category</flux:heading>
+            <flux:heading size="lg" level="2">Edit Category</flux:heading>
             <flux:text class="mt-1">
                 Change the name, description or status of this category.
             </flux:text>

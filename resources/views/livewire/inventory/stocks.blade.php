@@ -1,8 +1,16 @@
 <flux:card variant="default">
 
-    <div class="mb-4">
-        <flux:heading size="xl" level="2">Inventory Stock</flux:heading>
-        <flux:text class="mt-1">Browse every received batch and its remaining quantity.</flux:text>
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+            <flux:heading size="xl" level="1">Inventory Stock</flux:heading>
+            <flux:text class="mt-1">Browse every received batch and its remaining quantity.</flux:text>
+        </div>
+
+        {{-- Cards stay the default; the choice is saved in a cookie by the component --}}
+        <flux:radio.group wire:model.live="layout" variant="segmented" size="sm" aria-label="View as" class="shrink-0">
+            <flux:radio value="cards" icon="squares-2x2" label="Cards" />
+            <flux:radio value="table" icon="table-cells" label="Table" />
+        </flux:radio.group>
     </div>
 
     {{-- Toolbar: search + filters side by side --}}
@@ -90,6 +98,84 @@
         @endif
     </div>
 
+    @if ($layout === 'table')
+        <div wire:loading.class="opacity-60">
+            @if ($this->batches->isNotEmpty())
+                <flux:table class="stack-table">
+                    <flux:table.columns>
+                        <flux:table.column>Item</flux:table.column>
+                        <flux:table.column>Batch / lot</flux:table.column>
+                        <flux:table.column align="end">Remaining</flux:table.column>
+                        <flux:table.column>Expiry</flux:table.column>
+                        <flux:table.column>Location</flux:table.column>
+                        <flux:table.column>Status</flux:table.column>
+                        <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
+                    </flux:table.columns>
+
+                    <flux:table.rows>
+                        @foreach ($this->batches as $batch)
+                            @php
+                                $item = $batch->inventoryItem;
+
+                                if ($batch->remaining_qty <= 0) {
+                                    [$stateLabel, $stateColor] = ['Depleted', 'zinc'];
+                                } elseif ($batch->expiration_date?->lt(today())) {
+                                    [$stateLabel, $stateColor] = ['Expired', 'red'];
+                                } elseif ($batch->expiration_date && $batch->expiration_date->lte(today()->addDays(30))) {
+                                    [$stateLabel, $stateColor] = ['Expiring Soon', 'amber'];
+                                } else {
+                                    [$stateLabel, $stateColor] = ['In Stock', 'green'];
+                                }
+                            @endphp
+
+                            <flux:table.row :key="'batch-row-'.$batch->id">
+                                <flux:table.cell>
+                                    <flux:text variant="strong" class="font-medium">
+                                        @if ($item)
+                                            <flux:link :href="route('inventory.items', ['open' => $item->id])" wire:navigate>{{ $item->name }}</flux:link>
+                                        @else
+                                            Unknown item
+                                        @endif
+                                    </flux:text>
+                                    <flux:text size="sm">{{ $item?->item_code }}</flux:text>
+                                </flux:table.cell>
+                                <flux:table.cell>
+                                    <flux:text variant="strong" class="font-medium">{{ $batch->batch_number }}</flux:text>
+                                    @if (filled($batch->lot_number))
+                                        <flux:text size="sm">Lot {{ $batch->lot_number }}</flux:text>
+                                    @endif
+                                </flux:table.cell>
+                                <flux:table.cell align="end" class="tabular-nums">
+                                    {{ number_format($batch->remaining_qty) }} {{ $item?->unit }}
+                                    <flux:text size="sm">of {{ number_format($batch->received_qty) }}</flux:text>
+                                </flux:table.cell>
+                                <flux:table.cell :class="$stateColor === 'red' ? 'text-red-600 dark:text-red-400' : ($stateColor === 'amber' ? 'text-amber-600 dark:text-amber-400' : '')">
+                                    {{ $batch->expiration_date?->format('M d, Y') ?? '—' }}
+                                </flux:table.cell>
+                                <flux:table.cell>{{ $batch->storageLocation?->name ?? '—' }}</flux:table.cell>
+                                <flux:table.cell>
+                                    <flux:badge size="sm" :color="$stateColor">{{ $stateLabel }}</flux:badge>
+                                </flux:table.cell>
+                                <flux:table.cell align="end">
+                                    <flux:button size="xs" variant="ghost" icon="adjustments-horizontal" wire:navigate
+                                        :href="route('inventory.adjustments', ['batch' => $batch->id] + ($stateLabel === 'Expired' ? ['adjust_type' => 'expiry_write_off'] : []))"
+                                        aria-label="Adjust batch {{ $batch->batch_number }}">
+                                        Adjust
+                                    </flux:button>
+                                </flux:table.cell>
+                            </flux:table.row>
+                        @endforeach
+                    </flux:table.rows>
+                </flux:table>
+            @else
+                <div class="flex flex-col items-center justify-center gap-2 py-12 text-center">
+                    <flux:icon name="inbox" variant="outline" class="size-8 text-zinc-400" />
+                    <flux:heading size="sm">No batches found</flux:heading>
+                    <flux:text size="sm" class="text-zinc-500">Try a different search or filter.</flux:text>
+                </div>
+            @endif
+        </div>
+    @else
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" wire:loading.class="opacity-60">
         @forelse ($this->batches as $batch)
             @php
@@ -220,6 +306,7 @@
             </div>
         @endforelse
     </div>
+    @endif
 
     <div class="mt-6">
         <flux:pagination :paginator="$this->batches" />

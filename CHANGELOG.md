@@ -5,6 +5,12 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 ## Unreleased
 
 ### Added
+- Lists are readable on phones. Each table row becomes a card with its labels, status and buttons in view, so there is no more sideways scrolling.
+- Inventory Stock has a Cards / Table switch. Cards stay the default, and the browser remembers your choice.
+- Approving a request now asks first, with a summary of the lines and units and a note when a line is approved for less than requested. Nothing leaves stock until the request is released.
+- Short explanations for FEFO, FIFO, RIS, ICS and PAR. Point at, tap or tab to the underlined term.
+- Friendly error pages with a way back, for pages that don't exist, expired forms, missing access, server errors and maintenance.
+- A "Skip to main content" link for keyboard users, and names on every dialog for screen readers.
 - Requests, Approvals and Issuances are now one Requisitions page. Click a status chip (Needs action, Pending, Approved, Partially Issued, Issued, Rejected, Cancelled, All) to filter, with live counts. Open any request to review and approve it, release it, close its balance, cancel it or print its RIS in one window that follows its status. The old addresses still work and send you to the matching filter, and the sidebar has a single Requisitions item with a count of what needs action.
 - Staff get an email for each new request, with a button that opens it. Turn it on or off with "New request alerts" in your profile settings, or in user management.
 - Records now link to each other. Ledger references (receipt, issuance, adjustment) open their record. Items link to their batches and history, stock batches to their item and receipt, suppliers to their deliveries, and a request lists its issuances, RIS, ICS/PAR documents and audit entries. Links open the record straight away, and an unknown record shows a "not found" message.
@@ -17,6 +23,13 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - Receive Stock now has a searchable item picker.
 
 ### Changed
+- The approval window shows only Requested, Free to approve and the approved quantity. On hand and committed figures are under Details. Required fields are marked, and Reject sits apart from Approve.
+- The release window stays open until the release goes through. If it fails, the reason shows there.
+- Reject, cancel, delete and role changes use the app's own confirmation window instead of the browser's pop-up.
+- Receiving is now called Receiving everywhere, and its button Receive Stock. The Delivery switch is now Delivery status, and the two dates explain what they mean.
+- Each page has one green main button, its own browser tab title and a proper heading. Phones show the page name at the top.
+- Sidebar labels wrap instead of being cut off, and Configurations opens to all three of its pages.
+- The request portal uses plainer error messages, such as "Enter your name", and moves to the first field that needs attention. It also says that without an email, the tracking number is the only way to follow a request.
 - The guided tour's requisition steps now show the single Requisitions page, its status chips and its request window.
 - The old Requests, Approvals and Issuances addresses are gone. Use Requisitions and its status chips.
 - The site can be shared through Herd Expose with correct https links, when TRUSTED_PROXIES is set locally. Unset, as in production, forwarded headers are ignored.

@@ -4,7 +4,7 @@
 
     <flux:skeleton.group animate="pulse">
         <div class="mb-4">
-            <flux:heading size="xl" level="2">Inventory Stock</flux:heading>
+            <flux:heading size="xl" level="1">Inventory Stock</flux:heading>
             <flux:text class="mt-1">Browse every received batch and its remaining quantity.</flux:text>
         </div>
 

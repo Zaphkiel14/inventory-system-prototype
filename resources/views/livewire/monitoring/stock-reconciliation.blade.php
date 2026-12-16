@@ -19,7 +19,7 @@
     <flux:card variant="default">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Stock Reconciliation</flux:heading>
+                <flux:heading size="xl" level="1">Stock Reconciliation</flux:heading>
                 <flux:text class="mt-1">
                     Checks that opening + received − issued ± adjusted equals the stock actually on hand, and flags ledger entries that do not add up.
                 </flux:text>
@@ -118,7 +118,7 @@
     <flux:card>
         <div wire:loading.class="opacity-60" wire:target="search,range,from,to,category,location,status,clearFilters,gotoPage,nextPage,previousPage">
             @if ($rows->isNotEmpty())
-                <flux:table :paginate="$this->pagedRows">
+                <flux:table :paginate="$this->pagedRows" class="stack-table">
                     <flux:table.columns>
                         <flux:table.column>Item</flux:table.column>
                         <flux:table.column align="end">Opening</flux:table.column>
@@ -236,7 +236,7 @@
                 <flux:badge size="sm" color="red" class="shrink-0 tabular-nums">{{ number_format($pagedExceptions->total()) }}</flux:badge>
             </div>
 
-            <flux:table :paginate="$pagedExceptions">
+            <flux:table :paginate="$pagedExceptions" class="stack-table">
                 <flux:table.columns>
                     <flux:table.column>Issue</flux:table.column>
                     <flux:table.column>Item</flux:table.column>
@@ -280,7 +280,7 @@
 
         <div class="space-y-6">
             <div>
-                <flux:heading size="lg">Exceptions{{ $itemName ? ' — '.$itemName : '' }}</flux:heading>
+                <flux:heading size="lg" level="2">Exceptions{{ $itemName ? ' — '.$itemName : '' }}</flux:heading>
                 <flux:text size="sm" class="mt-1">
                     {{ $start->format('M j, Y') }} – {{ $end->format('M j, Y') }}
                 </flux:text>

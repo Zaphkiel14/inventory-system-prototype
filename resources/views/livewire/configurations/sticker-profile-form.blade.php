@@ -31,7 +31,7 @@
 
         <div class="space-y-6">
             <div class="pr-8">
-                <flux:heading size="lg">{{ $form->profile ? 'Edit sticker profile' : 'New sticker profile' }}</flux:heading>
+                <flux:heading size="lg" level="2">{{ $form->profile ? 'Edit sticker profile' : 'New sticker profile' }}</flux:heading>
                 <flux:text class="mt-1">All measurements are in millimetres. The preview updates as you type.</flux:text>
             </div>
 

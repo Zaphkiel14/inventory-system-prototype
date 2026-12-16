@@ -24,6 +24,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -42,6 +43,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read EloquentCollection<int, User> $users
  */
 #[Defer]
+#[Title('Transaction History')]
 class TransactionHistory extends Component
 {
     use ClampsPerPage;

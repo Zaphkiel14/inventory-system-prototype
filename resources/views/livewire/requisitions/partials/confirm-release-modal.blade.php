@@ -7,7 +7,7 @@
 
         <div class="space-y-6">
             <div class="pr-8">
-                <flux:heading size="lg">Release items for {{ $confirming->request_number }}?</flux:heading>
+                <flux:heading size="lg" level="2">Release items for {{ $confirming->request_number }}?</flux:heading>
                 <flux:text class="mt-1">
                     Stock will be deducted from the batches below. This can't be undone.
                 </flux:text>
@@ -64,13 +64,25 @@
                 </div>
             </div>
 
+            {{-- The server closes this dialog only when the release succeeds; a failure shows here instead --}}
+            @if ($errors->any())
+                <flux:callout icon="x-circle" color="red" role="alert" wire:key="release-errors">
+                    <flux:callout.heading>The release didn't go through</flux:callout.heading>
+                    <flux:callout.text>
+                        @foreach (collect($errors->all())->unique() as $message)
+                            <div>{{ $message }}</div>
+                        @endforeach
+                    </flux:callout.text>
+                </flux:callout>
+            @endif
+
             <div class="flex justify-end gap-2">
                 <flux:modal.close>
-                    <flux:button variant="ghost">Go Back</flux:button>
+                    <flux:button variant="ghost" data-autofocus wire:loading.attr="disabled" wire:target="release">Go Back</flux:button>
                 </flux:modal.close>
 
-                <flux:button variant="primary" icon="truck" wire:click="release"
-                    x-on:click="$flux.modal('confirm-release').close()"
+                <flux:button variant="primary" icon="truck" wire:click="release" data-confirm-submit
+                    wire:loading.attr="disabled" wire:target="release"
                     :disabled="$lines->isEmpty()">
                     Confirm Release
                 </flux:button>

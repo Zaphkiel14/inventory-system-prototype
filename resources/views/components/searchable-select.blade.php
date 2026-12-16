@@ -93,7 +93,7 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
                 'border-red-500 dark:border-red-400' => $hasError,
                 'cursor-not-allowed opacity-50' => $disabled,
             ])
-            role="combobox" x-bind:aria-expanded="open">
+            role="combobox" x-bind:aria-expanded="open" @if ($hasError) aria-invalid="true" @endif>
             <span class="min-w-0 flex-1 truncate text-zinc-700 dark:text-zinc-100" x-show="current" x-text="current?.label"></span>
             <span class="min-w-0 flex-1 truncate text-zinc-400" x-show="! current">{{ $placeholder }}</span>
             <flux:icon.chevron-down variant="mini" class="size-4 shrink-0 text-zinc-400 transition-transform"

@@ -6,7 +6,7 @@
     <flux:card variant="default">
         <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
             <div>
-                <flux:heading size="xl" level="2">Receiving Inventory Stock</flux:heading>
+                <flux:heading size="xl" level="2">Receiving</flux:heading>
                 <flux:text class="mt-1">Manage incoming inventory item batches.</flux:text>
             </div>
 
@@ -18,7 +18,7 @@
                     <flux:select.option value="purchase">Purchases</flux:select.option>
                     <flux:select.option value="donation">Donations</flux:select.option>
                 </flux:select>
-                <flux:button type="button" size="sm" icon="plus" data-tour="receiving.add"
+                <flux:button type="button" size="sm" variant="primary" icon="plus" data-tour="receiving.add"
                     x-on:click="$flux.modal('demo-receive').show()">Receive Stock</flux:button>
             </div>
         </div>
@@ -94,7 +94,7 @@
                     <flux:radio value="purchase" label="Purchase" :checked="empty($delivery['is_donation'])" />
                     <flux:radio value="donation" label="Donation" :checked="! empty($delivery['is_donation'])" />
                 </flux:radio.group>
-                <flux:radio.group label="Delivery" variant="segmented" disabled>
+                <flux:radio.group label="Delivery status" variant="segmented" disabled>
                     <flux:radio value="complete" label="Complete" checked />
                     <flux:radio value="partial" label="Partial" />
                 </flux:radio.group>
@@ -108,8 +108,10 @@
                 <flux:input label="PO Number" :badge="! empty($delivery['is_donation']) ? 'Optional' : null"
                     :value="$delivery['po_number'] ?? ''" readonly />
                 <x-datetime-picker label="Received Date & Time" disabled
+                    description="When the stock arrived and was received into storage."
                     :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" />
                 <x-datetime-picker label="Delivery Date & Time" disabled
+                    description="The date and time the supplier delivered it, as on their delivery receipt."
                     :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" />
             </div>
         </div>

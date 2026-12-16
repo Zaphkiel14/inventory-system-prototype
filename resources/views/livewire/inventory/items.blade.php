@@ -2,7 +2,7 @@
 
     <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl" level="2">Inventory Items</flux:heading>
+            <flux:heading size="xl" level="1">Items</flux:heading>
             <flux:text class="mt-1">Manage your inventory items.</flux:text>
         </div>
 
@@ -24,14 +24,14 @@
                 <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters">Clear filters</flux:button>
             @endif
             <flux:modal.trigger name="create-item">
-                <flux:button size="sm" icon="plus">Add Item</flux:button>
+                <flux:button size="sm" variant="primary" icon="plus">Add Item</flux:button>
             </flux:modal.trigger>
             @livewire('inventory.item-create-form')
             @livewire('inventory.item-edit-form')
 
         </div>
     </div>
-    <flux:table :paginate="$this->items" class="transition-opacity"
+    <flux:table :paginate="$this->items" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,status,category,clearFilters,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns >
             <flux:table.column >
@@ -161,7 +161,7 @@
                 <div class="pr-8">
                     <flux:text size="sm">{{ $viewed->item_code }}</flux:text>
                     <div class="flex flex-wrap items-center gap-2">
-                        <flux:heading size="lg">{{ $viewed->name }}</flux:heading>
+                        <flux:heading size="lg" level="2">{{ $viewed->name }}</flux:heading>
                         <flux:badge size="sm" :color="$viewed->is_active ? 'green' : 'zinc'">
                             {{ $viewed->is_active ? 'Active' : 'Inactive' }}
                         </flux:badge>

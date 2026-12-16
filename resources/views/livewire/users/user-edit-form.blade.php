@@ -4,7 +4,7 @@
     <div wire:loading.remove wire:target="__dispatch">
         <div class="space-y-6">
             <div>
-                <flux:heading size="lg">Edit User</flux:heading>
+                <flux:heading size="lg" level="2">Edit User</flux:heading>
                 <flux:text class="mt-1">Update this user's details, access and alerts.</flux:text>
             </div>
 

@@ -25,7 +25,7 @@
     <flux:card variant="default">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Expiration Monitoring</flux:heading>
+                <flux:heading size="xl" level="1">Expiration Monitoring</flux:heading>
                 <flux:text class="mt-1">Track batches nearing their expiration date and write off expired stock.</flux:text>
             </div>
 
@@ -137,7 +137,7 @@
 
         <div wire:loading.class="opacity-60" wire:target="search,status,location,sort,filterStatus,clearFilters,gotoPage,nextPage,previousPage">
             @if ($this->batches->isNotEmpty())
-                <flux:table :paginate="$this->batches">
+                <flux:table :paginate="$this->batches" class="stack-table">
                     <flux:table.columns>
                         <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
                         <flux:table.column>Item</flux:table.column>
@@ -232,7 +232,7 @@
     <flux:modal name="expiry-write-off" class="w-[640px] max-w-[95vw]">
         <form wire:submit="writeOff" class="space-y-6">
             <div>
-                <flux:heading size="lg">Write off expired stock</flux:heading>
+                <flux:heading size="lg" level="2">Write off expired stock</flux:heading>
                 <flux:text class="mt-1">
                     Each batch is set to zero with a permanent Expiry Write-off adjustment. This can't be undone.
                 </flux:text>

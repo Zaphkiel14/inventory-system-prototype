@@ -9,7 +9,7 @@
 
         <div class="pr-8">
             @if ($isFollowUp)
-                <flux:heading size="lg">Receive Remaining Delivery</flux:heading>
+                <flux:heading size="lg" level="2">Receive Remaining Delivery</flux:heading>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <flux:text>{{ $root?->supplier?->name ?? '—' }}</flux:text>
                     <flux:text inline>&middot;</flux:text>
@@ -21,7 +21,7 @@
                     <flux:text>Follow-up to <span class="font-mono">{{ $root?->reference_number }}</span></flux:text>
                 </div>
             @else
-                <flux:heading size="lg">Receive Stock</flux:heading>
+                <flux:heading size="lg" level="2">Receive Stock</flux:heading>
                 <flux:text class="mt-1">
                     Record a delivery and the batches that came with it.
                 </flux:text>
@@ -40,11 +40,14 @@
             @if ($isFollowUp)
                 <flux:error name="form.supplier_id" />
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <flux:input wire:model="form.reference_number" label="Reference Number"
-                        placeholder="Delivery receipt / invoice no." />
-                    <x-datetime-picker wire:model="form.received_date" label="Received Date & Time" />
-                    <x-datetime-picker wire:model="form.delivery_date" label="Delivery Date & Time" />
+                <flux:input wire:model="form.reference_number" label="Reference Number"
+                    placeholder="Delivery receipt / invoice no." />
+
+                <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                    <x-datetime-picker wire:model="form.received_date" label="Received Date & Time"
+                        description="When the stock arrived and was received into storage." />
+                    <x-datetime-picker wire:model="form.delivery_date" label="Delivery Date & Time"
+                        description="The date and time the supplier delivered it, as on their delivery receipt." />
                 </div>
             @else
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -53,7 +56,7 @@
                         <flux:radio value="donation" label="Donation" />
                     </flux:radio.group>
 
-                    <flux:radio.group wire:model.live="form.status" label="Delivery" variant="segmented">
+                    <flux:radio.group wire:model.live="form.status" label="Delivery status" variant="segmented">
                         <flux:radio :value="\App\Enums\ReceiptStatus::Complete->value" label="Complete" />
                         <flux:radio :value="\App\Enums\ReceiptStatus::Partial->value" label="Partial" />
                     </flux:radio.group>
@@ -72,9 +75,13 @@
 
                     <flux:input wire:model="form.purchase_order_number" label="PO Number"
                         :badge="$receiptType === 'donation' ? 'Optional' : null" />
+                </div>
 
-                    <x-datetime-picker wire:model="form.received_date" label="Received Date & Time" />
-                    <x-datetime-picker wire:model="form.delivery_date" label="Delivery Date & Time" />
+                <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                    <x-datetime-picker wire:model="form.received_date" label="Received Date & Time"
+                        description="When the stock arrived and was received into storage." />
+                    <x-datetime-picker wire:model="form.delivery_date" label="Delivery Date & Time"
+                        description="The date and time the supplier delivered it, as on their delivery receipt." />
                 </div>
             @endif
 
@@ -85,7 +92,7 @@
                 <div class="space-y-3">
                     <flux:heading>Items</flux:heading>
 
-                    <flux:table>
+                    <flux:table class="stack-table">
                         <flux:table.columns>
                             <flux:table.column>Item</flux:table.column>
                             <flux:table.column align="end">Ordered</flux:table.column>

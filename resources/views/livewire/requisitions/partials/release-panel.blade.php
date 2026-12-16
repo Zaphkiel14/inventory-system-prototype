@@ -3,7 +3,7 @@
 
 <div class="space-y-6" wire:key="release-panel-{{ $releasing->id }}">
     {{-- Lines --}}
-    <flux:table>
+    <flux:table class="stack-table">
         <flux:table.columns>
             <flux:table.column>Item</flux:table.column>
             <flux:table.column align="end">Requested</flux:table.column>
@@ -197,7 +197,7 @@
             <flux:button variant="ghost">Cancel</flux:button>
         </flux:modal.close>
 
-        <flux:button variant="primary" icon="truck" wire:click="confirmRelease">
+        <flux:button variant="primary" icon="truck" wire:click="confirmRelease" data-focus-return="confirm-release">
             Release Items
         </flux:button>
     </div>

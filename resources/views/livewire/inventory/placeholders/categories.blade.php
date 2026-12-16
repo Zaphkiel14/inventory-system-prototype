@@ -5,7 +5,7 @@
     <flux:skeleton.group animate="pulse">
         <div class="mb-4 flex items-center justify-between gap-4">
             <div>
-                <flux:heading size="xl" level="2">Inventory Categories</flux:heading>
+                <flux:heading size="xl" level="1">Categories</flux:heading>
                 <flux:text class="mt-1">Manage your inventory Categories.</flux:text>
             </div>
 

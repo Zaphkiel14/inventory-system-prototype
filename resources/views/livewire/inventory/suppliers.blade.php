@@ -1,7 +1,7 @@
 <flux:card>
 
     <div class="mb-4">
-        <flux:heading size="xl" level="2">Suppliers</flux:heading>
+        <flux:heading size="xl" level="1">Suppliers</flux:heading>
         <flux:text class="mt-1">Manage the suppliers you receive stock from.</flux:text>
     </div>
 
@@ -19,13 +19,13 @@
                 <flux:select.option value="inactive">Inactive</flux:select.option>
             </flux:select>
 
-            <flux:button size="sm" icon="plus" x-on:click="$flux.modal('supplier-form').show(); $dispatch('add-supplier')">
+            <flux:button size="sm" variant="primary" icon="plus" x-on:click="$flux.modal('supplier-form').show(); $dispatch('add-supplier')">
                 Add Supplier
             </flux:button>
         </div>
     </div>
 
-    <flux:table :paginate="$this->suppliers" class="transition-opacity"
+    <flux:table :paginate="$this->suppliers" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,status,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
             <flux:table.column sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
@@ -116,8 +116,14 @@
                                     <flux:menu.separator />
 
                                     <flux:menu.item icon="trash" variant="danger"
-                                        wire:click="delete({{ $supplier->id }})"
-                                        wire:confirm="Delete {{ $supplier->name }}? This cannot be undone.">
+                                        x-on:click="$dispatch('confirm-action', {
+                                            title: 'Delete this supplier?',
+                                            message: {{ \Illuminate\Support\Js::from($supplier->name.' will be deleted. This cannot be undone.') }},
+                                            confirmLabel: 'Delete supplier',
+                                            cancelLabel: 'Keep supplier',
+                                            destructive: true,
+                                            run: () => $wire.delete({{ \Illuminate\Support\Js::from($supplier->id) }}),
+                                        })">
                                         Delete
                                     </flux:menu.item>
                                 </flux:menu>

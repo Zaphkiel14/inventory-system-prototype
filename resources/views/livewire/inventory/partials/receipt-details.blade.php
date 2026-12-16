@@ -12,7 +12,7 @@
     {{-- Header --}}
     <div class="pr-8">
         <div class="flex flex-wrap items-center gap-2">
-            <flux:heading size="lg" class="font-mono">{{ $viewed->reference_number }}</flux:heading>
+            <flux:heading size="lg" level="2" class="font-mono">{{ $viewed->reference_number }}</flux:heading>
             @if ($viewed->status)
                 <flux:badge size="sm" :color="$viewed->status->color()">{{ $viewed->status->label() }}</flux:badge>
             @endif
@@ -120,7 +120,7 @@
 
         {{-- Items --}}
         <div role="tabpanel" id="receipt-panel-items" aria-labelledby="receipt-tab-items" x-show="tab === 'items'">
-            <flux:table>
+            <flux:table class="stack-table">
                 <flux:table.columns>
                     <flux:table.column>Item</flux:table.column>
                     <flux:table.column>Batch / Lot</flux:table.column>

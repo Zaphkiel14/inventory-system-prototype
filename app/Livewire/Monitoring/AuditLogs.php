@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Date;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -33,6 +34,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read array<string, string> $actionOptions
  * @property-read string|null $subjectLabel
  */
+#[Title('Audit Logs')]
 class AuditLogs extends Component
 {
     use ClampsPerPage;

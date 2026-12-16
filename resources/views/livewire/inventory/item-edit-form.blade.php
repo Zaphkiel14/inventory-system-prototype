@@ -5,7 +5,7 @@
     <div class="space-y-6">
 
         <div>
-            <flux:heading size="lg">Edit Inventory Item</flux:heading>
+            <flux:heading size="lg" level="2">Edit Inventory Item</flux:heading>
             <flux:text class="mt-1">
                 Update this item's details and stock settings.
             </flux:text>

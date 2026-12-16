@@ -1,7 +1,7 @@
 {{-- Replica of livewire/inventory/adjustments.blade.php, fed by $demo. Read-only: no wire: actions. --}}
 <flux:card variant="default">
     <div class="mb-4">
-        <flux:heading size="xl" level="2">Stock Adjustments</flux:heading>
+        <flux:heading size="xl" level="2">Adjustments</flux:heading>
         <flux:text class="mt-1">
             Permanent record of damage, losses, expiry write-offs, count corrections and returns.
         </flux:text>

@@ -9,6 +9,7 @@ use App\Livewire\Requisitions\Concerns\ReviewsRequests;
 use App\Livewire\Requisitions\Concerns\SelectsRisForPrint;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Defer;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -20,6 +21,7 @@ use Livewire\WithPagination;
  * fired straight after paint.
  */
 #[Defer]
+#[Title('Requisitions')]
 class RequisitionList extends Component
 {
     use CancelsRequests;

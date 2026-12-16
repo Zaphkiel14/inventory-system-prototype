@@ -4,7 +4,7 @@
 
     <flux:skeleton.group animate="pulse">
         <div class="mb-4">
-            <flux:heading size="xl" level="2">Suppliers</flux:heading>
+            <flux:heading size="xl" level="1">Suppliers</flux:heading>
             <flux:text class="mt-1">Manage the suppliers you receive stock from.</flux:text>
         </div>
 

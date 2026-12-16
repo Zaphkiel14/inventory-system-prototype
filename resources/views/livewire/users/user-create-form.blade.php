@@ -1,7 +1,7 @@
 <flux:modal name="user-create-form" class="md:w-[520px]">
     <div class="space-y-6">
         <div>
-            <flux:heading size="lg">Add User</flux:heading>
+            <flux:heading size="lg" level="2">Add User</flux:heading>
             <flux:text class="mt-1">Create an account for a staff member, then share the password with them so they can sign in.</flux:text>
         </div>
 

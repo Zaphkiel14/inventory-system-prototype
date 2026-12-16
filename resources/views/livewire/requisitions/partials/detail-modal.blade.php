@@ -16,7 +16,7 @@ Issued) or summary (Issued, Rejected, Cancelled).
         <div class="space-y-6" wire:key="request-detail-{{ $opened->id }}" wire:transition>
             <div class="pr-8">
                 <div class="flex flex-wrap items-center gap-2">
-                    <flux:heading size="lg">{{ $opened->request_number }}</flux:heading>
+                    <flux:heading size="lg" level="2">{{ $opened->request_number }}</flux:heading>
                     <x-requisition-status :requisition="$opened" :released="$opened->items->sum('released_qty')" />
                     <flux:button size="xs" icon="printer" target="_blank" class="sm:ms-auto"
                         :href="route('requisitions.ris', $opened)">
@@ -76,8 +76,14 @@ Issued) or summary (Issued, Rejected, Cancelled).
             @if ($opened->isCancellableBy(auth()->user()))
                 <div class="flex justify-start">
                     <flux:button variant="ghost" icon="x-mark" class="text-red-600! dark:text-red-400!"
-                        wire:click="cancel({{ $opened->id }})"
-                        wire:confirm="Cancel request {{ $opened->request_number }}? This cannot be undone.">
+                        x-on:click="$dispatch('confirm-action', {
+                            title: 'Cancel this request?',
+                            message: {{ \Illuminate\Support\Js::from('Request '.$opened->request_number.' will be cancelled. This cannot be undone.') }},
+                            confirmLabel: 'Cancel request',
+                            cancelLabel: 'Keep request',
+                            destructive: true,
+                            run: () => $wire.cancel({{ \Illuminate\Support\Js::from($opened->id) }}),
+                        })">
                         Cancel Request
                     </flux:button>
                 </div>

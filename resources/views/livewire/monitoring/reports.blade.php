@@ -58,7 +58,7 @@
     <flux:card variant="default">
         <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Reports</flux:heading>
+                <flux:heading size="xl" level="1">Reports</flux:heading>
                 <flux:text class="mt-1">
                     Stock levels, movement and activity for
                     <span class="font-medium text-zinc-800 dark:text-white">{{ $start->format('M j, Y') }} – {{ $end->format('M j, Y') }}</span>.
@@ -114,7 +114,7 @@
                 class="space-y-6"
             >
                 <div>
-                    <flux:heading size="lg">Export report as {{ $formatLabel }}</flux:heading>
+                    <flux:heading size="lg" level="2">Export report as {{ $formatLabel }}</flux:heading>
                     <flux:text class="mt-2">
                         Uses the period currently selected:
                         <span class="font-medium text-zinc-800 dark:text-white">{{ $start->format('M j, Y') }} – {{ $end->format('M j, Y') }}</span>.
@@ -413,7 +413,7 @@
             </div>
 
             @if ($this->reorderItems->isNotEmpty())
-                <flux:table>
+                <flux:table class="stack-table">
                     <flux:table.columns>
                         <flux:table.column>Item</flux:table.column>
                         <flux:table.column>Status</flux:table.column>

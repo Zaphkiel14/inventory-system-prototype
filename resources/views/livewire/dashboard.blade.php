@@ -4,14 +4,14 @@
     <flux:card variant="default">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Dashboard</flux:heading>
+                <flux:heading size="xl" level="1">Dashboard</flux:heading>
                 <flux:text class="mt-1">
                     Welcome back, {{ auth()->user()->name }} · {{ now()->format('l, M j, Y') }}
                 </flux:text>
             </div>
 
             <div class="flex flex-wrap gap-2">
-                <flux:button size="sm" icon="arrow-down-tray" :href="route('inventory.receiving')" wire:navigate>New receipt</flux:button>
+                <flux:button size="sm" icon="arrow-down-tray" :href="route('inventory.receiving')" wire:navigate>Receive Stock</flux:button>
                 <flux:button size="sm" icon="adjustments-horizontal" :href="route('inventory.adjustments')" wire:navigate>New adjustment</flux:button>
                 <flux:button size="sm" icon="clipboard-document-check" :href="route('requisitions.index', ['status' => 'pending'])" wire:navigate>Review approvals</flux:button>
                 <flux:button size="sm" variant="primary" icon="arrow-up-tray" :href="route('requisitions.index', ['status' => 'release'])" wire:navigate>Issue stock</flux:button>
@@ -95,7 +95,7 @@
                     </div>
 
                     @if ($this->queue->isNotEmpty())
-                        <flux:table>
+                        <flux:table class="stack-table">
                             <flux:table.columns>
                                 <flux:table.column>Request</flux:table.column>
                                 <flux:table.column>Requester</flux:table.column>
@@ -176,7 +176,7 @@
 
                     @php $lowStock = $this->lowStock->take(\App\Livewire\Dashboard::LIST_LIMIT); @endphp
                     @if ($lowStock->isNotEmpty())
-                        <flux:table>
+                        <flux:table class="stack-table">
                             <flux:table.columns>
                                 <flux:table.column>Item</flux:table.column>
                                 <flux:table.column align="end">Usable</flux:table.column>
@@ -216,7 +216,7 @@
                     </div>
 
                     @if ($this->expiringSoon->isNotEmpty())
-                        <flux:table>
+                        <flux:table class="stack-table">
                             <flux:table.columns>
                                 <flux:table.column>Item</flux:table.column>
                                 <flux:table.column>Batch</flux:table.column>
@@ -324,7 +324,7 @@
                     </div>
 
                     @if ($this->recentActivity->isNotEmpty())
-                        <flux:table>
+                        <flux:table class="stack-table">
                             <flux:table.columns>
                                 <flux:table.column>When</flux:table.column>
                                 <flux:table.column>Type</flux:table.column>

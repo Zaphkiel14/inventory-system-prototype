@@ -229,8 +229,6 @@ trait ReleasesRequests
 
     public function release(): void
     {
-        Flux::modal('confirm-release')->close();
-
         try {
             $issuance = $this->releaseForm->store();
         } catch (ValidationException $e) {
@@ -249,6 +247,7 @@ trait ReleasesRequests
         $this->closeRequest();
         $this->forgetList();
 
+        Flux::modal('confirm-release')->close();
         Flux::modal('request-detail')->close();
 
         Flux::toast(

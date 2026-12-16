@@ -1,18 +1,15 @@
 <section class="w-full">
-    @include('partials.configuration-heading')
+    @include('partials.configuration-heading', ['title' => __('Sticker Profiles'), 'subtitle' => __('Sticker sheet layouts in millimetres, used to print property tags')])
 
-    <flux:heading level="2" class="sr-only">{{ __('Sticker Profiles') }}</flux:heading>
-
-    <x-configurations.layout :heading="__('Sticker Profiles')"
-        :subheading="__('Sticker sheet layouts in millimetres, used to print property tags')">
+    <x-configurations.layout>
 
         <div class="mb-4 flex items-center justify-end gap-2">
-            <flux:button size="sm" icon="plus" x-on:click="$flux.modal('sticker-profile-form').show(); $dispatch('add-sticker-profile')">
+            <flux:button size="sm" variant="primary" icon="plus" x-on:click="$flux.modal('sticker-profile-form').show(); $dispatch('add-sticker-profile')">
                 Add Sticker Profile
             </flux:button>
         </div>
 
-        <flux:table class="transition-opacity"
+        <flux:table class="stack-table transition-opacity"
             wire:loading.delay.class="opacity-60" wire:target="makeDefault,delete">
             <flux:table.columns>
                 <flux:table.column>Name</flux:table.column>
@@ -76,8 +73,14 @@
                                         <flux:menu.item icon="trash" disabled>Can't delete: used for prints</flux:menu.item>
                                     @else
                                         <flux:menu.item icon="trash" variant="danger"
-                                            wire:click="delete({{ $profile->id }})"
-                                            wire:confirm="Delete {{ $profile->name }}? This cannot be undone.">
+                                            x-on:click="$dispatch('confirm-action', {
+                                            title: 'Delete this sticker profile?',
+                                            message: {{ \Illuminate\Support\Js::from($profile->name.' will be deleted. This cannot be undone.') }},
+                                            confirmLabel: 'Delete sticker profile',
+                                            cancelLabel: 'Keep sticker profile',
+                                            destructive: true,
+                                            run: () => $wire.delete({{ \Illuminate\Support\Js::from($profile->id) }}),
+                                        })">
                                             Delete
                                         </flux:menu.item>
                                     @endif

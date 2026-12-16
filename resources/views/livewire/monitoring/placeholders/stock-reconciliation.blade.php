@@ -6,7 +6,7 @@
     <flux:card variant="default">
         <flux:skeleton.group animate="pulse" class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Stock Reconciliation</flux:heading>
+                <flux:heading size="xl" level="1">Stock Reconciliation</flux:heading>
                 <flux:text class="mt-1">
                     Checks that opening + received − issued ± adjusted equals the stock actually on hand, and flags ledger entries that do not add up.
                 </flux:text>

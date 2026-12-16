@@ -4,7 +4,7 @@
     <div wire:loading.remove wire:target="__dispatch">
     <div class="space-y-6">
         <div>
-            <flux:heading size="lg">
+            <flux:heading size="lg" level="2">
                 {{ $form->supplier ? 'Edit Supplier' : 'Add Supplier' }}
             </flux:heading>
             <flux:text class="mt-1">Suppliers are picked when you receive stock.</flux:text>

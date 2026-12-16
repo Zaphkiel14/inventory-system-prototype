@@ -4,7 +4,7 @@
 
     <flux:skeleton.group animate="pulse">
         <div class="mb-4">
-            <flux:heading size="xl" level="2">Stock Adjustments</flux:heading>
+            <flux:heading size="xl" level="1">Adjustments</flux:heading>
             <flux:text class="mt-1">
                 Permanent record of damage, losses, expiry write-offs, count corrections and returns.
             </flux:text>

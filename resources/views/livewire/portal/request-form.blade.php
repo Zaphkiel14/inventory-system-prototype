@@ -48,7 +48,7 @@
                     <flux:text variant="strong">{{ $form->requester_name }}</flux:text>
                 </div>
                 <div>
-                    <flux:text size="sm">{{ __('Immediate supervisor') }}</flux:text>
+                    <flux:text size="sm">{{ __('Immediate supervisor\'s name') }}</flux:text>
                     <flux:text variant="strong">{{ $form->supervisor_name }}</flux:text>
                 </div>
                 <div>
@@ -61,7 +61,7 @@
                 </div>
                 @if (filled($form->requester_email))
                     <div>
-                        <flux:text size="sm">{{ __('Email for updates') }}</flux:text>
+                        <flux:text size="sm">{{ __('Email') }}</flux:text>
                         <flux:text variant="strong">{{ $form->requester_email }}</flux:text>
                     </div>
                 @endif
@@ -112,7 +112,7 @@
     @else
         {{-- Request details and item lines --}}
         <flux:card wire:key="portal-step-form" wire:transition>
-            <form wire:submit="review" class="space-y-6">
+            <form wire:submit="review" class="space-y-6" data-focus-first-invalid="review">
                 <div>
                     <flux:heading size="lg">{{ __('New request') }}</flux:heading>
                     <flux:text class="mt-1">
@@ -121,15 +121,15 @@
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2" data-tour="portal.requester">
-                    <flux:input wire:model="form.requester_name" :label="__('Your Name')" autocomplete="name" />
-                    <flux:input wire:model="form.supervisor_name" :label="__('Immediate Supervisor\'s Name')" />
+                    <flux:input wire:model="form.requester_name" :label="__('Your name')" autocomplete="name" />
+                    <flux:input wire:model="form.supervisor_name" :label="__('Immediate supervisor\'s name')" />
                 </div>
 
                 <flux:field>
                     <flux:label :badge="__('Optional')">{{ __('Email') }}</flux:label>
                     <flux:input type="email" wire:model="form.requester_email" autocomplete="email"
                         placeholder="you@example.com" />
-                    <flux:description>{{ __("We'll email you when the status of this request changes.") }}</flux:description>
+                    <flux:description>{{ __("We'll email you when the status of this request changes. Without an email, your tracking number is the only way to follow the request.") }}</flux:description>
                     <flux:error name="form.requester_email" />
                 </flux:field>
 

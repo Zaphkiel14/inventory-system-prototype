@@ -2,10 +2,9 @@
 <section class="w-full">
     <span class="sr-only" role="status">Loading storage locations…</span>
 
-    @include('partials.configuration-heading')
+    @include('partials.configuration-heading', ['title' => __('Storage Locations'), 'subtitle' => __('Rooms, shelves and bins where stock is kept.')])
 
-    <x-configurations.layout :heading="__('Storage Locations')"
-        :subheading="__('Rooms, shelves and bins where stock is kept.')">
+    <x-configurations.layout>
 
         <flux:skeleton.group animate="pulse">
             <div class="mb-4 flex items-center justify-between gap-2" aria-hidden="true">

@@ -27,7 +27,7 @@
     <flux:card variant="default">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Stock Monitoring</flux:heading>
+                <flux:heading size="xl" level="1">Stock Monitoring</flux:heading>
                 <flux:text class="mt-1">
                     Usable, committed and free stock per item against its thresholds. Expand an item to see its batches in issue order.
                 </flux:text>
@@ -108,7 +108,7 @@
 
         <div wire:loading.class="opacity-60" wire:target="search,status,category,sort,filterStatus,clearFilters,gotoPage,nextPage,previousPage">
             @if ($this->items->isNotEmpty())
-                <flux:table :paginate="$this->items">
+                <flux:table :paginate="$this->items" class="stack-table">
                     <flux:table.columns>
                         <flux:table.column class="w-8"><span class="sr-only">Expand</span></flux:table.column>
                         <flux:table.column>Item</flux:table.column>

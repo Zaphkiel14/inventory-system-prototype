@@ -2,7 +2,7 @@
 
     <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl" level="2">Inventory Categories</flux:heading>
+            <flux:heading size="xl" level="1">Categories</flux:heading>
             <flux:text class="mt-1">Manage your inventory Categories.</flux:text>
         </div>
 
@@ -10,14 +10,14 @@
             <flux:input aria-label="Search categories" class="w-full sm:w-64" icon="magnifying-glass" size="sm" placeholder="Search Categories"
                 wire:model.live.debounce.500ms="search" />
             <flux:modal.trigger name="create-category">
-                <flux:button size="sm" icon="plus">Add Category</flux:button>
+                <flux:button size="sm" variant="primary" icon="plus">Add Category</flux:button>
             </flux:modal.trigger>
             @livewire('inventory.category-create-form')
             @livewire('inventory.category-edit-form')
 
         </div>
     </div>
-    <flux:table :paginate="$this->categories" class="transition-opacity"
+    <flux:table :paginate="$this->categories" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,clearFilters,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns sticky>
             <flux:table.column sticky sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"

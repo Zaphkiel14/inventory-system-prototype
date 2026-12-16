@@ -3,7 +3,7 @@
     @if ($closing = $this->closing)
         <form wire:submit="closeRemaining" class="space-y-6" wire:key="close-balance-{{ $closing->id }}">
             <div class="pr-8">
-                <flux:heading size="lg">Close the balance of {{ $closing->request_number }}?</flux:heading>
+                <flux:heading size="lg" level="2">Close the balance of {{ $closing->request_number }}?</flux:heading>
                 <flux:text class="mt-1">Requested by {{ $closing->requester_name }}</flux:text>
             </div>
 

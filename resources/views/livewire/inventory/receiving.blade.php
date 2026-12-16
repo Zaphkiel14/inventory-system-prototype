@@ -2,7 +2,7 @@
 
     <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl" level="2">Receiving Inventory Stock</flux:heading>
+            <flux:heading size="xl" level="1">Receiving</flux:heading>
             <flux:text class="mt-1">Manage incoming inventory item batches.</flux:text>
         </div>
 
@@ -15,7 +15,7 @@
                 <flux:select.option value="donation">Donations</flux:select.option>
             </flux:select>
             <flux:modal.trigger name="create-receiving">
-                <flux:button size="sm" icon="plus" x-on:click="$dispatch('receive-new')">Receive Stock</flux:button>
+                <flux:button size="sm" variant="primary" icon="plus" x-on:click="$dispatch('receive-new')">Receive Stock</flux:button>
             </flux:modal.trigger>
             @livewire('inventory.receiving-create-form')
         </div>
@@ -31,7 +31,7 @@
         </div>
     @endif
 
-    <flux:table :paginate="$this->receipts" class="transition-opacity"
+    <flux:table :paginate="$this->receipts" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,type,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
             <flux:table.column>Reference No.</flux:table.column>
@@ -139,7 +139,7 @@
     <flux:modal name="close-delivery" class="w-[480px] max-w-[95vw]">
         <div class="space-y-6">
             <div>
-                <flux:heading size="lg">Close delivery?</flux:heading>
+                <flux:heading size="lg" level="2">Close delivery?</flux:heading>
                 <flux:text class="mt-1">
                     The remaining quantities will no longer be expected. No stock changes.
                 </flux:text>

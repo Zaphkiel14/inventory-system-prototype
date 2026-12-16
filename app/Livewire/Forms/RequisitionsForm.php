@@ -45,7 +45,10 @@ class RequisitionsForm extends Form
      * Line rows. `uid` is a stable key for the views' wire:key only: it is
      * never validated or saved.
      *
-     * @var array<int, array{uid?: string, inventory_item_id: mixed, requested_qty: mixed}>
+     * Rows come from the client, so keys and row types are not trusted until
+     * validate() has normalised them.
+     *
+     * @var array<array-key, mixed>
      */
     public array $items = [];
 
@@ -77,6 +80,8 @@ class RequisitionsForm extends Form
      */
     public function updatedItems(): void
     {
+        $this->normalizeItems();
+
         foreach ($this->items as $index => $row) {
             if (blank($row['uid'] ?? null)) {
                 $this->items[$index]['uid'] = (string) Str::uuid();
@@ -127,9 +132,36 @@ class RequisitionsForm extends Form
      */
     protected function messages(): array
     {
-        return [
-            'items.*.inventory_item_id.distinct' => 'This item is already on another line.',
+        $messages = [
+            'requester_name.required' => 'Enter your name.',
+            'requester_name.max' => 'Your name is too long (255 characters at most).',
+            'supervisor_name.required' => "Enter your supervisor's name.",
+            'supervisor_name.max' => "Your supervisor's name is too long (255 characters at most).",
+            'requester_position.max' => 'Your position is too long (255 characters at most).',
+            'administrative_area_id.required' => 'Choose your designation.',
+            'administrative_area_id.integer' => 'Choose your designation.',
+            'requester_email.email' => 'Enter a valid email address, or leave it blank.',
+            'requester_email.max' => 'Your email address is too long (255 characters at most).',
+            'purpose.required' => 'Enter what the items are for.',
+            'purpose.max' => 'Keep the purpose under 255 characters.',
+            'items.required' => 'Add at least one item.',
+            'items.min' => 'Add at least one item.',
         ];
+
+        $n = 0;
+
+        foreach (array_keys($this->items) as $i) {
+            $n++;
+            $messages["items.$i.inventory_item_id.required"] = "Choose an item on line $n.";
+            $messages["items.$i.inventory_item_id.exists"] = "The item on line $n is no longer available. Choose another.";
+            $messages["items.$i.inventory_item_id.distinct"] = 'This item is already on another line.';
+            $messages["items.$i.requested_qty.required"] = "Enter a quantity on line $n.";
+            $messages["items.$i.requested_qty.integer"] = "Enter a whole number quantity on line $n.";
+            $messages["items.$i.requested_qty.min"] = "Enter a quantity of at least 1 on line $n.";
+            $messages["items.$i.requested_qty.max"] = "The quantity on line $n is too large.";
+        }
+
+        return $messages;
     }
 
     /**
@@ -145,8 +177,10 @@ class RequisitionsForm extends Form
             'administrative_area_id' => 'designation',
         ];
 
-        foreach ($this->items as $i => $_) {
-            $n = $i + 1;
+        $n = 0;
+
+        foreach (array_keys($this->items) as $i) {
+            $n++;
             $attributes["items.$i.inventory_item_id"] = "item (line $n)";
             $attributes["items.$i.requested_qty"] = "quantity (line $n)";
         }
@@ -164,8 +198,23 @@ class RequisitionsForm extends Form
     {
         // Pasted addresses often carry stray spaces, which the email rule rejects.
         $this->requester_email = trim($this->requester_email);
+        $this->normalizeItems();
 
         return parent::validate($rules, $messages, $attributes);
+    }
+
+    /**
+     * A tampered request can send keyed or non-array rows. Re-list them by
+     * position and turn junk rows into blank ones so validation reports them.
+     */
+    protected function normalizeItems(): void
+    {
+        $this->items = array_values(array_map(
+            fn (mixed $row): array => is_array($row)
+                ? $row
+                : ['inventory_item_id' => '', 'requested_qty' => ''],
+            $this->items,
+        ));
     }
 
     public function store(): Requisitions

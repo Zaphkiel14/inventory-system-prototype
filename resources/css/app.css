@@ -388,3 +388,192 @@ ui-table-scroll-area {
 .dark .onboarding-popover .driver-popover-arrow-side-right.driver-popover-arrow { border-right-color: var(--color-zinc-800); }
 .dark .onboarding-popover .driver-popover-arrow-side-top.driver-popover-arrow { border-top-color: var(--color-zinc-800); }
 .dark .onboarding-popover .driver-popover-arrow-side-bottom.driver-popover-arrow { border-bottom-color: var(--color-zinc-800); }
+
+/* ---- sidebar: labels wrap instead of being cut off ---- */
+[data-flux-sidebar-item] {
+    height: auto;
+    min-height: 2rem;
+    padding-block: 0.25rem;
+}
+
+[data-flux-sidebar-item] [data-content],
+[data-flux-sidebar-group] > button > span {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    text-align: start;
+    line-height: 1.25;
+}
+
+[data-flux-sidebar-group] > button {
+    height: auto;
+    min-height: 2rem;
+    padding-block: 0.25rem;
+}
+
+@media (max-width: 1023px) {
+    [data-flux-sidebar-item],
+    [data-flux-sidebar-group] > button {
+        min-height: 2.5rem;
+    }
+}
+
+/* ---- phones: tables become stacked cards ----
+   Labels, ARIA roles and the title/lead markers come from resources/js/stack-table.js.
+   Each cell is a block with the label pinned to its start edge, so a cell holding two lines of text
+   (name + code, number + purpose) keeps them stacked on the right instead of side by side. */
+@media (max-width: 767px) {
+    [data-flux-main] {
+        padding: 0.75rem;
+    }
+
+    /* Cards nested in the page card shouldn't add another 1.5rem of padding each. */
+    [data-flux-card-variant] {
+        --flux-card-padding: 0.875rem;
+    }
+
+    table.stack-table,
+    table.stack-table tbody {
+        display: block;
+        width: 100%;
+        white-space: normal;
+    }
+
+    /* Header row: only the controls (sort buttons, select-all) stay, as a wrapped "Sort by" bar. */
+    table.stack-table thead,
+    table.stack-table thead tr {
+        display: block;
+    }
+
+    table.stack-table thead tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 1rem;
+        padding: 0 0 0.5rem;
+    }
+
+    table.stack-table thead th {
+        display: none;
+        border: 0;
+        padding: 0;
+        position: static !important;
+    }
+
+    table.stack-table thead th:has([data-flux-table-sortable], input[type="checkbox"]) {
+        display: block;
+    }
+
+    table.stack-table thead tr:has([data-flux-table-sortable])::before {
+        content: "Sort by";
+        font-size: 0.75rem;
+        color: var(--color-zinc-500);
+    }
+
+    .dark table.stack-table thead tr:has([data-flux-table-sortable])::before {
+        color: var(--color-zinc-400);
+    }
+
+    table.stack-table tbody tr {
+        position: relative;
+        display: block;
+        margin-bottom: 0.625rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--color-zinc-200);
+        border-radius: 0.75rem;
+        background: var(--color-white);
+    }
+
+    .dark table.stack-table tbody tr {
+        border-color: rgb(255 255 255 / 0.12);
+        background: rgb(255 255 255 / 0.04);
+    }
+
+    table.stack-table tbody td {
+        position: relative !important;
+        display: block;
+        width: auto;
+        min-height: 1.75rem;
+        padding: 0.25rem 0 0.25rem 42% !important;
+        border: 0;
+        text-align: start;
+        white-space: normal;
+        overflow-wrap: break-word;
+        inset: auto;
+    }
+
+    table.stack-table tbody td[data-label]:not([data-label=""])::before {
+        content: attr(data-label);
+        position: absolute;
+        inset-inline-start: 0;
+        top: 0.35rem;
+        width: 38%;
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1.25;
+        color: var(--color-zinc-500);
+    }
+
+    .dark table.stack-table tbody td[data-label]:not([data-label=""])::before {
+        color: var(--color-zinc-400);
+    }
+
+    /* The record's name is the card's title: full width, no label. */
+    table.stack-table tbody td[data-stack-title] {
+        padding-inline-start: 0 !important;
+        padding-bottom: 0.375rem !important;
+        font-weight: 500;
+    }
+
+    table.stack-table tbody td[data-stack-title]::before,
+    table.stack-table tbody td[data-stack-lead]::before {
+        content: none !important;
+    }
+
+    table.stack-table tbody td[data-stack-hide] {
+        display: none;
+    }
+
+    /* A leading checkbox or expand arrow sits on the title's line. */
+    table.stack-table tbody td[data-stack-lead] {
+        position: absolute !important;
+        top: 0.625rem;
+        inset-inline-start: 0.75rem;
+        width: auto;
+        min-height: 0;
+        padding: 0 !important;
+        z-index: 1;
+    }
+
+    table.stack-table tbody tr:has(td[data-stack-lead]) td[data-stack-title] {
+        padding-inline-start: 2rem !important;
+    }
+
+    /* Cells with only an action button: no label, right-aligned. */
+    table.stack-table tbody td[data-label=""]:not([data-stack-lead]):not([data-stack-title]) {
+        padding-inline-start: 0 !important;
+        text-align: end;
+    }
+
+    /* Request / document numbers and codes never break across lines. */
+    table.stack-table tbody td .font-mono,
+    table.stack-table tbody td [data-stack-nobreak] {
+        white-space: nowrap;
+    }
+
+    /* Spanning rows (empty states) are not cards. */
+    table.stack-table tbody tr[data-stack-span] {
+        border: 0;
+        background: transparent;
+        padding: 0;
+    }
+
+    table.stack-table tbody tr[data-stack-span] td {
+        padding: 0.25rem 0 !important;
+        text-align: center;
+    }
+
+    ui-table-scroll-area {
+        overflow-x: visible;
+    }
+}

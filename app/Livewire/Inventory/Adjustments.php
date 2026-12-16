@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -24,6 +25,7 @@ use Livewire\WithPagination;
  * @property-read LengthAwarePaginator<int, InventoryAdjustments> $adjustments
  */
 #[Defer]
+#[Title('Adjustments')]
 class Adjustments extends Component
 {
     use OpensFromAddress;

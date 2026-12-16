@@ -4,7 +4,7 @@
     <div wire:loading.remove wire:target="__dispatch">
     <div class="space-y-6">
         <div>
-            <flux:heading size="lg">
+            <flux:heading size="lg" level="2">
                 {{ $form->storageLocation ? 'Edit Storage Location' : 'Add Storage Location' }}
             </flux:heading>
             <flux:text class="mt-1">Name the location and choose what kind of storage it is.</flux:text>

@@ -18,9 +18,9 @@
 
     <div class="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-            <flux:heading size="xl" level="2">Audit Logs</flux:heading>
+            <flux:heading size="xl" level="1">Audit Logs</flux:heading>
             <flux:text class="mt-1">
-                Who changed what and when, with the reason and the old and new values. Covers ICS, PAR and RIS records.
+                Who changed what and when, with the reason and the old and new values. Covers <x-term-tip term="ICS" />, <x-term-tip term="PAR" /> and <x-term-tip term="RIS" /> records.
             </flux:text>
         </div>
 
@@ -77,7 +77,7 @@
         </div>
     </div>
 
-    <flux:table :paginate="$this->logs" class="transition-opacity"
+    <flux:table :paginate="$this->logs" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
         wire:target="search,action,auditableType,from,to,user,clearFilters,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>

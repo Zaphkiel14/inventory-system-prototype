@@ -7,6 +7,7 @@ use App\Models\Requisitions;
 use App\Services\AdministrativeAreas\AdministrativeAreaService;
 use Flux\Flux;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Throwable;
 
@@ -18,6 +19,7 @@ use Throwable;
  * @property-read Collection<int, array{on_hand: int, committed: int, free: int}> $stock
  * @property-read bool $approverMatchesRequester
  * @property-read bool $risPatternMismatch
+ * @property-read array{lines: int, units: int, reduced: int} $approvalSummary
  * @property-read Collection<int, array{label: string, options: Collection<array-key, string>}> $areaGroups
  */
 trait ReviewsRequests
@@ -158,12 +160,62 @@ trait ReviewsRequests
         }
     }
 
+    /**
+     * What the confirmation dialog summarises: lines approved above 0, total
+     * units, and lines approved below what was requested.
+     *
+     * @return array{lines: int, units: int, reduced: int}
+     */
+    #[Computed]
+    public function approvalSummary(): array
+    {
+        $summary = ['lines' => 0, 'units' => 0, 'reduced' => 0];
+
+        $lines = $this->reviewing ? $this->reviewing->items : collect();
+
+        foreach ($lines as $line) {
+            $qty = max(0, (int) ($this->approvalForm->approved[$line->id] ?? 0));
+
+            if ($qty > 0) {
+                $summary['lines']++;
+                $summary['units'] += $qty;
+            }
+
+            if ($qty < $line->requested_qty) {
+                $summary['reduced']++;
+            }
+        }
+
+        return $summary;
+    }
+
+    /**
+     * Checks the entered fields, then asks for confirmation before approve().
+     */
+    public function confirmApprove(): void
+    {
+        $this->approvalForm->validateInput();
+
+        unset($this->approvalSummary);
+
+        Flux::modal('confirm-approve')->show();
+    }
+
     public function approve(): void
     {
-        $requisition = $this->approvalForm->approve();
+        try {
+            $requisition = $this->approvalForm->approve();
+        } catch (ValidationException $e) {
+            // Show the errors on the review panel, not behind the dialog.
+            Flux::modal('confirm-approve')->close();
+
+            throw $e;
+        }
 
         $this->dispatch('request-reviewed');
         $this->closeReview();
+
+        Flux::modal('confirm-approve')->close();
 
         Flux::toast(
             text: "Request {$requisition->request_number} approved and queued for issuance.",

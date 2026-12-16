@@ -162,7 +162,11 @@ class ApprovalsForm extends Form
             && ! PropertySettings::matchesPattern(PropertySettings::risPattern(), trim($this->ris_number));
     }
 
-    public function approve(): Requisitions
+    /**
+     * Field-level checks, run before the approval confirmation is shown and
+     * again by approve(). Stock availability is only checked inside approve().
+     */
+    public function validateInput(): void
     {
         $this->ris_number = trim($this->ris_number);
 
@@ -195,6 +199,11 @@ class ApprovalsForm extends Form
             'approved_by_designation' => 'approved by (designation)',
             'approved_on' => 'approval date',
         ]);
+    }
+
+    public function approve(): Requisitions
+    {
+        $this->validateInput();
 
         $header = $this->risHeader();
         $overridden = $this->risPatternMismatch();

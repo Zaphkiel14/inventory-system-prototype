@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -35,6 +36,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read EloquentCollection<int, StorageLocations> $locations
  */
 #[Defer]
+#[Title('Expiration Monitoring')]
 class ExpirationMonitoring extends Component
 {
     use ClampsPerPage;

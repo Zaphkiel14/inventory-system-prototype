@@ -5,7 +5,7 @@
 <flux:card variant="default">
     <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl" level="2">Inventory Items</flux:heading>
+            <flux:heading size="xl" level="2">Items</flux:heading>
             <flux:text class="mt-1">Manage your inventory items.</flux:text>
         </div>
 

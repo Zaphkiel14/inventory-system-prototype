@@ -2,7 +2,7 @@
     <div class="space-y-6">
 
         <div>
-            <flux:heading size="lg">New Stock Adjustment</flux:heading>
+            <flux:heading size="lg" level="2">New Stock Adjustment</flux:heading>
             <flux:text class="mt-1">
                 Adjustments are permanent. To fix a mistake, record another adjustment.
             </flux:text>

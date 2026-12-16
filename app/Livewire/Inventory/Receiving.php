@@ -16,6 +16,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -31,6 +32,7 @@ use Livewire\WithPagination;
  * nested create form) in a request fired straight after paint.
  */
 #[Defer]
+#[Title('Receiving')]
 class Receiving extends Component
 {
     use OpensFromAddress;

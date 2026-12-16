@@ -10,9 +10,11 @@ use App\Support\InventoryCache;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Date;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -29,6 +31,7 @@ use Livewire\WithPagination;
  * @property-read array<int, string> $categories
  */
 #[Defer]
+#[Title('Inventory Stock')]
 class Stocks extends Component
 {
     use ReadsAddressIds;
@@ -86,11 +89,35 @@ class Stocks extends Component
 
     public string $sortDirection = 'desc';
 
-    public int $perPage = 9;
+    /** How the batches are shown: 'cards' (default) or 'table'. Remembered per browser. */
+    public string $layout = 'cards';
+
+    public const LAYOUTS = ['cards', 'table'];
+
+    public const LAYOUT_COOKIE = 'stock_layout';
 
     public function mount(): void
     {
         $this->item = $this->addressId($this->item);
+
+        $stored = request()->cookie(self::LAYOUT_COOKIE);
+        $this->layout = is_string($stored) && in_array($stored, self::LAYOUTS, true) ? $stored : 'cards';
+    }
+
+    public function updatedLayout(): void
+    {
+        if (! in_array($this->layout, self::LAYOUTS, true)) {
+            $this->layout = 'cards';
+        }
+
+        Cookie::queue(Cookie::make(self::LAYOUT_COOKIE, $this->layout, 60 * 24 * 365));
+        $this->resetPage();
+    }
+
+    /** Page size follows the layout and is never taken from the client. */
+    public function pageSize(): int
+    {
+        return $this->layout === 'table' ? 15 : 9;
     }
 
     public function updatedItem(): void
@@ -246,7 +273,7 @@ class Stocks extends Component
             ->when($this->expiry !== '', fn ($query) => $this->applyExpiryFilter($query))
             ->orderBy($column, $direction)
             ->orderBy('inventory_batches.id', $direction)
-            ->paginate($this->perPage);
+            ->paginate($this->pageSize());
     }
 
     /**

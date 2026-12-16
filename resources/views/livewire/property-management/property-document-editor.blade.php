@@ -38,7 +38,7 @@
                 {{-- Header --}}
                 <div class="pr-8">
                     <div class="flex flex-wrap items-center gap-2">
-                        <flux:heading size="lg">
+                        <flux:heading size="lg" level="2">
                             @if (filled($document?->document_number))
                                 {{ $typeLabel }} {{ $document->document_number }}
                             @elseif ($document)
@@ -310,8 +310,14 @@
                     <div>
                         @if ($document && ! $finalized)
                             <flux:button variant="ghost" icon="trash" class="text-red-500 hover:text-red-600"
-                                wire:click="deleteDraft"
-                                wire:confirm="Delete this draft {{ $typeLabel }}? Its issued units go back to waiting for a document.">
+                                x-on:click="$dispatch('confirm-action', {
+                                    title: @js('Delete this draft '.$typeLabel.'?'),
+                                    message: 'Its issued units go back to waiting for a document.',
+                                    confirmLabel: 'Delete draft',
+                                    cancelLabel: 'Keep draft',
+                                    destructive: true,
+                                    run: () => $wire.deleteDraft(),
+                                })">
                                 Delete draft
                             </flux:button>
                         @endif
@@ -357,7 +363,7 @@
 
             <div class="space-y-6">
                 <div class="pr-8">
-                    <flux:heading size="lg">Finalize this {{ $isIcs ? 'ICS' : 'PAR' }}?</flux:heading>
+                    <flux:heading size="lg" level="2">Finalize this {{ $isIcs ? 'ICS' : 'PAR' }}?</flux:heading>
                     <flux:text class="mt-1">The document becomes the active custody record.</flux:text>
                 </div>
 

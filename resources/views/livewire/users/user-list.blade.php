@@ -1,7 +1,7 @@
 <flux:card>
 
     <div class="mb-4">
-        <flux:heading size="xl" level="2">Users</flux:heading>
+        <flux:heading size="xl" level="1">Users</flux:heading>
         <flux:text class="mt-1">Manage who can sign in, who is an admin and who gets stock alerts.</flux:text>
     </div>
 
@@ -12,12 +12,12 @@
                 wire:model.live.debounce.500ms="search" />
         </div>
 
-        <flux:button size="sm" icon="plus" x-on:click="$flux.modal('user-create-form').show()">
+        <flux:button size="sm" variant="primary" icon="plus" x-on:click="$flux.modal('user-create-form').show()">
             Add User
         </flux:button>
     </div>
 
-    <flux:table :paginate="$this->users" class="transition-opacity"
+    <flux:table :paginate="$this->users" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
         wire:target="search,sort,toggleAdmin,toggleActive,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
@@ -99,16 +99,26 @@
 
                                     <flux:menu.item :icon="$user->is_admin ? 'shield-exclamation' : 'shield-check'"
                                         :disabled="$isSelf"
-                                        wire:click="toggleAdmin({{ $user->id }})"
-                                        wire:confirm="{{ $user->is_admin ? 'Remove admin access from '.$user->name.'?' : 'Make '.$user->name.' an admin?' }}">
+                                        x-on:click="$dispatch('confirm-action', {
+                                            title: {{ \Illuminate\Support\Js::from($user->is_admin ? 'Remove admin access?' : 'Make this user an admin?') }},
+                                            message: {{ \Illuminate\Support\Js::from($user->is_admin ? $user->name.' will lose access to user management.' : $user->name.' will be able to manage users.') }},
+                                            confirmLabel: {{ \Illuminate\Support\Js::from($user->is_admin ? 'Remove admin access' : 'Make admin') }},
+                                            destructive: {{ \Illuminate\Support\Js::from((bool) $user->is_admin) }},
+                                            run: () => $wire.toggleAdmin({{ \Illuminate\Support\Js::from($user->id) }}),
+                                        })">
                                         {{ $user->is_admin ? 'Remove admin' : 'Make admin' }}
                                     </flux:menu.item>
 
                                     <flux:menu.item :icon="$user->is_active ? 'no-symbol' : 'check-circle'"
                                         :variant="$user->is_active ? 'danger' : null"
                                         :disabled="$isSelf"
-                                        wire:click="toggleActive({{ $user->id }})"
-                                        wire:confirm="{{ $user->is_active ? 'Deactivate '.$user->name.'? They will no longer be able to sign in.' : 'Activate '.$user->name.'?' }}">
+                                        x-on:click="$dispatch('confirm-action', {
+                                            title: {{ \Illuminate\Support\Js::from($user->is_active ? 'Deactivate this user?' : 'Activate this user?') }},
+                                            message: {{ \Illuminate\Support\Js::from($user->is_active ? $user->name.' will no longer be able to sign in.' : $user->name.' will be able to sign in again.') }},
+                                            confirmLabel: {{ \Illuminate\Support\Js::from($user->is_active ? 'Deactivate user' : 'Activate user') }},
+                                            destructive: {{ \Illuminate\Support\Js::from((bool) $user->is_active) }},
+                                            run: () => $wire.toggleActive({{ \Illuminate\Support\Js::from($user->id) }}),
+                                        })">
                                         {{ $user->is_active ? 'Deactivate' : 'Activate' }}
                                     </flux:menu.item>
                                 </flux:menu>

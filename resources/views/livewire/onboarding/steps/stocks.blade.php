@@ -1,8 +1,15 @@
 {{-- Replica of livewire/inventory/stocks.blade.php (batch cards), fed by $demo. Read-only: no wire: actions. --}}
 <flux:card variant="default">
-    <div class="mb-4">
-        <flux:heading size="xl" level="2">Inventory Stock</flux:heading>
-        <flux:text class="mt-1">Browse every received batch and its remaining quantity.</flux:text>
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+            <flux:heading size="xl" level="2">Inventory Stock</flux:heading>
+            <flux:text class="mt-1">Browse every received batch and its remaining quantity.</flux:text>
+        </div>
+
+        <flux:radio.group variant="segmented" size="sm" aria-label="View as" class="shrink-0" data-tour="stocks.layout">
+            <flux:radio value="cards" icon="squares-2x2" label="Cards" checked />
+            <flux:radio value="table" icon="table-cells" label="Table" />
+        </flux:radio.group>
     </div>
 
     <div class="mb-6 space-y-3">
@@ -95,4 +102,5 @@
     ['anchor' => 'stocks.quantity', 'title' => 'Remaining quantity', 'description' => 'The bar shows how much of the batch is left. Issuances and adjustments draw it down.'],
     ['anchor' => 'stocks.expiry', 'title' => 'FEFO: first expiry, first out', 'description' => 'For items that expire, issuance always takes the batch that expires soonest. Expired batches are never issued.'],
     ['anchor' => 'stocks.filters', 'title' => 'Filter and sort', 'description' => 'Narrow by category or expiry window, or find the batches expiring within 30 days. The list starts with the newest deliveries.'],
+    ['anchor' => 'stocks.layout', 'title' => 'Cards or table', 'description' => 'Cards are the default. Switch to Table for a compact list of item, batch, remaining quantity, expiry, location and status. The app remembers your choice.', 'side' => 'left'],
 ]" />
