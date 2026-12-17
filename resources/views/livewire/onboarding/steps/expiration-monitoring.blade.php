@@ -16,8 +16,8 @@
 
     $toneClasses = [
         'red' => 'text-red-600 dark:text-red-400',
-        'orange' => 'text-orange-600 dark:text-orange-400',
-        'amber' => 'text-amber-600 dark:text-amber-400',
+        'orange' => 'text-orange-700 dark:text-orange-400',
+        'amber' => 'text-amber-700 dark:text-amber-400',
         'sky' => 'text-sky-600 dark:text-sky-400',
     ];
 @endphp

@@ -33,7 +33,7 @@
                 // Literal class strings so Tailwind compiles them.
                 $toneText = [
                     'red' => 'text-red-600 dark:text-red-400',
-                    'amber' => 'text-amber-600 dark:text-amber-400',
+                    'amber' => 'text-amber-700 dark:text-amber-400',
                     'sky' => 'text-sky-600 dark:text-sky-400',
                 ];
             @endphp
@@ -344,7 +344,7 @@
                                         <flux:table.cell class="font-medium text-zinc-800 dark:text-white">{{ $entry->inventoryItem?->name ?? '—' }}</flux:table.cell>
                                         <flux:table.cell align="end" @class([
                                             'tabular-nums font-medium',
-                                            'text-emerald-600 dark:text-emerald-400' => $entry->quantity > 0,
+                                            'text-emerald-700 dark:text-emerald-400' => $entry->quantity > 0,
                                             'text-red-600 dark:text-red-400' => $entry->quantity < 0,
                                         ])>
                                             {{ $entry->quantity > 0 ? '+' : '' }}{{ number_format($entry->quantity) }}

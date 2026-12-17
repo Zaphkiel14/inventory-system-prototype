@@ -13,8 +13,8 @@
 
     $toneClasses = [
         'red' => ['ring-red-500/60 dark:ring-red-400/60', 'text-red-600 dark:text-red-400'],
-        'orange' => ['ring-orange-500/60 dark:ring-orange-400/60', 'text-orange-600 dark:text-orange-400'],
-        'amber' => ['ring-amber-500/60 dark:ring-amber-400/60', 'text-amber-600 dark:text-amber-400'],
+        'orange' => ['ring-orange-500/60 dark:ring-orange-400/60', 'text-orange-700 dark:text-orange-400'],
+        'amber' => ['ring-amber-500/60 dark:ring-amber-400/60', 'text-amber-700 dark:text-amber-400'],
         'sky' => ['ring-sky-500/60 dark:ring-sky-400/60', 'text-sky-600 dark:text-sky-400'],
     ];
 @endphp

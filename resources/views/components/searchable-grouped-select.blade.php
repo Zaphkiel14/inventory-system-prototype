@@ -145,7 +145,7 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
             <span id="{{ $uid }}-name" class="sr-only">{{ $accessibleName }}</span>
             <span id="{{ $uid }}-value" class="min-w-0 flex-1 break-words">
                 <span class="text-zinc-700 dark:text-zinc-100" x-show="current" x-text="current?.label"></span>
-                <span class="text-zinc-400" x-show="! current">{{ $placeholder }}</span>
+                <span class="text-zinc-400 dark:text-zinc-300" x-show="! current">{{ $placeholder }}</span>
             </span>
             <flux:icon.chevron-down variant="mini" class="size-4 shrink-0 text-zinc-400 transition-transform"
                 x-bind:class="open && 'rotate-180'" />

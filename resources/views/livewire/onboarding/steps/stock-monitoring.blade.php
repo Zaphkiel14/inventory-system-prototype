@@ -8,10 +8,10 @@
     $total = array_sum($counts);
 
     $tiles = [
-        StockStatus::Out->value => ['icon' => 'x-circle', 'text' => 'text-red-600 dark:text-red-400'],
-        StockStatus::Critical->value => ['icon' => 'exclamation-triangle', 'text' => 'text-orange-600 dark:text-orange-400'],
-        StockStatus::Reorder->value => ['icon' => 'shopping-cart', 'text' => 'text-amber-600 dark:text-amber-400'],
-        StockStatus::Healthy->value => ['icon' => 'check-circle', 'text' => 'text-emerald-600 dark:text-emerald-400'],
+        StockStatus::Out->value => ['icon' => 'x-circle', 'text' => 'text-red-600! dark:text-red-400!'],
+        StockStatus::Critical->value => ['icon' => 'exclamation-triangle', 'text' => 'text-orange-700! dark:text-orange-400!'],
+        StockStatus::Reorder->value => ['icon' => 'shopping-cart', 'text' => 'text-amber-700! dark:text-amber-400!'],
+        StockStatus::Healthy->value => ['icon' => 'check-circle', 'text' => 'text-emerald-700! dark:text-emerald-400!'],
     ];
 
     // Literal classes for the stock bar so Tailwind compiles them.
@@ -66,7 +66,7 @@
                     </div>
 
                     <div class="flex items-baseline gap-2">
-                        <flux:heading size="xl" @class(['tabular-nums', $tile['text'].'!' => $count > 0 && $case !== StockStatus::Healthy])>
+                        <flux:heading size="xl" @class(['tabular-nums', $tile['text'] => $count > 0 && $case !== StockStatus::Healthy])>
                             {{ number_format($count) }}
                         </flux:heading>
                         <flux:text size="sm">{{ Str::plural('item', $count) }} · {{ $pct }}%</flux:text>
@@ -182,14 +182,14 @@
                                 <span @class([
                                     'font-medium',
                                     'text-red-600 dark:text-red-400' => $cover <= 7,
-                                    'text-amber-600 dark:text-amber-400' => $cover > 7 && $cover <= 30,
+                                    'text-amber-700 dark:text-amber-400' => $cover > 7 && $cover <= 30,
                                 ])>{{ number_format((int) $cover) }} {{ Str::plural('day', (int) $cover) }}</span>
                             @endif
                         </flux:table.cell>
 
                         <flux:table.cell class="whitespace-nowrap">
                             @if (! empty($item['next_expiry']))
-                                <span @class(['text-amber-600 dark:text-amber-400' => ! empty($item['next_expiry_soon'])])>{{ $item['next_expiry'] }}</span>
+                                <span @class(['text-amber-700 dark:text-amber-400' => ! empty($item['next_expiry_soon'])])>{{ $item['next_expiry'] }}</span>
                             @else
                                 <span class="text-zinc-400">—</span>
                             @endif
@@ -311,7 +311,7 @@
                                                                 <td @class([
                                                                     'whitespace-nowrap px-3 py-2',
                                                                     'text-red-600 dark:text-red-400' => $expired,
-                                                                    'text-amber-600 dark:text-amber-400' => $soon,
+                                                                    'text-amber-700 dark:text-amber-400' => $soon,
                                                                     'text-zinc-600 dark:text-zinc-300' => ! $expired && ! $soon,
                                                                 ])>{{ $row['expiration_date'] ?? '—' }}</td>
                                                             </tr>

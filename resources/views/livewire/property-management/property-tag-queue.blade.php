@@ -190,15 +190,15 @@
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="rounded-lg bg-zinc-50 p-2 dark:bg-white/5">
                         <div class="text-lg font-semibold tabular-nums text-zinc-800 dark:text-white">{{ number_format($summary['count']) }}</div>
-                        <flux:text size="sm">tags</flux:text>
+                        <flux:text size="sm" class="dark:text-zinc-200">tags</flux:text>
                     </div>
                     <div class="rounded-lg bg-zinc-50 p-2 dark:bg-white/5">
-                        <div class="text-lg font-semibold tabular-nums {{ $summary['printed'] > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-800 dark:text-white' }}">{{ number_format($summary['printed']) }}</div>
-                        <flux:text size="sm">printed before</flux:text>
+                        <div class="text-lg font-semibold tabular-nums {{ $summary['printed'] > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-800 dark:text-white' }}">{{ number_format($summary['printed']) }}</div>
+                        <flux:text size="sm" class="dark:text-zinc-200">printed before</flux:text>
                     </div>
                     <div class="rounded-lg bg-zinc-50 p-2 dark:bg-white/5">
                         <div class="text-lg font-semibold tabular-nums text-zinc-800 dark:text-white">{{ number_format($summary['sheets']) }}</div>
-                        <flux:text size="sm">{{ $summary['sheets'] === 1 ? 'sheet' : 'sheets' }}</flux:text>
+                        <flux:text size="sm" class="dark:text-zinc-200">{{ $summary['sheets'] === 1 ? 'sheet' : 'sheets' }}</flux:text>
                     </div>
                 </div>
 

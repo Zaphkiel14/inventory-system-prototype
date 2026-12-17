@@ -151,7 +151,7 @@
                                     {{ number_format($batch->remaining_qty) }} {{ $item?->unit }}
                                     <flux:text size="sm">of {{ number_format($batch->received_qty) }}</flux:text>
                                 </flux:table.cell>
-                                <flux:table.cell :class="$stateColor === 'red' ? 'text-red-600 dark:text-red-400' : ($stateColor === 'amber' ? 'text-amber-600 dark:text-amber-400' : '')">
+                                <flux:table.cell :class="$stateColor === 'red' ? 'text-red-600 dark:text-red-400' : ($stateColor === 'amber' ? 'text-amber-700 dark:text-amber-400' : '')">
                                     {{ $batch->expiration_date?->format('M d, Y') ?? '—' }}
                                 </flux:table.cell>
                                 <flux:table.cell>{{ $batch->storageLocation?->name ?? '—' }}</flux:table.cell>

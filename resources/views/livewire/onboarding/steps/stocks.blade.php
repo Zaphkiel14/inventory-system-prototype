@@ -88,7 +88,7 @@
                         <flux:text variant="strong" @class([
                             'truncate',
                             'text-red-600! dark:text-red-400!' => ($batch['state_color'] ?? null) === 'red',
-                            'text-amber-600! dark:text-amber-400!' => ($batch['state_color'] ?? null) === 'amber',
+                            'text-amber-700! dark:text-amber-400!' => ($batch['state_color'] ?? null) === 'amber',
                         ])>{{ $batch['expiration_date'] ?? '—' }}</flux:text>
                     </div>
                 </div>

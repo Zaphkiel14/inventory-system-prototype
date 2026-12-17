@@ -6,10 +6,10 @@
     $filtered = $search !== '' || $status !== '' || $category !== '' || $sort !== 'urgency';
 
     $tiles = [
-        StockStatus::Out->value => ['icon' => 'x-circle', 'text' => 'text-red-600 dark:text-red-400', 'ring' => 'ring-red-500/60 dark:ring-red-400/60'],
-        StockStatus::Critical->value => ['icon' => 'exclamation-triangle', 'text' => 'text-orange-600 dark:text-orange-400', 'ring' => 'ring-orange-500/60 dark:ring-orange-400/60'],
-        StockStatus::Reorder->value => ['icon' => 'shopping-cart', 'text' => 'text-amber-600 dark:text-amber-400', 'ring' => 'ring-amber-500/60 dark:ring-amber-400/60'],
-        StockStatus::Healthy->value => ['icon' => 'check-circle', 'text' => 'text-emerald-600 dark:text-emerald-400', 'ring' => 'ring-emerald-500/60 dark:ring-emerald-400/60'],
+        StockStatus::Out->value => ['icon' => 'x-circle', 'text' => 'text-red-600! dark:text-red-400!', 'ring' => 'ring-red-500/60 dark:ring-red-400/60'],
+        StockStatus::Critical->value => ['icon' => 'exclamation-triangle', 'text' => 'text-orange-700! dark:text-orange-400!', 'ring' => 'ring-orange-500/60 dark:ring-orange-400/60'],
+        StockStatus::Reorder->value => ['icon' => 'shopping-cart', 'text' => 'text-amber-700! dark:text-amber-400!', 'ring' => 'ring-amber-500/60 dark:ring-amber-400/60'],
+        StockStatus::Healthy->value => ['icon' => 'check-circle', 'text' => 'text-emerald-700! dark:text-emerald-400!', 'ring' => 'ring-emerald-500/60 dark:ring-emerald-400/60'],
     ];
 
     // Literal classes for the stock bar so Tailwind compiles them.
@@ -58,7 +58,7 @@
                     </div>
 
                     <div class="flex items-baseline gap-2">
-                        <flux:heading size="xl" @class(['tabular-nums', $tile['text'].'!' => $count > 0 && $case !== StockStatus::Healthy])>
+                        <flux:heading size="xl" @class(['tabular-nums', $tile['text'] => $count > 0 && $case !== StockStatus::Healthy])>
                             {{ number_format($count) }}
                         </flux:heading>
                         <flux:text size="sm">{{ Str::plural('item', $count) }} · {{ $pct }}%</flux:text>
@@ -193,7 +193,7 @@
                                         <span @class([
                                             'font-medium',
                                             'text-red-600 dark:text-red-400' => $item->cover_days <= 7,
-                                            'text-amber-600 dark:text-amber-400' => $item->cover_days > 7 && $item->cover_days <= 30,
+                                            'text-amber-700 dark:text-amber-400' => $item->cover_days > 7 && $item->cover_days <= 30,
                                         ])>{{ number_format($item->cover_days) }} {{ Str::plural('day', $item->cover_days) }}</span>
                                     @endif
                                 </flux:table.cell>
@@ -201,7 +201,7 @@
                                 <flux:table.cell class="whitespace-nowrap">
                                     @if ($item->next_expiry)
                                         @php $exp = \Illuminate\Support\Carbon::parse($item->next_expiry); @endphp
-                                        <span @class(['text-amber-600 dark:text-amber-400' => $exp->lte(today()->addDays(30))])>{{ $exp->format('M d, Y') }}</span>
+                                        <span @class(['text-amber-700 dark:text-amber-400' => $exp->lte(today()->addDays(30))])>{{ $exp->format('M d, Y') }}</span>
                                     @else
                                         <span class="text-zinc-400">—</span>
                                     @endif

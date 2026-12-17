@@ -52,6 +52,8 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - The request tracker is clearer. A cancelled request says Cancelled, "Released" is only ticked when the whole request is released ("Partly released" otherwise), and each status says what happens next.
 
 ### Fixed
+- Buttons, links, grey text, badges and coloured numbers are easier to read in both light and dark themes (WCAG AA contrast).
+- The large blank gap under the title card on the Reports page is gone.
 - Livewire is updated to 4.4.9, which closes a security issue where a changed Host header could skip the password-confirmation and active-user checks.
 - A cancelled request no longer shows "Pending" under Approved on the tracking page.
 - The rejection email now includes the approver's remarks.

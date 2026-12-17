@@ -122,7 +122,7 @@
                                 <td @class([
                                     'whitespace-nowrap px-3 py-2',
                                     'text-red-600 dark:text-red-400' => $row['expired'],
-                                    'text-amber-600 dark:text-amber-400' => $soon,
+                                    'text-amber-700 dark:text-amber-400' => $soon,
                                     'text-zinc-600 dark:text-zinc-300' => ! $row['expired'] && ! $soon,
                                 ])>{{ $batch->expiration_date?->format('M d, Y') ?? '—' }}</td>
                                 <td class="px-3 py-2 text-right">

@@ -35,16 +35,16 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" data-tour="transaction-history.totals">
         @foreach ([
             ['Entries', number_format((int) $totals['entries']), 'queue-list', null],
-            ['Units in', '+'.number_format((int) $totals['in']), 'arrow-down-tray', 'text-emerald-600 dark:text-emerald-400'],
-            ['Units out', '−'.number_format((int) $totals['out']), 'arrow-up-tray', 'text-sky-600 dark:text-sky-400'],
-            ['Net change', ($totals['net'] > 0 ? '+' : ($totals['net'] < 0 ? '−' : '')).number_format(abs((int) $totals['net'])), 'scale', $totals['net'] < 0 ? 'text-red-600 dark:text-red-400' : null],
+            ['Units in', '+'.number_format((int) $totals['in']), 'arrow-down-tray', 'text-emerald-700! dark:text-emerald-400!'],
+            ['Units out', '−'.number_format((int) $totals['out']), 'arrow-up-tray', 'text-sky-700! dark:text-sky-300!'],
+            ['Net change', ($totals['net'] > 0 ? '+' : ($totals['net'] < 0 ? '−' : '')).number_format(abs((int) $totals['net'])), 'scale', $totals['net'] < 0 ? 'text-red-600! dark:text-red-400!' : null],
         ] as [$label, $value, $icon, $tone])
             <flux:card size="sm" class="flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                     <flux:text size="sm">{{ $label }}</flux:text>
                     <flux:icon :name="$icon" variant="micro" class="text-zinc-400" />
                 </div>
-                <flux:heading size="xl" @class(['tabular-nums', $tone ? $tone.'!' : null])>{{ $value }}</flux:heading>
+                <flux:heading size="xl" @class(['tabular-nums', $tone])>{{ $value }}</flux:heading>
             </flux:card>
         @endforeach
     </div>
@@ -127,8 +127,8 @@
                         <flux:table.cell align="end" class="whitespace-nowrap tabular-nums" :data-tour="$loop->first ? 'transaction-history.quantity' : null">
                             <span @class([
                                 'font-semibold',
-                                'text-emerald-600 dark:text-emerald-400' => $qty > 0,
-                                'text-red-600 dark:text-red-400' => $qty < 0,
+                                'text-emerald-700! dark:text-emerald-400!' => $qty > 0,
+                                'text-red-600! dark:text-red-400!' => $qty < 0,
                             ])>{{ $qty > 0 ? '+' : ($qty < 0 ? '−' : '') }}{{ number_format(abs($qty)) }}</span>
                             <span class="text-zinc-400">{{ $t['unit'] ?? '' }}</span>
                         </flux:table.cell>

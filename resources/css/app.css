@@ -24,8 +24,8 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-emerald-600);
-    --color-accent-content: var(--color-emerald-600);
+    --color-accent: var(--color-emerald-700);
+    --color-accent-content: var(--color-emerald-700);
     --color-accent-foreground: var(--color-white);
 
     --color-accent-light: var(--color-emerald-500);
@@ -34,13 +34,40 @@
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-emerald-600);
-        --color-accent-content: var(--color-emerald-400);
+        --color-accent: var(--color-emerald-700);
+        --color-accent-content: var(--color-emerald-300);
         --color-accent-foreground: var(--color-white);
 
         --color-accent-light: var(--color-emerald-500);
         --color-accent-lighter: var(--color-emerald-100);
+
+        /* Muted text and error text must stay at 4.5:1 on the grey card and input surfaces. */
+        --color-zinc-400: #c2c2c2;
+        --color-red-400: var(--color-red-300);
     }
+
+    /* zinc-400 is 2.5:1 on white, so light theme uses the zinc-500 value for it. */
+    :root:not(.dark) {
+        --color-zinc-400: var(--color-zinc-500);
+    }
+}
+
+/* Badge contrast (WCAG 1.4.3). Dark: Flux's 40% tints are too bright behind light text.
+   Light: amber and orange need one shade darker text. */
+.dark [data-flux-badge]:not(.text-white) {
+    background-color: color-mix(in oklab, currentColor 12%, transparent);
+}
+
+.dark button[data-flux-badge]:not(.text-white):hover {
+    background-color: color-mix(in oklab, currentColor 20%, transparent);
+}
+
+:root:not(.dark) [data-flux-badge].text-amber-700 {
+    color: var(--color-amber-800);
+}
+
+:root:not(.dark) [data-flux-badge].text-orange-700 {
+    color: var(--color-orange-800);
 }
 
 @layer base {
@@ -576,4 +603,19 @@ ui-table-scroll-area {
     ui-table-scroll-area {
         overflow-x: visible;
     }
+}
+
+/* Flux descriptions are white at 60%, which is 4.1:1 on nested cards. */
+.dark [data-flux-description] {
+    color: var(--color-zinc-300);
+}
+
+:root:not(.dark) [data-flux-text].text-green-600 {
+    color: var(--color-green-700);
+}
+
+/* Dark theme: emerald-700 focus indicators are under 3:1 on dark cards. Text fields keep their ring on its white offset. */
+.dark :focus-visible:not(input, textarea, select) {
+    outline-color: var(--color-emerald-400);
+    --tw-ring-color: var(--color-emerald-400);
 }

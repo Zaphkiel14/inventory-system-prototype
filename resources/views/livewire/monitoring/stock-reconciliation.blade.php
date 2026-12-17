@@ -33,18 +33,18 @@
     <div @class(['grid grid-cols-1 gap-4 sm:grid-cols-2', 'xl:grid-cols-5' => $totals['unverified'] === 0, 'xl:grid-cols-6' => $totals['unverified'] > 0])>
         @foreach ([
             ['Items checked', $totals['items'], 'clipboard-document-check', null],
-            ['Balanced', $totals['balanced'], 'check-circle', 'text-emerald-600 dark:text-emerald-400'],
-            ['Short', $totals['short'], 'arrow-trending-down', 'text-red-600 dark:text-red-400'],
-            ['Overflow', $totals['overflow'], 'arrow-trending-up', 'text-amber-600 dark:text-amber-400'],
-            ...($totals['unverified'] > 0 ? [['Unverified', $totals['unverified'], 'question-mark-circle', 'text-zinc-500 dark:text-zinc-400']] : []),
-            ['Exceptions', $exceptions->count(), 'exclamation-triangle', $exceptions->isNotEmpty() ? 'text-red-600 dark:text-red-400' : null],
+            ['Balanced', $totals['balanced'], 'check-circle', 'text-emerald-700! dark:text-emerald-400!'],
+            ['Short', $totals['short'], 'arrow-trending-down', 'text-red-600! dark:text-red-400!'],
+            ['Overflow', $totals['overflow'], 'arrow-trending-up', 'text-amber-700! dark:text-amber-400!'],
+            ...($totals['unverified'] > 0 ? [['Unverified', $totals['unverified'], 'question-mark-circle', 'text-zinc-500! dark:text-zinc-400!']] : []),
+            ['Exceptions', $exceptions->count(), 'exclamation-triangle', $exceptions->isNotEmpty() ? 'text-red-600! dark:text-red-400!' : null],
         ] as [$label, $value, $icon, $tone])
             <flux:card size="sm" class="flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                     <flux:text size="sm">{{ $label }}</flux:text>
                     <flux:icon :name="$icon" variant="micro" class="text-zinc-400" />
                 </div>
-                <flux:heading size="xl" @class(['tabular-nums', $tone ? $tone.'!' : null])>{{ number_format($value) }}</flux:heading>
+                <flux:heading size="xl" @class(['tabular-nums', $tone])>{{ number_format($value) }}</flux:heading>
             </flux:card>
         @endforeach
     </div>
@@ -152,7 +152,7 @@
                                 <flux:table.cell align="end" @class([
                                     'tabular-nums font-medium',
                                     'text-red-600 dark:text-red-400' => $row['variance'] !== null && $row['variance'] < 0,
-                                    'text-amber-600 dark:text-amber-400' => $row['variance'] !== null && $row['variance'] > 0,
+                                    'text-amber-700 dark:text-amber-400' => $row['variance'] !== null && $row['variance'] > 0,
                                 ])>
                                     {{ $row['variance'] === null ? '—' : $signed($row['variance']) }}
                                 </flux:table.cell>
