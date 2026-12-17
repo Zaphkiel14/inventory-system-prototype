@@ -5,6 +5,11 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 ## Unreleased
 
 ### Added
+- Adjustments and receipts now ask you to confirm, with a summary, before saving.
+- Rejecting a request asks for the reason first, then asks you to confirm.
+- The Items list shows current stock and can be sorted by it.
+- Charts have a description and a data table for screen readers.
+- Receiving and ICS/PAR forms ask before Cancel or X throws away typed work.
 - Lists are readable on phones. Each table row becomes a card with its labels, status and buttons in view, so there is no more sideways scrolling.
 - Inventory Stock has a Cards / Table switch. Cards stay the default, and the browser remembers your choice.
 - Approving a request now asks first, with a summary of the lines and units and a note when a line is approved for less than requested. Nothing leaves stock until the request is released.
@@ -23,6 +28,15 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - Receive Stock now has a searchable item picker.
 
 ### Changed
+- Searchable dropdowns work better with a keyboard and screen reader: they are named, return focus after a choice or Escape, and announce the highlighted option. Long item names wrap, with availability on a second line.
+- On the request page, screen readers and keyboard users are taken to each new step and told the tracking result. The header no longer cuts off the system name on phones.
+- Failed saves on long forms move to the first problem.
+- Sortable table headers announce their direction, and row buttons name the record they act on.
+- Button, heading and field wording uses consistent capitals and names.
+- Remove buttons on multi-select tags are bigger and reachable with Tab.
+- Audit Logs details and exports show readable field names and Yes/No.
+- Error pages lead requesters to the request page, status emails show units and thousands separators, and result counts are announced.
+- Escape now closes the guided tour.
 - The approval window shows only Requested, Free to approve and the approved quantity. On hand and committed figures are under Details. Required fields are marked, and Reject sits apart from Approve.
 - The release window stays open until the release goes through. If it fails, the reason shows there.
 - Reject, cancel, delete and role changes use the app's own confirmation window instead of the browser's pop-up.
@@ -38,6 +52,9 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - The request tracker is clearer. A cancelled request says Cancelled, "Released" is only ticked when the whole request is released ("Partly released" otherwise), and each status says what happens next.
 
 ### Fixed
+- Livewire is updated to 4.4.9, which closes a security issue where a changed Host header could skip the password-confirmation and active-user checks.
+- A cancelled request no longer shows "Pending" under Approved on the tracking page.
+- The rejection email now includes the approver's remarks.
 - Serial numbers that only look the same are now caught as duplicates. Full-width letters, hidden characters (such as zero-width spaces) and odd spaces no longer let the same serial be issued twice for one item.
 - Every page now stops other websites from embedding it in a frame, so it can't be used for look-alike click tricks.
 - "Forgot password" gives the same answer whether or not the email has an account, so nobody can use it to find out who has one.

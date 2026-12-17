@@ -12,7 +12,7 @@
             <flux:input aria-label="Search categories" class="w-full sm:w-64" icon="magnifying-glass" size="sm"
                 placeholder="Search Categories" data-tour="categories.search" />
             <flux:button type="button" size="sm" icon="plus" data-tour="categories.add"
-                x-on:click="$flux.modal('demo-category-create').show()">Add Category</flux:button>
+                x-on:click="$flux.modal('demo-category-create').show()">Add category</flux:button>
         </div>
     </div>
 
@@ -45,12 +45,12 @@
     </flux:table>
 </flux:card>
 
-{{-- Replica of the Add Category modal (livewire/inventory/category-create-form.blade.php).
+{{-- Replica of the Add category modal (livewire/inventory/category-create-form.blade.php).
      No <form>, no submit: every field is disabled or read-only and Save Category is inert. --}}
 <flux:modal name="demo-category-create" class="md:w-[600px]" :dismissible="false">
     <div class="space-y-6">
         <div class="pr-8">
-            <flux:heading size="lg">Inventory Category</flux:heading>
+            <flux:heading size="lg">Add inventory category</flux:heading>
             <flux:text class="mt-1">Add a new inventory category to group your items.</flux:text>
         </div>
 

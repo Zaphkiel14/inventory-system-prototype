@@ -3,7 +3,7 @@
 
         {{-- Header --}}
         <div>
-            <flux:heading size="lg" level="2">Inventory Category</flux:heading>
+            <flux:heading size="lg" level="2">Add inventory category</flux:heading>
             <flux:text class="mt-1">
                 Add a new inventory category to group your items.
             </flux:text>

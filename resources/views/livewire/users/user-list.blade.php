@@ -13,35 +13,36 @@
         </div>
 
         <flux:button size="sm" variant="primary" icon="plus" x-on:click="$flux.modal('user-create-form').show()">
-            Add User
+            Add user
         </flux:button>
     </div>
 
+    <x-result-count :total="$this->users->total()" />
     <flux:table :paginate="$this->users" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
         wire:target="search,sort,toggleAdmin,toggleActive,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
-            <flux:table.column sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('name')">
                 Name
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'email'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'email'" :aria-sort="$sortBy === 'email' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('email')">
                 Email
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'is_admin'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'is_admin'" :aria-sort="$sortBy === 'is_admin' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('is_admin')">
                 Role
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :aria-sort="$sortBy === 'is_active' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('is_active')">
                 Status
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'created_at'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'created_at'" :aria-sort="$sortBy === 'created_at' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('created_at')">
                 Created
             </flux:table.column>

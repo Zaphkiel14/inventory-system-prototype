@@ -7,6 +7,5 @@
 
 
 @section('actions')
-    <a class="button" href="{{ url('/dashboard') }}">Go to the dashboard</a>
-    <a class="link" href="{{ url('/') }}">Go to the home page</a>
+    @include('errors.partials.home-links')
 @endsection

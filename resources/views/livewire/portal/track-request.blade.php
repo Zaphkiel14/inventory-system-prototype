@@ -16,6 +16,20 @@
         </form>
     </flux:card>
 
+    {{-- Always present, so screen readers hear the lookup result when it arrives --}}
+    <div role="status" class="sr-only">
+        @if ($searched)
+            @if ($found = $this->requisition)
+                {{ __('Request :code found: :status.', [
+                    'code' => $found->tracking_code,
+                    'status' => $found->closed_at && $found->stockIssuances->isEmpty() ? __('Closed') : $found->status?->label(),
+                ]) }}
+            @else
+                {{ __('No request found for that tracking number') }}
+            @endif
+        @endif
+    </div>
+
     @if ($searched && ! $this->requisition)
         <flux:callout wire:key="track-not-found" wire:transition icon="question-mark-circle" variant="secondary">
             <flux:callout.heading>{{ __('No request found for that tracking number') }}</flux:callout.heading>
@@ -162,7 +176,7 @@
                             <flux:table.cell align="end">{{ number_format($line->requested_qty) }}</flux:table.cell>
                             <flux:table.cell align="end">
                                 @if ($line->approved_qty === null)
-                                    <flux:text inline size="sm">{{ __('Pending') }}</flux:text>
+                                    <flux:text inline size="sm">{{ $status === \App\Enums\RequisitionStatus::Pending ? __('Pending') : '—' }}</flux:text>
                                 @else
                                     {{ number_format($line->approved_qty) }}
                                 @endif

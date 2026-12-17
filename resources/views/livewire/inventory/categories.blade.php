@@ -10,27 +10,28 @@
             <flux:input aria-label="Search categories" class="w-full sm:w-64" icon="magnifying-glass" size="sm" placeholder="Search Categories"
                 wire:model.live.debounce.500ms="search" />
             <flux:modal.trigger name="create-category">
-                <flux:button size="sm" variant="primary" icon="plus">Add Category</flux:button>
+                <flux:button size="sm" variant="primary" icon="plus">Add category</flux:button>
             </flux:modal.trigger>
             @livewire('inventory.category-create-form')
             @livewire('inventory.category-edit-form')
 
         </div>
     </div>
+    <x-result-count :total="$this->categories->total()" />
     <flux:table :paginate="$this->categories" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,clearFilters,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns sticky>
-            <flux:table.column sticky sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
+            <flux:table.column sticky sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('name')">
                 Name
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'description'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'description'" :aria-sort="$sortBy === 'description' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('description')">
                 Description
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :aria-sort="$sortBy === 'is_active' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('is_active')">
                 Status
             </flux:table.column>

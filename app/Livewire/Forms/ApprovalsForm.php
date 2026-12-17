@@ -277,12 +277,21 @@ class ApprovalsForm extends Form
         });
     }
 
-    public function reject(): Requisitions
+    /**
+     * The reason check, run before the rejection confirmation is shown and
+     * again by reject().
+     */
+    public function validateRejection(): void
     {
         $this->validate(
             ['remarks' => ['required', 'string', 'max:255']],
             ['remarks.required' => 'Give a reason for rejecting this request.'],
         );
+    }
+
+    public function reject(): Requisitions
+    {
+        $this->validateRejection();
 
         return DB::transaction(function () {
             $requisition = $this->lockPending();

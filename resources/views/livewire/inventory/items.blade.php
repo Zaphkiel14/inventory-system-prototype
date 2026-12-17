@@ -24,45 +24,51 @@
                 <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters">Clear filters</flux:button>
             @endif
             <flux:modal.trigger name="create-item">
-                <flux:button size="sm" variant="primary" icon="plus">Add Item</flux:button>
+                <flux:button size="sm" variant="primary" icon="plus">Add item</flux:button>
             </flux:modal.trigger>
             @livewire('inventory.item-create-form')
             @livewire('inventory.item-edit-form')
 
         </div>
     </div>
+    <x-result-count :total="$this->items->total()" />
     <flux:table :paginate="$this->items" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,status,category,clearFilters,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns >
             <flux:table.column >
                 Item Code
             </flux:table.column>
-            <flux:table.column sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('name')">
                 Name
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'unit'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'unit'" :aria-sort="$sortBy === 'unit' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('unit')">
                 Unit
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'requires_expiry'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'available_qty'" :aria-sort="$sortBy === 'available_qty' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('available_qty')">
+                Current stock
+            </flux:table.column>
+
+            <flux:table.column sortable :sorted="$sortBy === 'requires_expiry'" :aria-sort="$sortBy === 'requires_expiry' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('requires_expiry')">
                 Requires Expiry
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'minimum_stock'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'minimum_stock'" :aria-sort="$sortBy === 'minimum_stock' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('minimum_stock')">
                 Minimum Stock
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'reorder_level'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'reorder_level'" :aria-sort="$sortBy === 'reorder_level' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('reorder_level')">
                 Reorder Level
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :aria-sort="$sortBy === 'is_active' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('is_active')">
                 Status
             </flux:table.column>
@@ -83,6 +89,10 @@
 
                 <flux:table.cell variant="muted">
                     {{ $item->unit }}
+                </flux:table.cell>
+
+                <flux:table.cell class="tabular-nums">
+                    {{ number_format((int) $item->available_qty) }}
                 </flux:table.cell>
 
                 <flux:table.cell variant="muted">

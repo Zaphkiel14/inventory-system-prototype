@@ -182,7 +182,7 @@
                         </flux:input.group>
                     </flux:field>
 
-                    <flux:input label="Property Number" class:input="font-mono" :value="$line['property_number'] ?? ''"
+                    <flux:input label="Property No." class:input="font-mono" :value="$line['property_number'] ?? ''"
                         placeholder="{{ now()->format('Y-m') }}-0001" readonly />
 
                     <x-date-picker label="Date acquired" disabled :placeholder="$line['date_acquired'] ?? null" />

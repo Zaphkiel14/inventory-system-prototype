@@ -64,6 +64,7 @@
 
             <flux:error name="selected" />
 
+            <x-result-count :total="$this->tags->total()" />
             <flux:table :paginate="$this->tags" class="stack-table transition-opacity"
                 wire:loading.delay.class="opacity-60"
                 wire:target="search,status,documentType,fundCluster,office,from,to,gotoPage,nextPage,previousPage,setPage">

@@ -31,6 +31,7 @@
         </div>
     @endif
 
+    <x-result-count :total="$this->receipts->total()" />
     <flux:table :paginate="$this->receipts" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,type,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>

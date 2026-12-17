@@ -4,8 +4,21 @@
     $isPartial = ! $isFollowUp && $form->status === \App\Enums\ReceiptStatus::Partial->value;
 @endphp
 
-<flux:modal name="create-receiving" class="w-[1100px] max-w-[95vw]" :dismissible="false" :escapable="false">
-    <div class="space-y-6">
+<flux:modal name="create-receiving" class="w-[1100px] max-w-[95vw]" :dismissible="false" :escapable="false" :closable="false">
+    <div class="space-y-6" x-data="unsavedGuard('create-receiving')" data-focus-first-invalid="review save"
+        x-on:receipt-ready.window="$dispatch('confirm-action', {
+            title: 'Save this receipt?',
+            message: $event.detail.message,
+            confirmLabel: 'Save receipt',
+            cancelLabel: 'Go back',
+            focusCancel: true,
+            opener: $el.querySelector('button[type=submit]'),
+            run: () => $wire.save(),
+        })">
+
+        <div class="absolute top-0 end-0 mt-4 me-4">
+            <flux:button variant="ghost" icon="x-mark" size="sm" type="button" aria-label="Close" x-on:click="tryClose()" />
+        </div>
 
         <div class="pr-8">
             @if ($isFollowUp)
@@ -28,7 +41,7 @@
             @endif
         </div>
 
-        <form wire:submit="save" class="space-y-6">
+        <form wire:submit="review" class="space-y-6">
 
             @error('form.parent_receipt_id')
                 <flux:callout variant="danger" icon="exclamation-triangle">
@@ -146,7 +159,7 @@
                                             </flux:select>
 
                                             <flux:field>
-                                                <flux:label>Unit Cost</flux:label>
+                                                <flux:label>Unit cost</flux:label>
                                                 <flux:input.group>
                                                     <flux:input.group.prefix size="sm">₱</flux:input.group.prefix>
                                                     <flux:input size="sm" type="number" min="0" step="0.01"
@@ -206,7 +219,7 @@
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <flux:heading>Batches</flux:heading>
-                        <flux:button size="sm" variant="ghost" icon="plus" type="button" wire:click="addItem">
+                        <flux:button size="sm" variant="ghost" icon="plus" type="button" wire:click="addItem" data-edits>
                             Add line
                         </flux:button>
                     </div>
@@ -235,7 +248,7 @@
                                 <flux:text class="font-medium">Line {{ $i + 1 }}</flux:text>
                                 @if (count($form->items) > 1)
                                     <flux:button size="sm" variant="ghost" icon="trash" type="button"
-                                        class="text-red-500" wire:click="removeItem({{ $i }})"
+                                        class="text-red-500" wire:click="removeItem({{ $i }})" data-edits
                                         aria-label="Remove line {{ $i + 1 }}" />
                                 @endif
                             </div>
@@ -269,7 +282,7 @@
                                     label="{{ $isPartial ? 'Received Now' : 'Quantity' }}{{ $item ? ' ('.$item->unit.')' : '' }}" />
 
                                 <flux:field>
-                                    <flux:label>Unit Cost</flux:label>
+                                    <flux:label>Unit cost</flux:label>
                                     <flux:input.group>
                                         <flux:input.group.prefix>₱</flux:input.group.prefix>
                                         <flux:input type="number" min="0" step="0.01"
@@ -308,12 +321,10 @@
                 <div wire:dirty class="me-auto">
                     <flux:badge size="sm" color="amber" icon="pencil-square">Unsaved changes</flux:badge>
                 </div>
-                <flux:modal.close>
-                    <flux:button variant="ghost" type="button">Cancel</flux:button>
-                </flux:modal.close>
+                <flux:button variant="ghost" type="button" x-on:click="tryClose()">Cancel</flux:button>
 
                 <flux:button type="submit" variant="primary" wire:loading.attr="disabled"
-                    wire:target="save,attachments">
+                    wire:target="attachments">
                     Save Receipt
                 </flux:button>
             </div>

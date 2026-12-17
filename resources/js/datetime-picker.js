@@ -349,6 +349,7 @@ export function datetimePicker(config = {}) {
 
         commit(parts) {
             this.value = clamp(formatValue(parts, withTime), this.min, this.max)
+            this.$dispatch('field-edited')
         },
 
         pick(cell) {
@@ -384,6 +385,7 @@ export function datetimePicker(config = {}) {
 
         clear() {
             this.value = null
+            this.$dispatch('field-edited')
             this.close(true)
         },
 

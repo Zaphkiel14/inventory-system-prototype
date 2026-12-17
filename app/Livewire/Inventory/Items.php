@@ -48,6 +48,7 @@ class Items extends Component
         'minimum_stock',
         'reorder_level',
         'is_active',
+        'available_qty',
     ];
 
     public string $sortBy = 'name';
@@ -202,6 +203,7 @@ class Items extends Component
                 'inventoryCategory',
                 fn ($query) => $query->whereKey($this->category),
             ))
+            ->withAvailableQty()
             ->orderBy($this->sortColumn(), $this->sortDirection === 'desc' ? 'desc' : 'asc')
             ->paginate($this->perPage);
     }

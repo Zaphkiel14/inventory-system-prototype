@@ -224,12 +224,29 @@ trait ReviewsRequests
         );
     }
 
+    /** Opens the reject confirmation only once a reason has been given. */
+    public function confirmReject(): void
+    {
+        $this->approvalForm->validateRejection();
+
+        Flux::modal('confirm-reject')->show();
+    }
+
     public function reject(): void
     {
-        $requisition = $this->approvalForm->reject();
+        try {
+            $requisition = $this->approvalForm->reject();
+        } catch (ValidationException $e) {
+            // Show the errors on the review panel, not behind the dialog.
+            Flux::modal('confirm-reject')->close();
+
+            throw $e;
+        }
 
         $this->dispatch('request-reviewed');
         $this->closeReview();
+
+        Flux::modal('confirm-reject')->close();
 
         Flux::toast(
             text: "Request {$requisition->request_number} rejected.",

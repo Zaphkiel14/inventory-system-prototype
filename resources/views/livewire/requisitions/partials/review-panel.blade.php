@@ -1,7 +1,8 @@
 {{-- Approve or reject a Pending request. Expects the reviewing computed to be set. --}}
 @php $reviewing = $this->reviewing; @endphp
 
-<div class="space-y-6" wire:key="review-panel-{{ $reviewing->id }}">
+<div class="space-y-6" wire:key="review-panel-{{ $reviewing->id }}"
+    data-focus-first-invalid="confirmApprove confirmReject approve reject">
     <flux:table class="stack-table">
         <flux:table.columns>
             <flux:table.column>Item</flux:table.column>
@@ -93,7 +94,7 @@
                     </flux:callout.text>
                 </flux:callout>
 
-                <flux:textarea wire:model="approvalForm.pattern_override_reason" label="Override Reason" rows="2"
+                <flux:textarea wire:model="approvalForm.pattern_override_reason" label="Override reason" rows="2"
                     placeholder="Why this RIS No. is correct as typed" />
                 </div>
             @endif
@@ -149,14 +150,8 @@
         </flux:button>
 
         <div class="flex flex-wrap items-center gap-3">
-            <flux:button variant="ghost" icon="x-mark" class="text-red-600! dark:text-red-400!" x-on:click="$dispatch('confirm-action', {
-                    title: 'Reject this request?',
-                    message: {{ \Illuminate\Support\Js::from('Request '.$reviewing->request_number.' will be rejected. This cannot be undone.') }},
-                    confirmLabel: 'Reject request',
-                    cancelLabel: 'Go back',
-                    destructive: true,
-                    run: () => $wire.reject(),
-                })">
+            <flux:button variant="ghost" icon="x-mark" class="text-red-600! dark:text-red-400!" wire:click="confirmReject"
+                data-focus-return="confirm-reject">
                 Reject request
             </flux:button>
 

@@ -1,5 +1,14 @@
 <flux:modal name="create-adjustment" class="w-[720px] max-w-[95vw]" :dismissible="false" :escapable="false">
-    <div class="space-y-6">
+    <div class="space-y-6" data-focus-first-invalid="review save"
+        x-on:adjustment-ready.window="$dispatch('confirm-action', {
+            title: 'Record this adjustment?',
+            message: $event.detail.message,
+            confirmLabel: 'Record adjustment',
+            cancelLabel: 'Go back',
+            focusCancel: true,
+            opener: $el.querySelector('button[type=submit]'),
+            run: () => $wire.save(),
+        })">
 
         <div>
             <flux:heading size="lg" level="2">New Stock Adjustment</flux:heading>
@@ -8,7 +17,7 @@
             </flux:text>
         </div>
 
-        <form wire:submit="save" class="space-y-6">
+        <form wire:submit="review" class="space-y-6">
 
             <div class="space-y-4">
                 <flux:select wire:model.live="form.type" label="Adjustment Type" placeholder="Select type">

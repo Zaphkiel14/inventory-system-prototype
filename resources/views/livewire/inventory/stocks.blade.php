@@ -98,6 +98,8 @@
         @endif
     </div>
 
+    <x-result-count :total="$this->batches->total()" />
+
     @if ($layout === 'table')
         <div wire:loading.class="opacity-60">
             @if ($this->batches->isNotEmpty())
@@ -208,7 +210,7 @@
                     'Supplier' => [$receipt?->supplier?->name, null],
                     'Location' => [$batch->storageLocation?->name, null],
                     'Received' => [$batch->received_at?->format('M d, Y'), null],
-                    'Unit Cost' => [number_format((float) $batch->unit_cost, 2), null],
+                    'Unit cost' => [number_format((float) $batch->unit_cost, 2), null],
                     'Manufactured' => [$batch->manufactured_date?->format('M d, Y'), null],
                     'Expiration' => [
                         $batch->expiration_date?->format('M d, Y'),

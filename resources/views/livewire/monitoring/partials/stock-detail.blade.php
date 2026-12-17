@@ -19,7 +19,7 @@
             @php
                 $trend = array_map(fn ($r) => [...$r, 'reorder' => $item->reorder_level], $detail['trend']);
             @endphp
-            <x-chart :value="$trend" class="h-44" wire:key="trend-{{ $item->id }}">
+            <x-chart :value="$trend" class="h-44" wire:key="trend-{{ $item->id }}" :label="'Stock on hand of '.$item->name.' over the last '.$days.' days, with its reorder level'" :columns="['date' => 'Date', 'balance' => 'On hand', 'reorder' => 'Reorder level']">
                 <x-chart.area field="balance" class="text-sky-500 dark:text-sky-400" />
                 <x-chart.line field="balance" label="On hand" curve="linear" class="text-sky-500 dark:text-sky-400" />
                 <x-chart.line field="reorder" label="Reorder level" curve="linear" :width="1" dashed class="text-amber-500 dark:text-amber-400" />

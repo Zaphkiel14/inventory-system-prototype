@@ -433,3 +433,27 @@ it('rejects a received quantity above the one million limit', function () {
 
     expect(StockReceipts::count())->toBe(0);
 });
+
+it('asks to confirm a receipt with its supplier and totals before anything is written', function () {
+    receivingForm()
+        ->set('form.items.0.quantity', 1500)
+        ->call('review')
+        ->assertHasNoErrors()
+        ->assertDispatched('receipt-ready', message: "Supplier {$this->supplier->name}: 1 line, 1,500 units. A receipt can't be edited after saving.");
+
+    expect(StockReceipts::count())->toBe(0)
+        ->and(InventoryBatches::count())->toBe(0);
+});
+
+it('does not ask to confirm a receipt that saving would reject', function (string $property, mixed $value, string $error) {
+    receivingForm()
+        ->set($property, $value)
+        ->call('review')
+        ->assertHasErrors($error)
+        ->assertNotDispatched('receipt-ready');
+
+    expect(StockReceipts::count())->toBe(0);
+})->with([
+    'no delivery date' => ['form.delivery_date', '', 'form.delivery_date'],
+    'no attachment' => ['attachments', [], 'attachments'],
+]);

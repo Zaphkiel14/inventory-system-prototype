@@ -1,19 +1,6 @@
 <flux:card variant="default" x-data="{ expanded: {} }">
     @php
         $hasFilters = $search !== '' || $action !== '' || $auditableType !== '' || $from !== '' || $to !== '' || $user !== '' || $subject !== '';
-        $display = function ($value): string {
-            if ($value === null || $value === '') {
-                return '—';
-            }
-            if (is_bool($value)) {
-                return $value ? 'true' : 'false';
-            }
-            if (is_array($value)) {
-                return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '';
-            }
-
-            return (string) $value;
-        };
     @endphp
 
     <div class="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -77,6 +64,7 @@
         </div>
     </div>
 
+    <x-result-count :total="$this->logs->total()" />
     <flux:table :paginate="$this->logs" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
         wire:target="search,action,auditableType,from,to,user,clearFilters,gotoPage,nextPage,previousPage,setPage">
@@ -91,7 +79,7 @@
 
         <flux:table.rows>
             @forelse ($this->logs as $log)
-                @php $changes = $log->changes(); @endphp
+                @php $changes = $log->displayChanges(); @endphp
 
                 <flux:table.row :key="'log-'.$log->id">
                     <flux:table.cell class="whitespace-nowrap">
@@ -149,11 +137,11 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach ($changes as $field => [$old, $new])
+                                        @foreach ($changes as $change)
                                             <tr class="border-t border-zinc-200 dark:border-white/10">
-                                                <td class="py-1 pe-4 font-mono text-xs text-zinc-600 dark:text-zinc-300">{{ $field }}</td>
-                                                <td class="py-1 pe-4 break-all text-zinc-500 line-through decoration-zinc-400 dark:text-zinc-400">{{ $display($old) }}</td>
-                                                <td class="py-1 break-all font-medium text-zinc-800 dark:text-white">{{ $display($new) }}</td>
+                                                <td class="py-1 pe-4 text-zinc-600 dark:text-zinc-300">{{ $change['label'] }}</td>
+                                                <td class="py-1 pe-4 break-all text-zinc-500 line-through decoration-zinc-400 dark:text-zinc-400">{{ $change['old'] }}</td>
+                                                <td class="py-1 break-all font-medium text-zinc-800 dark:text-white">{{ $change['new'] }}</td>
                                             </tr>
                                         @endforeach
                                     </tbody>

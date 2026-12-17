@@ -151,7 +151,7 @@
             <flux:modal.close>
                 <flux:button type="button" variant="ghost">Cancel</flux:button>
             </flux:modal.close>
-            <flux:button type="button" variant="primary" icon="truck" data-tour="issuances.confirm">Release Items</flux:button>
+            <flux:button type="button" variant="primary" icon="truck" data-tour="issuances.confirm">Release items</flux:button>
         </div>
 
         <div class="space-y-2" data-tour="issuances.related">

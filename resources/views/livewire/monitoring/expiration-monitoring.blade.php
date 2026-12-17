@@ -82,7 +82,7 @@
         <flux:text size="sm" class="mb-4">Value of stock already expired, and expiring in each of the next six months</flux:text>
 
         @if ($hasTimeline)
-            <x-chart :value="$timeline" stacked class="h-56">
+            <x-chart :value="$timeline" stacked class="h-56" label="Value of stock already expired and expiring by month" :columns="['month' => 'Month', 'expired' => 'Expired value', 'expiring' => 'Expiring value']">
                 <x-chart.bar field="expired" label="Expired" class="text-red-500 dark:text-red-400" />
                 <x-chart.bar field="expiring" label="Expiring" class="text-amber-500 dark:text-amber-400" />
                 <x-chart.axis axis="x" field="month" />
@@ -137,6 +137,7 @@
 
         <div wire:loading.class="opacity-60" wire:target="search,status,location,sort,filterStatus,clearFilters,gotoPage,nextPage,previousPage">
             @if ($this->batches->isNotEmpty())
+                <x-result-count :total="$this->batches->total()" />
                 <flux:table :paginate="$this->batches" class="stack-table">
                     <flux:table.columns>
                         <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>

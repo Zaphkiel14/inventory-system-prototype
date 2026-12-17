@@ -108,6 +108,7 @@
 
         <div wire:loading.class="opacity-60" wire:target="search,status,category,sort,filterStatus,clearFilters,gotoPage,nextPage,previousPage">
             @if ($this->items->isNotEmpty())
+                <x-result-count :total="$this->items->total()" />
                 <flux:table :paginate="$this->items" class="stack-table">
                     <flux:table.columns>
                         <flux:table.column class="w-8"><span class="sr-only">Expand</span></flux:table.column>

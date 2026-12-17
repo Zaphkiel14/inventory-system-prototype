@@ -305,23 +305,13 @@ class AuditLogs extends Component
         ]);
     }
 
-    /** One "field: old → new" line per changed field. */
+    /** One "Field: old → new" line per changed field. */
     private function changeLines(AuditLog $log): string
     {
-        $display = fn (mixed $value): string => match (true) {
-            $value === null, $value === '' => '—',
-            is_bool($value) => $value ? 'true' : 'false',
-            is_array($value) => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '',
-            default => (string) $value,
-        };
-
-        $lines = [];
-
-        foreach ($log->changes() as $field => [$old, $new]) {
-            $lines[] = $field.': '.$display($old).' → '.$display($new);
-        }
-
-        return implode("\n", $lines);
+        return implode("\n", array_map(
+            fn (array $change): string => $change['label'].': '.$change['old'].' → '.$change['new'],
+            $log->displayChanges(),
+        ));
     }
 
     /**

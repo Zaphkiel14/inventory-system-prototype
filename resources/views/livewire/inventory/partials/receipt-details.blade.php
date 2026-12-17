@@ -128,7 +128,7 @@
                     <flux:table.column>Expiration</flux:table.column>
                     <flux:table.column align="end">Received</flux:table.column>
                     <flux:table.column align="end">Remaining</flux:table.column>
-                    <flux:table.column align="end">Unit Cost</flux:table.column>
+                    <flux:table.column align="end">Unit cost</flux:table.column>
                 </flux:table.columns>
 
                 <flux:table.rows>

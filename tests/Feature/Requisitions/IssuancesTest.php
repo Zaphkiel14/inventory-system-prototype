@@ -293,7 +293,7 @@ test('releasing asks for confirmation in a modal instead of a browser dialog', f
         ->assertSee('Release items for '.$requisition->request_number.'?')
         ->assertSee('4 from P-OLD')
         ->assertSee('2 from P-NEW')
-        ->assertSee('Confirm Release');
+        ->assertSee('Confirm release');
 
     expect(StockIssuances::count())->toBe(0);
 

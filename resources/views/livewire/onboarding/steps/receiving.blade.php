@@ -143,7 +143,7 @@
                         <flux:input label="Quantity{{ ! empty($line['unit']) ? ' ('.$line['unit'].')' : '' }}"
                             :value="$line['qty'] ?? ''" readonly />
                         <flux:field>
-                            <flux:label>Unit Cost</flux:label>
+                            <flux:label>Unit cost</flux:label>
                             <flux:input.group>
                                 <flux:input.group.prefix>₱</flux:input.group.prefix>
                                 <flux:input :value="ltrim((string) ($line['unit_cost'] ?? ''), '₱')" readonly />

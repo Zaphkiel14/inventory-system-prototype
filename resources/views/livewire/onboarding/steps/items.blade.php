@@ -1,5 +1,5 @@
 {{-- Replica of livewire/inventory/items.blade.php, fed by $demo. Read-only: no wire: actions.
-     The Add Item modal below shows the property item so every field is filled. --}}
+     The Add item modal below shows the property item so every field is filled. --}}
 @php $item = collect($demo['rows'] ?? [])->firstWhere('is_property', true) ?? []; @endphp
 
 <flux:card variant="default">
@@ -13,7 +13,7 @@
             <flux:input aria-label="Search items" class="w-full sm:w-64" icon="magnifying-glass" size="sm"
                 placeholder="Search Items" />
             <flux:button type="button" size="sm" icon="plus" data-tour="items.add"
-                x-on:click="$flux.modal('demo-item-create').show()">Add Item</flux:button>
+                x-on:click="$flux.modal('demo-item-create').show()">Add item</flux:button>
         </div>
     </div>
 
@@ -67,12 +67,12 @@
     </flux:table>
 </flux:card>
 
-{{-- Replica of the Add Item modal (livewire/inventory/item-create-form.blade.php), filled with the property item.
+{{-- Replica of the Add item modal (livewire/inventory/item-create-form.blade.php), filled with the property item.
      No <form>, no submit: every field is disabled or read-only and Save Item is inert. --}}
 <flux:modal name="demo-item-create" class="md:w-[600px]" :dismissible="false">
     <div class="space-y-6">
         <div class="pr-8">
-            <flux:heading size="lg">Inventory Item</flux:heading>
+            <flux:heading size="lg">Add inventory item</flux:heading>
             <flux:text class="mt-1">Add a new inventory item and configure its stock settings.</flux:text>
         </div>
 

@@ -138,7 +138,7 @@
                     </div>
 
                     @if ($this->activeItems > 0)
-                        <x-chart :value="$healthRows" class="h-64">
+                        <x-chart :value="$healthRows" class="h-64" :label="'Stock health of '.number_format($this->activeItems).' active items'" :columns="['label' => 'Stock status', 'value' => 'Items']">
                             <x-chart.donut :colors="array_map(fn ($row) => $tone[$row['tone']] ?? $tone['green'], $healthRows)">
                                 <flux:heading size="xl" class="tabular-nums">{{ number_format($this->activeItems) }}</flux:heading>
                                 <flux:text size="sm">active items</flux:text>
@@ -286,7 +286,7 @@
                     </div>
 
                     @if ($this->hasMovement)
-                        <x-chart :value="$this->movement" class="h-64">
+                        <x-chart :value="$this->movement" class="h-64" :label="'Units received, issued and written down over the last '.\App\Livewire\Dashboard::MOVEMENT_DAYS.' days'" :columns="['date' => 'Date', 'received' => 'Received', 'issued' => 'Issued', 'written_down' => 'Written down']">
                             <x-chart.area field="received" class="{{ $tone['emerald'] }}" />
                             <x-chart.line field="received" label="Received" class="{{ $tone['emerald'] }}" />
                             <x-chart.line field="issued" label="Issued" class="{{ $tone['sky'] }}" />

@@ -118,6 +118,7 @@
     <flux:card>
         <div wire:loading.class="opacity-60" wire:target="search,range,from,to,category,location,status,clearFilters,gotoPage,nextPage,previousPage">
             @if ($rows->isNotEmpty())
+                <x-result-count :total="$this->pagedRows->total()" />
                 <flux:table :paginate="$this->pagedRows" class="stack-table">
                     <flux:table.columns>
                         <flux:table.column>Item</flux:table.column>
@@ -236,6 +237,7 @@
                 <flux:badge size="sm" color="red" class="shrink-0 tabular-nums">{{ number_format($pagedExceptions->total()) }}</flux:badge>
             </div>
 
+            <x-result-count :total="$pagedExceptions->total()" />
             <flux:table :paginate="$pagedExceptions" class="stack-table">
                 <flux:table.columns>
                     <flux:table.column>Issue</flux:table.column>

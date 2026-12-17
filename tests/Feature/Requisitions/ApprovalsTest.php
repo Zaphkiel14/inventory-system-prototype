@@ -221,3 +221,46 @@ test('approval decisions are permanent', function () {
     expect(fn () => Approvals::sole()->update(['remarks' => 'changed']))->toThrow(LogicException::class)
         ->and(fn () => Approvals::sole()->delete())->toThrow(LogicException::class);
 });
+
+test('the reject confirmation opens only once a valid reason is given', function (string $remarks) {
+    $requisition = pendingRequest([[$this->paper, 5]]);
+
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set('approvalForm.remarks', $remarks)
+        ->call('confirmReject')
+        ->assertHasErrors('approvalForm.remarks')
+        ->assertNotDispatched('modal-show', name: 'confirm-reject');
+
+    expect(Approvals::count())->toBe(0);
+})->with([
+    'no reason' => '',
+    'a reason that is too long' => str_repeat('a', 256),
+]);
+
+test('confirming the rejection step decides nothing yet', function () {
+    $requisition = pendingRequest([[$this->paper, 5]]);
+
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set('approvalForm.remarks', 'Not in budget')
+        ->call('confirmReject')
+        ->assertHasNoErrors()
+        ->assertDispatched('modal-show', name: 'confirm-reject');
+
+    expect($requisition->fresh()->status)->toBe(RequisitionStatus::Pending)
+        ->and(Approvals::count())->toBe(0);
+});
+
+test('a reason removed behind the confirmation still blocks the rejection and closes the dialog', function () {
+    $requisition = pendingRequest([[$this->paper, 5]]);
+
+    Livewire::withoutLazyLoading()->test(RequisitionList::class)
+        ->call('openRequest', $requisition->id)
+        ->set('approvalForm.remarks', '')
+        ->call('reject')
+        ->assertHasErrors('approvalForm.remarks')
+        ->assertDispatched('modal-close', name: 'confirm-reject');
+
+    expect($requisition->fresh()->status)->toBe(RequisitionStatus::Pending);
+});

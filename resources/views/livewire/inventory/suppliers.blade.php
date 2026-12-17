@@ -20,35 +20,36 @@
             </flux:select>
 
             <flux:button size="sm" variant="primary" icon="plus" x-on:click="$flux.modal('supplier-form').show(); $dispatch('add-supplier')">
-                Add Supplier
+                Add supplier
             </flux:button>
         </div>
     </div>
 
+    <x-result-count :total="$this->suppliers->total()" />
     <flux:table :paginate="$this->suppliers" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,status,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
-            <flux:table.column sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('name')">
                 Name
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'contact_person'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'contact_person'" :aria-sort="$sortBy === 'contact_person' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('contact_person')">
                 Contact
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'stock_receipts_count'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'stock_receipts_count'" :aria-sort="$sortBy === 'stock_receipts_count' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('stock_receipts_count')">
                 Deliveries
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'stock_receipts_max_received_date'"
+            <flux:table.column sortable :sorted="$sortBy === 'stock_receipts_max_received_date'" :aria-sort="$sortBy === 'stock_receipts_max_received_date' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null"
                 :direction="$sortDirection" wire:click="sort('stock_receipts_max_received_date')">
                 Last Delivery
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :aria-sort="$sortBy === 'is_active' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('is_active')">
                 Status
             </flux:table.column>

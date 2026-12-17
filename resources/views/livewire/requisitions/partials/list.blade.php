@@ -4,6 +4,7 @@
 @endif
 
 <div x-on:ris-selection-changed.debounce.400ms="$wire.$commit()">
+    <x-result-count :total="$this->requests->total()" />
     <flux:table :paginate="$this->requests" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,status,clearFilters,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>

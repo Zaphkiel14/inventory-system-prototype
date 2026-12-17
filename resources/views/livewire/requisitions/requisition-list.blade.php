@@ -54,4 +54,5 @@
     @include('livewire.requisitions.partials.confirm-release-modal')
 
     @include('livewire.requisitions.partials.confirm-approve-modal')
+    @include('livewire.requisitions.partials.confirm-reject-modal')
 </flux:card>

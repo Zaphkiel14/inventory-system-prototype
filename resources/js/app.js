@@ -2,6 +2,7 @@ import { registerChart } from './chart'
 import { registerDatetimePicker } from './datetime-picker'
 import { registerConfirmDialog } from './confirm-dialog'
 import { registerStackTables } from './stack-table'
+import { registerUnsavedGuard } from './unsaved-guard'
 import { registerOnboardingTour } from './onboarding'
 
 registerStackTables()
@@ -11,6 +12,7 @@ const register = (Alpine) => {
     registerChart(Alpine)
     registerDatetimePicker(Alpine)
     registerOnboardingTour(Alpine)
+    registerUnsavedGuard(Alpine)
 }
 
 // Livewire starts Alpine on DOMContentLoaded; this module runs before that.
@@ -101,10 +103,55 @@ window.addEventListener('modal-show', (event) => {
     }, 150)
 })
 
+/** The control an error message belongs to. A field with both a search box and a list means the list. */
+function controlFor(message) {
+    const field = message.closest('[data-flux-field]')
+
+    for (const selector of ['select', '[role="combobox"]', 'input:not([type="hidden"]), textarea', 'button']) {
+        const control = [...(field?.querySelectorAll(selector) ?? [])]
+            .find((element) => ! element.disabled && element.checkVisibility())
+
+        if (control) {
+            return control
+        }
+    }
+
+    return null
+}
+
+/** Focuses whatever comes first on screen: an invalid control, or the control (else the text) of an error message. */
+function focusFirstError(form) {
+    const first = [...form.querySelectorAll('[aria-invalid="true"], [data-flux-error], [data-error-summary]')]
+        .find((element) => element.checkVisibility()
+            && (element.matches('[aria-invalid="true"]') || element.textContent.trim() !== ''))
+
+    if (! first) {
+        return
+    }
+
+    if (first.matches('[aria-invalid="true"]')) {
+        first.focus()
+
+        return
+    }
+
+    const control = controlFor(first)
+
+    if (control) {
+        control.focus()
+
+        return
+    }
+
+    first.tabIndex = -1
+    first.focus()
+}
+
 /**
- * After a failed submit, move focus to the first invalid field of a form marked data-focus-first-invalid:
- * data-focus-first-invalid="review" names the Livewire action that submits it. Inputs and the searchable selects
- * all carry aria-invalid="true" while they have an error. Other commits (typing, live updates) never move focus.
+ * After a failed submit, move focus to the first invalid field of an element marked data-focus-first-invalid:
+ * data-focus-first-invalid="review" names the Livewire action (or several, space separated) that submits it. Inputs
+ * and the searchable selects carry aria-invalid="true" while they have an error. Errors with no field (a whole line,
+ * a stock shortage) are focused as messages instead. Other commits (typing, live updates) never move focus.
  */
 document.addEventListener('livewire:init', () => {
     window.Livewire.hook('commit', ({ commit, succeed }) => {
@@ -112,10 +159,13 @@ document.addEventListener('livewire:init', () => {
 
         succeed(() => {
             requestAnimationFrame(() => requestAnimationFrame(() => {
-                const form = [...document.querySelectorAll('form[data-focus-first-invalid]')]
-                    .find((candidate) => methods.includes(candidate.dataset.focusFirstInvalid))
+                const form = [...document.querySelectorAll('[data-focus-first-invalid]')]
+                    .find((candidate) => candidate.checkVisibility()
+                        && candidate.dataset.focusFirstInvalid.split(' ').some((method) => methods.includes(method)))
 
-                form?.querySelector('[aria-invalid="true"]')?.focus()
+                if (form) {
+                    focusFirstError(form)
+                }
             }))
         })
     })

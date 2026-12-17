@@ -23,7 +23,7 @@
                     <flux:input aria-label="Search storage locations" class="max-w-64" icon="magnifying-glass" size="sm"
                         placeholder="Search storage locations" />
                     <flux:button type="button" size="sm" icon="plus" data-tour="storage-locations.add">
-                        Add Storage Location
+                        Add storage location
                     </flux:button>
                 </div>
 

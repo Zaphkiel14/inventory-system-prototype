@@ -246,3 +246,16 @@ test('a closed request shows that the rest will not be released', function (int 
     'after some releases' => [1, ['partial', 'Closed with balance'], 'Closed with balance'],
     'with nothing released' => [0, ['cancelled', 'Closed'], 'Closed'],
 ]);
+
+test('a cancelled request does not show Pending as the approved quantity', function () {
+    $this->requisition->update(['status' => RequisitionStatus::Cancelled]);
+
+    $page = Livewire::test(TrackRequest::class)
+        ->set('code', 'TRK-ABCD2345')
+        ->call('lookup')
+        ->assertSee(RequisitionStatus::Cancelled->label())
+        ->assertDontSee('Pending');
+
+    // Match the rendered HTML: the raw response JSON escapes the dash.
+    expect($page->html())->toMatch('/A4 Copy Paper.*?>\s*80\s*<.*?—.*?>\s*0\s*</s');
+});

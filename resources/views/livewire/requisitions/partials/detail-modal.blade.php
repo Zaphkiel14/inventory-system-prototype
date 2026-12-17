@@ -84,7 +84,7 @@ Issued) or summary (Issued, Rejected, Cancelled).
                             destructive: true,
                             run: () => $wire.cancel({{ \Illuminate\Support\Js::from($opened->id) }}),
                         })">
-                        Cancel Request
+                        Cancel request
                     </flux:button>
                 </div>
             @endif

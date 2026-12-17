@@ -78,13 +78,13 @@
 
             <div class="flex justify-end gap-2">
                 <flux:modal.close>
-                    <flux:button variant="ghost" data-autofocus wire:loading.attr="disabled" wire:target="release">Go Back</flux:button>
+                    <flux:button variant="ghost" data-autofocus wire:loading.attr="disabled" wire:target="release">Go back</flux:button>
                 </flux:modal.close>
 
                 <flux:button variant="primary" icon="truck" wire:click="release" data-confirm-submit
                     wire:loading.attr="disabled" wire:target="release"
                     :disabled="$lines->isEmpty()">
-                    Confirm Release
+                    Confirm release
                 </flux:button>
             </div>
         </div>

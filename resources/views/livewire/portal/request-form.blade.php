@@ -1,9 +1,9 @@
-<div>
+<div x-data x-init="$watch('$wire.step', () => setTimeout(() => $el.querySelector('[data-step-heading]')?.focus(), 60))">
     @if ($step === 'done')
         {{-- Submitted: hand over the tracking code --}}
         <flux:card wire:key="portal-step-done" wire:transition class="space-y-6">
             <flux:callout icon="check-circle" color="green">
-                <flux:callout.heading>{{ __('Request submitted') }}</flux:callout.heading>
+                <flux:callout.heading data-step-heading tabindex="-1">{{ __('Request submitted') }}</flux:callout.heading>
                 <flux:callout.text>
                     {{ __('Keep this tracking number. You will need it to check on your request.') }}
                 </flux:callout.text>
@@ -38,7 +38,7 @@
 
         <flux:card wire:key="portal-step-review" wire:transition class="space-y-6">
             <div>
-                <flux:heading size="lg">{{ __('Review your request') }}</flux:heading>
+                <flux:heading size="lg" level="2" data-step-heading tabindex="-1">{{ __('Review your request') }}</flux:heading>
                 <flux:text class="mt-1">{{ __('Check everything below. Nothing is sent until you confirm.') }}</flux:text>
             </div>
 
@@ -114,7 +114,7 @@
         <flux:card wire:key="portal-step-form" wire:transition>
             <form wire:submit="review" class="space-y-6" data-focus-first-invalid="review">
                 <div>
-                    <flux:heading size="lg">{{ __('New request') }}</flux:heading>
+                    <flux:heading size="lg" level="2" data-step-heading tabindex="-1">{{ __('New request') }}</flux:heading>
                     <flux:text class="mt-1">
                         {{ __('Tell us who you are and what you need. You can request several items at once.') }}
                     </flux:text>
@@ -173,7 +173,11 @@
                                 <div class="grid flex-1 gap-4 sm:grid-cols-[1fr_10rem]">
                                     <x-searchable-select wire:model.live="form.items.{{ $i }}.inventory_item_id"
                                         :label="__('Item')" :placeholder="__('Select item')"
-                                        :options="$this->inventoryItems->map(fn ($inventoryItem) => $inventoryItem->name.' ('.number_format((int) $inventoryItem->available_qty).' '.$inventoryItem->unit.' available)')" />
+                                        :options="$this->inventoryItems->map(fn ($inventoryItem) => [
+                                            'value' => $inventoryItem->id,
+                                            'label' => $inventoryItem->name,
+                                            'description' => number_format((int) $inventoryItem->available_qty).' '.$inventoryItem->unit.' available',
+                                        ])->values()" />
 
                                     <flux:input type="number" min="1"
                                         wire:model.live.debounce.300ms="form.items.{{ $i }}.requested_qty"

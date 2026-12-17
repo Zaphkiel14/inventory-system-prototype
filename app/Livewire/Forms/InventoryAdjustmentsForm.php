@@ -95,6 +95,24 @@ class InventoryAdjustmentsForm extends Form
         ];
     }
 
+    /**
+     * Everything store() would reject, checked without writing.
+     *
+     * @return array{0: InventoryBatches, 1: int, 2: int} batch, previous and new quantity
+     */
+    public function preflight(): array
+    {
+        $this->validate();
+
+        $batch = InventoryBatches::query()->with('inventoryItem')->findOrFail($this->batch_id);
+
+        [$previous, $change, $new] = $this->calculate($batch->remaining_qty);
+
+        $this->guard($batch, $change, $new);
+
+        return [$batch, $previous, $new];
+    }
+
     public function store(): InventoryAdjustments
     {
         $this->validate();

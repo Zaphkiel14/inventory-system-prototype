@@ -164,7 +164,7 @@ test('the review step shows a summary and saves nothing until confirmed', functi
 test('item choices show available totals, not batches', function () {
     Livewire::test(RequestForm::class)
         ->assertSee('A4 Copy Paper')
-        ->assertSee('(50')
+        ->assertSee('50 '.$this->paper->unit.' available')
         ->assertDontSee('BAT-KEEP-1')
         ->assertDontSee('BAT-OLD');
 });

@@ -8,24 +8,25 @@
                 wire:model.live.debounce.500ms="search" />
 
             <flux:button size="sm" variant="primary" icon="plus" x-on:click="$flux.modal('storage-location-form').show(); $dispatch('add-storage-location')">
-                Add Storage Location
+                Add storage location
             </flux:button>
         </div>
 
+        <x-result-count :total="$this->locations->total()" />
         <flux:table :paginate="$this->locations" class="stack-table transition-opacity"
             wire:loading.delay.class="opacity-60" wire:target="search,sort,delete,gotoPage,nextPage,previousPage,setPage">
             <flux:table.columns>
-                <flux:table.column sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('name')">
                     Name
                 </flux:table.column>
 
-                <flux:table.column sortable :sorted="$sortBy === 'type'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'type'" :aria-sort="$sortBy === 'type' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('type')">
                     Type
                 </flux:table.column>
 
-                <flux:table.column sortable :sorted="$sortBy === 'inventory_batches_count'"
+                <flux:table.column sortable :sorted="$sortBy === 'inventory_batches_count'" :aria-sort="$sortBy === 'inventory_batches_count' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null"
                     :direction="$sortDirection" wire:click="sort('inventory_batches_count')">
                     Batches
                 </flux:table.column>

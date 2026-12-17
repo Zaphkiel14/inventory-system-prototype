@@ -21,7 +21,7 @@
             </flux:select>
 
             <flux:button type="button" size="sm" icon="plus" data-tour="suppliers.add"
-                x-on:click="$flux.modal('demo-supplier-create').show()">Add Supplier</flux:button>
+                x-on:click="$flux.modal('demo-supplier-create').show()">Add supplier</flux:button>
         </div>
     </div>
 
@@ -86,12 +86,12 @@
     </flux:table>
 </flux:card>
 
-{{-- Replica of the Add Supplier modal (livewire/inventory/supplier-form.blade.php).
+{{-- Replica of the Add supplier modal (livewire/inventory/supplier-form.blade.php).
      No <form>, no submit: every field is disabled or read-only and Save Supplier is inert. --}}
 <flux:modal name="demo-supplier-create" class="md:w-[560px]" :dismissible="false">
     <div class="space-y-6">
         <div class="pr-8">
-            <flux:heading size="lg">Add Supplier</flux:heading>
+            <flux:heading size="lg">Add supplier</flux:heading>
             <flux:text class="mt-1">Suppliers are picked when you receive stock.</flux:text>
         </div>
 

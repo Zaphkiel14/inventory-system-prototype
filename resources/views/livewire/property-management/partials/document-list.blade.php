@@ -101,34 +101,35 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
     </div>
 
     <div x-on:document-selection-changed.debounce.400ms="$wire.$commit()">
+        <x-result-count :total="$this->documents->total()" />
         <flux:table :paginate="$this->documents" class="stack-table transition-opacity"
             wire:loading.delay.class="opacity-60"
             wire:target="search,status,renewalDue,sort,clearIssuance,gotoPage,nextPage,previousPage,setPage">
             <flux:table.columns>
                 <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
-                <flux:table.column sortable :sorted="$sortBy === 'document_number'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'document_number'" :aria-sort="$sortBy === 'document_number' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('document_number')">
                     {{ $numberLabel }}
                 </flux:table.column>
                 @if ($isIcs)
                     <flux:table.column>Class</flux:table.column>
                 @endif
-                <flux:table.column sortable :sorted="$sortBy === 'document_date'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'document_date'" :aria-sort="$sortBy === 'document_date' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('document_date')">
                     Date
                 </flux:table.column>
-                <flux:table.column sortable :sorted="$sortBy === 'to_name'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'to_name'" :aria-sort="$sortBy === 'to_name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('to_name')">
                     Accountable Person
                 </flux:table.column>
                 <flux:table.column>Source</flux:table.column>
                 <flux:table.column align="end">Lines</flux:table.column>
                 <flux:table.column align="end">Total</flux:table.column>
-                <flux:table.column sortable :sorted="$sortBy === 'status'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('status')">
                     Status
                 </flux:table.column>
-                <flux:table.column sortable :sorted="$sortBy === 'renewal_due_on'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'renewal_due_on'" :aria-sort="$sortBy === 'renewal_due_on' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('renewal_due_on')">
                     Renewal Due
                 </flux:table.column>
@@ -220,7 +221,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
                                     <span aria-hidden="true"></span>
                                 @endif
 
-                                <flux:button size="xs" variant="ghost" icon="pencil-square" class="w-full justify-start"
+                                <flux:button size="xs" variant="ghost" icon="pencil-square" class="w-full justify-start" aria-label="{{ ($document->isFinalized() ? 'Open ' : 'Edit ').($document->document_number ?: 'Draft #'.$document->id) }}"
                                     x-on:click="$flux.modal('property-document-editor').show(); $dispatch('edit-property-document', { id: {{ $document->id }} })">
                                     {{ $document->isFinalized() ? 'Open' : 'Edit' }}
                                 </flux:button>

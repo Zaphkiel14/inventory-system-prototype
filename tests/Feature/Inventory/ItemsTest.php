@@ -115,3 +115,28 @@ test('an empty list says whether the filters or the catalogue is empty', functio
         ->assertSee('No items yet')
         ->assertDontSee('No items match your filters');
 });
+
+test('the item list carries usable stock, ignoring expired batches', function () {
+    InventoryBatches::factory()->create(['inventory_item_id' => $this->item->id, 'received_qty' => 7, 'remaining_qty' => 7, 'expiration_date' => today()->subDay()]);
+
+    $listed = Livewire::withoutLazyLoading()->test(Items::class)->instance()->items->firstWhere('id', $this->item->id);
+
+    expect((int) $listed->available_qty)->toBe(30);
+});
+
+test('the item list can be sorted by current stock', function (string $direction, array $expected) {
+    $empty = InventoryItems::factory()->create(['name' => 'Aardvark Folder']);
+
+    $items = Livewire::withoutLazyLoading()->test(Items::class)
+        ->set('sortBy', 'available_qty')
+        ->set('sortDirection', $direction)
+        ->instance()
+        ->items;
+
+    $names = ['Bond Paper A4' => $this->item->id, 'Aardvark Folder' => $empty->id];
+
+    expect($items->pluck('id')->all())->toBe(array_map(fn (string $name) => $names[$name], $expected));
+})->with([
+    'ascending' => ['asc', ['Aardvark Folder', 'Bond Paper A4']],
+    'descending' => ['desc', ['Bond Paper A4', 'Aardvark Folder']],
+]);

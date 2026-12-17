@@ -1,7 +1,7 @@
 {{-- Release an Approved or Partially Issued request. Expects the releasing computed to be set. --}}
 @php $releasing = $this->releasing; @endphp
 
-<div class="space-y-6" wire:key="release-panel-{{ $releasing->id }}">
+<div class="space-y-6" wire:key="release-panel-{{ $releasing->id }}" data-focus-first-invalid="confirmRelease">
     {{-- Lines --}}
     <flux:table class="stack-table">
         <flux:table.columns>
@@ -198,7 +198,7 @@
         </flux:modal.close>
 
         <flux:button variant="primary" icon="truck" wire:click="confirmRelease" data-focus-return="confirm-release">
-            Release Items
+            Release items
         </flux:button>
     </div>
 </div>

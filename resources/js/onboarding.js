@@ -103,7 +103,7 @@ function onboardingTour(config = {}) {
             const alreadyDone = config.storageKey && storageGet(config.storageKey)
 
             // If a demo modal still closes while the tour is showing a step inside it (its Cancel button or X;
-            // Escape and outside clicks are blocked during a tour), end the tour instead of leaving a popover
+            // outside clicks are blocked during a tour), end the tour instead of leaving a popover
             // pointing at nothing.
             this.onDialogClose = (event) => {
                 if (!this.tour || this.switching || !event.target.matches?.(DEMO_MODALS)) return
@@ -173,8 +173,8 @@ function onboardingTour(config = {}) {
             this.tour = driver({
                 steps,
                 showProgress: true,
-                // allowClose keeps the popover's X (driver hides it otherwise). Accidental exits are blocked
-                // instead: overlay clicks only nudge the popover, and Escape is swallowed by blockEscape().
+                // allowClose keeps the popover's X (driver hides it otherwise). Overlay clicks only nudge the
+                // popover; Escape ends the tour through escapeEndsTour().
                 allowClose: true,
                 overlayClickBehavior: () => nudgePopover(),
                 // Only the tour opens and closes demo modals: the highlighted element is look-only, and
@@ -242,18 +242,22 @@ function nudgePopover() {
     popover.classList.add('onboarding-nudge')
 }
 
-// While a tour runs, Escape must not close it (driver.js) or the demo modal under it (Flux / native <dialog>);
-// only the popover's X ends a tour. driver.js listens on window in the capture phase too, so this listener is
-// registered at module load, before any driver instance, and therefore runs first and can stop it.
+// While a tour runs, Escape ends the tour and nothing else: it must not also close the demo modal under it (Flux /
+// native <dialog>) behind the tour's back (ending the tour closes it). driver.js listens on window in the capture phase
+// too, so this listener is registered at module load, before any driver instance, and therefore runs first.
 // Outside a tour, Escape keeps its normal behaviour (a demo modal opened from its button still closes).
-function blockEscape(event) {
+function escapeEndsTour(event) {
     if (event.key !== 'Escape' || activeTours.size === 0) return
 
     event.preventDefault()
     event.stopImmediatePropagation()
+
+    if (event.type === 'keydown') {
+        activeTours.forEach((tour) => tour.destroy())
+    }
 }
 
-;['keydown', 'keypress', 'keyup'].forEach((type) => window.addEventListener(type, blockEscape, true))
+;['keydown', 'keypress', 'keyup'].forEach((type) => window.addEventListener(type, escapeEndsTour, true))
 
 /** True while a tour is running and its popover is on screen; the input guard is off otherwise. */
 function tourIsBlocking() {

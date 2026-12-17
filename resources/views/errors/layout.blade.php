@@ -37,8 +37,7 @@ no @vite (the asset manifest may be missing) and never any exception details.
             @hasSection('actions')
                 @yield('actions')
             @else
-                <a class="button" href="{{ url('/dashboard') }}">Go to the dashboard</a>
-                <a class="link" href="{{ url('/') }}">Go to the home page</a>
+                @include('errors.partials.home-links')
             @endif
         </div>
     </main>

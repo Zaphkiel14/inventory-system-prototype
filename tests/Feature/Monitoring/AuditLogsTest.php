@@ -171,3 +171,35 @@ it('records no user for a change made without a signed-in user', function () {
         ->action->toBe(AuditAction::Created)
         ->user_id->toBeNull();
 });
+
+it('shows changes with readable field names and Yes or No', function () {
+    $this->actingAs(User::factory()->create());
+    $document = PropertyDocuments::factory()->ics(PropertyClass::Splv)->create();
+
+    AuditLogs::record(
+        AuditAction::Updated,
+        $document,
+        ['ris_number' => '26102455', 'is_property' => 0, 'is_active' => true],
+        ['ris_number' => '26102456', 'is_property' => 1, 'is_active' => false],
+    );
+
+    Livewire::test(AuditLogsPage::class)
+        ->assertSeeText('RIS No.')
+        ->assertSeeText('Property item')
+        ->assertSeeText('Is Active')
+        ->assertSeeText('Yes')
+        ->assertSeeText('No')
+        ->assertDontSee('ris_number')
+        ->assertDontSee('is_property')
+        ->assertDontSeeText('true')
+        ->assertDontSeeText('false');
+});
+
+it('keeps plain numbers as numbers outside yes or no fields', function () {
+    expect(AuditLogs::displayValue('quantity', 1))->toBe('1')
+        ->and(AuditLogs::displayValue('quantity', 0))->toBe('0')
+        ->and(AuditLogs::displayValue('is_donation', '0'))->toBe('No')
+        ->and(AuditLogs::displayValue('remarks', null))->toBe('—')
+        ->and(AuditLogs::fieldLabel('property_number'))->toBe('Property Number')
+        ->and(AuditLogs::fieldLabel('accountable_user_id'))->toBe('Accountable User ID');
+});

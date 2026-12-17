@@ -31,6 +31,7 @@
     @livewire('inventory.adjustment-create-form')
 
     <div x-data="{ open: null, toggle(id) { this.open = this.open === id ? null : id } }">
+    <x-result-count :total="$this->adjustments->total()" />
     <flux:table :paginate="$this->adjustments" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,type,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
@@ -56,7 +57,7 @@
                         <flux:button size="xs" variant="ghost" square x-on:click="toggle({{ $adjustment->id }})"
                             x-bind:aria-expanded="open === {{ $adjustment->id }}"
                             aria-controls="adjustment-details-{{ $adjustment->id }}"
-                            aria-label="Show details for this adjustment">
+                            aria-label="Show details for {{ $adjustment->type?->label() ?? 'adjustment' }} of {{ $batch?->inventoryItem?->name }}, {{ $adjustment->created_at->format('M d, Y h:i A') }}">
                             <flux:icon.chevron-right variant="micro" class="transition-transform"
                                 x-bind:class="open === {{ $adjustment->id }} && 'rotate-90'" />
                         </flux:button>
@@ -104,7 +105,7 @@
                     <flux:table.cell align="end">
                         <flux:button size="xs" variant="ghost" icon="eye"
                             x-on:click="$flux.modal('view-adjustment').show(); $wire.view({{ $adjustment->id }})"
-                            aria-label="View adjustment of {{ $batch?->inventoryItem?->name }}">
+                            aria-label="View adjustment of {{ $batch?->inventoryItem?->name }}, {{ $adjustment->created_at->format('M d, Y h:i A') }}">
                             View
                         </flux:button>
                     </flux:table.cell>

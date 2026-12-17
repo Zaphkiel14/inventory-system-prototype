@@ -245,7 +245,7 @@
                 </div>
 
                 @if ($hasMovement)
-                    <x-chart :value="$movement" class="h-72" wire:key="movement-{{ $bucket }}">
+                    <x-chart :value="$movement" class="h-72" wire:key="movement-{{ $bucket }}" label="Units received, issued and written down in the selected period" :columns="['date' => 'Date', 'received' => 'Received', 'issued' => 'Issued', 'written_down' => 'Written down']">
                         <x-chart.area field="received" class="{{ $tone['emerald'] }}" />
                         <x-chart.line field="received" label="Received" class="{{ $tone['emerald'] }}" />
                         <x-chart.line field="issued" label="Issued" class="{{ $tone['sky'] }}" />
@@ -266,7 +266,7 @@
                 <flux:text size="sm" class="mb-4">Active items by usable stock vs. thresholds</flux:text>
 
                 @if ($activeItems > 0)
-                    <x-chart :value="$healthRows" class="h-72">
+                    <x-chart :value="$healthRows" class="h-72" :label="'Stock health of '.number_format($activeItems).' active items'" :columns="['label' => 'Stock status', 'value' => 'Items']">
                         <x-chart.donut :colors="array_column($healthRows, 'color')">
                             <flux:heading size="xl" class="tabular-nums">{{ number_format($activeItems) }}</flux:heading>
                             <flux:text size="sm">active items</flux:text>
@@ -288,7 +288,7 @@
 
                 @php $suppliers = $this->receivingBySupplier; @endphp
                 @if ($suppliers->isNotEmpty())
-                    <x-chart :value="$suppliers" horizontal style="height: {{ max(160, $suppliers->count() * 44 + 40) }}px">
+                    <x-chart :value="$suppliers" horizontal style="height: {{ max(160, $suppliers->count() * 44 + 40) }}px" label="Value of stock received by supplier" :columns="['supplier' => 'Supplier', 'value' => 'Value']">
                         <x-chart.bar field="value" label="Value" class="{{ $tone['emerald'] }}" />
                         <x-chart.axis axis="y" field="supplier" />
                         <x-chart.axis axis="x" :format="['notation' => 'compact']" />
@@ -320,7 +320,7 @@
 
                 @php $locations = $this->stockByLocation; @endphp
                 @if ($locations->isNotEmpty())
-                    <x-chart :value="$locations" horizontal style="height: {{ max(160, $locations->count() * 44 + 40) }}px">
+                    <x-chart :value="$locations" horizontal style="height: {{ max(160, $locations->count() * 44 + 40) }}px" label="Value of usable stock by location" :columns="['location' => 'Location', 'value' => 'Value']">
                         <x-chart.bar field="value" label="Value" class="{{ $tone['violet'] }}" />
                         <x-chart.axis axis="y" field="location" />
                         <x-chart.axis axis="x" :format="['notation' => 'compact']" />
@@ -341,7 +341,7 @@
 
                 @php $issued = $this->topIssued; @endphp
                 @if ($issued->isNotEmpty())
-                    <x-chart :value="$issued" horizontal style="height: {{ max(160, $issued->count() * 36 + 40) }}px">
+                    <x-chart :value="$issued" horizontal style="height: {{ max(160, $issued->count() * 36 + 40) }}px" label="Items with the most units released" :columns="['item' => 'Item', 'units' => 'Units issued']">
                         <x-chart.bar field="units" label="Issued" class="{{ $tone['sky'] }}" />
                         <x-chart.axis axis="y" field="item" />
                         <x-chart.axis axis="x" />
@@ -359,7 +359,7 @@
 
                 @php $adjustments = $this->adjustmentsByType; @endphp
                 @if ($adjustments->isNotEmpty())
-                    <x-chart :value="$adjustments->map(fn ($r) => ['label' => $r['label'], 'value' => $r['count']])" class="h-64">
+                    <x-chart :value="$adjustments->map(fn ($r) => ['label' => $r['label'], 'value' => $r['count']])" class="h-64" label="Number of adjustments by type" :columns="['label' => 'Type', 'value' => 'Adjustments']">
                         <x-chart.pie :colors="$adjustments->map(fn ($r) => $tone[$r['type']->color()] ?? $tone['zinc'])->all()" />
                         <x-chart.tooltip />
                         <x-chart.legend />
@@ -386,7 +386,7 @@
 
                 @php $requisitions = $this->requisitionsByStatus; @endphp
                 @if ($requisitions->isNotEmpty())
-                    <x-chart :value="$requisitions->map(fn ($r) => ['label' => $r['label'], 'value' => $r['count']])" class="h-64">
+                    <x-chart :value="$requisitions->map(fn ($r) => ['label' => $r['label'], 'value' => $r['count']])" class="h-64" label="Requests submitted, by status" :columns="['label' => 'Status', 'value' => 'Requests']">
                         <x-chart.donut :colors="$requisitions->map(fn ($r) => $tone[$r['status']->color()] ?? $tone['zinc'])->all()">
                             <flux:heading size="xl" class="tabular-nums">{{ number_format($requisitions->sum('count')) }}</flux:heading>
                             <flux:text size="sm">requests</flux:text>

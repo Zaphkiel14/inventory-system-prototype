@@ -13,6 +13,10 @@ The remaining items will not be released.
 
 **Reason:** {{ \App\Support\MailMarkdown::text($requisition->close_reason) }}
 @endif
+@if (filled($remarks))
+
+**Approver remarks:** {{ \App\Support\MailMarkdown::text($remarks) }}
+@endif
 
 Tracking code: {{ $requisition->tracking_code }}  
 Submitted: {{ $requisition->submitted_at->format($format) }}
@@ -27,7 +31,7 @@ Last released: {{ $releasedAt->format($format) }}
 | Item | Requested | Approved | Released |
 | :--- | ---: | ---: | ---: |
 @foreach ($requisition->items as $item)
-| {{ \App\Support\MailMarkdown::text($item->inventoryItem?->name ?? 'Item') }} | {{ $item->requested_qty }} | {{ $item->approved_qty ?? '-' }} | {{ $item->released_qty }} |
+| {{ \App\Support\MailMarkdown::text($item->inventoryItem?->name ?? 'Item') }}@if (filled($item->inventoryItem?->unit)) ({{ \App\Support\MailMarkdown::text($item->inventoryItem->unit) }})@endif | {{ number_format($item->requested_qty) }} | {{ $item->approved_qty === null ? '-' : number_format($item->approved_qty) }} | {{ number_format($item->released_qty) }} |
 @endforeach
 </x-mail::table>
 

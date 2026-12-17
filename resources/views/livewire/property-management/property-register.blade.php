@@ -99,33 +99,34 @@
         </div>
     </flux:card>
 
+    <x-result-count :total="$this->lines->total()" />
     <flux:table :paginate="$this->lines" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
         wire:target="search,accountable,type,location,status,sort,clearAccountable,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
-            <flux:table.column sortable :sorted="$sortBy === 'property_number'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'property_number'" :aria-sort="$sortBy === 'property_number' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('property_number')">
                 Property No.
             </flux:table.column>
-            <flux:table.column sortable :sorted="$sortBy === 'item_name'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'item_name'" :aria-sort="$sortBy === 'item_name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('item_name')">
                 Item
             </flux:table.column>
-            <flux:table.column sortable :sorted="$sortBy === 'document_date'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'document_date'" :aria-sort="$sortBy === 'document_date' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('document_date')">
                 Document
             </flux:table.column>
-            <flux:table.column sortable :sorted="$sortBy === 'to_name'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'to_name'" :aria-sort="$sortBy === 'to_name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('to_name')">
                 Accountable Person
             </flux:table.column>
-            <flux:table.column sortable :sorted="$sortBy === 'location'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'location'" :aria-sort="$sortBy === 'location' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('location')">
                 Location
             </flux:table.column>
             <flux:table.column align="end">Qty / Unit</flux:table.column>
             <flux:table.column align="end">Unit cost</flux:table.column>
-            <flux:table.column align="end" sortable :sorted="$sortBy === 'total'" :direction="$sortDirection"
+            <flux:table.column align="end" sortable :sorted="$sortBy === 'total'" :aria-sort="$sortBy === 'total' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('total')">
                 Total
             </flux:table.column>
@@ -203,7 +204,8 @@
                             @endif
 
                             <flux:button size="xs" variant="ghost" icon="pencil-square"
-                                wire:click="openDocument({{ (int) $line->property_document_id }})">
+                                wire:click="openDocument({{ (int) $line->property_document_id }})"
+                                aria-label="Open {{ $line->document_number }} for {{ $line->item_name }}">
                                 Open
                             </flux:button>
                         </div>

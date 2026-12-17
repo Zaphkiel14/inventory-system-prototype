@@ -3,7 +3,7 @@
 
         {{-- Header --}}
         <div>
-            <flux:heading size="lg" level="2">Inventory Item</flux:heading>
+            <flux:heading size="lg" level="2">Add inventory item</flux:heading>
             <flux:text class="mt-1">
                 Add a new inventory item and configure its stock settings.
             </flux:text>

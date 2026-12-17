@@ -115,6 +115,7 @@
 
         <div wire:loading.class="opacity-60" wire:target="search,range,from,to,type,direction,user,toggleOrder,clearFilters,gotoPage,nextPage,previousPage">
             @if ($this->transactions->isNotEmpty())
+                <x-result-count :total="$this->transactions->total()" />
                 <flux:table :paginate="$this->transactions" class="stack-table">
                     <flux:table.columns>
                         <flux:table.column>Date</flux:table.column>

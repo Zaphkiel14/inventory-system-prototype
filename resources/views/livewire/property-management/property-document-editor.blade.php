@@ -1,5 +1,10 @@
 <div>
-    <flux:modal name="property-document-editor" class="w-[1200px] max-w-[95vw]" :dismissible="false" :escapable="false" wire:close="close">
+    <flux:modal name="property-document-editor" class="w-[1200px] max-w-[95vw]" :dismissible="false" :escapable="false" :closable="false" wire:close="close">
+        <div x-data="unsavedGuard('property-document-editor')" data-focus-first-invalid="save finalize">
+        <div class="absolute top-0 end-0 mt-4 me-4">
+            <flux:button variant="ghost" icon="x-mark" size="sm" type="button" aria-label="Close" x-on:click="tryClose()" />
+        </div>
+
         <x-skeleton.modal wire:loading.block wire:target="__dispatch" :fields="6" :columns="2" :table="3" label="Loading document…" />
 
         <div wire:loading.remove wire:target="__dispatch">
@@ -145,7 +150,7 @@
                                 <flux:text size="sm" class="mt-1">Recorded as {{ $document->location }}.</flux:text>
                             @endif
                             <flux:button size="xs" variant="ghost" icon="x-mark" class="mt-1" x-cloak
-                                x-show="$wire.form.location_area_id" x-on:click="$wire.form.location_area_id = ''">
+                                x-show="$wire.form.location_area_id" data-edits x-on:click="$wire.form.location_area_id = ''">
                                 Clear office
                             </flux:button>
                         </div>
@@ -196,7 +201,7 @@
 
                                     @if (! $finalized && ! $fromIssuance)
                                         <flux:button size="xs" variant="ghost" icon="trash" class="text-red-500 hover:text-red-600"
-                                            wire:click="removeLine({{ $i }})" aria-label="Remove line {{ $loop->iteration }}" />
+                                            wire:click="removeLine({{ $i }})" data-edits aria-label="Remove line {{ $loop->iteration }}" />
                                     @endif
                                 </div>
                             </div>
@@ -238,7 +243,7 @@
 
                                 @if ($propertyNumberLead !== '')
                                     <flux:field>
-                                        <flux:label>{{ $isIcs ? 'Inventory Item No.' : 'Property Number' }}</flux:label>
+                                        <flux:label>{{ $isIcs ? 'Inventory Item No.' : 'Property No.' }}</flux:label>
                                         <flux:input.group>
                                             <flux:input.group.prefix class="font-mono">{{ $propertyNumberLead }}</flux:input.group.prefix>
                                             <flux:input wire:model="form.lines.{{ $i }}.property_number" class:input="font-mono"
@@ -248,7 +253,7 @@
                                     </flux:field>
                                 @else
                                     <flux:input wire:model="form.lines.{{ $i }}.property_number"
-                                        label="{{ $isIcs ? 'Inventory Item No.' : 'Property Number' }}" class:input="font-mono"
+                                        label="{{ $isIcs ? 'Inventory Item No.' : 'Property No.' }}" class:input="font-mono"
                                         placeholder="{{ $propertyNumberExample }}" />
                                 @endif
 
@@ -263,7 +268,7 @@
                     @endforeach
 
                     @unless ($finalized)
-                        <flux:button size="sm" variant="filled" icon="plus" wire:click="addLine">Add line</flux:button>
+                        <flux:button size="sm" variant="filled" icon="plus" wire:click="addLine" data-edits>Add line</flux:button>
                     @endunless
                 </div>
 
@@ -334,9 +339,7 @@
                         <div wire:dirty>
                             <flux:badge size="sm" color="amber" icon="pencil-square">Unsaved changes</flux:badge>
                         </div>
-                        <flux:modal.close>
-                            <flux:button variant="ghost">{{ $finalized ? 'Close' : 'Cancel' }}</flux:button>
-                        </flux:modal.close>
+                        <flux:button variant="ghost" x-on:click="tryClose()">{{ $finalized ? 'Close' : 'Cancel' }}</flux:button>
 
                         @if ($finalized)
                             <flux:button variant="primary" icon="check" wire:click="save">Save correction</flux:button>
@@ -350,6 +353,7 @@
                 </div>
             </div>
         @endif
+        </div>
         </div>
     </flux:modal>
 

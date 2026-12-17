@@ -478,7 +478,7 @@ test('the audit log export names system changes and lists each changed field', f
     $row = exportedSheet(runExport(exportPageTest(AuditLogsPage::class), 'xlsx'))['rows'][0];
 
     expect($row['User'])->toBe('System')
-        ->and($row['Changes'])->toBe('fund_cluster: 01 → 02');
+        ->and($row['Changes'])->toBe('Fund Cluster: 01 → 02');
 });
 
 /* ---------------------------------------------------------------------- */

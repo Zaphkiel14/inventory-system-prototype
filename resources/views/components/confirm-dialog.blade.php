@@ -13,11 +13,12 @@ never as HTML:
         run: () => $wire.delete({{ \Illuminate\Support\Js::from($supplier->id) }}),
     })">Delete</flux:button>
 
-Detail keys: title, message, confirmLabel, cancelLabel (default "Cancel"), destructive (focuses Cancel first), run (callback).
+Detail keys: title, message, confirmLabel, cancelLabel (default "Cancel"), destructive (focuses Cancel first), focusCancel (same,
+for a permanent but not destructive action), opener (where to return focus if the trigger lost it), run (callback).
 Focus goes back to the button that opened it. See resources/js/app.js (confirmDialog).
 --}}
 <div x-data="confirmDialog" x-on:confirm-action.window="show($event.detail)">
-    <flux:modal name="confirm-action" class="w-[480px] max-w-[95vw]" :closable="false">
+    <flux:modal name="confirm-action" class="w-[480px] max-w-[95vw]" :closable="false" x-on:close="restoreFocus()">
         <div class="space-y-6">
             <div>
                 <flux:heading size="lg" level="2"><span x-text="d.title"></span></flux:heading>

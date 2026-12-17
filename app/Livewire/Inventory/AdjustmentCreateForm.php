@@ -174,6 +174,21 @@ class AdjustmentCreateForm extends Component
         return $this->form->calculate($this->selectedBatch->remaining_qty);
     }
 
+    /** Validates without saving, then asks the view to confirm. */
+    public function review(): void
+    {
+        [$batch, $previous, $new] = $this->form->preflight();
+
+        $this->dispatch('adjustment-ready', message: sprintf(
+            "Batch %s (%s): %s → %s %s. This can't be undone.",
+            $batch->batch_number,
+            $batch->inventoryItem->name ?? 'Item',
+            number_format($previous),
+            number_format($new),
+            $batch->inventoryItem->unit ?? '',
+        ));
+    }
+
     public function save(): void
     {
         $this->form->store();

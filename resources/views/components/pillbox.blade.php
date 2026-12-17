@@ -91,8 +91,8 @@ $hasError = $name && $errors->has($name);
         align-items: center;
         gap: 4px;
         max-width: 100%;
-        height: 26px;
-        padding: 0 4px 0 8px;
+        min-height: 26px;
+        padding: 1px 1px 1px 8px;
         border-radius: 6px;
         background: #f4f4f5;
         color: #3f3f46;
@@ -105,11 +105,24 @@ $hasError = $name && $errors->has($name);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 18px;
-        height: 18px;
+        flex: none;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
         border-radius: 4px;
-        color: #71717a;
+        background: transparent;
+        color: #52525b;
         cursor: pointer;
+    }
+
+    .pb-pill-x:focus-visible {
+        outline: 2px solid #047857;
+        outline-offset: 0;
+    }
+
+    .dark .pb-pill-x:focus-visible {
+        outline-color: #6ee7b7;
     }
 
     .pb-pill-x:hover {
@@ -393,10 +406,10 @@ $hasError = $name && $errors->has($name);
                     <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
                         x-text="pill.label"></span>
 
-                    <span role="button" tabindex="-1" class="pb-pill-x" x-on:click.stop="remove(pill.value)"
-                        x-bind:aria-label="'Remove ' + pill.label">
+                    <button type="button" class="pb-pill-x" x-on:click.stop="remove(pill.value); $refs.input.focus()"
+                        x-bind:aria-label="'Remove ' + pill.label" @if ($disabled) disabled @endif>
                         <flux:icon.x-mark variant="micro" class="size-3" />
-                    </span>
+                    </button>
                 </span>
             </template>
 
