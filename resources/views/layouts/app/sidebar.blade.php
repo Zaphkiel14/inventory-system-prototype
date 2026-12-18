@@ -74,6 +74,10 @@
                     Property Register
                 </flux:sidebar.item>
 
+                <flux:sidebar.item :href="route('property-management.registration-requests')" wire:navigate.hover data-tour="nav.registration-requests">
+                    Registration Requests
+                </flux:sidebar.item>
+
                 <flux:sidebar.item :href="route('property-management.ics')" wire:navigate.hover data-tour="nav.property-documents-ics">
                     Inventory Custodian Slips
                 </flux:sidebar.item>

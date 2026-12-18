@@ -3,6 +3,7 @@
 use App\Enums\IcsTagging;
 use App\Enums\PaperSize;
 use App\Livewire\Configurations\PropertySettings as PropertySettingsPage;
+use App\Models\Settings;
 use App\Models\User;
 use App\Support\PropertySettings;
 use Livewire\Livewire;
@@ -73,7 +74,7 @@ it('rejects invalid settings and saves nothing', function (string $field, mixed 
         ->assertHasErrors(["form.{$field}" => $message])
         ->assertNotDispatched('property-settings-saved');
 
-    $this->assertDatabaseCount('settings', 0);
+    expect(Settings::query()->where('key', 'like', 'property.%')->count())->toBe(0);
 })->with([
     'SPLV equal to PPE' => ['splv_threshold', '50000', 'The SPLV threshold must be less than the PPE threshold.'],
     'SPLV above PPE' => ['splv_threshold', '50000.01', 'The SPLV threshold must be less than the PPE threshold.'],
@@ -100,7 +101,7 @@ it('rejects a PPE threshold lowered to the SPLV threshold', function () {
         ->assertHasErrors(['form.splv_threshold' => 'The SPLV threshold must be less than the PPE threshold.'])
         ->assertNotDispatched('property-settings-saved');
 
-    $this->assertDatabaseCount('settings', 0);
+    expect(Settings::query()->where('key', 'like', 'property.%')->count())->toBe(0);
 });
 
 it('accepts a pattern given without slashes', function () {
@@ -137,5 +138,5 @@ it('rejects a tag QR switch that is not a boolean', function () {
         ->assertHasErrors(['form.tag_qr' => 'boolean'])
         ->assertNotDispatched('property-settings-saved');
 
-    $this->assertDatabaseCount('settings', 0);
+    expect(Settings::query()->where('key', 'like', 'property.%')->count())->toBe(0);
 });

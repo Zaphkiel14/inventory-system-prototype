@@ -2,6 +2,16 @@
 
 All notable changes to the inventory system, grouped by date, newest first. Work that isn't committed yet sits under **Unreleased**. Earlier entries were rebuilt from the git history.
 
+## 2026-12-18
+
+### Added
+- The preventive maintenance system (PMSS) can now connect to the inventory system. With its own access key, it reads the list of ICT equipment and the computers, laptops and printers on finalized ICS/PAR documents, so maintenance is logged against real property records.
+- A new **ICT Equipment** category. Laptops, desktops and printers that are property are already in it. Add other ICT items through the item form.
+- **Registration Requests** under Property Management. When PMSS finds equipment that exists only on paper, it sends a request here. Accept it to open a draft ICS or PAR with the details filled in, then complete and finalize it as usual. Reject it with a reason. If the property number it gives is already used, the line is left blank and you're told to enter one. Removing the draft line puts the request back to Pending.
+
+### Changed
+- Deploying no longer wipes and reseeds the database. Data on the server, including the current demo records, is kept from one deploy to the next.
+
 ## Unreleased
 
 ### Added
@@ -28,6 +38,7 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - Receive Stock now has a searchable item picker.
 
 ### Changed
+- The system is now named GBTRGHSC INVENTORY MANAGEMENT SYSTEM. The sidebar shows its short form, GIMS, so the name is no longer cut off.
 - Searchable dropdowns work better with a keyboard and screen reader: they are named, return focus after a choice or Escape, and announce the highlighted option. Long item names wrap, with availability on a second line.
 - On the request page, screen readers and keyboard users are taken to each new step and told the tracking result. The header no longer cuts off the system name on phones.
 - Failed saves on long forms move to the first problem.

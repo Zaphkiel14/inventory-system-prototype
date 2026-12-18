@@ -47,6 +47,8 @@ use Livewire\Livewire;
  */
 
 beforeEach(function () {
+    // The migration seeds an ICT category; these tests count categories from a clean slate.
+    InventoryCategories::query()->delete();
     $this->cachePath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'inventory-cache-test-'.Str::random(12);
     config([
         'cache.stores.file.path' => $this->cachePath,

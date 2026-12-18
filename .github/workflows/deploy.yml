@@ -38,11 +38,12 @@ jobs:
 
               Run "npm run build"
 
-              # Drop the previous deploy's cached config first, so the seeder
-              # reads the current .env (ADMIN_EMAIL / ADMIN_PASSWORD) and config.
+              # Drop the previous deploy's cached config first, so migrations
+              # read the current .env and config.
               Run "php artisan optimize:clear"
 
-              Run "php artisan migrate:fresh --seed"
+              # Keep existing data: run only new migrations. Never wipe or reseed here.
+              Run "php artisan migrate --force"
 
               Run "php artisan optimize"
 

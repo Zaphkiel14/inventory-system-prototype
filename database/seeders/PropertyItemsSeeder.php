@@ -12,6 +12,7 @@ use App\Models\Suppliers;
 use App\Models\User;
 use App\Services\Inventory\BatchCodeGenerator;
 use App\Services\Property\PropertyClassifier;
+use App\Support\IntegrationSettings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use LogicException;
@@ -74,6 +75,15 @@ class PropertyItemsSeeder extends Seeder
                 'reorder_level' => 2,
                 'is_active' => true,
             ])];
+        }
+
+        // Laptops, desktops, computers and printers are the ICT items PMSS reads.
+        $ictCategoryId = IntegrationSettings::ictCategoryId();
+
+        foreach ($items as [, $item]) {
+            if ($ictCategoryId !== null && $item->is_property && preg_match('/laptop|desktop|computer|printer/i', $item->name) === 1) {
+                $item->inventoryCategory()->syncWithoutDetaching([$ictCategoryId]);
+            }
         }
 
         foreach (self::DELIVERY_DAYS_AGO as $delivery => $daysAgo) {

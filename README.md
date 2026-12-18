@@ -1,4 +1,4 @@
-# GBTRGHSC Inventory System
+# GBTRGHSC INVENTORY MANAGEMENT SYSTEM
 
 A web-based supply, requisition and property management system for the **Governor Benjamin T. Romualdez General Hospital and Schistosomiasis Center** (Palo, Leyte).
 
@@ -160,6 +160,25 @@ Key `.env` settings beyond the Laravel defaults:
 
 Settings for the property forms (entity name and address, SPLV and PPE thresholds, ICS tagging, paper size, renewal period, and RIS, ICS and PAR number patterns) are edited in the app under **Configurations → Property Settings**, not in `.env`.
 
+### PMSS integration API
+
+The preventive maintenance system (PMSS) reads ICT equipment from IMS and sends registration requests for equipment that isn't in IMS yet. It authenticates with a Sanctum token. Create one on the server with:
+
+```bash
+php artisan ims:issue-api-token pmss --abilities=ict-properties:read,registration-requests:create
+```
+
+The token is printed once. Store it in PMSS straight away. Requests from the token's user stop working if that user is deactivated.
+
+| Endpoint | Ability | Returns |
+| --- | --- | --- |
+| `GET /api/v1/ict-items` | `ict-properties:read` | Items in the **ICT Equipment** category (id, item code, name). |
+| `GET /api/v1/ict-properties?updated_since=` | `ict-properties:read` | ICS/PAR lines for ICT items on finalized documents, in any status. `updated_since` is inclusive. |
+| `POST /api/v1/property-registration-requests` | `registration-requests:create` | Creates a request. Sending the same `external_ref` again returns the existing one. |
+| `GET /api/v1/property-registration-requests/{id}` | `registration-requests:create` | The request's status, plus its ICS/PAR line and property number once the document is finalized. |
+
+Staff review requests under **Property Management → Registration Requests**. Accepting one opens a draft ICS or PAR with the line filled in. The equipment reaches PMSS once that document is finalized.
+
 ## How stock moves
 
 ```
@@ -231,11 +250,11 @@ Pushing to **`main`** triggers `.github/workflows/deploy.yml` on a self-hosted W
 1. `php artisan down`
 2. `git reset --hard origin/main`
 3. `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`
-4. **`php artisan migrate:fresh --seed`**
+4. **`php artisan migrate --force`**
 5. `php artisan optimize`, then `php artisan queue:restart`
 6. `php artisan up`
 
-> ⚠️ **The deploy wipes and reseeds the database every time** (`migrate:fresh --seed`). This suits a demo or prototype server. Change that step to `php artisan migrate --force` before the system holds real data.
+The deploy runs only new migrations and never reseeds, so the data on the server is kept between deploys. Seed a new server once by hand (`php artisan db:seed --force`).
 
 In production, Laravel refuses destructive database commands (`DB::prohibitDestructiveCommands()`) and enforces strict password rules. The server also needs a queue worker and the scheduler (see [Background processes](#background-processes)).
 

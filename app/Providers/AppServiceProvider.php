@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\PersonalAccessToken;
 use Livewire\Blaze\Blaze;
 
 class AppServiceProvider extends ServiceProvider
@@ -88,6 +89,16 @@ class AppServiceProvider extends ServiceProvider
     protected function configureRateLimiters(): void
     {
         RateLimiter::for('reports-api', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
+
+        // Integration tokens are limited per token (falling back to the user), not per IP.
+        RateLimiter::for('integration-api', function (Request $request): Limit {
+            $token = $request->user()?->currentAccessToken();
+            $key = $token instanceof PersonalAccessToken
+                ? 'token:'.$token->getKey()
+                : 'user:'.($request->user()?->getAuthIdentifier() ?? $request->ip());
+
+            return Limit::perMinute(60)->by($key);
+        });
     }
 
     /**

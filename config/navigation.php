@@ -40,6 +40,7 @@ return [
             'label' => 'Property Management',
             'pages' => [
                 'property-management.register' => 'Property Register',
+                'property-management.registration-requests' => 'Registration Requests',
                 'property-management.ics' => 'Inventory Custodian Slips',
                 'property-management.par' => 'Property Acknowledgment Receipts',
                 'property-management.tags' => 'Property Tags',
