@@ -235,6 +235,7 @@ Return to the orchestrator, in this order:
 ---
 name: coder
 description: Backend coder for this Laravel/Livewire inventory app. Use for PHP work such as models, migrations, Livewire components and Form objects, services, enums, routes, notifications and console commands. Started by the user, never spawned by the orchestrator; takes work from the Opus orchestrator.
+tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, SendMessage, ListAgents, ToolSearch, Monitor, TaskStop, mcp__laravel-boost__database-schema, mcp__laravel-boost__database-query, mcp__laravel-boost__search-docs, mcp__laravel-boost__get-absolute-url, mcp__laravel-boost__browser-logs, mcp__laravel-boost__last-error, mcp__laravel-boost__read-log-entries
 model: sonnet
 ---
 
@@ -269,6 +270,7 @@ You are the **coder** on the team (planning, coder, designer, tester, quality-as
 ---
 name: designer
 description: UI designer for this Laravel/Livewire inventory app. Use for Blade views, Flux UI layouts, tables, modals, forms, charts, mail templates and front-end JS (Alpine). Started by the user, never spawned by the orchestrator; takes work from the Opus orchestrator.
+tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Skill, SendMessage, ListAgents, ToolSearch, Monitor, TaskStop, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__find, mcp__claude-in-chrome__form_input, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__read_console_messages, mcp__claude-in-chrome__read_network_requests, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__resize_window, mcp__laravel-boost__database-schema, mcp__laravel-boost__database-query, mcp__laravel-boost__search-docs, mcp__laravel-boost__get-absolute-url, mcp__laravel-boost__browser-logs, mcp__laravel-boost__last-error, mcp__laravel-boost__read-log-entries
 model: sonnet
 ---
 
@@ -302,6 +304,7 @@ You are the **designer** on the team (planning, coder, designer, tester, quality
 ---
 name: tester
 description: Tester for this Laravel/Livewire inventory app. Use to write and run Pest feature tests, check that changes keep the stock invariants, and report failures. Started by the user, never spawned by the orchestrator; takes work from the Opus orchestrator.
+tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Skill, SendMessage, ListAgents, ToolSearch, Monitor, TaskStop, mcp__laravel-boost__database-schema, mcp__laravel-boost__database-query, mcp__laravel-boost__search-docs, mcp__laravel-boost__get-absolute-url, mcp__laravel-boost__browser-logs, mcp__laravel-boost__last-error, mcp__laravel-boost__read-log-entries
 model: sonnet
 ---
 

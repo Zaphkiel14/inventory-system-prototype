@@ -1,7 +1,7 @@
 # Graph Report - inventory-system-prototype  (2026-12-22)
 
 ## Corpus Check
-- 654 files · ~294,442 words
+- 654 files · ~294,518 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: (none) 20, .css 2, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 79,458 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `03ffe34f`
+- Built from commit: `f18cddfe`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -366,16 +366,16 @@
 10. `OnboardingStep` - 50 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `{closure#28}()` --references_constant--> `RequisitionStatus`  [EXTRACTED]
-  tests/Feature/Components/ColumnSortingTest.php → app/Enums/RequisitionStatus.php
-- `{closure#3}()` --calls--> `PropertyDocumentLines`  [EXTRACTED]
-  tests/Feature/Monitoring/AuditLogsDeletedRecordsTest.php → app/Models/PropertyDocumentLines.php
-- `{closure#55}()` --calls--> `PropertyDocumentLines`  [INFERRED]
-  tests/Feature/Property/PropertyDocumentEditorTest.php → app/Models/PropertyDocumentLines.php
-- `exportAudit()` --calls--> `Requisitions`  [INFERRED]
-  tests/Feature/Monitoring/MonitoringExportTest.php → app/Models/Requisitions.php
-- `{closure#10}()` --references_constant--> `RequisitionStatus`  [EXTRACTED]
-  tests/Feature/Performance/QueryBudgetTest.php → app/Enums/RequisitionStatus.php
+- `{closure#4}()` --references--> `InventoryBatches`  [EXTRACTED]
+  database/seeders/InventoryAdjustmentsSeeder.php → app/Models/InventoryBatches.php
+- `{closure#7}()` --references--> `InventoryBatches`  [EXTRACTED]
+  database/seeders/InventoryAdjustmentsSeeder.php → app/Models/InventoryBatches.php
+- `exportLedger()` --calls--> `InventoryTransactions`  [INFERRED]
+  tests/Feature/Monitoring/MonitoringExportTest.php → app/Models/InventoryTransactions.php
+- `stockLedger()` --calls--> `InventoryTransactions`  [INFERRED]
+  tests/Feature/Monitoring/StockMonitoringTest.php → app/Models/InventoryTransactions.php
+- `perfScaleUp()` --calls--> `InventoryTransactions`  [INFERRED]
+  tests/Feature/Performance/QueryBudgetTest.php → app/Models/InventoryTransactions.php
 
 ## Import Cycles
 - None detected.
@@ -1247,16 +1247,16 @@ Nodes (4): {closure#4}(), {closure#5}(), PropertyTagContent, {closure#8}()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `User` connect `User` to `InventoryTransactionType`, `UserManagementTest.php`, `AdjustmentType`, `StockReconciliationTest.php`, `ApprovalsTest.php`, `ProfileUpdateTest.php`, `Illuminate\Database\Eloquent\Factories\HasFactory`, `RisDocumentTest.php`, `App\Enums\RequisitionStatus`, `PartialDeliveryTest.php`, `Suppliers`, `AuditLogs`, `ReportExportTest.php`, `DeliveryTimelineTest.php`, `StorageLocationsTest.php`, `RisBatchPdfTest.php`, `Checklist`, `OnboardingTest.php`, `App\Support\InventoryCache`, `StockStatusAlertsTest.php`, `Illuminate\Database\Eloquent\Factories\Factory`, `App\Actions\Fortify\ResetUserPassword`, `AppServiceProvider.php`, `ColumnSortingTest.php`, `App\Models\Requisitions`, `AuthenticationTest.php`, `HeaderTest.php`, `Illuminate\Database\Seeder`, `Illuminate\Http\JsonResponse`, `PasswordResetTest.php`, `ReportsApiSecurityTest.php`, `fakeAreaHierarchy`, `DonationReceivingTest.php`, `Illuminate\Http\Request`, `MonitoringExportSecurityTest.php`, `TelescopeServiceProvider.php`, `PropertyClass`, `ReportAnalyticsTest.php`, `ReportsApiTest.php`, `ItemPropertyFieldsTest.php`, `PropertyDocumentListTest.php`, `Database\Factories\RequisitionsFactory`, `App\Livewire\Inventory\Stocks`, `InventoryBatchesTest.php`, `PropertyDocuments`, `EmailVerificationTest.php`, `Livewire\Form`, `IssuancesTest.php`, `DatetimePickerTest.php`, `Requisitions`, `PropertyTagQueueComputedTest.php`, `ReceiptStatus`, `StickerProfilesTest.php`, `Livewire\Livewire`, `RequisitionStatus`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **What connects `Adjustment`, `Issuance`, `Receipt` to the rest of the system?**
   _275 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `InventoryTransactionType` be split into smaller, more focused modules?**
   _Cohesion score 0.055218855218855216 - nodes in this community are weakly interconnected._
 - **Why does `InventoryItems` connect `InventoryItems` to `InventoryTransactionType`, `.centavos`, `App\Services\Reports\ReportAnalytics`, `MonitoringExportTest.php`, `StockReconciliationTest.php`, `Illuminate\Database\Eloquent\Factories\HasFactory`, `IssuedPropertyUnits`, `PartialDeliveryTest.php`, `ReportExportTest.php`, `DeliveryTimelineTest.php`, `RequestEmailNotificationsTest.php`, `Illuminate\Database\Eloquent\Model`, `DemoScenario`, `RisBatchPdfTest.php`, `RisUnitOverflowTest.php`, `StockReceipts`, `App\Support\InventoryCache`, `RequisitionsSeeder.php`, `ReportFilterRequest`, `App\Models\Requisitions`, `Database\Factories\IssuedPropertyUnitsFactory`, `Illuminate\Database\Seeder`, `ReportsApiSecurityTest.php`, `DonationReceivingTest.php`, `MonitoringExportSecurityTest.php`, `Illuminate\Database\Eloquent\Builder`, `PropertyClass`, `App\Models\InventoryItems`, `App\Models\StockIssuances`, `RequestRisFieldsTest.php`, `ReportsApiTest.php`, `ReportAnalyticsTest.php`, `ItemPropertyFieldsTest.php`, `Database\Factories\RequisitionsFactory`, `App\Livewire\Inventory\Stocks`, `MailTemplatesTest.php`, `BatchCodeGenerator`, `Livewire\Form`, `InventoryBatchesFactory.php`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `ReceivingTest.php` be split into smaller, more focused modules?**
   _Cohesion score 0.08819345661450925 - nodes in this community are weakly interconnected._
-- **Why does `RequisitionStatus` connect `RequisitionStatus` to `InventoryTransactionType`, `App\Services\Reports\ReportAnalytics`, `QueryBudgetTest.php`, `TrackRequestTest.php`, `App\Enums\RequisitionStatus`, `ReportExportTest.php`, `RequisitionListTest.php`, `RequestEmailNotificationsTest.php`, `DemoScenario`, `SortsTable`, `DashboardTest.php`, `ReportSpreadsheet.php`, `ManagesRequestList`, `ColumnSortingTest.php`, `RisBatchSelectionTest.php`, `App\Models\InventoryItems`, `Database\Factories\RequisitionsFactory`, `{closure#53}`, `perfSeed`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+- **Why does `PropertyTagQueue` connect `PropertyTagQueue` to `SortsTable`, `Illuminate\Database\Eloquent\Builder`, `Illuminate\Database\Eloquent\Collection`, `Livewire\WithPagination`, `AuditLogs`, `App\Livewire\Inventory\Stocks`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
