@@ -9,10 +9,14 @@
             </flux:button>
         </div>
 
+        <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
         <flux:table class="stack-table transition-opacity"
-            wire:loading.delay.class="opacity-60" wire:target="makeDefault,delete">
+            wire:loading.delay.class="opacity-60" wire:target="makeDefault,delete,sort">
             <flux:table.columns>
-                <flux:table.column>Name</flux:table.column>
+                <flux:table.column sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                    wire:click="sort('name')">
+                    Name
+                </flux:table.column>
                 <flux:table.column>Page</flux:table.column>
                 <flux:table.column>Grid</flux:table.column>
                 <flux:table.column>Tag Size</flux:table.column>

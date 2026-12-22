@@ -84,21 +84,19 @@
                             <flux:select.option value="{{ $loop->index }}">{{ $person }}</flux:select.option>
                         @endforeach
                     </flux:select>
-
-                    <flux:button size="sm" variant="ghost" icon="bars-arrow-down" tooltip="Newest first" aria-label="Newest first" />
                 </div>
             </div>
         </div>
 
         <flux:table data-tour="transaction-history.ledger">
             <flux:table.columns>
-                <flux:table.column>Date</flux:table.column>
-                <flux:table.column>Type</flux:table.column>
-                <flux:table.column>Item / Batch</flux:table.column>
+                <flux:table.column sortable>Date</flux:table.column>
+                <flux:table.column sortable>Type</flux:table.column>
+                <flux:table.column sortable>Item / Batch</flux:table.column>
                 <flux:table.column align="end">Quantity</flux:table.column>
                 <flux:table.column align="end">Balance After</flux:table.column>
                 <flux:table.column>Reference</flux:table.column>
-                <flux:table.column>Recorded by</flux:table.column>
+                <flux:table.column sortable>Recorded by</flux:table.column>
             </flux:table.columns>
 
             <flux:table.rows>

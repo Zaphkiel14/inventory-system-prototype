@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Configurations;
 
+use App\Livewire\Concerns\SortsTable;
 use App\Models\StickerSheetProfiles;
 use App\Services\Property\TagSheetLayout;
 use Flux\Flux;
@@ -23,6 +24,25 @@ use Livewire\Component;
 #[Title('Sticker Profiles')]
 class StickerProfiles extends Component
 {
+    use SortsTable;
+
+    /** '' is the default sheet first, then by name. */
+    public string $sortBy = '';
+
+    public string $sortDirection = 'asc';
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return ['name' => 'Name'];
+    }
+
+    /** The list isn't paginated. */
+    protected function afterSort(): void
+    {
+        unset($this->profiles);
+    }
+
     #[On('sticker-profile-saved')]
     public function refreshProfiles(): void
     {
@@ -37,8 +57,9 @@ class StickerProfiles extends Component
     {
         $profiles = StickerSheetProfiles::query()
             ->withCount('prints')
-            ->orderByDesc('is_default')
-            ->orderBy('name')
+            ->when($this->sortColumn() === null, fn ($query) => $query->orderByDesc('is_default')->orderBy('name'))
+            ->when($this->sortColumn() !== null, fn ($query) => $query->orderBy('name', $this->sortDirection()))
+            ->orderBy('id')
             ->get();
 
         $profiles->each(fn (StickerSheetProfiles $profile) => $profile->setAttribute('slots_per_sheet', TagSheetLayout::slotsPerSheet($profile)));

@@ -31,11 +31,13 @@
 
         </div>
     </div>
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" />
     <x-result-count :total="$this->items->total()" />
     <flux:table :paginate="$this->items" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,status,category,clearFilters,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns >
-            <flux:table.column >
+            <flux:table.column sortable :sorted="$sortBy === 'item_code'" :aria-sort="$sortBy === 'item_code' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('item_code')">
                 Item Code
             </flux:table.column>
             <flux:table.column sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"

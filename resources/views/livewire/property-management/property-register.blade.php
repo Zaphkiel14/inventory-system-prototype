@@ -99,6 +99,7 @@
         </div>
     </flux:card>
 
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" />
     <x-result-count :total="$this->lines->total()" />
     <flux:table :paginate="$this->lines" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
@@ -130,7 +131,10 @@
                 wire:click="sort('total')">
                 Total
             </flux:table.column>
-            <flux:table.column>Status</flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('status')">
+                Status
+            </flux:table.column>
             <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
         </flux:table.columns>
 

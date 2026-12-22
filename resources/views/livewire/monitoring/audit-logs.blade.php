@@ -64,14 +64,24 @@
         </div>
     </div>
 
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
     <x-result-count :total="$this->logs->total()" />
     <flux:table :paginate="$this->logs" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
-        wire:target="search,action,auditableType,from,to,user,clearFilters,gotoPage,nextPage,previousPage,setPage">
+        wire:target="search,action,auditableType,from,to,user,clearFilters,gotoPage,nextPage,previousPage,setPage,sort">
         <flux:table.columns>
-            <flux:table.column>When</flux:table.column>
-            <flux:table.column>User</flux:table.column>
-            <flux:table.column>Action</flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'created_at'" :aria-sort="$sortBy === 'created_at' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('created_at')">
+                When
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'user'" :aria-sort="$sortBy === 'user' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('user')">
+                User
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'action'" :aria-sort="$sortBy === 'action' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('action')">
+                Action
+            </flux:table.column>
             <flux:table.column>Record</flux:table.column>
             <flux:table.column>Reason</flux:table.column>
             <flux:table.column align="end">Changes</flux:table.column>

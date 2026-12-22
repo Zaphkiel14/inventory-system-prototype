@@ -3,6 +3,7 @@
 namespace App\Livewire\Requisitions\Concerns;
 
 use App\Enums\RequisitionStatus;
+use App\Livewire\Concerns\SortsTable;
 use App\Livewire\Forms\IssuancesForm;
 use App\Models\PropertyDocuments;
 use App\Models\Requisitions;
@@ -30,6 +31,8 @@ use Livewire\Attributes\Url;
  */
 trait ManagesRequestList
 {
+    use SortsTable;
+
     #[Url(as: 'q', except: '')]
     public string $search = '';
 
@@ -46,6 +49,11 @@ trait ManagesRequestList
     public ?int $openId = null;
 
     public int $perPage = 10;
+
+    /** '' keeps the status's own order (applyListSort). */
+    public string $sortBy = '';
+
+    public string $sortDirection = 'asc';
 
     #[On('request-submitted')]
     public function refreshRequests(): void
@@ -202,6 +210,27 @@ trait ManagesRequestList
      */
     protected function applyListSort(Builder $query): Builder
     {
+        $column = $this->sortColumn();
+
+        if ($column !== null) {
+            $direction = $this->sortDirection();
+
+            if ($column === 'status') {
+                $this->orderByRank($query, 'status', array_map(fn (RequisitionStatus $status) => $status->value, [
+                    RequisitionStatus::Pending,
+                    RequisitionStatus::Approved,
+                    RequisitionStatus::PartiallyIssued,
+                    RequisitionStatus::Issued,
+                    RequisitionStatus::Rejected,
+                    RequisitionStatus::Cancelled,
+                ]), $direction);
+            } else {
+                $query->orderBy($column, $direction);
+            }
+
+            return $query->orderBy('id', $direction);
+        }
+
         // Work queues are worked oldest-first; history reads newest-first.
         $queues = ['action', 'release', RequisitionStatus::Pending->value, RequisitionStatus::Approved->value, RequisitionStatus::PartiallyIssued->value];
 
@@ -210,6 +239,17 @@ trait ManagesRequestList
         }
 
         return $query->latest('submitted_at')->latest('id');
+    }
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'request_number' => 'Request No.',
+            'requester_name' => 'Requester',
+            'status' => 'Status',
+            'submitted_at' => 'Submitted',
+        ];
     }
 
     /**

@@ -31,20 +31,36 @@
     @livewire('inventory.adjustment-create-form')
 
     <div x-data="{ open: null, toggle(id) { this.open = this.open === id ? null : id } }">
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
     <x-result-count :total="$this->adjustments->total()" />
     <flux:table :paginate="$this->adjustments" class="stack-table transition-opacity"
-        wire:loading.delay.class="opacity-60" wire:target="search,type,gotoPage,nextPage,previousPage,setPage">
+        wire:loading.delay.class="opacity-60" wire:target="search,type,gotoPage,nextPage,previousPage,setPage,sort">
         <flux:table.columns>
             <flux:table.column class="w-8"><span class="sr-only">Details</span></flux:table.column>
-            <flux:table.column>Date</flux:table.column>
-            <flux:table.column>Type</flux:table.column>
-            <flux:table.column>Item / Batch</flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'created_at'" :aria-sort="$sortBy === 'created_at' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('created_at')">
+                Date
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'type'" :aria-sort="$sortBy === 'type' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('type')">
+                Type
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'item'" :aria-sort="$sortBy === 'item' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('item')">
+                Item / Batch
+            </flux:table.column>
             <flux:table.column align="end">Previous</flux:table.column>
             <flux:table.column align="end">Change</flux:table.column>
             <flux:table.column align="end">New</flux:table.column>
             <flux:table.column>Reason</flux:table.column>
-            <flux:table.column>Requested By</flux:table.column>
-            <flux:table.column>Approved By</flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'requested_by'" :aria-sort="$sortBy === 'requested_by' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('requested_by')">
+                Requested By
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'approved_by'" :aria-sort="$sortBy === 'approved_by' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('approved_by')">
+                Approved By
+            </flux:table.column>
             <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
         </flux:table.columns>
 

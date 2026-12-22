@@ -100,26 +100,20 @@
                         <flux:select.option value="{{ $loop->index }}">{{ $name }}</flux:select.option>
                     @endforeach
                 </flux:select>
-
-                <flux:select size="sm" class="w-full sm:w-48" aria-label="Sort">
-                    @foreach (StockMonitoring::SORTS as $key => $label)
-                        <flux:select.option value="{{ $key }}">Sort: {{ $label }}</flux:select.option>
-                    @endforeach
-                </flux:select>
             </div>
         </div>
 
         <flux:table>
             <flux:table.columns>
                 <flux:table.column class="w-8"><span class="sr-only">Expand</span></flux:table.column>
-                <flux:table.column>Item</flux:table.column>
-                <flux:table.column>Status</flux:table.column>
-                <flux:table.column class="min-w-40">Usable Stock</flux:table.column>
+                <flux:table.column sortable>Item</flux:table.column>
+                <flux:table.column sortable>Status</flux:table.column>
+                <flux:table.column class="min-w-40" sortable>Usable Stock</flux:table.column>
                 <flux:table.column align="end">Committed</flux:table.column>
                 <flux:table.column align="end">Free</flux:table.column>
                 <flux:table.column align="end">Usage / Day</flux:table.column>
-                <flux:table.column align="end">Days of Cover</flux:table.column>
-                <flux:table.column>Next Expiry</flux:table.column>
+                <flux:table.column align="end" sortable>Days of Cover</flux:table.column>
+                <flux:table.column sortable>Next Expiry</flux:table.column>
             </flux:table.columns>
 
             <flux:table.rows>
@@ -347,5 +341,5 @@
     ['anchor' => 'stock-monitoring.committed', 'title' => 'Committed and free', 'description' => 'Committed is approved but not yet released. Free is usable minus committed: what you can still promise to new requests.'],
     ['anchor' => 'stock-monitoring.cover', 'title' => 'Days of cover', 'description' => 'How long the free stock lasts at the recent daily usage. Red means a week or less, amber a month or less.'],
     ['anchor' => 'stock-monitoring.batches', 'title' => 'Batches in issue order', 'description' => 'Expand an item to see the order issuance will draw from its batches: first expiring first for items that expire, otherwise first in. Expired batches are never issued.', 'side' => 'top'],
-    ['anchor' => 'stock-monitoring.filters', 'title' => 'Filter and sort', 'description' => 'Show only the items that need attention, narrow by category, or sort by urgency, days of cover, lowest stock or name.'],
+    ['anchor' => 'stock-monitoring.filters', 'title' => 'Filter and sort', 'description' => 'Show only the items that need attention or narrow by category. The most urgent items come first; sort by another column from its header, or from Sort by on a phone.'],
 ]" />

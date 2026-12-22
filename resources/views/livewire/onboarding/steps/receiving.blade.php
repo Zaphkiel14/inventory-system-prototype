@@ -25,14 +25,14 @@
 
         <flux:table data-tour="receiving.table">
             <flux:table.columns>
-                <flux:table.column>Reference No.</flux:table.column>
-                <flux:table.column>Supplier</flux:table.column>
-                <flux:table.column>PO No.</flux:table.column>
-                <flux:table.column>Received Date</flux:table.column>
-                <flux:table.column>Received By</flux:table.column>
+                <flux:table.column sortable>Reference No.</flux:table.column>
+                <flux:table.column sortable>Supplier</flux:table.column>
+                <flux:table.column sortable>PO No.</flux:table.column>
+                <flux:table.column sortable>Received Date</flux:table.column>
+                <flux:table.column sortable>Received By</flux:table.column>
                 <flux:table.column>Batches</flux:table.column>
                 <flux:table.column>Total Qty</flux:table.column>
-                <flux:table.column>Status</flux:table.column>
+                <flux:table.column sortable>Status</flux:table.column>
                 <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
             </flux:table.columns>
 

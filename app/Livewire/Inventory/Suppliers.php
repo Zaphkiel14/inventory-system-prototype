@@ -3,6 +3,7 @@
 namespace App\Livewire\Inventory;
 
 use App\Livewire\Concerns\OpensFromAddress;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\Suppliers as Supplier;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -27,6 +28,7 @@ use Livewire\WithPagination;
 class Suppliers extends Component
 {
     use OpensFromAddress;
+    use SortsTable;
     use WithPagination;
 
     public string $search = '';
@@ -34,15 +36,6 @@ class Suppliers extends Component
     /** all | active | inactive */
     #[Url(except: 'all')]
     public string $status = 'all';
-
-    /** Columns the list can be sorted by; anything else falls back to name. */
-    private const SORTABLE = [
-        'name',
-        'contact_person',
-        'is_active',
-        'stock_receipts_count',
-        'stock_receipts_max_received_date',
-    ];
 
     public string $sortBy = 'name';
 
@@ -64,22 +57,6 @@ class Suppliers extends Component
         $this->dispatch('edit-supplier', id: $id);
 
         return true;
-    }
-
-    public function sort(string $column): void
-    {
-        if (! in_array($column, self::SORTABLE, true)) {
-            return;
-        }
-
-        if ($this->sortBy === $column) {
-            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
-        } else {
-            $this->sortBy = $column;
-            $this->sortDirection = 'asc';
-        }
-
-        $this->resetPage();
     }
 
     public function updatedSearch(): void
@@ -158,7 +135,7 @@ class Suppliers extends Component
                         ->orWhere('email', 'like', "%{$this->search}%");
                 });
             })
-            ->orderBy($this->sortColumn(), $this->sortDirection === 'desc' ? 'desc' : 'asc')
+            ->orderBy($this->sortColumn() ?? 'name', $this->sortDirection())
             ->orderBy('id')
             ->paginate($this->perPage);
     }
@@ -173,12 +150,16 @@ class Suppliers extends Component
         return view('livewire.inventory.placeholders.suppliers');
     }
 
-    /**
-     * The sort column, limited to SORTABLE (sortBy is client-writable).
-     */
-    protected function sortColumn(): string
+    /** @return array<string, string> */
+    public function sortOptions(): array
     {
-        return in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'name';
+        return [
+            'name' => 'Name',
+            'contact_person' => 'Contact',
+            'stock_receipts_count' => 'Deliveries',
+            'stock_receipts_max_received_date' => 'Last Delivery',
+            'is_active' => 'Status',
+        ];
     }
 
     public function render(): View

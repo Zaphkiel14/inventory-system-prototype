@@ -466,18 +466,11 @@ ui-table-scroll-area {
         white-space: normal;
     }
 
-    /* Header row: only the controls (sort buttons, select-all) stay, as a wrapped "Sort by" bar. */
+    /* Column headers are hidden: <x-table-sort> above the table sorts on phones. A header select-all
+       checkbox stays; otherwise the header takes no space. stack-table.js still reads its labels. */
     table.stack-table thead,
     table.stack-table thead tr {
         display: block;
-    }
-
-    table.stack-table thead tr {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.25rem 1rem;
-        padding: 0 0 0.5rem;
     }
 
     table.stack-table thead th {
@@ -487,18 +480,9 @@ ui-table-scroll-area {
         position: static !important;
     }
 
-    table.stack-table thead th:has([data-flux-table-sortable], input[type="checkbox"]) {
+    table.stack-table thead th:has(input[type="checkbox"]) {
         display: block;
-    }
-
-    table.stack-table thead tr:has([data-flux-table-sortable])::before {
-        content: "Sort by";
-        font-size: 0.75rem;
-        color: var(--color-zinc-500);
-    }
-
-    .dark table.stack-table thead tr:has([data-flux-table-sortable])::before {
-        color: var(--color-zinc-400);
+        padding: 0 0 0.5rem;
     }
 
     table.stack-table tbody tr {

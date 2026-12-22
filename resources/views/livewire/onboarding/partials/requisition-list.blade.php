@@ -52,10 +52,10 @@ opens), $anchors (element => data-tour name, for chips, table, number, status an
 
     <flux:table :data-tour="$anchors['table'] ?? null">
         <flux:table.columns>
-            <flux:table.column>Request No.</flux:table.column>
-            <flux:table.column>Requested By</flux:table.column>
-            <flux:table.column>Status</flux:table.column>
-            <flux:table.column>Submitted</flux:table.column>
+            <flux:table.column sortable>Request No.</flux:table.column>
+            <flux:table.column sortable>Requested By</flux:table.column>
+            <flux:table.column sortable>Status</flux:table.column>
+            <flux:table.column sortable>Submitted</flux:table.column>
             <flux:table.column align="end">Items</flux:table.column>
             <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
         </flux:table.columns>

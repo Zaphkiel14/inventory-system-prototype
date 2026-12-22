@@ -3,16 +3,20 @@
 use App\Enums\AuditAction;
 use App\Enums\ExportColumnType;
 use App\Enums\InventoryTransactionType;
+use App\Enums\PropertyDocumentStatus;
 use App\Livewire\Monitoring\AuditLogs as AuditLogsPage;
 use App\Livewire\Monitoring\ExpirationMonitoring;
 use App\Livewire\Monitoring\StockMonitoring;
 use App\Livewire\Monitoring\StockReconciliation;
 use App\Livewire\Monitoring\TransactionHistory;
+use App\Livewire\PropertyManagement\PropertyRegister;
 use App\Models\AuditLogs;
 use App\Models\InventoryBatches;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
 use App\Models\InventoryTransactions;
+use App\Models\PropertyDocumentLines;
+use App\Models\PropertyDocuments;
 use App\Models\Requisitions;
 use App\Models\StockReceipts;
 use App\Models\StorageLocations;
@@ -369,11 +373,11 @@ test('the stock monitoring export follows the search, status, category and sort'
         ->set('search', 'glove')
         ->set('category', (string) $this->category->id)
         ->set('status', 'attention')
-        ->set('sort', 'name');
+        ->call('sort', 'name');
 
     expect(exportedColumn(runExport($component, $format), $format, 'Item'))->toBe(['Glove Bravo', 'Glove Charlie']);
 
-    $component->set('status', '')->set('sort', 'stock');
+    $component->set('status', '')->call('sort', 'available');
 
     expect(exportedColumn(runExport($component, $format), $format, 'Item'))->toBe(['Glove Bravo', 'Glove Charlie', 'Glove Alpha']);
 })->with('export formats');
@@ -392,11 +396,12 @@ test('the expiration export follows the search, status, location and sort', func
         ->set('search', 'alcohol')
         ->set('status', 'expired')
         ->set('location', (string) $this->location->id)
-        ->set('sort', 'quantity');
+        ->call('sort', 'remaining_qty')
+        ->call('sort', 'remaining_qty');
 
     expect(exportedColumn(runExport($component, $format), $format, 'Batch No.'))->toBe(['HIGH', 'LOW']);
 
-    $component->set('status', '')->set('sort', 'latest');
+    $component->set('status', '')->call('sort', 'expiration_date')->call('sort', 'expiration_date');
 
     expect(exportedColumn(runExport($component, $format), $format, 'Batch No.'))->toBe(['FUTURE', 'HIGH', 'LOW']);
 })->with('export formats');
@@ -418,7 +423,7 @@ test('the transaction history export follows the search, type, direction, user, 
         ->set('type', 'receipt')
         ->set('direction', 'in')
         ->set('user', (string) $this->user->id)
-        ->call('toggleOrder');
+        ->call('sort', 'created_at');
 
     expect(exportedColumn(runExport($component, $format), $format, 'Quantity'))->toBe(['1', '2']);
 
@@ -618,3 +623,33 @@ test('signed and decimal columns are real numbers with their own Excel formats',
         ->and(ExportColumnType::Decimal->isNumeric())->toBeTrue()
         ->and(ExportColumnType::Decimal->display(0.5))->toBe('0.50');
 });
+
+test('each export follows the column the table is sorted by', function (string $page, string $column, int $clicks, string $format) {
+    $fixture = seedExportPage($page, 3);
+    $component = exportPageTest($fixture['component']);
+
+    foreach (range(1, $clicks) as $click) {
+        $component->call('sort', $column);
+    }
+
+    expect(exportedColumn(runExport($component, $format), $format, $fixture['column']))->toBe(array_reverse($fixture['expected']));
+})->with([
+    'stock monitoring' => ['stock monitoring', 'name', 2],
+    'expiration monitoring' => ['expiration monitoring', 'batch_number', 2],
+    'transaction history' => ['transaction history', 'created_at', 1],
+    'stock reconciliation' => ['stock reconciliation', 'item', 2],
+    'audit logs' => ['audit logs', 'created_at', 1],
+])->with('export formats');
+
+test('the property register export follows the column the table is sorted by', function (string $format) {
+    foreach ([PropertyDocumentStatus::Returned, PropertyDocumentStatus::Active, PropertyDocumentStatus::Disposed] as $status) {
+        $document = PropertyDocuments::factory()->create(['status' => $status, 'finalized_at' => now()]);
+        PropertyDocumentLines::factory()->create(['property_document_id' => $document->id, 'item_name' => "{$status->label()} thing"]);
+    }
+
+    $component = exportPageTest(PropertyRegister::class)->set('status', '')->call('sort', 'status');
+    $onScreen = collect($component->instance()->lines->items())->pluck('item_name')->all();
+
+    expect($onScreen)->toBe(['Active thing', 'Returned thing', 'Disposed thing'])
+        ->and(array_map(fn (string $item): string => implode(' ', array_slice(explode(' ', $item), 0, 2)), exportedColumn(runExport($component, $format), $format, 'Item')))->toBe($onScreen);
+})->with('export formats');

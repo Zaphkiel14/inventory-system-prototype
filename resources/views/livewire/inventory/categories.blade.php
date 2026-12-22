@@ -17,6 +17,7 @@
 
         </div>
     </div>
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" />
     <x-result-count :total="$this->categories->total()" />
     <flux:table :paginate="$this->categories" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,clearFilters,sort,gotoPage,nextPage,previousPage,setPage">

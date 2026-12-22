@@ -17,6 +17,7 @@
         </flux:button>
     </div>
 
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" />
     <x-result-count :total="$this->users->total()" />
     <flux:table :paginate="$this->users" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"

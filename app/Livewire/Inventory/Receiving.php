@@ -4,14 +4,17 @@ namespace App\Livewire\Inventory;
 
 use App\Enums\ReceiptStatus;
 use App\Livewire\Concerns\OpensFromAddress;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\StockReceipts;
 use App\Models\Suppliers;
+use App\Models\User;
 use App\Services\Inventory\DeliveryProgress;
 use Carbon\CarbonInterface;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
@@ -36,6 +39,7 @@ use Livewire\WithPagination;
 class Receiving extends Component
 {
     use OpensFromAddress;
+    use SortsTable;
     use WithPagination;
 
     #[Url(as: 'q', except: '')]
@@ -50,6 +54,11 @@ class Receiving extends Component
     public mixed $supplier = null;
 
     public int $perPage = 10;
+
+    /** '' is newest delivery first. */
+    public string $sortBy = '';
+
+    public string $sortDirection = 'asc';
 
     /** Receipt shown in the read-only details modal. */
     public ?int $viewingId = null;
@@ -298,7 +307,7 @@ class Receiving extends Component
     #[Computed]
     public function receipts(): LengthAwarePaginator
     {
-        return StockReceipts::query()
+        return $this->applySort(StockReceipts::query())
             ->with([
                 'supplier:id,name',
                 'receiver:id,name',
@@ -317,9 +326,41 @@ class Receiving extends Component
             ->when($this->supplier, fn ($query, $supplier) => $query->where('supplier_id', $supplier))
             ->when($this->type === 'donation', fn ($query) => $query->donations())
             ->when($this->type === 'purchase', fn ($query) => $query->where('is_donation', false))
-            ->latest('received_date')
-            ->latest('id')
             ->paginate($this->perPage);
+    }
+
+    /**
+     * @param  Builder<StockReceipts>  $query
+     * @return Builder<StockReceipts>
+     */
+    protected function applySort(Builder $query): Builder
+    {
+        $direction = $this->sortDirection();
+
+        match ($this->sortColumn()) {
+            'reference' => $query->orderBy('reference_number', $direction),
+            'supplier' => $query->orderBy(Suppliers::query()->select('name')->whereColumn('suppliers.id', 'stock_receipts.supplier_id'), $direction),
+            'po_number' => $query->orderBy('purchase_order_number', $direction),
+            'received_date' => $query->orderBy('received_date', $direction),
+            'received_by' => $query->orderBy(User::query()->select('name')->whereColumn('users.id', 'stock_receipts.received_by'), $direction),
+            'status' => $this->orderByRank($query, 'status', [ReceiptStatus::Partial->value, ReceiptStatus::Closed->value, ReceiptStatus::Complete->value], $direction),
+            default => $query->orderByDesc('received_date'),
+        };
+
+        return $query->orderBy('id', $this->sortColumn() === null ? 'desc' : $direction);
+    }
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'reference' => 'Reference',
+            'supplier' => 'Supplier',
+            'po_number' => 'PO No.',
+            'received_date' => 'Received Date',
+            'received_by' => 'Received By',
+            'status' => 'Status',
+        ];
     }
 
     /**

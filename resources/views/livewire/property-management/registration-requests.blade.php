@@ -21,18 +21,34 @@
         </flux:select>
     </div>
 
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
     <x-result-count :total="$this->requests->total()" />
     <flux:table :paginate="$this->requests" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
-        wire:target="status,gotoPage,nextPage,previousPage,setPage">
+        wire:target="status,gotoPage,nextPage,previousPage,setPage,sort">
         <flux:table.columns>
-            <flux:table.column>Received</flux:table.column>
-            <flux:table.column>Description</flux:table.column>
-            <flux:table.column>Claimed Property No.</flux:table.column>
-            <flux:table.column>Custodian</flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'created_at'" :aria-sort="$sortBy === 'created_at' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('created_at')">
+                Received
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'description'" :aria-sort="$sortBy === 'description' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('description')">
+                Description
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'property_number'" :aria-sort="$sortBy === 'property_number' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('property_number')">
+                Claimed Property No.
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'custodian'" :aria-sort="$sortBy === 'custodian' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('custodian')">
+                Custodian
+            </flux:table.column>
             <flux:table.column>Location</flux:table.column>
             <flux:table.column>PMSS Type</flux:table.column>
-            <flux:table.column>Status</flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('status')">
+                Status
+            </flux:table.column>
             <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
         </flux:table.columns>
 

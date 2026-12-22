@@ -104,15 +104,15 @@
     <flux:card>
         <flux:table data-tour="stock-reconciliation.table">
             <flux:table.columns>
-                <flux:table.column>Item</flux:table.column>
+                <flux:table.column sortable>Item</flux:table.column>
                 <flux:table.column align="end">Opening</flux:table.column>
                 <flux:table.column align="end">Received (+)</flux:table.column>
                 <flux:table.column align="end">Issued (−)</flux:table.column>
                 <flux:table.column align="end">Adjusted (±)</flux:table.column>
                 <flux:table.column align="end">Expected</flux:table.column>
                 <flux:table.column align="end">Actual</flux:table.column>
-                <flux:table.column align="end">Variance</flux:table.column>
-                <flux:table.column>Status</flux:table.column>
+                <flux:table.column align="end" sortable>Variance</flux:table.column>
+                <flux:table.column sortable>Status</flux:table.column>
                 <flux:table.column>Exceptions</flux:table.column>
                 <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
             </flux:table.columns>
@@ -217,10 +217,10 @@
 
             <flux:table>
                 <flux:table.columns>
-                    <flux:table.column>Issue</flux:table.column>
-                    <flux:table.column>Item</flux:table.column>
+                    <flux:table.column sortable>Issue</flux:table.column>
+                    <flux:table.column sortable>Item</flux:table.column>
                     <flux:table.column>Batch</flux:table.column>
-                    <flux:table.column>Date</flux:table.column>
+                    <flux:table.column sortable>Date</flux:table.column>
                     <flux:table.column align="end">Expected</flux:table.column>
                     <flux:table.column align="end">Actual</flux:table.column>
                     <flux:table.column align="end">Difference</flux:table.column>

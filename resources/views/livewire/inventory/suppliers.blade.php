@@ -25,6 +25,7 @@
         </div>
     </div>
 
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" />
     <x-result-count :total="$this->suppliers->total()" />
     <flux:table :paginate="$this->suppliers" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,status,sort,gotoPage,nextPage,previousPage,setPage">

@@ -96,7 +96,7 @@ test('status filter, search and sort narrow and order the list', function () {
     $component->set('status', '')->set('search', 'SOON');
     expect($component->instance()->batches->pluck('id')->all())->toBe([$soon->id]);
 
-    $component->set('search', '')->set('sort', 'quantity');
+    $component->set('search', '')->call('sort', 'remaining_qty')->call('sort', 'remaining_qty');
     expect($component->instance()->batches->first()->id)->toBe($later->id);
 
     $component->call('filterStatus', '7')->assertSet('status', '7')

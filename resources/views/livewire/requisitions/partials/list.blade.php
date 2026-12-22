@@ -4,15 +4,28 @@
 @endif
 
 <div x-on:ris-selection-changed.debounce.400ms="$wire.$commit()">
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
     <x-result-count :total="$this->requests->total()" />
     <flux:table :paginate="$this->requests" class="stack-table transition-opacity"
-        wire:loading.delay.class="opacity-60" wire:target="search,status,clearFilters,gotoPage,nextPage,previousPage,setPage">
+        wire:loading.delay.class="opacity-60" wire:target="search,status,clearFilters,gotoPage,nextPage,previousPage,setPage,sort">
         <flux:table.columns>
             <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
-            <flux:table.column>Request No.</flux:table.column>
-            <flux:table.column>Requested By</flux:table.column>
-            <flux:table.column>Status</flux:table.column>
-            <flux:table.column>Submitted</flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'request_number'" :aria-sort="$sortBy === 'request_number' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('request_number')">
+                Request No.
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'requester_name'" :aria-sort="$sortBy === 'requester_name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('requester_name')">
+                Requested By
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('status')">
+                Status
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'submitted_at'" :aria-sort="$sortBy === 'submitted_at' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('submitted_at')">
+                Submitted
+            </flux:table.column>
             <flux:table.column align="end">Items</flux:table.column>
             <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
         </flux:table.columns>

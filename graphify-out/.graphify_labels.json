@@ -69,7 +69,6 @@
   "181": "reset-password.blade",
   "183": "verify-email.blade",
   "184": "adjustment-create-form.blade",
-  "185": "adjustments.blade",
   "186": "category-create-form.blade",
   "187": "item-create-form.blade",
   "188": "item-edit-form.blade",

@@ -7,6 +7,7 @@ use App\Enums\InventoryTransactionType;
 use App\Livewire\Concerns\ClampsPerPage;
 use App\Livewire\Concerns\ExportsTables;
 use App\Livewire\Concerns\ReadsAddressIds;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\InventoryItems;
 use App\Models\InventoryTransactions;
 use App\Models\StockIssuances;
@@ -49,6 +50,7 @@ class TransactionHistory extends Component
     use ClampsPerPage;
     use ExportsTables;
     use ReadsAddressIds;
+    use SortsTable;
     use WithPagination;
 
     public const RANGES = [
@@ -84,8 +86,12 @@ class TransactionHistory extends Component
     #[Url(except: null)]
     public ?string $to = null;
 
-    #[Url(except: 'desc')]
-    public string $order = 'desc';
+    /** '' is newest first. */
+    #[Url(except: '')]
+    public string $sortBy = '';
+
+    #[Url(except: 'asc')]
+    public string $sortDirection = 'asc';
 
     /** Limits the ledger to one item (linked from the Items page). */
     #[Url(except: null)]
@@ -135,30 +141,12 @@ class TransactionHistory extends Component
             $this->user = '';
         }
 
-        if (! in_array($this->order, ['asc', 'desc'], true)) {
-            $this->order = 'desc';
-        }
-    }
-
-    /**
-     * The sort order as a query direction.
-     *
-     * @return 'asc'|'desc'
-     */
-    protected function direction(): string
-    {
-        return $this->order === 'asc' ? 'asc' : 'desc';
-    }
-
-    public function toggleOrder(): void
-    {
-        $this->order = $this->order === 'desc' ? 'asc' : 'desc';
-        $this->resetPage();
+        $this->sanitizeSort();
     }
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'type', 'direction', 'user', 'range', 'from', 'to', 'order', 'item');
+        $this->reset('search', 'type', 'direction', 'user', 'range', 'from', 'to', 'sortBy', 'sortDirection', 'item');
         $this->resetPage();
     }
 
@@ -284,6 +272,42 @@ class TransactionHistory extends Component
         return $query;
     }
 
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'created_at' => 'Date',
+            'type' => 'Type',
+            'item' => 'Item',
+            'user' => 'Recorded By',
+        ];
+    }
+
+    /**
+     * Entries that tie on a column read newest first.
+     *
+     * @param  Builder<InventoryTransactions>  $query
+     * @return Builder<InventoryTransactions>
+     */
+    protected function applySort(Builder $query): Builder
+    {
+        $direction = $this->sortDirection();
+
+        match ($this->sortColumn()) {
+            'type' => $query->orderBy('inventory_transactions.type', $direction),
+            'item' => $query->orderBy(InventoryItems::query()->select('name')->whereColumn('inventory_items.id', 'inventory_transactions.inventory_item_id'), $direction),
+            'user' => $query->orderBy(User::query()->select('name')->whereColumn('users.id', 'inventory_transactions.user_id'), $direction),
+            default => null,
+        };
+
+        $time = match ($this->sortColumn()) {
+            'created_at' => $direction,
+            default => 'desc',
+        };
+
+        return $query->orderBy('inventory_transactions.created_at', $time)->orderBy('inventory_transactions.id', $time);
+    }
+
     /**
      * One page of the filtered ledger. Items, batches, users and the source
      * documents are loaded in one query each; the row count comes from totals()
@@ -294,10 +318,8 @@ class TransactionHistory extends Component
     #[Computed]
     public function transactions(): LengthAwarePaginator
     {
-        $page = $this->filtered()
+        $page = $this->applySort($this->filtered())
             ->with(['inventoryItem:id,name,item_code,unit', 'inventoryBatch:id,batch_number,lot_number', 'user:id,name'])
-            ->orderBy('inventory_transactions.created_at', $this->direction())
-            ->orderBy('inventory_transactions.id', $this->direction())
             ->paginate($this->perPage, total: $this->totals['entries']);
 
         $references = $this->resolveReferences($page->getCollection());
@@ -419,10 +441,8 @@ class TransactionHistory extends Component
     {
         $rows = [];
 
-        $this->filtered()
+        $this->applySort($this->filtered())
             ->with(['inventoryItem:id,name,item_code,unit', 'inventoryBatch:id,batch_number,lot_number', 'user:id,name'])
-            ->orderBy('inventory_transactions.created_at', $this->direction())
-            ->orderBy('inventory_transactions.id', $this->direction())
             // Read 500 rows per query; each group of 500 resolves its
             // reference documents together (one query per document type).
             ->lazy(500)
@@ -472,7 +492,11 @@ class TransactionHistory extends Component
             },
             $this->user !== '' ? 'User: '.($this->users->firstWhere('id', (int) $this->user)->name ?? '#'.$this->user) : null,
             $this->searchFilterLine($this->search),
-            'Order: '.($this->order === 'asc' ? 'Oldest first' : 'Newest first'),
+            match ($this->sortColumn()) {
+                null => 'Order: Newest first',
+                'created_at' => 'Order: '.($this->sortDirection() === 'asc' ? 'Oldest first' : 'Newest first'),
+                default => $this->sortFilterLine('Newest first'),
+            },
         ]));
     }
 

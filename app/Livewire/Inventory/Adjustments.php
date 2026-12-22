@@ -4,10 +4,13 @@ namespace App\Livewire\Inventory;
 
 use App\Enums\AdjustmentType;
 use App\Livewire\Concerns\OpensFromAddress;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\InventoryAdjustments;
+use App\Models\InventoryBatches;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
 use Livewire\Attributes\On;
@@ -29,6 +32,7 @@ use Livewire\WithPagination;
 class Adjustments extends Component
 {
     use OpensFromAddress;
+    use SortsTable;
     use WithPagination;
 
     #[Url(as: 'q', except: '')]
@@ -38,6 +42,11 @@ class Adjustments extends Component
     public string $type = '';
 
     public int $perPage = 15;
+
+    /** '' is newest first. */
+    public string $sortBy = '';
+
+    public string $sortDirection = 'asc';
 
     /** Adjustment shown in the read-only details window. */
     public ?int $viewingId = null;
@@ -114,7 +123,7 @@ class Adjustments extends Component
     #[Computed]
     public function adjustments(): LengthAwarePaginator
     {
-        return InventoryAdjustments::query()
+        return $this->applySort(InventoryAdjustments::query())
             ->with(['inventoryBatch.inventoryItem', 'inventoryBatch.storageLocation', 'recordedBy'])
             ->when($this->type !== '', fn ($query) => $query->where('type', $this->type))
             ->when($this->search, function ($query) {
@@ -132,9 +141,42 @@ class Adjustments extends Component
                                 ->orWhere('item_code', 'like', $term)));
                 });
             })
-            ->latest()
-            ->latest('id')
             ->paginate($this->perPage);
+    }
+
+    /**
+     * @param  Builder<InventoryAdjustments>  $query
+     * @return Builder<InventoryAdjustments>
+     */
+    protected function applySort(Builder $query): Builder
+    {
+        $direction = $this->sortDirection();
+
+        match ($this->sortColumn()) {
+            'created_at' => $query->orderBy('created_at', $direction),
+            'type' => $this->orderByRank($query, 'type', array_column(AdjustmentType::cases(), 'value'), $direction),
+            'item' => $query->orderBy(InventoryBatches::query()
+                ->join('inventory_items', 'inventory_items.id', '=', 'inventory_batches.inventory_item_id')
+                ->select('inventory_items.name')
+                ->whereColumn('inventory_batches.id', 'inventory_adjustments.batch_id'), $direction),
+            'requested_by' => $query->orderBy('requested_by', $direction),
+            'approved_by' => $query->orderBy('approved_by', $direction),
+            default => $query->latest(),
+        };
+
+        return $query->orderBy('id', $this->sortColumn() === null ? 'desc' : $direction);
+    }
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'created_at' => 'Date',
+            'type' => 'Type',
+            'item' => 'Item',
+            'requested_by' => 'Requested By',
+            'approved_by' => 'Approved By',
+        ];
     }
 
     /**

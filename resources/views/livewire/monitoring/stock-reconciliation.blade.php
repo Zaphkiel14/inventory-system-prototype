@@ -116,20 +116,30 @@
 
     {{-- Items --}}
     <flux:card>
-        <div wire:loading.class="opacity-60" wire:target="search,range,from,to,category,location,status,clearFilters,gotoPage,nextPage,previousPage">
+        <div wire:loading.class="opacity-60" wire:target="search,range,from,to,category,location,status,clearFilters,sort,gotoPage,nextPage,previousPage">
             @if ($rows->isNotEmpty())
+                <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
                 <x-result-count :total="$this->pagedRows->total()" />
                 <flux:table :paginate="$this->pagedRows" class="stack-table">
                     <flux:table.columns>
-                        <flux:table.column>Item</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'item'" :aria-sort="$sortBy === 'item' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('item')">
+                            Item
+                        </flux:table.column>
                         <flux:table.column align="end">Opening</flux:table.column>
                         <flux:table.column align="end">Received (+)</flux:table.column>
                         <flux:table.column align="end">Issued (−)</flux:table.column>
                         <flux:table.column align="end">Adjusted (±)</flux:table.column>
                         <flux:table.column align="end">Expected</flux:table.column>
                         <flux:table.column align="end">Actual</flux:table.column>
-                        <flux:table.column align="end">Variance</flux:table.column>
-                        <flux:table.column>Status</flux:table.column>
+                        <flux:table.column align="end" sortable :sorted="$sortBy === 'variance'" :aria-sort="$sortBy === 'variance' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('variance')">
+                            Variance
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('status')">
+                            Status
+                        </flux:table.column>
                         <flux:table.column>Exceptions</flux:table.column>
                         <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
                     </flux:table.columns>
@@ -237,13 +247,23 @@
                 <flux:badge size="sm" color="red" class="shrink-0 tabular-nums">{{ number_format($pagedExceptions->total()) }}</flux:badge>
             </div>
 
+            <x-table-sort :options="$this->exceptionSortOptions()" :sort-by="$exceptionSortBy" :direction="$exceptionSortDirection" action="sortExceptions" property="exceptionSortBy" default-order />
             <x-result-count :total="$pagedExceptions->total()" />
             <flux:table :paginate="$pagedExceptions" class="stack-table">
                 <flux:table.columns>
-                    <flux:table.column>Issue</flux:table.column>
-                    <flux:table.column>Item</flux:table.column>
+                    <flux:table.column sortable :sorted="$exceptionSortBy === 'issue'" :aria-sort="$exceptionSortBy === 'issue' ? ($exceptionSortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$exceptionSortDirection"
+                        wire:click="sortExceptions('issue')">
+                        Issue
+                    </flux:table.column>
+                    <flux:table.column sortable :sorted="$exceptionSortBy === 'item'" :aria-sort="$exceptionSortBy === 'item' ? ($exceptionSortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$exceptionSortDirection"
+                        wire:click="sortExceptions('item')">
+                        Item
+                    </flux:table.column>
                     <flux:table.column>Batch</flux:table.column>
-                    <flux:table.column>Date</flux:table.column>
+                    <flux:table.column sortable :sorted="$exceptionSortBy === 'date'" :aria-sort="$exceptionSortBy === 'date' ? ($exceptionSortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$exceptionSortDirection"
+                        wire:click="sortExceptions('date')">
+                        Date
+                    </flux:table.column>
                     <flux:table.column align="end">Expected</flux:table.column>
                     <flux:table.column align="end">Actual</flux:table.column>
                     <flux:table.column align="end">Difference</flux:table.column>

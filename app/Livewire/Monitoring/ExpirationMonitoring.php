@@ -6,8 +6,10 @@ use App\Enums\AdjustmentType;
 use App\Enums\ExportColumnType;
 use App\Livewire\Concerns\ClampsPerPage;
 use App\Livewire\Concerns\ExportsTables;
+use App\Livewire\Concerns\SortsTable;
 use App\Livewire\Forms\InventoryAdjustmentsForm;
 use App\Models\InventoryBatches;
+use App\Models\InventoryItems;
 use App\Models\StorageLocations;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -41,6 +43,7 @@ class ExpirationMonitoring extends Component
 {
     use ClampsPerPage;
     use ExportsTables;
+    use SortsTable;
     use WithPagination;
 
     /**
@@ -55,13 +58,6 @@ class ExpirationMonitoring extends Component
         'later' => 'Expires after 90 days',
     ];
 
-    public const SORTS = [
-        'soonest' => 'Expires soonest',
-        'latest' => 'Expires latest',
-        'value' => 'Highest value',
-        'quantity' => 'Most units',
-    ];
-
     public const DEFAULT_REASON = 'Batch passed its expiration date and was disposed of per policy.';
 
     #[Url(except: '')]
@@ -73,8 +69,12 @@ class ExpirationMonitoring extends Component
     #[Url(except: '')]
     public string $location = '';
 
-    #[Url(except: 'soonest')]
-    public string $sort = 'soonest';
+    /** '' is soonest to expire first. */
+    #[Url(except: '')]
+    public string $sortBy = '';
+
+    #[Url(except: 'asc')]
+    public string $sortDirection = 'asc';
 
     public int $perPage = 15;
 
@@ -115,7 +115,7 @@ class ExpirationMonitoring extends Component
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['search', 'status', 'location', 'sort'], true)) {
+        if (in_array($property, ['search', 'status', 'location', 'sortBy', 'sortDirection'], true)) {
             $this->sanitizeFilters();
             $this->resetPage();
         }
@@ -127,9 +127,7 @@ class ExpirationMonitoring extends Component
             $this->status = '';
         }
 
-        if (! array_key_exists($this->sort, self::SORTS)) {
-            $this->sort = 'soonest';
-        }
+        $this->sanitizeSort();
 
         if ($this->location !== '' && ! ctype_digit($this->location)) {
             $this->location = '';
@@ -145,7 +143,7 @@ class ExpirationMonitoring extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'status', 'location', 'sort');
+        $this->reset('search', 'status', 'location', 'sortBy', 'sortDirection');
         $this->resetPage();
     }
 
@@ -210,14 +208,32 @@ class ExpirationMonitoring extends Component
 
         $this->applyStatus($query, $this->status);
 
-        match ($this->sort) {
-            'latest' => $query->orderByDesc('inventory_batches.expiration_date'),
-            'value' => $query->orderByRaw('inventory_batches.remaining_qty * inventory_batches.unit_cost desc'),
-            'quantity' => $query->orderByDesc('inventory_batches.remaining_qty'),
+        $direction = $this->sortDirection();
+
+        match ($this->sortColumn()) {
+            'item' => $query->orderBy(InventoryItems::query()->select('name')->whereColumn('inventory_items.id', 'inventory_batches.inventory_item_id'), $direction),
+            'batch_number' => $query->orderBy('inventory_batches.batch_number', $direction),
+            'location' => $query->orderBy(StorageLocations::query()->select('name')->whereColumn('storage_locations.id', 'inventory_batches.storage_location_id'), $direction),
+            'remaining_qty' => $query->orderBy('inventory_batches.remaining_qty', $direction),
+            'value' => $query->orderByRaw("inventory_batches.remaining_qty * inventory_batches.unit_cost {$direction}"),
+            'expiration_date' => $query->orderBy('inventory_batches.expiration_date', $direction),
             default => $query->orderBy('inventory_batches.expiration_date'),
         };
 
         return $query->orderBy('inventory_batches.id');
+    }
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'item' => 'Item',
+            'batch_number' => 'Batch No.',
+            'location' => 'Location',
+            'remaining_qty' => 'Remaining',
+            'value' => 'Value',
+            'expiration_date' => 'Expires',
+        ];
     }
 
     /**
@@ -540,7 +556,7 @@ class ExpirationMonitoring extends Component
             'Status: '.self::STATUSES[$this->status],
             $this->location !== '' ? 'Location: '.($this->locations->firstWhere('id', (int) $this->location)->name ?? '#'.$this->location) : null,
             $this->searchFilterLine($this->search),
-            'Sort: '.self::SORTS[$this->sort],
+            $this->sortFilterLine('Expires soonest'),
         ]));
     }
 

@@ -6,6 +6,7 @@ use App\Enums\PropertyClass;
 use App\Enums\PropertyDocumentType;
 use App\Enums\RegistrationRequestStatus;
 use App\Http\Controllers\Api\V1\IctItemController;
+use App\Livewire\Concerns\SortsTable;
 use App\Livewire\Forms\PropertyDocumentForm;
 use App\Models\InventoryItems;
 use App\Models\PropertyDocumentLines;
@@ -15,6 +16,7 @@ use App\Support\AuditContext;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -39,11 +41,17 @@ use Throwable;
 #[Title('Registration Requests')]
 class RegistrationRequests extends Component
 {
+    use SortsTable;
     use WithPagination;
 
     /** '' (all) or a RegistrationRequestStatus value. */
     #[Url]
     public string $status = 'pending';
+
+    /** '' is newest first. */
+    public string $sortBy = '';
+
+    public string $sortDirection = 'asc';
 
     /** The Accept modal's item picker (an ICT item id, or ''); reset after a successful accept. */
     public string $inventoryItemId = '';
@@ -62,12 +70,42 @@ class RegistrationRequests extends Component
     #[Computed]
     public function requests(): LengthAwarePaginator
     {
-        return PropertyRegistrationRequests::query()
+        return $this->applySort(PropertyRegistrationRequests::query())
             ->with(['line.document', 'inventoryItem', 'reviewer'])
             ->when(RegistrationRequestStatus::tryFrom($this->status), fn ($query, $status) => $query->where('status', $status))
-            ->latest('created_at')
-            ->latest('id')
             ->paginate(15);
+    }
+
+    /**
+     * @param  Builder<PropertyRegistrationRequests>  $query
+     * @return Builder<PropertyRegistrationRequests>
+     */
+    protected function applySort(Builder $query): Builder
+    {
+        $direction = $this->sortDirection();
+
+        match ($this->sortColumn()) {
+            'created_at' => $query->orderBy('created_at', $direction),
+            'description' => $query->orderBy('description', $direction),
+            'property_number' => $query->orderByRaw('property_number_claimed is null')->orderBy('property_number_claimed', $direction),
+            'custodian' => $query->orderBy('custodian_name', $direction),
+            'status' => $this->orderByRank($query, 'status', array_column(RegistrationRequestStatus::cases(), 'value'), $direction),
+            default => $query->latest('created_at'),
+        };
+
+        return $query->orderBy('id', $this->sortColumn() === null ? 'desc' : $direction);
+    }
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'created_at' => 'Received',
+            'description' => 'Description',
+            'property_number' => 'Property No.',
+            'custodian' => 'Custodian',
+            'status' => 'Status',
+        ];
     }
 
     /**

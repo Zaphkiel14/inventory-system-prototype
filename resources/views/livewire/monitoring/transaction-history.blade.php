@@ -3,7 +3,7 @@
 
     $totals = $this->totals;
     $period = $this->period;
-    $filtered = $search !== '' || $type !== '' || $direction !== '' || $user !== '' || $range !== '30' || $order !== 'desc' || $this->item !== null;
+    $filtered = $search !== '' || $type !== '' || $direction !== '' || $user !== '' || $range !== '30' || $sortBy !== '' || $this->item !== null;
 @endphp
 
 <div class="flex flex-col gap-6">
@@ -93,10 +93,6 @@
                         @endforeach
                     </flux:select>
 
-                    <flux:button size="sm" variant="ghost" wire:click="toggleOrder"
-                        :icon="$order === 'asc' ? 'bars-arrow-up' : 'bars-arrow-down'"
-                        :tooltip="$order === 'asc' ? 'Oldest first' : 'Newest first'" />
-
                     @if ($filtered)
                         <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters" tooltip="Clear filters" />
                     @endif
@@ -113,18 +109,31 @@
             @endif
         </div>
 
-        <div wire:loading.class="opacity-60" wire:target="search,range,from,to,type,direction,user,toggleOrder,clearFilters,gotoPage,nextPage,previousPage">
+        <div wire:loading.class="opacity-60" wire:target="search,range,from,to,type,direction,user,sort,clearFilters,gotoPage,nextPage,previousPage">
             @if ($this->transactions->isNotEmpty())
+                <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
                 <x-result-count :total="$this->transactions->total()" />
                 <flux:table :paginate="$this->transactions" class="stack-table">
                     <flux:table.columns>
-                        <flux:table.column>Date</flux:table.column>
-                        <flux:table.column>Type</flux:table.column>
-                        <flux:table.column>Item / Batch</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'created_at'" :aria-sort="$sortBy === 'created_at' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('created_at')">
+                            Date
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'type'" :aria-sort="$sortBy === 'type' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('type')">
+                            Type
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'item'" :aria-sort="$sortBy === 'item' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('item')">
+                            Item / Batch
+                        </flux:table.column>
                         <flux:table.column align="end">Quantity</flux:table.column>
                         <flux:table.column align="end">Balance After</flux:table.column>
                         <flux:table.column>Reference</flux:table.column>
-                        <flux:table.column>Recorded by</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'user'" :aria-sort="$sortBy === 'user' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('user')">
+                            Recorded by
+                        </flux:table.column>
                     </flux:table.columns>
 
                     <flux:table.rows>

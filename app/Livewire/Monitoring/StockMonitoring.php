@@ -6,6 +6,7 @@ use App\Enums\ExportColumnType;
 use App\Enums\StockStatus;
 use App\Livewire\Concerns\ClampsPerPage;
 use App\Livewire\Concerns\ExportsTables;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
 use App\Services\Inventory\StockFigures;
@@ -41,6 +42,7 @@ class StockMonitoring extends Component
 {
     use ClampsPerPage;
     use ExportsTables;
+    use SortsTable;
     use WithPagination;
 
     /** Days of issuance history used for the usage rate and days of cover. */
@@ -48,13 +50,6 @@ class StockMonitoring extends Component
 
     /** Days of balance history shown in the item drill-down (StockDetail). */
     public const TREND_DAYS = StockFigures::TREND_DAYS;
-
-    public const SORTS = [
-        'urgency' => 'Most urgent',
-        'cover' => 'Fewest days of cover',
-        'stock' => 'Lowest stock',
-        'name' => 'Name',
-    ];
 
     #[Url(except: '')]
     public string $search = '';
@@ -66,8 +61,12 @@ class StockMonitoring extends Component
     #[Url(except: '')]
     public string $category = '';
 
-    #[Url(except: 'urgency')]
-    public string $sort = 'urgency';
+    /** '' is most urgent first. */
+    #[Url(except: '')]
+    public string $sortBy = '';
+
+    #[Url(except: 'asc')]
+    public string $sortDirection = 'asc';
 
     #[Url(except: null)]
     public ?int $expanded = null;
@@ -81,7 +80,7 @@ class StockMonitoring extends Component
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['search', 'status', 'category', 'sort'], true)) {
+        if (in_array($property, ['search', 'status', 'category', 'sortBy', 'sortDirection'], true)) {
             $this->sanitizeFilters();
             $this->resetPage();
         }
@@ -95,9 +94,7 @@ class StockMonitoring extends Component
             $this->status = '';
         }
 
-        if (! array_key_exists($this->sort, self::SORTS)) {
-            $this->sort = 'urgency';
-        }
+        $this->sanitizeSort();
 
         if ($this->category !== '' && ! ctype_digit($this->category)) {
             $this->category = '';
@@ -113,7 +110,7 @@ class StockMonitoring extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'status', 'category', 'sort');
+        $this->reset('search', 'status', 'category', 'sortBy', 'sortDirection');
         $this->resetPage();
     }
 
@@ -203,21 +200,47 @@ class StockMonitoring extends Component
             ->when($this->status === 'attention', fn (Collection $c) => $c->filter(fn (InventoryItems $i) => $i->stock_status->needsReorder()))
             ->when(! in_array($this->status, ['', 'attention'], true), fn (Collection $c) => $c->filter(fn (InventoryItems $i) => $i->stock_status->value === $this->status));
 
-        return (match ($this->sort) {
-            'name' => $filtered->sortBy(fn (InventoryItems $i) => mb_strtolower($i->name)),
-            'stock' => $filtered->sortBy([['available', 'asc'], ['name', 'asc']]),
-            // Items with no recent usage have no meaningful cover; keep them last.
-            'cover' => $filtered->sortBy([
-                fn (InventoryItems $a, InventoryItems $b) => ($a->cover_days === null) <=> ($b->cover_days === null),
-                fn (InventoryItems $a, InventoryItems $b) => $a->cover_days <=> $b->cover_days,
-                fn (InventoryItems $a, InventoryItems $b) => $a->name <=> $b->name,
-            ]),
-            default => $filtered->sortBy([
+        $column = $this->sortColumn();
+
+        if ($column === null) {
+            return $filtered->sortBy([
                 fn (InventoryItems $a, InventoryItems $b) => $a->stock_status->urgency() <=> $b->stock_status->urgency(),
                 fn (InventoryItems $a, InventoryItems $b) => ($a->available / max(1, $a->reorder_level)) <=> ($b->available / max(1, $b->reorder_level)),
                 fn (InventoryItems $a, InventoryItems $b) => $a->name <=> $b->name,
-            ]),
+            ])->values();
+        }
+
+        $value = fn (InventoryItems $i): mixed => match ($column) {
+            'name' => mb_strtolower($i->name),
+            'status' => $i->stock_status->urgency(),
+            'available' => $i->available,
+            'cover_days' => $i->cover_days,
+            default => $i->next_expiry,
+        };
+        $sign = $this->sortDirection() === 'asc' ? 1 : -1;
+
+        // Items with no cover or expiry stay last in both directions.
+        return $filtered->sort(function (InventoryItems $a, InventoryItems $b) use ($value, $sign): int {
+            $first = $value($a);
+            $second = $value($b);
+
+            return (($first === null) <=> ($second === null))
+                ?: $sign * ($first <=> $second)
+                ?: (mb_strtolower($a->name) <=> mb_strtolower($b->name))
+                ?: ($a->id <=> $b->id);
         })->values();
+    }
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'name' => 'Item',
+            'status' => 'Status',
+            'available' => 'Usable stock',
+            'cover_days' => 'Days of cover',
+            'next_expiry' => 'Next expiry',
+        ];
     }
 
     /** @return LengthAwarePaginator<int, InventoryItems> */
@@ -344,7 +367,7 @@ class StockMonitoring extends Component
             $status ? 'Status: '.$status : null,
             $this->category !== '' ? 'Category: '.($this->categories->firstWhere('id', (int) $this->category)->name ?? '#'.$this->category) : null,
             $this->searchFilterLine($this->search),
-            'Sort: '.self::SORTS[$this->sort],
+            $this->sortFilterLine('Most urgent'),
         ]));
     }
 

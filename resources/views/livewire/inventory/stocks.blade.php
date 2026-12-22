@@ -35,15 +35,18 @@
                     @endforeach
                 </flux:select>
 
-                <flux:select aria-label="Sort by" size="sm" class="md:w-48" wire:model.live="sortBy">
-                    @foreach (\App\Livewire\Inventory\Stocks::SORTABLE as $key => $option)
-                        <flux:select.option value="{{ $key }}">Sort: {{ $option['label'] }}</flux:select.option>
-                    @endforeach
-                </flux:select>
+                {{-- The table layout sorts from its column headers --}}
+                @if ($layout !== 'table')
+                    <flux:select aria-label="Sort by" size="sm" class="md:w-48" wire:model.live="sortBy">
+                        @foreach ($this->sortOptions() as $key => $label)
+                            <flux:select.option value="{{ $key }}">Sort: {{ $label }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
 
-                <flux:button size="sm" variant="ghost" wire:click="toggleSortDirection"
-                    :icon="$sortDirection === 'asc' ? 'bars-arrow-up' : 'bars-arrow-down'"
-                    :tooltip="$sortDirection === 'asc' ? 'Ascending' : 'Descending'" />
+                    <flux:button size="sm" variant="ghost" wire:click="toggleSortDirection"
+                        :icon="$sortDirection === 'asc' ? 'bars-arrow-up' : 'bars-arrow-down'"
+                        :tooltip="$sortDirection === 'asc' ? 'Ascending' : 'Descending'" />
+                @endif
 
                 @if ($search !== '' || $expiry !== '' || $receipt !== null || $this->batch !== null || $this->item !== null || $category !== null)
                     <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters"
@@ -103,14 +106,33 @@
     @if ($layout === 'table')
         <div wire:loading.class="opacity-60">
             @if ($this->batches->isNotEmpty())
+                <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" />
                 <flux:table class="stack-table">
                     <flux:table.columns>
-                        <flux:table.column>Item</flux:table.column>
-                        <flux:table.column>Batch / lot</flux:table.column>
-                        <flux:table.column align="end">Remaining</flux:table.column>
-                        <flux:table.column>Expiry</flux:table.column>
-                        <flux:table.column>Location</flux:table.column>
-                        <flux:table.column>Status</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'item'" :aria-sort="$sortBy === 'item' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('item')">
+                            Item
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'batch_number'" :aria-sort="$sortBy === 'batch_number' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('batch_number')">
+                            Batch / lot
+                        </flux:table.column>
+                        <flux:table.column align="end" sortable :sorted="$sortBy === 'remaining'" :aria-sort="$sortBy === 'remaining' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('remaining')">
+                            Remaining
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'expiry'" :aria-sort="$sortBy === 'expiry' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('expiry')">
+                            Expiry
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'location'" :aria-sort="$sortBy === 'location' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('location')">
+                            Location
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('status')">
+                            Status
+                        </flux:table.column>
                         <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
                     </flux:table.columns>
 

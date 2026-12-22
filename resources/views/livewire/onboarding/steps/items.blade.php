@@ -19,7 +19,7 @@
 
     <flux:table data-tour="items.table">
         <flux:table.columns>
-            <flux:table.column>Item Code</flux:table.column>
+            <flux:table.column sortable>Item Code</flux:table.column>
             <flux:table.column sortable>Name</flux:table.column>
             <flux:table.column sortable>Unit</flux:table.column>
             <flux:table.column sortable>Requires Expiry</flux:table.column>

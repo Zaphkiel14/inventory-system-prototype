@@ -3,7 +3,7 @@
 
     $counts = $this->counts;
     $total = array_sum($counts);
-    $filtered = $search !== '' || $status !== '' || $category !== '' || $sort !== 'urgency';
+    $filtered = $search !== '' || $status !== '' || $category !== '' || $sortBy !== '';
 
     $tiles = [
         StockStatus::Out->value => ['icon' => 'x-circle', 'text' => 'text-red-600! dark:text-red-400!', 'ring' => 'ring-red-500/60 dark:ring-red-400/60'],
@@ -94,12 +94,6 @@
                     @endforeach
                 </flux:select>
 
-                <flux:select size="sm" class="w-full sm:w-48" wire:model.live="sort" aria-label="Sort">
-                    @foreach (\App\Livewire\Monitoring\StockMonitoring::SORTS as $key => $label)
-                        <flux:select.option value="{{ $key }}">Sort: {{ $label }}</flux:select.option>
-                    @endforeach
-                </flux:select>
-
                 @if ($filtered)
                     <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters" tooltip="Clear filters" />
                 @endif
@@ -108,18 +102,34 @@
 
         <div wire:loading.class="opacity-60" wire:target="search,status,category,sort,filterStatus,clearFilters,gotoPage,nextPage,previousPage">
             @if ($this->items->isNotEmpty())
+                <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
                 <x-result-count :total="$this->items->total()" />
                 <flux:table :paginate="$this->items" class="stack-table">
                     <flux:table.columns>
                         <flux:table.column class="w-8"><span class="sr-only">Expand</span></flux:table.column>
-                        <flux:table.column>Item</flux:table.column>
-                        <flux:table.column>Status</flux:table.column>
-                        <flux:table.column class="min-w-40">Usable Stock</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('name')">
+                            Item
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('status')">
+                            Status
+                        </flux:table.column>
+                        <flux:table.column class="min-w-40" sortable :sorted="$sortBy === 'available'" :aria-sort="$sortBy === 'available' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('available')">
+                            Usable Stock
+                        </flux:table.column>
                         <flux:table.column align="end">Committed</flux:table.column>
                         <flux:table.column align="end">Free</flux:table.column>
                         <flux:table.column align="end">Usage / Day</flux:table.column>
-                        <flux:table.column align="end">Days of Cover</flux:table.column>
-                        <flux:table.column>Next Expiry</flux:table.column>
+                        <flux:table.column align="end" sortable :sorted="$sortBy === 'cover_days'" :aria-sort="$sortBy === 'cover_days' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('cover_days')">
+                            Days of Cover
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'next_expiry'" :aria-sort="$sortBy === 'next_expiry' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('next_expiry')">
+                            Next Expiry
+                        </flux:table.column>
                     </flux:table.columns>
 
                     <flux:table.rows>

@@ -8,6 +8,7 @@ use App\Enums\PropertyDocumentStatus;
 use App\Enums\PropertyDocumentType;
 use App\Livewire\Concerns\ClampsPerPage;
 use App\Livewire\Concerns\ExportsTables;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\PropertyDocumentLines;
 use App\Models\PropertyDocuments;
 use App\Services\AdministrativeAreas\AdministrativeAreaService;
@@ -46,6 +47,7 @@ class PropertyRegister extends Component
 {
     use ClampsPerPage;
     use ExportsTables;
+    use SortsTable;
     use WithPagination;
 
     /** Sort key => column. "total" is computed, so it has no column. */
@@ -56,6 +58,7 @@ class PropertyRegister extends Component
         'to_name' => 'property_documents.to_name',
         'location' => 'property_documents.location',
         'total' => null,
+        'status' => 'property_documents.status',
     ];
 
     /** Item, property/serial number, brand, model, document number or person. */
@@ -97,15 +100,18 @@ class PropertyRegister extends Component
         }
     }
 
-    public function sort(string $column): void
+    /** @return array<string, string> */
+    public function sortOptions(): array
     {
-        if (! array_key_exists($column, self::SORTS)) {
-            return;
-        }
-
-        $this->sortDirection = $this->sortBy === $column && $this->sortDirection === 'asc' ? 'desc' : 'asc';
-        $this->sortBy = $column;
-        $this->resetPage();
+        return [
+            'property_number' => 'Property No.',
+            'item_name' => 'Item',
+            'document_date' => 'Document',
+            'to_name' => 'Accountable Person',
+            'location' => 'Location',
+            'total' => 'Total',
+            'status' => 'Status',
+        ];
     }
 
     public function clearAccountable(): void
@@ -372,8 +378,8 @@ class PropertyRegister extends Component
      */
     protected function sortedLines(): Builder
     {
-        $sortBy = array_key_exists($this->sortBy, self::SORTS) ? $this->sortBy : 'document_date';
-        $direction = $this->sortDirection === 'asc' ? 'asc' : 'desc';
+        $sortBy = $this->sortColumn() ?? 'document_date';
+        $direction = $this->sortDirection();
 
         return $this->filteredLines()
             ->select([
@@ -394,10 +400,9 @@ class PropertyRegister extends Component
                 'doc_status' => PropertyDocumentStatus::class,
                 'document_date' => 'date',
             ])
-            ->orderBy(
-                self::SORTS[$sortBy] ?? DB::raw('property_document_lines.quantity * property_document_lines.unit_cost'),
-                $direction,
-            )
+            ->tap(fn (Builder $query) => $sortBy === 'status'
+                ? $this->orderByRank($query, 'property_documents.status', array_column(PropertyDocumentStatus::cases(), 'value'), $direction)
+                : $query->orderBy(self::SORTS[$sortBy] ?? DB::raw('property_document_lines.quantity * property_document_lines.unit_cost'), $direction))
             ->orderBy('property_document_lines.id', $direction);
     }
 
@@ -460,6 +465,7 @@ class PropertyRegister extends Component
             $this->location === '' ? null : 'Location: '.($area === null ? '#'.$this->location : ltrim($area, '— ')),
             'Status: '.($this->statusOptions[$this->status] ?? 'All'),
             $this->searchFilterLine($this->search),
+            $this->sortBy === 'document_date' && $this->sortDirection === 'desc' ? null : $this->sortFilterLine('Newest document first'),
         ]));
     }
 }

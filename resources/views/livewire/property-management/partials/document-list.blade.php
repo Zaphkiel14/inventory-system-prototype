@@ -101,6 +101,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
     </div>
 
     <div x-on:document-selection-changed.debounce.400ms="$wire.$commit()">
+        <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" />
         <x-result-count :total="$this->documents->total()" />
         <flux:table :paginate="$this->documents" class="stack-table transition-opacity"
             wire:loading.delay.class="opacity-60"
@@ -112,7 +113,10 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
                     {{ $numberLabel }}
                 </flux:table.column>
                 @if ($isIcs)
-                    <flux:table.column>Class</flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'classification'" :aria-sort="$sortBy === 'classification' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('classification')">
+                        Class
+                    </flux:table.column>
                 @endif
                 <flux:table.column sortable :sorted="$sortBy === 'document_date'" :aria-sort="$sortBy === 'document_date' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('document_date')">

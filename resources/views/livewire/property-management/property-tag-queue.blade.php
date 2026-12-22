@@ -64,19 +64,35 @@
 
             <flux:error name="selected" />
 
+            <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
             <x-result-count :total="$this->tags->total()" />
             <flux:table :paginate="$this->tags" class="stack-table transition-opacity"
                 wire:loading.delay.class="opacity-60"
-                wire:target="search,status,documentType,fundCluster,office,from,to,gotoPage,nextPage,previousPage,setPage">
+                wire:target="search,status,documentType,fundCluster,office,from,to,gotoPage,nextPage,previousPage,setPage,sort">
                 <flux:table.columns>
                     <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
-                    <flux:table.column>Property No.</flux:table.column>
-                    <flux:table.column>Item</flux:table.column>
-                    <flux:table.column>Accountable Person</flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'property_number'" :aria-sort="$sortBy === 'property_number' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('property_number')">
+                        Property No.
+                    </flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'item_name'" :aria-sort="$sortBy === 'item_name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('item_name')">
+                        Item
+                    </flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'to_name'" :aria-sort="$sortBy === 'to_name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('to_name')">
+                        Accountable Person
+                    </flux:table.column>
                     <flux:table.column>Document</flux:table.column>
-                    <flux:table.column>Status</flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('status')">
+                        Status
+                    </flux:table.column>
                     <flux:table.column align="end">Prints</flux:table.column>
-                    <flux:table.column>Last Printed</flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'last_printed'" :aria-sort="$sortBy === 'last_printed' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('last_printed')">
+                        Last Printed
+                    </flux:table.column>
                 </flux:table.columns>
 
                 <flux:table.rows>
