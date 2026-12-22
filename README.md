@@ -152,6 +152,7 @@ Key `.env` settings beyond the Laravel defaults:
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The admin account created by `db:seed`. | `Inventory System Admin`, `inventory.system.admin@example.com`, blank |
 | `ADMINISTRATIVE_AREAS_API_URL` | External API that supplies the hospital's departments and sections (the requester's designation and the RIS division and office). Cached for 6 hours. | placeholder |
 | `ADMINISTRATIVE_AREAS_SSL_VERIFY` | Set to `false` only if that API uses a self-signed certificate. | `true` |
+| `PMSS_URL`, `PMSS_TOKEN` | Address of the preventive maintenance system and a token it issued, so **Get new requests** can ask it to send waiting registration requests. | empty |
 | `DB_CONNECTION` | Database driver. | `sqlite` |
 | `QUEUE_CONNECTION` | Queue for notifications. | `database` |
 | `MAIL_MAILER`, `MAIL_FROM_*` | Outgoing mail. `log` writes e-mails to `storage/logs` instead of sending them. | `log` |
@@ -177,7 +178,7 @@ The token is printed once. Store it in PMSS straight away. Requests from the tok
 | `POST /api/v1/property-registration-requests` | `registration-requests:create` | Creates a request. Sending the same `external_ref` again returns the existing one. |
 | `GET /api/v1/property-registration-requests/{id}` | `registration-requests:create` | The request's status, plus its ICS/PAR line and property number once the document is finalized. |
 
-Staff review requests under **Property Management → Registration Requests**. Accepting one opens a draft ICS or PAR with the line filled in. The equipment reaches PMSS once that document is finalized.
+Staff review requests under **Property Management → Registration Requests**. **Get new requests** there asks PMSS (`POST {PMSS_URL}/api/v1/registration-requests/send`) to send what is waiting instead of waiting for its schedule. Accepting one opens a draft ICS or PAR with the line filled in. The equipment reaches PMSS once that document is finalized.
 
 ## How stock moves
 

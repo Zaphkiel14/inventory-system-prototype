@@ -12,16 +12,20 @@ use App\Models\InventoryItems;
 use App\Models\PropertyDocumentLines;
 use App\Models\PropertyRegistrationRequests;
 use App\Services\AdministrativeAreas\AdministrativeAreaService;
+use App\Services\Integration\PmssClient;
 use App\Support\AuditContext;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -44,6 +48,11 @@ class RegistrationRequests extends Component
     use SortsTable;
     use WithPagination;
 
+    private const MAX_FETCHES_PER_MINUTE = 5;
+
+    /** List re-checks after PMSS was asked to send (every 3 seconds in the view). */
+    private const ARRIVAL_CHECKS = 10;
+
     /** '' (all) or a RegistrationRequestStatus value. */
     #[Url]
     public string $status = 'pending';
@@ -56,12 +65,76 @@ class RegistrationRequests extends Component
     /** The Accept modal's item picker (an ICT item id, or ''); reset after a successful accept. */
     public string $inventoryItemId = '';
 
+    /** Re-checks left; the view polls while above 0. */
+    #[Locked]
+    public int $arrivalChecksLeft = 0;
+
     /** Form object, used only to build the draft (never bound in the view). */
     public PropertyDocumentForm $form;
 
     public function updatedStatus(): void
     {
         $this->resetPage();
+    }
+
+    /**
+     * Ask PMSS to send its waiting requests now instead of on its schedule.
+     * It only queues them, so the list is re-checked for a while afterwards.
+     * The list itself reloads on every outcome.
+     */
+    public function fetchNewRequests(PmssClient $pmss): void
+    {
+        if (! $pmss->isConfigured()) {
+            Flux::toast(text: 'The list was reloaded, but PMSS isn\'t connected, so it couldn\'t be asked for new requests.', heading: 'PMSS not connected', variant: 'warning');
+
+            return;
+        }
+
+        $key = 'fetch-registration-requests:'.auth()->id();
+
+        if (RateLimiter::tooManyAttempts($key, self::MAX_FETCHES_PER_MINUTE)) {
+            Flux::toast(text: 'Try again in '.RateLimiter::availableIn($key).' seconds.', heading: 'Too many tries', variant: 'warning');
+
+            return;
+        }
+
+        RateLimiter::hit($key, 60);
+
+        try {
+            $queued = $pmss->requestPendingRegistrations();
+        } catch (Throwable $e) {
+            // PMSS's limit is shared by everyone here, so reaching it isn't a fault.
+            if ($e instanceof RequestException && $e->response->status() === 429) {
+                Flux::toast(text: 'PMSS was asked several times just now. Try again in a minute.', heading: 'Too many tries', variant: 'warning');
+
+                return;
+            }
+
+            report($e);
+            Flux::toast(text: 'PMSS couldn\'t be asked for new requests. It still sends them on its own schedule.', heading: 'Refresh failed', variant: 'danger');
+
+            return;
+        }
+
+        if ($queued === 0) {
+            Flux::toast(text: 'PMSS has no new requests to send.', heading: 'Up to date', variant: 'success');
+
+            return;
+        }
+
+        $this->arrivalChecksLeft = self::ARRIVAL_CHECKS;
+
+        Flux::toast(
+            text: "PMSS was asked to send {$queued} ".($queued === 1 ? 'request' : 'requests').'. This list updates as they arrive.',
+            heading: 'Asked PMSS',
+            variant: 'success',
+        );
+    }
+
+    /** Polled by the view; rendering reloads the list. */
+    public function checkForArrivals(): void
+    {
+        $this->arrivalChecksLeft = max(0, $this->arrivalChecksLeft - 1);
     }
 
     /**
@@ -170,8 +243,7 @@ class RegistrationRequests extends Component
             $claimedTaken = $this->numberTaken($request->property_number_claimed, $class);
             $taken = $claimedTaken ? $request->property_number_claimed : null;
             $this->form->to_name = (string) $request->custodian_name;
-            $this->form->location_area_id = $this->areaFor($request->location_text);
-            $this->form->location_detail = $this->form->location_area_id === null ? (string) $request->location_text : '';
+            [$this->form->location_area_id, $this->form->location_detail] = $this->locationFor($request->location_text);
             $this->form->lines[0] = [
                 ...$this->form->lines[0],
                 'quantity' => 1,
@@ -278,28 +350,49 @@ class RegistrationRequests extends Component
     }
 
     /**
-     * The administrative area whose name, abbreviation or label equals the
-     * text, when exactly one does; otherwise null.
+     * The request's location as a document stores it: the administrative area
+     * and the location detail. "Accounting Section (AS), Room 2" gives that
+     * area and "Room 2". Without exactly one matching area, the whole text is
+     * the detail and the reviewer picks the area.
+     *
+     * @return array{int|null, string}
      */
-    private function areaFor(?string $text): ?int
+    private function locationFor(?string $text): array
     {
-        $text = mb_strtolower(trim((string) $text));
+        $text = trim((string) $text);
 
         if ($text === '') {
-            return null;
+            return [null, ''];
         }
 
         try {
-            $areas = app(AdministrativeAreaService::class);
-            $matches = $areas->all()->filter(fn (array $area): bool => in_array($text, array_filter([
-                mb_strtolower((string) ($area['name'] ?? '')),
-                mb_strtolower((string) ($area['abbreviation'] ?? '')),
-                mb_strtolower($areas->shortLabel($area)),
-            ]), true));
+            $service = app(AdministrativeAreaService::class);
+            $areas = $service->all();
         } catch (Throwable) {
-            return null;
+            return [null, $text];
         }
 
-        return $matches->count() === 1 ? (int) $matches->first()['id'] : null;
+        $parts = explode(',', $text);
+
+        // Longest match first, so an area whose own name has a comma still matches.
+        for ($length = count($parts); $length > 0; $length--) {
+            $name = mb_strtolower(trim(implode(',', array_slice($parts, 0, $length))));
+
+            if ($name === '') {
+                continue;
+            }
+
+            $matches = $areas->filter(fn (array $area): bool => in_array($name, [
+                mb_strtolower((string) ($area['name'] ?? '')),
+                mb_strtolower((string) ($area['abbreviation'] ?? '')),
+                mb_strtolower($service->shortLabel($area)),
+            ], true));
+
+            if ($matches->count() === 1) {
+                return [(int) $matches->first()['id'], trim(implode(',', array_slice($parts, $length)))];
+            }
+        }
+
+        return [null, $text];
     }
 }

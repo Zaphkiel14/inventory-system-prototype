@@ -43,4 +43,13 @@ return [
         'timeout' => (int) (env('ADMINISTRATIVE_AREAS_TIMEOUT') ?: 5),
     ],
 
+    // The preventive maintenance system. Leave empty until it is connected.
+    'pmss' => [
+        'url' => env('PMSS_URL'),
+        'token' => env('PMSS_TOKEN'),
+        // Seconds. Kept short: the Registration Requests page waits on this call.
+        'connect_timeout' => 3,
+        'timeout' => 5,
+    ],
+
 ];

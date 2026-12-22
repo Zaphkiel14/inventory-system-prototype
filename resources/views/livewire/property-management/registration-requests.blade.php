@@ -3,13 +3,24 @@
     x-on:request-accepted.window="$flux.modal('accept-request').close()"
     x-on:property-document-saved.window="$wire.$refresh()"
     x-on:request-rejected.window="$flux.modal('reject-request').close(); reason = ''">
-    <div class="mb-4">
-        <flux:heading size="xl" level="1">Registration Requests</flux:heading>
-        <flux:text class="mt-1">
-            ICT equipment that the maintenance system (PMSS) found without a record here. Accept a request to draft its
-            <x-term-tip term="ICS" /> or <x-term-tip term="PAR" />, or reject it with a reason.
-        </flux:text>
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <flux:heading size="xl" level="1">Registration Requests</flux:heading>
+            <flux:text class="mt-1">
+                ICT equipment that the maintenance system (PMSS) found without a record here. Accept a request to draft its
+                <x-term-tip term="ICS" /> or <x-term-tip term="PAR" />, or reject it with a reason.
+            </flux:text>
+        </div>
+        <flux:button icon="arrow-path" wire:click="fetchNewRequests" data-test="fetch-new-requests">
+            Get new requests
+        </flux:button>
     </div>
+
+    @if ($arrivalChecksLeft > 0)
+        <div wire:key="arrival-checks" wire:poll.3s="checkForArrivals" class="mb-4" role="status">
+            <flux:text size="sm">Checking for new requests from PMSS…</flux:text>
+        </div>
+    @endif
 
     {{-- Filter --}}
     <div class="mb-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-4">
@@ -25,7 +36,7 @@
     <x-result-count :total="$this->requests->total()" />
     <flux:table :paginate="$this->requests" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
-        wire:target="status,gotoPage,nextPage,previousPage,setPage,sort">
+        wire:target="fetchNewRequests,status,gotoPage,nextPage,previousPage,setPage,sort">
         <flux:table.columns>
             <flux:table.column sortable :sorted="$sortBy === 'created_at'" :aria-sort="$sortBy === 'created_at' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('created_at')">

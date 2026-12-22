@@ -79,6 +79,24 @@ describe('accept', function () {
             ->and($request->reviewed_at)->not->toBeNull();
     });
 
+    it('splits the location text into the document area and location detail', function (string $text, ?int $areaId, string $detail) {
+        $this->pending->update(['location_text' => $text]);
+
+        Livewire::test(RegistrationRequests::class)
+            ->call('accept', $this->pending->id, 'par', null, $this->item->id)
+            ->assertHasNoErrors();
+
+        $document = PropertyDocuments::sole();
+
+        expect($document->location_area_id)->toBe($areaId)
+            ->and((string) $document->location_detail)->toBe($detail);
+    })->with([
+        'area only' => ['Emergency Unit', 11, ''],
+        'area and room' => ['Emergency Unit, Room 2', 11, 'Room 2'],
+        'room with a comma' => ['emergency unit, Building B, Room 2', 11, 'Building B, Room 2'],
+        'unknown area' => ['Old Warehouse, Room 2', null, 'Old Warehouse, Room 2'],
+    ]);
+
     it('can draft a PAR', function () {
         Livewire::test(RegistrationRequests::class)->call('accept', $this->pending->id, 'par', null, $this->item->id)->assertHasNoErrors();
 

@@ -6,11 +6,13 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 
 ### Added
 - More lists can be sorted by clicking their column headers: Requisitions, Receiving, Adjustments, the Inventory Stock table, Stock Monitoring, Expiration Monitoring, Transaction History, Stock Reconciliation (both tables), Audit Logs, Property Tags, Registration Requests and Sticker Profiles. ICS can also be sorted by class, and the Property Register by status. Click a header again to reverse the order.
+- **Get new requests** on Registration Requests asks PMSS to send its waiting requests now, so you don't have to wait for its next automatic send. The list updates as they arrive. Until PMSS is connected for this, the button only reloads the list and tells you so.
 
 ### Changed
 - On phones, the column headers no longer show above the cards. One compact "Sort by" list with a direction button takes their place.
 - Stock Monitoring, Expiration Monitoring, Transaction History and the Inventory Stock table no longer have separate sort controls on larger screens; use the column headers. Clear filters also puts the monitoring pages back in their usual order.
 - PDF and Excel exports follow the order shown on screen, and name it when it isn't the usual one. Property tags still print in document order.
+- Accepting a registration request from PMSS now fills in both the office and the location detail when the request gives them together, such as "Accounting Section (AS), Room 2". If the office isn't recognized, the full text goes in the location detail and you pick the office.
 
 ## 2026-12-18
 
