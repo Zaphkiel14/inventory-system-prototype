@@ -9,6 +9,7 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - Receiving marks Attachments as Required, and corrections to a finalized ICS or PAR mark the reason as Required.
 
 ### Fixed
+- PMSS no longer receives some ICT units twice, or risks missing recent changes, when it reads a long equipment list page by page.
 - Fields side by side in a form stay level when one of them shows an error or has a long name. Before, the field next to it could shift out of line.
 
 ## 2026-12-22

@@ -61,7 +61,8 @@ class IctPropertyController extends Controller
         $page = $query
             ->orderByRaw("{$latest}")
             ->orderBy('property_document_lines.id')
-            ->paginate((int) ($data['per_page'] ?? 100));
+            ->paginate((int) ($data['per_page'] ?? 100))
+            ->withQueryString();
 
         $page->through(fn (stdClass $row): array => [
             'id' => (int) $row->id,

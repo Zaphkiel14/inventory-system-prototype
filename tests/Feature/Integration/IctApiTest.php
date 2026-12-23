@@ -193,6 +193,32 @@ describe('ict properties', function () {
             ->and($third->json('data'))->toHaveCount(1);
         $this->getJson('/api/v1/ict-properties?per_page=500')->assertUnprocessable();
     });
+
+    it('keeps per_page and updated_since when a client follows next_page_url', function () {
+        $this->travelTo('2026-12-18 08:00:00');
+        $older = lineOn(PropertyDocuments::factory()->finalized()->create(), $this->item);
+        $this->travelTo('2026-12-18 10:00:00');
+        $document = PropertyDocuments::factory()->finalized()->create();
+        $matching = collect(range(1, 5))->map(fn () => lineOn($document, $this->item)->id);
+        asPmss();
+
+        $url = '/api/v1/ict-properties?per_page=2&updated_since='.urlencode('2026-12-18T09:00:00+08:00');
+        $pages = [];
+
+        // Capped so a broken link can't loop forever.
+        while ($url !== null && count($pages) < 10) {
+            $response = $this->getJson($url)->assertOk();
+            $pages[] = array_column($response->json('data'), 'id');
+            $url = $response->json('next_page_url');
+        }
+
+        $ids = array_merge(...$pages);
+
+        expect($url)->toBeNull()
+            ->and(max(array_map(count(...), $pages)))->toBeLessThanOrEqual(2)
+            ->and($ids)->toEqualCanonicalizing($matching->all())
+            ->and($ids)->not->toContain($older->id);
+    });
 });
 
 it('tags only property items as ICT when the seeder runs', function () {
