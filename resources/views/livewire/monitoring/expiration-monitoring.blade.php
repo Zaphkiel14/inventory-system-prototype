@@ -283,7 +283,7 @@
 
             <flux:textarea wire:model="reason" label="Reason" rows="2" />
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <flux:input wire:model="requestedBy" label="Requested By" />
                 <flux:input wire:model="approvedBy" label="Approved By" placeholder="Name of approver" />
             </div>

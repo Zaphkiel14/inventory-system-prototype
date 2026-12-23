@@ -13,7 +13,7 @@ Prefix an option label with "— " per nesting level (e.g. "— Accounting Secti
 to indent it under its parent; the prefix is stripped and turned into padding.
 Searching matches option labels and group names (a group-name match shows the
 whole group); groups with no matches are hidden.
-Props: label, badge, description, description:trailing, placeholder, empty-message, disabled.
+Props: label, badge, hint ("?" tooltip beside the label), description, description:trailing, placeholder, empty-message, disabled.
 --}}
 @php $descriptionTrailing = $attributes->pluck('description:trailing'); @endphp
 
@@ -22,6 +22,7 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
     'label' => null,
     'badge' => null,
     'description' => null,
+    'hint' => null,
     'placeholder' => 'Select...',
     'emptyMessage' => 'No results found.',
     'disabled' => false,
@@ -57,7 +58,9 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
 @endphp
 
 <flux:field {{ $attributes->whereDoesntStartWith('wire:model')->except('aria-label') }}>
-    @if ($label)
+    @if ($label && $hint)
+        <x-field-label :label="$label" :badge="$badge" :hint="$hint" :description-id="$uid.'-hint'" id="{{ $uid }}-label" />
+    @elseif ($label)
         <flux:label :badge="$badge" id="{{ $uid }}-label">{{ $label }}</flux:label>
     @endif
 
@@ -141,7 +144,8 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
                 'cursor-not-allowed opacity-50' => $disabled,
             ])
             role="combobox" aria-haspopup="listbox" aria-controls="{{ $uid }}-list" x-bind:aria-expanded="open"
-            aria-labelledby="{{ $uid }}-name {{ $uid }}-value" @if ($hasError) aria-invalid="true" @endif>
+            aria-labelledby="{{ $uid }}-name {{ $uid }}-value" @if ($hasError) aria-invalid="true" @endif
+            @if ($label && $hint) aria-describedby="{{ $uid }}-hint" @endif>
             <span id="{{ $uid }}-name" class="sr-only">{{ $accessibleName }}</span>
             <span id="{{ $uid }}-value" class="min-w-0 flex-1 break-words">
                 <span class="text-zinc-700 dark:text-zinc-100" x-show="current" x-text="current?.label"></span>
@@ -151,9 +155,9 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
                 x-bind:class="open && 'rotate-180'" />
         </button>
 
-        {{-- Panel --}}
-        <div x-show="open" x-cloak x-transition.opacity.duration.100ms x-on:mousedown="if ($event.target !== $refs.search) $event.preventDefault()"
-            class="absolute inset-x-0 top-full z-60 mt-1 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
+        {{-- Panel: floats above everything (resources/js/float-panel.js), so it never makes a modal scroll --}}
+        <div popover="manual" wire:ignore.self x-float-panel="open" x-on:mousedown="if ($event.target !== $refs.search) $event.preventDefault()"
+            class="fixed m-0 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
             <div class="border-b border-zinc-200 p-2 dark:border-zinc-600">
                 <input x-ref="search" type="text" x-model="search" autocomplete="off"
                     role="combobox" aria-autocomplete="list" aria-controls="{{ $uid }}-list"
@@ -165,7 +169,7 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
                     class="w-full rounded-md border-0 bg-zinc-100 px-2 py-1.5 text-sm text-zinc-700 outline-none placeholder:text-zinc-400 dark:bg-zinc-800 dark:text-zinc-100" />
             </div>
 
-            <div x-ref="list" id="{{ $uid }}-list" role="listbox" tabindex="-1" aria-label="{{ $accessibleName }}" class="max-h-60 overflow-y-auto p-1">
+            <div x-ref="list" id="{{ $uid }}-list" role="listbox" tabindex="-1" aria-label="{{ $accessibleName }}" class="max-h-60 overflow-y-auto overscroll-contain p-1">
                 <template x-for="(group, groupIndex) in visible" :key="groupIndex + group.label">
                     <div role="group" x-bind:aria-label="group.label">
                         <div class="sticky top-0 z-10 bg-white px-2.5 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400"

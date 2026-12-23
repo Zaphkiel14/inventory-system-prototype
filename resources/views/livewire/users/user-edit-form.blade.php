@@ -13,34 +13,49 @@
 
                 <flux:input wire:model="form.email" label="Email" type="email" autocomplete="off" required />
 
-                <div class="space-y-2">
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <flux:input wire:model="form.password" label="New password" type="password"
-                            autocomplete="new-password" viewable />
+                <div class="field-row grid gap-4 sm:grid-cols-2">
+                    <flux:field>
+                        <x-field-label label="New password" hint="Leave blank to keep the current password." />
+                        <flux:input wire:model="form.password" type="password" autocomplete="new-password" viewable />
+                        <flux:error name="form.password" />
+                    </flux:field>
 
-                        <flux:input wire:model="form.password_confirmation" label="Confirm new password" type="password"
-                            autocomplete="new-password" viewable />
-                    </div>
-
-                    <flux:text size="sm">Leave blank to keep the current password.</flux:text>
+                    <flux:input wire:model="form.password_confirmation" label="Confirm new password" type="password"
+                        autocomplete="new-password" viewable />
                 </div>
 
                 <div class="space-y-4 pt-2">
-                    <flux:switch wire:model="form.is_admin" label="Admin" :disabled="$this->editingSelf"
-                        :description="$this->editingSelf
+                    <flux:field variant="inline">
+                        <x-field-label label="Admin"
+                            :hint="$this->editingSelf
                             ? 'Admins can add users and change their access. You can\'t remove your own admin access.'
                             : 'Admins can add users and change their access.'" />
+                        <flux:switch wire:model="form.is_admin" :disabled="$this->editingSelf" />
+                        <flux:error name="form.is_admin" />
+                    </flux:field>
 
-                    <flux:switch wire:model="form.is_active" label="Active" :disabled="$this->editingSelf"
-                        :description="$this->editingSelf
+                    <flux:field variant="inline">
+                        <x-field-label label="Active"
+                            :hint="$this->editingSelf
                             ? 'Inactive users can\'t sign in. You can\'t deactivate yourself.'
                             : 'Inactive users can\'t sign in.'" />
+                        <flux:switch wire:model="form.is_active" :disabled="$this->editingSelf" />
+                        <flux:error name="form.is_active" />
+                    </flux:field>
 
-                    <flux:switch wire:model="form.notify_stock_alerts" label="Email stock alerts"
-                        description="Send an email when an item drops to Reorder, Critical or Out of stock." />
+                    <flux:field variant="inline">
+                        <x-field-label label="Email stock alerts"
+                            hint="Send an email when an item drops to Reorder, Critical or Out of stock." />
+                        <flux:switch wire:model="form.notify_stock_alerts" />
+                        <flux:error name="form.notify_stock_alerts" />
+                    </flux:field>
 
-                    <flux:switch wire:model="form.notify_new_requests" label="New request alerts"
-                        description="Send an email when a new requisition request is submitted." />
+                    <flux:field variant="inline">
+                        <x-field-label label="New request alerts"
+                            hint="Send an email when a new requisition request is submitted." />
+                        <flux:switch wire:model="form.notify_new_requests" />
+                        <flux:error name="form.notify_new_requests" />
+                    </flux:field>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">

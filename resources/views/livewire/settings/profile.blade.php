@@ -24,21 +24,26 @@
                 @endif
             </div>
 
-            <flux:input wire:model="current_password" :label="__('Current password')" type="password"
-                autocomplete="current-password" viewable
-                :description:trailing="__('Required to change your email.')" />
+            <flux:field>
+                <x-field-label :label="__('Current password')" :badge="__('Required for email change')"
+                    :hint="__('Required to change your email.')" />
+                <flux:input wire:model="current_password" type="password" autocomplete="current-password" viewable />
+                <flux:error name="current_password" />
+            </flux:field>
 
-            <flux:switch
-                wire:model="notify_stock_alerts"
-                :label="__('Email Me Stock Alerts')"
-                :description="__('Get an email when an item drops to Reorder, Critical or Out of stock.')"
-            />
+            <flux:field variant="inline">
+                <x-field-label :label="__('Email Me Stock Alerts')"
+                    :hint="__('Get an email when an item drops to Reorder, Critical or Out of stock.')" />
+                <flux:switch wire:model="notify_stock_alerts" />
+                <flux:error name="notify_stock_alerts" />
+            </flux:field>
 
-            <flux:switch
-                wire:model="notify_new_requests"
-                :label="__('New request alerts')"
-                :description="__('Get an email when a new requisition request is submitted.')"
-            />
+            <flux:field variant="inline">
+                <x-field-label :label="__('New request alerts')"
+                    :hint="__('Get an email when a new requisition request is submitted.')" />
+                <flux:switch wire:model="notify_new_requests" />
+                <flux:error name="notify_new_requests" />
+            </flux:field>
 
             <div class="flex items-center gap-4">
                 <flux:button variant="primary" type="submit">{{ __('Save') }}</flux:button>

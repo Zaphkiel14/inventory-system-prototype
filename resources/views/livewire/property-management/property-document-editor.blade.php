@@ -80,7 +80,7 @@
                 @enderror
 
                 {{-- Document --}}
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="field-row grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <flux:input wire:model.blur="form.document_number" label="{{ $typeLabel }} No."
                         class:input="font-mono" placeholder="{{ $numberExample }}" />
 
@@ -109,11 +109,14 @@
                 {{-- Signatories --}}
                 <div class="grid gap-4 md:grid-cols-2">
                     <flux:fieldset class="rounded-lg border border-zinc-200 p-4 dark:border-white/10">
-                        <flux:legend>{{ $fromHeading }}</flux:legend>
-                        <flux:description>The person issuing the property.</flux:description>
+                        <div class="flex items-center gap-1">
+                            <flux:legend>{{ $fromHeading }}</flux:legend>
+                            <x-field-hint :label="$fromHeading">The person issuing the property.</x-field-hint>
+                        </div>
+                        <flux:description sr-only>The person issuing the property.</flux:description>
                         <div class="mt-3 space-y-3">
                             <flux:input wire:model="form.from_name" label="Name" />
-                            <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="field-row grid gap-3 sm:grid-cols-2">
                                 <flux:input wire:model="form.from_position" label="Position/Office" />
                                 <x-date-picker wire:model="form.from_date" label="Date" clearable />
                             </div>
@@ -121,11 +124,14 @@
                     </flux:fieldset>
 
                     <flux:fieldset class="rounded-lg border border-zinc-200 p-4 dark:border-white/10">
-                        <flux:legend>Received by</flux:legend>
-                        <flux:description>The accountable person.</flux:description>
+                        <div class="flex items-center gap-1">
+                            <flux:legend>Received by</flux:legend>
+                            <x-field-hint label="Received by">The accountable person.</x-field-hint>
+                        </div>
+                        <flux:description sr-only>The accountable person.</flux:description>
                         <div class="mt-3 space-y-3">
                             <flux:input wire:model="form.to_name" label="Name" />
-                            <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="field-row grid gap-3 sm:grid-cols-2">
                                 <flux:input wire:model="form.to_position" label="Position/Office" />
                                 <x-date-picker wire:model="form.to_date" label="Date" clearable />
                             </div>
@@ -141,7 +147,7 @@
                         Where the property is kept, as shown in the Property Register.
                         {{ $finalized ? 'Changing it needs a reason for the correction.' : 'An office is needed to finalize.' }}
                     </flux:description>
-                    <div class="mt-3 grid gap-3 md:grid-cols-2">
+                    <div class="mt-3 grid items-start gap-3 md:grid-cols-2">
                         <div>
                             <x-searchable-grouped-select wire:model="form.location_area_id" label="Office"
                                 placeholder="Select an office..." :groups="$this->locationOptions" />
@@ -212,20 +218,20 @@
                                 </flux:callout>
                             @enderror
 
-                            <div class="grid gap-3 md:grid-cols-2">
+                            <div class="field-row grid gap-3 md:grid-cols-2">
                                 <flux:input wire:model="form.lines.{{ $i }}.item_name" label="Item" class:input="font-semibold"
                                     placeholder="e.g. ELECTRIC FAN" />
                                 <flux:input wire:model="form.lines.{{ $i }}.item_type" label="Type / description"
                                     placeholder="e.g. Industrial, Ground Type" />
                             </div>
 
-                            <div class="grid gap-3 sm:grid-cols-3">
+                            <div class="field-row grid gap-3 sm:grid-cols-3">
                                 <flux:input wire:model="form.lines.{{ $i }}.brand" label="Brand" />
                                 <flux:input wire:model="form.lines.{{ $i }}.model" label="Model" />
                                 <flux:input wire:model="form.lines.{{ $i }}.serial_number" label="Serial No." class:input="font-mono" />
                             </div>
 
-                            <div class="grid gap-3 sm:grid-cols-2 {{ $isIcs ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }}">
+                            <div class="field-row grid gap-3 sm:grid-cols-2 {{ $isIcs ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }}">
                                 <flux:input wire:model.live.debounce.400ms="form.lines.{{ $i }}.quantity" type="number" min="1"
                                     label="Quantity" :readonly="$fromIssuance" :icon:trailing="$fromIssuance ? 'lock-closed' : null" />
                                 <flux:input wire:model="form.lines.{{ $i }}.unit" label="Unit" placeholder="unit"
@@ -276,8 +282,12 @@
                 @if ($finalized)
                     <flux:separator variant="subtle" />
 
-                    <flux:textarea wire:model="form.change_reason" label="Reason for this correction" rows="2"
-                        description="Needed to save changes to a finalized document. Written to the audit log." />
+                    <flux:field>
+                        <x-field-label label="Reason for this correction" badge="Required"
+                            hint="Needed to save changes to a finalized document. Written to the audit log." />
+                        <flux:textarea wire:model="form.change_reason" rows="2" />
+                        <flux:error name="form.change_reason" />
+                    </flux:field>
 
                     @if ($this->statusOptions !== [])
                         <flux:fieldset x-data="{ status: '', reason: '', busy: false }"
@@ -285,7 +295,7 @@
                             <flux:legend>Change status</flux:legend>
                             <flux:description>Mark the property returned, transferred, renewed or disposed. The reason is logged.</flux:description>
 
-                            <div class="mt-3 grid gap-3 md:grid-cols-[14rem_minmax(0,1fr)_auto] md:items-end">
+                            <div class="field-row mt-3 grid gap-3 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
                                 <flux:select x-model="status" label="New status">
                                     <flux:select.option value="">Choose...</flux:select.option>
                                     @foreach ($this->statusOptions as $value => $label)
@@ -295,7 +305,7 @@
 
                                 <flux:input x-model="reason" label="Reason" placeholder="At least 5 characters" />
 
-                                <flux:button variant="filled" icon="arrow-path"
+                                <flux:button variant="filled" icon="arrow-path" class="md:col-start-3 md:-mt-1 md:[grid-row:2]!"
                                     loading wire:target="changeStatus"
                                     x-bind:disabled="busy || status === '' || reason.trim().length < 5"
                                     x-on:click="busy = true; $wire.changeStatus(status, reason).finally(() => busy = false)">

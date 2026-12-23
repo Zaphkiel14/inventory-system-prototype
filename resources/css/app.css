@@ -82,6 +82,52 @@
 
 [data-flux-field]:not(ui-radio, ui-checkbox) {
     @apply grid gap-2;
+    /* A field stretched by a taller neighbour must not spread its label and input apart. */
+    align-content: start;
+}
+
+/* Errors sit right under their control (Flux adds another 0.75rem on top of the field gap). */
+[data-flux-field]:not(:has(> ui-checkbox, > ui-switch)) > [data-flux-error] {
+    margin-top: 0;
+}
+
+/* A row of fields: label, control and error share grid tracks across the row, so a wrapped label or an error under
+   one field moves the whole row together. A third track exists only while some field in the row shows an error. */
+.field-row {
+    row-gap: 1rem;
+    align-items: start;
+}
+
+.field-row > * {
+    grid-row: span 2;
+}
+
+.field-row:has(> [data-flux-field] > [data-flux-error]:not(.hidden)) > * {
+    grid-row: span 3;
+}
+
+.field-row > [data-flux-field]:not(ui-radio, ui-checkbox):not(:has(> ui-checkbox, > ui-switch)) {
+    grid-template-rows: subgrid;
+    row-gap: 0.5rem;
+    align-items: start;
+}
+
+/* Checkbox or switch whose label carries a "?" (<x-field-label>): same two columns Flux gives a bare label. */
+[data-flux-field]:has(> [data-flux-control] ~ [data-field-label]) {
+    grid-template-columns: auto 1fr;
+}
+
+[data-flux-field]:has(> [data-field-label] ~ :is(ui-checkbox, ui-switch)) {
+    grid-template-columns: 1fr auto;
+
+    > :is(ui-checkbox, ui-switch) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+[data-flux-field]:has(> [data-flux-control][disabled]) > [data-field-label] > [data-flux-label] {
+    opacity: 0.5;
 }
 
 [data-flux-label] {

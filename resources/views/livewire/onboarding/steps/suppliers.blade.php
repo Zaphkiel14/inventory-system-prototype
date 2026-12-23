@@ -98,7 +98,7 @@
         <div class="space-y-4" data-tour="suppliers.form">
             <flux:input label="Supplier Name" :value="$supplier['name'] ?? ''" readonly />
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="field-row grid gap-4 sm:grid-cols-2">
                 <flux:input label="Contact Person" :value="$supplier['contact_person'] ?? ''" readonly />
                 <flux:input label="Contact Number" :value="$supplier['contact'] ?? ''" readonly />
             </div>
@@ -109,8 +109,11 @@
 
             <flux:textarea label="Notes" rows="2" readonly>{{ $supplier['notes'] ?? '' }}</flux:textarea>
 
-            <flux:switch label="Active" description="Inactive suppliers can't be picked when receiving stock."
-                :checked="(bool) ($supplier['is_active'] ?? true)" disabled />
+            <flux:field variant="inline">
+                <x-field-label label="Active"
+                    hint="Inactive suppliers can't be picked when receiving stock." />
+                <flux:switch :checked="(bool) ($supplier['is_active'] ?? true)" disabled />
+            </flux:field>
         </div>
 
         <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">

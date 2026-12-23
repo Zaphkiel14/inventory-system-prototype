@@ -107,7 +107,7 @@
             <flux:textarea wire:model="form.reason" label="Reason" rows="3"
                 placeholder="Describe what happened, e.g. carton crushed during unloading" />
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="field-row grid gap-4 sm:grid-cols-2">
                 <flux:input wire:model="form.requested_by" label="Requested By" />
                 <flux:input wire:model="form.approved_by" label="Approved By" placeholder="Name of approver" />
             </div>

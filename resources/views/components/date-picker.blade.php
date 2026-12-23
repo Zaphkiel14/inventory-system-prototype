@@ -11,8 +11,11 @@ Usage:
 
 The value is "YYYY-MM-DD", the same format <input type="date"> sends.
 
-Props: label, badge, description, description:trailing, placeholder, min, max, clearable, disabled,
+Props: label, badge, hint, description, description:trailing, placeholder, min, max, clearable, disabled,
 week-start (0 = Sunday), size ("sm"), align ("end"), plus aria-label when
 there is no label.
 --}}
-<x-datetime-picker :attributes="$attributes->merge(['time' => false])" />
+{{-- Taken as props: passed on through the attribute bag, their text would be escaped twice. --}}
+@props(['label' => null, 'hint' => null])
+
+<x-datetime-picker :label="$label" :hint="$hint" :attributes="$attributes->merge(['time' => false])" />

@@ -12,7 +12,7 @@ The value is "YYYY-MM-DDTHH:mm" ("YYYY-MM-DD" with :time="false"), the same
 format <input type="datetime-local"> sends. "Today" and "Now" follow the app
 timezone (config('app.timezone')).
 
-Props: label, badge (e.g. "Optional"), description (above the field),
+Props: label, badge (e.g. "Optional"), hint ("?" tooltip beside the label), description (above the field),
 description:trailing (below the field), placeholder, min, max (date or date-time strings),
 minute-step, time (show the time fields, default true), clearable, disabled,
 week-start (0 = Sunday), size ("sm" for filter bars), align ("end" opens the
@@ -28,6 +28,7 @@ For dates only, use <x-date-picker>, which wraps this component.
     'label' => null,
     'badge' => null,
     'description' => null,
+    'hint' => null,
     'placeholder' => null,
     'min' => null,
     'max' => null,
@@ -43,6 +44,7 @@ For dates only, use <x-date-picker>, which wraps this component.
 @php
     $name = $attributes->wire('model')->value();
     $hasError = $name && $errors->has($name);
+    $hintId = 'picker-hint-'.\Illuminate\Support\Str::slug(str_replace('.', '-', $name ?: (string) $label));
     $placeholder ??= $time ? __('Select date and time') : __('Select date');
     $minuteStep = max(1, min(60, (int) $minuteStep));
     $ariaLabel = $attributes->get('aria-label') ?? $label ?? $placeholder;
@@ -61,7 +63,9 @@ For dates only, use <x-date-picker>, which wraps this component.
 @endphp
 
 <flux:field {{ $attributes->whereDoesntStartWith('wire:model')->except('aria-label') }}>
-    @if ($label)
+    @if ($label && $hint)
+        <x-field-label :label="$label" :badge="$badge" :hint="$hint" :description-id="$hintId" />
+    @elseif ($label)
         <flux:label :badge="$badge">{{ $label }}</flux:label>
     @endif
 
@@ -87,6 +91,7 @@ For dates only, use <x-date-picker>, which wraps this component.
                 'cursor-not-allowed opacity-50' => $disabled,
             ])
             aria-haspopup="dialog" x-bind:aria-expanded="open"
+            @if ($label && $hint) aria-describedby="{{ $hintId }}" @endif
             x-bind:aria-label="@js($ariaLabel) + (value ? ', ' + display : '')">
             <flux:icon.calendar-days variant="mini" class="size-4 shrink-0 text-zinc-400" />
             <span class="min-w-0 flex-1 truncate text-zinc-700 dark:text-zinc-100" x-show="value" x-text="display"></span>

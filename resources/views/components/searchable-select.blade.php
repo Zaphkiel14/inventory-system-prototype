@@ -9,7 +9,7 @@ Usage:
 
 Options: a [value => label] map, or a list of ['value' => ..., 'label' => ..., 'description' => ...]
 (description is an optional second line in the list).
-Props: label, badge, description, description:trailing, placeholder, empty-message, disabled.
+Props: label, badge, hint ("?" tooltip beside the label), description, description:trailing, placeholder, empty-message, disabled.
 --}}
 @php $descriptionTrailing = $attributes->pluck('description:trailing'); @endphp
 
@@ -18,6 +18,7 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
     'label' => null,
     'badge' => null,
     'description' => null,
+    'hint' => null,
     'placeholder' => 'Select...',
     'emptyMessage' => 'No results found.',
     'disabled' => false,
@@ -41,7 +42,9 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
 @endphp
 
 <flux:field {{ $attributes->whereDoesntStartWith('wire:model')->except('aria-label') }}>
-    @if ($label)
+    @if ($label && $hint)
+        <x-field-label :label="$label" :badge="$badge" :hint="$hint" :description-id="$uid.'-hint'" id="{{ $uid }}-label" />
+    @elseif ($label)
         <flux:label :badge="$badge" id="{{ $uid }}-label">{{ $label }}</flux:label>
     @endif
 
@@ -107,7 +110,8 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
                 'cursor-not-allowed opacity-50' => $disabled,
             ])
             role="combobox" aria-haspopup="listbox" aria-controls="{{ $uid }}-list" x-bind:aria-expanded="open"
-            aria-labelledby="{{ $uid }}-name {{ $uid }}-value" @if ($hasError) aria-invalid="true" @endif>
+            aria-labelledby="{{ $uid }}-name {{ $uid }}-value" @if ($hasError) aria-invalid="true" @endif
+            @if ($label && $hint) aria-describedby="{{ $uid }}-hint" @endif>
             <span id="{{ $uid }}-name" class="sr-only">{{ $accessibleName }}</span>
             <span id="{{ $uid }}-value" class="min-w-0 flex-1 break-words">
                 <span class="text-zinc-700 dark:text-zinc-100" x-show="current" x-text="current?.label"></span>
@@ -117,9 +121,9 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
                 x-bind:class="open && 'rotate-180'" />
         </button>
 
-        {{-- Panel --}}
-        <div x-show="open" x-cloak x-transition.opacity.duration.100ms x-on:mousedown="if ($event.target !== $refs.search) $event.preventDefault()"
-            class="absolute inset-x-0 top-full z-60 mt-1 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
+        {{-- Panel: floats above everything (resources/js/float-panel.js), so it never makes a modal scroll --}}
+        <div popover="manual" wire:ignore.self x-float-panel="open" x-on:mousedown="if ($event.target !== $refs.search) $event.preventDefault()"
+            class="fixed m-0 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
             <div class="border-b border-zinc-200 p-2 dark:border-zinc-600">
                 <input x-ref="search" type="text" x-model="search" autocomplete="off"
                     role="combobox" aria-autocomplete="list" aria-controls="{{ $uid }}-list"
@@ -131,7 +135,7 @@ Props: label, badge, description, description:trailing, placeholder, empty-messa
                     class="w-full rounded-md border-0 bg-zinc-100 px-2 py-1.5 text-sm text-zinc-700 outline-none placeholder:text-zinc-400 dark:bg-zinc-800 dark:text-zinc-100" />
             </div>
 
-            <ul x-ref="list" id="{{ $uid }}-list" role="listbox" tabindex="-1" aria-label="{{ $accessibleName }}" class="max-h-60 overflow-y-auto p-1">
+            <ul x-ref="list" id="{{ $uid }}-list" role="listbox" tabindex="-1" aria-label="{{ $accessibleName }}" class="max-h-60 overflow-y-auto overscroll-contain p-1">
                 <template x-for="(option, index) in filtered" :key="option.value">
                     <li role="option" x-bind:id="@js($uid) + '-option-' + index" x-bind:data-index="index" x-bind:aria-selected="current?.value === option.value"
                         x-on:mousedown.prevent x-on:click="choose(option)" x-on:mouseenter="active = index"

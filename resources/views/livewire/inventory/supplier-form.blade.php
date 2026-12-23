@@ -13,7 +13,7 @@
         <form wire:submit="save" class="space-y-4">
             <flux:input wire:model="form.name" label="Supplier Name" placeholder="e.g. MedSupply Trading Corp." required />
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="field-row grid gap-4 sm:grid-cols-2">
                 <flux:input wire:model="form.contact_person" label="Contact Person" placeholder="e.g. Juan Dela Cruz" />
                 <flux:input wire:model="form.contact" label="Contact Number" placeholder="e.g. 0917 123 4567" />
             </div>
@@ -25,8 +25,12 @@
             <flux:textarea wire:model="form.notes" label="Notes" rows="2"
                 placeholder="Payment terms, lead times, account numbers..." />
 
-            <flux:switch wire:model="form.is_active" label="Active"
-                description="Inactive suppliers can't be picked when receiving stock." />
+            <flux:field variant="inline">
+                <x-field-label label="Active"
+                    hint="Inactive suppliers can't be picked when receiving stock." />
+                <flux:switch wire:model="form.is_active" />
+                <flux:error name="form.is_active" />
+            </flux:field>
 
             <div class="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">
                 <flux:modal.close>

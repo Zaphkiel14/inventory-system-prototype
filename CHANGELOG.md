@@ -2,6 +2,15 @@
 
 All notable changes to the inventory system, grouped by date, newest first. Work that isn't committed yet sits under **Unreleased**. Earlier entries were rebuilt from the git history.
 
+## 2026-12-23
+
+### Changed
+- Field explanations in forms and windows moved into a **?** icon beside the field's name. Point at it, tap it or reach it with Tab to read the explanation; Esc closes it. Section instructions, warnings and error messages stay on screen.
+- Receiving marks Attachments as Required, and corrections to a finalized ICS or PAR mark the reason as Required.
+
+### Fixed
+- Fields side by side in a form stay level when one of them shows an error or has a long name. Before, the field next to it could shift out of line.
+
 ## 2026-12-22
 
 ### Added
@@ -13,6 +22,9 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - Stock Monitoring, Expiration Monitoring, Transaction History and the Inventory Stock table no longer have separate sort controls on larger screens; use the column headers. Clear filters also puts the monitoring pages back in their usual order.
 - PDF and Excel exports follow the order shown on screen, and name it when it isn't the usual one. Property tags still print in document order.
 - Accepting a registration request from PMSS now fills in both the office and the location detail when the request gives them together, such as "Accounting Section (AS), Room 2". If the office isn't recognized, the full text goes in the location detail and you pick the office.
+
+### Fixed
+- Opening a searchable dropdown inside a window, such as **Inventory item** when accepting a registration request, no longer makes the whole window scroll. The list stays inside the window and only the options scroll. It opens upward when there is more room there. This applies to every searchable dropdown, including the office and item pickers.
 
 ## 2026-12-18
 

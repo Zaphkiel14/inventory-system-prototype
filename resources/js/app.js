@@ -1,6 +1,8 @@
 import { registerChart } from './chart'
 import { registerDatetimePicker } from './datetime-picker'
 import { registerConfirmDialog } from './confirm-dialog'
+import { registerFloatPanel } from './float-panel'
+import { registerFieldHint } from './field-hint'
 import { registerStackTables } from './stack-table'
 import { registerUnsavedGuard } from './unsaved-guard'
 import { registerOnboardingTour } from './onboarding'
@@ -11,6 +13,8 @@ const register = (Alpine) => {
     registerConfirmDialog(Alpine)
     registerChart(Alpine)
     registerDatetimePicker(Alpine)
+    registerFloatPanel(Alpine)
+    registerFieldHint(Alpine)
     registerOnboardingTour(Alpine)
     registerUnsavedGuard(Alpine)
 }
@@ -109,7 +113,7 @@ function controlFor(message) {
 
     for (const selector of ['select', '[role="combobox"]', 'input:not([type="hidden"]), textarea', 'button']) {
         const control = [...(field?.querySelectorAll(selector) ?? [])]
-            .find((element) => ! element.disabled && element.checkVisibility())
+            .find((element) => ! element.disabled && ! element.hasAttribute('data-field-hint') && element.checkVisibility())
 
         if (control) {
             return control

@@ -59,8 +59,11 @@
 
             <flux:textarea label="Description" badge="Optional" readonly>{{ $category['description'] ?? '' }}</flux:textarea>
 
-            <flux:checkbox label="Active" description="Category can be assigned to items."
-                :checked="(bool) ($category['is_active'] ?? true)" disabled />
+            <flux:field variant="inline">
+                <flux:checkbox :checked="(bool) ($category['is_active'] ?? true)" disabled />
+                <x-field-label label="Active"
+                    hint="Category can be assigned to items." />
+            </flux:field>
         </div>
 
         <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">

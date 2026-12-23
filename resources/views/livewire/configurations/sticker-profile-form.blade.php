@@ -45,7 +45,7 @@
                 <div class="space-y-5">
                     <flux:input wire:model="form.name" label="Name" placeholder="e.g. A4 · 2 × 5" required />
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="field-row grid grid-cols-2 gap-4">
                         <flux:input wire:model.live.debounce.400ms="form.columns" type="number" min="1" max="20" label="Columns" />
                         <flux:input wire:model.live.debounce.400ms="form.rows" type="number" min="1" max="20" label="Rows" />
                     </div>
@@ -53,17 +53,14 @@
                     @foreach ($sections as $legend => $fields)
                         <flux:fieldset>
                             <flux:legend>{{ $legend }}</flux:legend>
-                            <div class="grid items-start gap-4 sm:grid-cols-2">
+                            <div class="field-row grid gap-4 sm:grid-cols-2">
                                 @foreach ($fields as $input)
                                     <flux:field>
-                                        <flux:label>{{ $input['label'] }}</flux:label>
+                                        <x-field-label :label="$input['label']" :hint="$input['description']" />
                                         <flux:input.group>
                                             <flux:input wire:model.live.debounce.400ms="form.{{ $input['field'] }}" inputmode="decimal" placeholder="0.00" />
                                             <flux:input.group.suffix>mm</flux:input.group.suffix>
                                         </flux:input.group>
-                                        @if ($input['description'])
-                                            <flux:description>{{ $input['description'] }}</flux:description>
-                                        @endif
                                         <flux:error name="form.{{ $input['field'] }}" />
                                     </flux:field>
                                 @endforeach
@@ -77,7 +74,7 @@
                             Print the calibration page, measure how far the outlines are from the sticker edges, and enter that here.
                             Positive X moves right, positive Y moves down (−20 to 20 mm).
                         </flux:description>
-                        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+                        <div class="field-row mt-3 grid gap-4 sm:grid-cols-2">
                             @foreach (['offset_x_mm' => 'X offset', 'offset_y_mm' => 'Y offset'] as $field => $label)
                                 <flux:field>
                                     <flux:label>{{ $label }}</flux:label>

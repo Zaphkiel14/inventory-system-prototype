@@ -56,14 +56,14 @@
                 <flux:input wire:model="form.reference_number" label="Reference Number"
                     placeholder="Delivery receipt / invoice no." />
 
-                <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <x-datetime-picker wire:model="form.received_date" label="Received Date & Time"
-                        description="When the stock arrived and was received into storage." />
+                        hint="When the stock arrived and was received into storage." />
                     <x-datetime-picker wire:model="form.delivery_date" label="Delivery Date & Time"
-                        description="The date and time the supplier delivered it, as on their delivery receipt." />
+                        hint="The date and time the supplier delivered it, as on their delivery receipt." />
                 </div>
             @else
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <flux:radio.group wire:model.live="receiptType" label="Receipt Type" variant="segmented">
                         <flux:radio value="purchase" label="Purchase" />
                         <flux:radio value="donation" label="Donation" />
@@ -76,7 +76,7 @@
                 </div>
                 <flux:error name="form.is_donation" />
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <flux:select wire:model="form.supplier_id" label="Supplier" placeholder="Select supplier">
                         @foreach ($this->suppliers as $supplier)
                             <flux:select.option value="{{ $supplier->id }}">{{ $supplier->name }}</flux:select.option>
@@ -90,11 +90,11 @@
                         :badge="$receiptType === 'donation' ? 'Optional' : null" />
                 </div>
 
-                <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <x-datetime-picker wire:model="form.received_date" label="Received Date & Time"
-                        description="When the stock arrived and was received into storage." />
+                        hint="When the stock arrived and was received into storage." />
                     <x-datetime-picker wire:model="form.delivery_date" label="Delivery Date & Time"
-                        description="The date and time the supplier delivered it, as on their delivery receipt." />
+                        hint="The date and time the supplier delivered it, as on their delivery receipt." />
                 </div>
             @endif
 
@@ -150,7 +150,7 @@
 
                                 <flux:table.row :key="'follow-up-details-'.$i" class="!border-t-0">
                                     <flux:table.cell colspan="6" class="!pt-0">
-                                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                        <div class="field-row grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                             <flux:select size="sm" wire:model="form.items.{{ $i }}.storage_location_id"
                                                 label="Storage Location" placeholder="Select location">
                                                 @foreach ($this->storageLocations as $location)
@@ -253,7 +253,7 @@
                                 @endif
                             </div>
 
-                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                 {{-- Keyed by position too: the binding path is fixed when Alpine starts --}}
                                 <x-searchable-select wire:model.live="form.items.{{ $i }}.inventory_item_id"
                                     wire:key="receipt-item-{{ $row['uid'] ?? 'index' }}-{{ $i }}" label="Item"
@@ -308,11 +308,19 @@
             {{-- Attachments --}}
             <div class="space-y-3">
                 @if ($isFollowUp)
-                    <flux:input type="file" wire:model="attachments" label="Add More Files" badge="Optional" multiple
-                        description="Files from {{ $root?->reference_number }} are reused for this delivery. Add any new delivery receipt or invoice." />
+                    <flux:field>
+                        <x-field-label label="Add More Files" badge="Optional"
+                            :hint="'Files from '.$root?->reference_number.' are reused for this delivery. Add any new delivery receipt or invoice.'" />
+                        <flux:input type="file" wire:model="attachments" multiple />
+                        <flux:error name="attachments" />
+                    </flux:field>
                 @else
-                    <flux:input type="file" wire:model="attachments" label="Attachments" multiple
-                        description="At least one file: delivery receipt, invoice or deed of donation." />
+                    <flux:field>
+                        <x-field-label label="Attachments" badge="Required"
+                            hint="At least one file: delivery receipt, invoice or deed of donation." />
+                        <flux:input type="file" wire:model="attachments" multiple />
+                        <flux:error name="attachments" />
+                    </flux:field>
                 @endif
                 {{-- The file input shows its own errors, including attachments.* --}}
             </div>

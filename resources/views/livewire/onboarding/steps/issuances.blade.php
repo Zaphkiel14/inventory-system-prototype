@@ -131,10 +131,13 @@
             @endforeach
         </div>
 
-        <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+        <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
             <flux:input label="Received By" placeholder="Person collecting the items" readonly />
-            <flux:input label="Released By" value="You" readonly
-                description:trailing="Recorded as the signed-in user." field:class="order-1 sm:order-none" />
+            <flux:field class="order-1 sm:order-none">
+                <x-field-label label="Released By"
+                    hint="Recorded as the signed-in user." />
+                <flux:input value="You" readonly />
+            </flux:field>
             <flux:input label="Received By Designation" placeholder="e.g. Nurse III" readonly />
             <flux:input label="Released By Designation" placeholder="e.g. Supply Officer II" readonly field:class="order-2 sm:order-none" />
         </div>

@@ -27,26 +27,26 @@
                     and SPHV in between.
                 </flux:description>
 
-                <div class="mt-4 grid items-start gap-4 sm:grid-cols-2">
+                <div class="field-row mt-4 grid gap-4 sm:grid-cols-2">
                     <flux:field>
-                        <flux:label>SPLV Threshold</flux:label>
+                        <x-field-label label="SPLV Threshold"
+                            hint="Unit cost at or below this is SPLV." />
                         <flux:input.group>
                             <flux:input.group.prefix>₱</flux:input.group.prefix>
                             <flux:input wire:model="form.splv_threshold" inputmode="decimal" placeholder="5000.00"
                                 required />
                         </flux:input.group>
-                        <flux:description>Unit cost at or below this is SPLV.</flux:description>
                         <flux:error name="form.splv_threshold" />
                     </flux:field>
 
                     <flux:field>
-                        <flux:label>PPE Threshold</flux:label>
+                        <x-field-label label="PPE Threshold"
+                            hint="Unit cost at or above this is PPE." />
                         <flux:input.group>
                             <flux:input.group.prefix>₱</flux:input.group.prefix>
                             <flux:input wire:model="form.ppe_threshold" inputmode="decimal" placeholder="50000.00"
                                 required />
                         </flux:input.group>
-                        <flux:description>Unit cost at or above this is PPE.</flux:description>
                         <flux:error name="form.ppe_threshold" />
                     </flux:field>
                 </div>
@@ -58,29 +58,42 @@
             <flux:fieldset>
                 <flux:legend>Documents and Tags</flux:legend>
 
-                <div class="mt-4 grid items-start gap-4 sm:grid-cols-2">
-                    <flux:select wire:model="form.ics_tagging" label="ICS Tagging"
-                        description:trailing="Which ICS items get a property tag. PAR items are always tagged.">
-                        @foreach ($this->icsTaggingOptions as $value => $label)
-                            <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
-                        @endforeach
-                    </flux:select>
+                <div class="field-row mt-4 grid gap-4 sm:grid-cols-2">
+                    <flux:field>
+                        <x-field-label label="ICS Tagging"
+                            hint="Which ICS items get a property tag. PAR items are always tagged." />
+                        <flux:select wire:model="form.ics_tagging">
+                            @foreach ($this->icsTaggingOptions as $value => $label)
+                                <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:error name="form.ics_tagging" />
+                    </flux:field>
 
-                    <flux:select wire:model="form.paper_size" label="Paper Size"
-                        description:trailing="Used for RIS, ICS and PAR printouts.">
-                        @foreach ($this->paperSizeOptions as $value => $label)
-                            <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
-                        @endforeach
-                    </flux:select>
+                    <flux:field>
+                        <x-field-label label="Paper Size"
+                            hint="Used for RIS, ICS and PAR printouts." />
+                        <flux:select wire:model="form.paper_size">
+                            @foreach ($this->paperSizeOptions as $value => $label)
+                                <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:error name="form.paper_size" />
+                    </flux:field>
 
-                    <flux:input wire:model="form.renewal_years" type="number" min="1" max="50"
-                        label="Renewal Period (Years)" field:class="sm:col-span-2" class="sm:max-w-xs"
-                        description:trailing="ICS and PAR are due for renewal this long after the document date." required />
+                    <flux:field class="sm:col-span-2">
+                        <x-field-label label="Renewal Period (Years)"
+                            hint="ICS and PAR are due for renewal this long after the document date." />
+                        <flux:input wire:model="form.renewal_years" type="number" min="1" max="50" class="sm:max-w-xs" required />
+                        <flux:error name="form.renewal_years" />
+                    </flux:field>
 
-                    <div class="sm:col-span-2">
-                        <flux:switch wire:model="form.tag_qr" align="left" label="QR code on property tags"
-                            description="Temporary: adds a box with a QR code of the Inventory Item No. / Property No. inside each tag. The field rows print narrower to make room." />
-                    </div>
+                    <flux:field variant="inline" class="sm:col-span-2">
+                        <flux:switch wire:model="form.tag_qr" />
+                        <x-field-label label="QR code on property tags"
+                            hint="Temporary: adds a box with a QR code of the Inventory Item No. / Property No. inside each tag. The field rows print narrower to make room." />
+                        <flux:error name="form.tag_qr" />
+                    </flux:field>
                 </div>
             </flux:fieldset>
 
@@ -95,14 +108,26 @@
                 </flux:description>
 
                 <div class="mt-4 space-y-4">
-                    <flux:input wire:model="form.ris_pattern" label="RIS Number" class:input="font-mono"
-                        description:trailing="Matches e.g. 26102455" required />
+                    <flux:field>
+                        <x-field-label label="RIS Number"
+                            hint="Matches e.g. 26102455" />
+                        <flux:input wire:model="form.ris_pattern" class:input="font-mono" required />
+                        <flux:error name="form.ris_pattern" />
+                    </flux:field>
 
-                    <flux:input wire:model="form.ics_pattern" label="ICS Number" class:input="font-mono"
-                        description:trailing="Matches e.g. SPLV-2026-10-062" required />
+                    <flux:field>
+                        <x-field-label label="ICS Number"
+                            hint="Matches e.g. SPLV-2026-10-062" />
+                        <flux:input wire:model="form.ics_pattern" class:input="font-mono" required />
+                        <flux:error name="form.ics_pattern" />
+                    </flux:field>
 
-                    <flux:input wire:model="form.par_pattern" label="PAR Number" class:input="font-mono"
-                        description:trailing="Matches e.g. 2026-01-003" required />
+                    <flux:field>
+                        <x-field-label label="PAR Number"
+                            hint="Matches e.g. 2026-01-003" />
+                        <flux:input wire:model="form.par_pattern" class:input="font-mono" required />
+                        <flux:error name="form.par_pattern" />
+                    </flux:field>
                 </div>
             </flux:fieldset>
 

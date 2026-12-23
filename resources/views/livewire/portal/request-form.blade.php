@@ -120,16 +120,16 @@
                     </flux:text>
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-2" data-tour="portal.requester">
+                <div class="field-row grid gap-4 sm:grid-cols-2" data-tour="portal.requester">
                     <flux:input wire:model="form.requester_name" :label="__('Your name')" autocomplete="name" />
                     <flux:input wire:model="form.supervisor_name" :label="__('Immediate supervisor\'s name')" />
                 </div>
 
                 <flux:field>
-                    <flux:label :badge="__('Optional')">{{ __('Email') }}</flux:label>
+                    <x-field-label :label="__('Email')" :badge="__('Optional')"
+                        :hint="__('We\'ll email you when the status of this request changes. Without an email, your tracking number is the only way to follow the request.')" />
                     <flux:input type="email" wire:model="form.requester_email" autocomplete="email"
                         placeholder="you@example.com" />
-                    <flux:description>{{ __("We'll email you when the status of this request changes. Without an email, your tracking number is the only way to follow the request.") }}</flux:description>
                     <flux:error name="form.requester_email" />
                 </flux:field>
 
@@ -170,7 +170,7 @@
 
                         <flux:card size="sm" wire:key="request-line-{{ $row['uid'] ?? 'index-'.$i }}" wire:transition class="space-y-3">
                             <div class="flex items-start gap-3">
-                                <div class="grid flex-1 gap-4 sm:grid-cols-[1fr_10rem]">
+                                <div class="field-row grid flex-1 gap-4 sm:grid-cols-[1fr_10rem]">
                                     <x-searchable-select wire:model.live="form.items.{{ $i }}.inventory_item_id"
                                         :label="__('Item')" :placeholder="__('Select item')"
                                         :options="$this->inventoryItems->map(fn ($inventoryItem) => [

@@ -99,7 +99,7 @@
             <flux:text class="mt-1">Property Acknowledgment Receipt. Drafts can be changed freely until they're finalized.</flux:text>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-tour="property-documents.numbers">
+        <div class="field-row grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-tour="property-documents.numbers">
             <flux:input label="PAR No." class:input="font-mono" :value="$draft['number'] ?? ''" placeholder="2026-01-003" readonly />
             <flux:input label="Fund Cluster" :value="$editor['fund_cluster'] ?? ''" placeholder="e.g. 05 - Internally Generated Funds" readonly />
             <x-date-picker label="Date" disabled :placeholder="$editor['document_date'] ?? ($draft['document_date'] ?? null)" />
@@ -108,11 +108,14 @@
 
         <div class="grid gap-4 md:grid-cols-2">
             <flux:fieldset class="rounded-lg border border-zinc-200 p-4 dark:border-white/10">
-                <flux:legend>Issued by</flux:legend>
-                <flux:description>The person issuing the property.</flux:description>
+                <div class="flex items-center gap-1">
+                    <flux:legend>Issued by</flux:legend>
+                    <x-field-hint label="Issued by">The person issuing the property.</x-field-hint>
+                </div>
+                <flux:description sr-only>The person issuing the property.</flux:description>
                 <div class="mt-3 space-y-3">
                     <flux:input label="Name" :value="$editor['from_name'] ?? ''" readonly />
-                    <div class="grid gap-3 sm:grid-cols-2">
+                    <div class="field-row grid gap-3 sm:grid-cols-2">
                         <flux:input label="Position/Office" :value="$editor['from_position'] ?? ''" readonly />
                         <x-date-picker label="Date" disabled />
                     </div>
@@ -120,11 +123,14 @@
             </flux:fieldset>
 
             <flux:fieldset class="rounded-lg border border-zinc-200 p-4 dark:border-white/10">
-                <flux:legend>Received by</flux:legend>
-                <flux:description>The accountable person.</flux:description>
+                <div class="flex items-center gap-1">
+                    <flux:legend>Received by</flux:legend>
+                    <x-field-hint label="Received by">The accountable person.</x-field-hint>
+                </div>
+                <flux:description sr-only>The accountable person.</flux:description>
                 <div class="mt-3 space-y-3">
                     <flux:input label="Name" :value="$editor['to_name'] ?? ($draft['accountable'] ?? '')" readonly />
-                    <div class="grid gap-3 sm:grid-cols-2">
+                    <div class="field-row grid gap-3 sm:grid-cols-2">
                         <flux:input label="Position/Office" :value="$editor['to_position'] ?? ''" readonly />
                         <x-date-picker label="Date" disabled />
                     </div>

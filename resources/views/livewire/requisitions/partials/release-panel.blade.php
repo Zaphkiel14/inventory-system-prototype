@@ -172,11 +172,13 @@
     <flux:error name="releaseForm.release" :deep="false" />
 
     {{-- Row by row on sm+ so the designations line up; received pair first on phones --}}
-    <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+    <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
         <flux:input wire:model="releaseForm.received_by" label="Received By"
             placeholder="Person collecting the items" />
-        <flux:input :value="auth()->user()?->name" label="Released By" readonly
-            description:trailing="Recorded as the signed-in user." field:class="order-1 sm:order-none" />
+        <flux:field class="order-1 sm:order-none">
+            <x-field-label label="Released By" hint="Recorded as the signed-in user." />
+            <flux:input :value="auth()->user()?->name" readonly />
+        </flux:field>
         <flux:input wire:model="releaseForm.received_by_designation" label="Received By Designation"
             placeholder="e.g. Nurse III" />
         <flux:input wire:model="releaseForm.released_by_designation" label="Released By Designation"

@@ -76,7 +76,7 @@
         <flux:description>Fields marked Required are needed to approve. Leave them blank when rejecting.</flux:description>
 
         <div class="mt-4 space-y-4">
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="field-row grid gap-4 sm:grid-cols-2">
                 <flux:input wire:model.blur="approvalForm.ris_number" label="RIS No." badge="Required" class:input="font-mono"
                     placeholder="e.g. 26102455" />
 
@@ -108,7 +108,7 @@
                 </flux:callout>
             @endif
 
-            <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <x-searchable-grouped-select wire:model="approvalForm.division_area_id" label="Division" badge="Optional"
                     :groups="$this->areaGroups" placeholder="Select an area..."
                     empty-message="No areas found." :disabled="$this->areaGroups->isEmpty()" />
@@ -117,11 +117,15 @@
                     :groups="$this->areaGroups" placeholder="Select an area..."
                     empty-message="No areas found." :disabled="$this->areaGroups->isEmpty()" />
 
-                <flux:input wire:model="approvalForm.rc_code" label="Responsibility Center Code" badge="Optional"
-                    description:trailing="Suggested from this office's last RIS when there is one." />
+                <flux:field>
+                    <x-field-label label="Responsibility Center Code" badge="Optional"
+                        hint="Suggested from this office's last RIS when there is one." />
+                    <flux:input wire:model="approvalForm.rc_code" />
+                    <flux:error name="approvalForm.rc_code" />
+                </flux:field>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-3">
+            <div class="field-row grid gap-4 sm:grid-cols-3">
                 <flux:input wire:model.blur="approvalForm.approved_by_name" label="Approved By" badge="Required" />
 
                 <flux:input wire:model="approvalForm.approved_by_designation" label="Designation" badge="Required" />
@@ -139,8 +143,12 @@
         </div>
     </flux:fieldset>
 
-    <flux:textarea wire:model="approvalForm.remarks" label="Remarks" badge="Required when rejecting" rows="2"
-        description:trailing="Optional when approving." />
+    <flux:field>
+        <x-field-label label="Remarks" badge="Required when rejecting"
+            hint="Optional when approving." />
+        <flux:textarea wire:model="approvalForm.remarks" rows="2" />
+        <flux:error name="approvalForm.remarks" />
+    </flux:field>
 
     <flux:separator variant="subtle" />
 

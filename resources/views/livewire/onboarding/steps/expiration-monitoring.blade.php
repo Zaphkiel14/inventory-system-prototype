@@ -223,7 +223,7 @@
         <div class="space-y-6" data-tour="expiration-monitoring.write-off-reason">
             <flux:textarea label="Reason" rows="2" readonly>{{ $writeOff['reason'] ?? '' }}</flux:textarea>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <flux:input label="Requested By" :value="$writeOff['requested_by'] ?? ''" readonly />
                 <flux:input label="Approved By" placeholder="Name of approver" :value="$writeOff['approved_by'] ?? ''" readonly />
             </div>

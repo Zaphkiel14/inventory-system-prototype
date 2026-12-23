@@ -10,7 +10,7 @@
 
             <flux:input wire:model="form.email" label="Email" type="email" autocomplete="off" required />
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="field-row grid gap-4 sm:grid-cols-2">
                 <flux:input wire:model="form.password" label="Password" type="password"
                     autocomplete="new-password" viewable required />
 
@@ -19,17 +19,33 @@
             </div>
 
             <div class="space-y-4 pt-2">
-                <flux:switch wire:model="form.is_admin" label="Admin"
-                    description="Admins can add users and change their access." />
+                <flux:field variant="inline">
+                    <x-field-label label="Admin"
+                        hint="Admins can add users and change their access." />
+                    <flux:switch wire:model="form.is_admin" />
+                    <flux:error name="form.is_admin" />
+                </flux:field>
 
-                <flux:switch wire:model="form.is_active" label="Active"
-                    description="Inactive users can't sign in." />
+                <flux:field variant="inline">
+                    <x-field-label label="Active"
+                        hint="Inactive users can't sign in." />
+                    <flux:switch wire:model="form.is_active" />
+                    <flux:error name="form.is_active" />
+                </flux:field>
 
-                <flux:switch wire:model="form.notify_stock_alerts" label="Email stock alerts"
-                    description="Send an email when an item drops to Reorder, Critical or Out of stock." />
+                <flux:field variant="inline">
+                    <x-field-label label="Email stock alerts"
+                        hint="Send an email when an item drops to Reorder, Critical or Out of stock." />
+                    <flux:switch wire:model="form.notify_stock_alerts" />
+                    <flux:error name="form.notify_stock_alerts" />
+                </flux:field>
 
-                <flux:switch wire:model="form.notify_new_requests" label="New request alerts"
-                    description="Send an email when a new requisition request is submitted." />
+                <flux:field variant="inline">
+                    <x-field-label label="New request alerts"
+                        hint="Send an email when a new requisition request is submitted." />
+                    <flux:switch wire:model="form.notify_new_requests" />
+                    <flux:error name="form.notify_new_requests" />
+                </flux:field>
             </div>
 
             <div class="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">

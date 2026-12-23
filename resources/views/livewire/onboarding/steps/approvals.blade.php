@@ -54,23 +54,26 @@
             <flux:description>Fields marked Required are needed to approve. Leave them blank when rejecting.</flux:description>
 
             <div class="mt-4 space-y-4">
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="field-row grid gap-4 sm:grid-cols-2">
                     <flux:input label="RIS No." badge="Required" class:input="font-mono" :value="$ris['ris_number'] ?? ''" readonly />
                     <flux:input label="Fund Cluster" badge="Required" :value="$ris['fund_cluster'] ?? ''" readonly />
                 </div>
 
-                <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <flux:select label="Division" badge="Optional" disabled>
                         <flux:select.option selected>{{ $ris['division'] ?? '' }}</flux:select.option>
                     </flux:select>
                     <flux:select label="Office" badge="Optional" disabled>
                         <flux:select.option selected>{{ $ris['office'] ?? '' }}</flux:select.option>
                     </flux:select>
-                    <flux:input label="Responsibility Center Code" badge="Optional" :value="$ris['rc_code'] ?? ''" readonly
-                        description:trailing="Suggested from this office's last RIS when there is one." />
+                    <flux:field>
+                        <x-field-label label="Responsibility Center Code" badge="Optional"
+                            hint="Suggested from this office's last RIS when there is one." />
+                        <flux:input :value="$ris['rc_code'] ?? ''" readonly />
+                    </flux:field>
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-3">
+                <div class="field-row grid gap-4 sm:grid-cols-3">
                     <flux:input label="Approved By" badge="Required" :value="$ris['approver'] ?? ''" readonly />
                     <flux:input label="Designation" badge="Required" :value="$ris['approver_designation'] ?? ''" readonly />
                     <x-date-picker label="Date Approved" badge="Required" disabled :placeholder="$ris['date_approved'] ?? null" />
@@ -78,7 +81,11 @@
             </div>
         </flux:fieldset>
 
-        <flux:textarea label="Remarks" badge="Required when rejecting" description:trailing="Optional when approving." rows="2" readonly />
+        <flux:field>
+            <x-field-label label="Remarks" badge="Required when rejecting"
+                hint="Optional when approving." />
+            <flux:textarea rows="2" readonly />
+        </flux:field>
 
         <flux:separator variant="subtle" />
 

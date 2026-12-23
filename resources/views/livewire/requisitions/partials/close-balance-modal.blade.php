@@ -24,8 +24,12 @@
                 @endforeach
             </div>
 
-            <flux:textarea wire:model="releaseForm.close_reason" label="Reason" rows="3" maxlength="1000"
-                description="The requester sees this in the email and on the tracking page." />
+            <flux:field>
+                <x-field-label label="Reason"
+                    hint="The requester sees this in the email and on the tracking page." />
+                <flux:textarea wire:model="releaseForm.close_reason" rows="3" maxlength="1000" />
+                <flux:error name="releaseForm.close_reason" />
+            </flux:field>
 
             <div class="flex justify-end gap-2">
                 <flux:modal.close>

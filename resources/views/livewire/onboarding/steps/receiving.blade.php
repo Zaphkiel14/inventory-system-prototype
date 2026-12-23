@@ -89,7 +89,7 @@
         </div>
 
         <div class="space-y-6" data-tour="receiving.form">
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <flux:radio.group label="Receipt Type" variant="segmented" disabled>
                     <flux:radio value="purchase" label="Purchase" :checked="empty($delivery['is_donation'])" />
                     <flux:radio value="donation" label="Donation" :checked="! empty($delivery['is_donation'])" />
@@ -100,7 +100,7 @@
                 </flux:radio.group>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <flux:select label="Supplier" disabled>
                     <flux:select.option selected>{{ $delivery['supplier'] ?? '' }}</flux:select.option>
                 </flux:select>
@@ -108,10 +108,10 @@
                 <flux:input label="PO Number" :badge="! empty($delivery['is_donation']) ? 'Optional' : null"
                     :value="$delivery['po_number'] ?? ''" readonly />
                 <x-datetime-picker label="Received Date & Time" disabled
-                    description="When the stock arrived and was received into storage."
+                    hint="When the stock arrived and was received into storage."
                     :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" />
                 <x-datetime-picker label="Delivery Date & Time" disabled
-                    description="The date and time the supplier delivered it, as on their delivery receipt."
+                    hint="The date and time the supplier delivered it, as on their delivery receipt."
                     :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" />
             </div>
         </div>
@@ -131,7 +131,7 @@
                             aria-label="Remove line {{ $loop->iteration }}" />
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         <flux:select label="Item" disabled>
                             <flux:select.option selected>{{ $line['item'] ?? '' }}</flux:select.option>
                         </flux:select>
@@ -159,8 +159,11 @@
 
         <flux:textarea label="Remarks" rows="2" readonly />
 
-        <flux:input type="file" label="Attachments" disabled
-            description="At least one file: delivery receipt, invoice or deed of donation." />
+        <flux:field>
+            <x-field-label label="Attachments" badge="Required"
+                hint="At least one file: delivery receipt, invoice or deed of donation." />
+            <flux:input type="file" disabled />
+        </flux:field>
 
         <div class="flex items-center justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">
             <flux:modal.close>

@@ -95,27 +95,37 @@
                 <flux:input label="Unit" :value="$item['unit'] ?? ''" readonly />
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="field-row grid grid-cols-2 gap-4">
                 <flux:input type="number" label="Minimum Stock" :value="$item['minimum_stock'] ?? 0" readonly />
                 <flux:input type="number" label="Reorder Level" :value="$item['reorder_level'] ?? 0" readonly />
             </div>
 
             <div class="grid grid-cols-2 items-start gap-4">
-                <flux:checkbox label="Requires Expiry" description="Item has an expiration date."
-                    :checked="! empty($item['requires_expiry'])" disabled />
-                <flux:checkbox label="Active" description="Item is available for use."
-                    :checked="(bool) ($item['is_active'] ?? true)" disabled />
+                <flux:field variant="inline">
+                    <flux:checkbox :checked="! empty($item['requires_expiry'])" disabled />
+                    <x-field-label label="Requires Expiry"
+                        hint="Item has an expiration date." />
+                </flux:field>
+                <flux:field variant="inline">
+                    <flux:checkbox :checked="(bool) ($item['is_active'] ?? true)" disabled />
+                    <x-field-label label="Active"
+                        hint="Item is available for use." />
+                </flux:field>
             </div>
 
             <div class="space-y-4" data-tour="items.property-flag">
-                <flux:switch label="Is Property (Equipment / Semi-Expendable)"
-                    description="Issued units go on an ICS or PAR instead of being consumed." align="left"
-                    :checked="! empty($item['is_property'])" disabled />
+                <flux:field variant="inline">
+                    <flux:switch :checked="! empty($item['is_property'])" disabled />
+                    <x-field-label label="Is Property (Equipment / Semi-Expendable)"
+                        hint="Issued units go on an ICS or PAR instead of being consumed." />
+                </flux:field>
 
                 @if (! empty($item['is_property']))
-                    <flux:input type="number" label="Default Useful Life (Years)"
-                        :value="$item['default_useful_life_years'] ?? ''"
-                        description="Pre-filled on this item's ICS and PAR lines." readonly />
+                    <flux:field>
+                        <x-field-label label="Default Useful Life (Years)"
+                            hint="Pre-filled on this item's ICS and PAR lines." />
+                        <flux:input type="number" :value="$item['default_useful_life_years'] ?? ''" readonly />
+                    </flux:field>
                 @endif
             </div>
         </div>
