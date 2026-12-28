@@ -296,3 +296,24 @@ test('guests are sent to the login page', function () {
 
     $this->get(route('requisitions.index'))->assertRedirect(route('login'));
 });
+
+test('the columns of each window explain themselves with a hint', function (RequisitionStatus $status, array $hints) {
+    $request = listRequest($status);
+    $html = requisitionList()->call('openRequest', $request->id)->html();
+
+    preg_match_all('/<button[^>]*data-field-hint[^>]*aria-label="About ([^"]+)"/', $html, $labels);
+    preg_match_all('/id="(field-hint-[^"]+)"/', $html, $ids);
+
+    $name = e($this->item->name);
+
+    // Once in the column header, and once per line for the phone cards, which hide the headers.
+    foreach ($hints as $hint) {
+        expect($labels[1])->toContain($hint, "{$hint} for {$name}");
+    }
+
+    expect($ids[1])->toHaveCount(count(array_unique($ids[1])));
+})->with([
+    'review' => [RequisitionStatus::Pending, ['Free to approve']],
+    'release' => [RequisitionStatus::Approved, ['Outstanding', 'On Hand', 'Drawn From']],
+    'summary' => [RequisitionStatus::Issued, ['Available', 'Outstanding']],
+]);

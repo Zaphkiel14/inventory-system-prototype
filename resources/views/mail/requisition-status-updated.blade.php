@@ -40,5 +40,5 @@ Track your request
 </x-mail::button>
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ config('app.full_name') }}
 </x-mail::message>

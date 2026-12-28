@@ -23,7 +23,7 @@ Review request
 </x-mail::button>
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ config('app.full_name') }}
 
 <x-slot:subcopy>
 You get these emails because new request alerts are on for your account. You can turn them off in Settings › Profile.

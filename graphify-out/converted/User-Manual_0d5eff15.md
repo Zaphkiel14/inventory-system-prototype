@@ -9,61 +9,61 @@ Palo, Leyte
 Version 1.0 · December 2026
 
 Contents
-About this manual	1
-1. Introduction	2
-1.1 What the system does	2
-1.2 Who uses it	2
-1.3 Key ideas	2
-1.4 The supply cycle at a glance	3
-2. Getting started	4
-2.1 Signing in	4
-2.2 Finding your way around	4
-2.3 The Dashboard	5
-2.4 The onboarding guide	5
-2.5 Your settings	5
-3. Requester guide: the Supply Requests page	7
-3.1 Submitting a request	7
-3.2 Tracking a request	8
-3.3 What the request statuses mean	9
-4. Inventory	10
-4.1 Categories	10
-4.2 Suppliers	10
-4.3 Items	11
-4.4 Receiving deliveries	13
-4.5 Inventory Stock	15
-4.6 Stock adjustments	15
-5. Requisitions	18
-5.1 Requests	18
-5.2 Approvals	18
-5.3 Issuances	20
-5.4 Printing the RIS	22
-6. Property Management	23
-6.1 How property is classified	23
-6.2 ICS and PAR lists	23
-6.3 Completing and finalizing a draft	24
-6.4 Correcting a finalized document	25
-6.5 Changing a document's status	25
-6.6 Encoding a document by hand	25
-6.7 Deleting a draft	25
-6.8 Printing property tags	25
-7. Monitoring	27
-7.1 Reports	27
-7.2 Stock Monitoring	27
-7.3 Expiration Monitoring	28
-7.4 Transaction History	29
-7.5 Stock Reconciliation	30
-7.6 Audit Logs	31
-8. Configurations	33
-8.1 Storage Locations	33
-8.2 Property Settings	33
-8.3 Sticker Profiles	34
-9. Users (administrators only)	36
-9.1 Adding a user	36
-9.2 Editing or deactivating a user	36
-10. Notifications and automatic checks	37
-Appendix A. Glossary	38
-Appendix B. Status and type reference	39
-Appendix C. Frequently asked questions	41
+About this manual
+1. Introduction
+1.1 What the system does
+1.2 Who uses it
+1.3 Key ideas
+1.4 The supply cycle at a glance
+2. Getting started
+2.1 Signing in
+2.2 Finding your way around
+2.3 The Dashboard
+2.4 The onboarding guide
+2.5 Your settings
+3. Requester guide: the Supply Requests page
+3.1 Submitting a request
+3.2 Tracking a request
+3.3 What the request statuses mean
+4. Inventory
+4.1 Categories
+4.2 Suppliers
+4.3 Items
+4.4 Receiving deliveries
+4.5 Inventory Stock
+4.6 Stock adjustments
+5. Requisitions
+5.1 Requests
+5.2 Approvals
+5.3 Issuances
+5.4 Printing the RIS
+6. Property Management
+6.1 How property is classified
+6.2 ICS and PAR lists
+6.3 Completing and finalizing a draft
+6.4 Correcting a finalized document
+6.5 Changing a document's status
+6.6 Encoding a document by hand
+6.7 Deleting a draft
+6.8 Printing property tags
+7. Monitoring
+7.1 Reports
+7.2 Stock Monitoring
+7.3 Expiration Monitoring
+7.4 Transaction History
+7.5 Stock Reconciliation
+7.6 Audit Logs
+8. Configurations
+8.1 Storage Locations
+8.2 Property Settings
+8.3 Sticker Profiles
+9. Users (administrators only)
+9.1 Adding a user
+9.2 Editing or deactivating a user
+10. Notifications and automatic checks
+Appendix A. Glossary
+Appendix B. Status and type reference
+Appendix C. Frequently asked questions
 
 
 # About this manual
@@ -158,16 +158,16 @@ Figure 2. The Dashboard.
 - Stock movement and Recent activity: units received, issued and written down, and the latest ledger entries.
 
 ## 2.4 The onboarding guide
-The first time you sign in, an onboarding checklist and guided tour walk you through every module using demonstration data. Nothing you do in the guide is saved. To take the tour again, open Settings → Profile and click Replay onboarding.
+The first time you sign in, a getting started checklist and a walkthrough take you through every module using demonstration data. Nothing you do in the walkthrough is saved. To see it again, open your user menu or Settings → Profile and click Replay the walkthrough.
 ## 2.5 Your settings
 Open your name at the top right, then Settings.
 - Profile: change your Name and Email. Changing your e-mail needs your Current password. Turn on Email Me Stock Alerts to get an e-mail when an item drops to Reorder, Critical or Out of stock.
 - Appearance: choose Light, Dark or System (follow your computer's setting).
 
 
-Figure 3. Settings → Profile, with the stock alert switch and the Replay onboarding button.
+Figure 3. Settings → Profile, with the stock alert switch and the Replay the walkthrough button.
 # 3. Requester guide: the Supply Requests page
-Offices request supplies on the public Supply Requests page, the system's home page. Requesters do not need an account. A short guided tour starts on the first visit and can be replayed with Take the tour.
+Offices request supplies on the public Supply Requests page, the system's home page. Requesters do not need an account. A short walkthrough starts on the first visit and can be replayed with Show me how.
 
 Figure 4. The public Supply Requests page.
 ## 3.1 Submitting a request
@@ -346,7 +346,7 @@ Figure 17. The Approvals page.
 - Click Approve.
 
 
-Figure 18. Reviewing a request. Available* is the stock on hand when the request was submitted.
+Figure 18. Reviewing a request. Point at a ? to see what a column means.
 | Note: If the RIS No. does not match the usual numbering pattern (set in Property Settings), the form warns you and asks for an Override Reason. The reason is written to the audit log. |
 | --- |
 

@@ -23,6 +23,6 @@ test('the requester portal renders each guest tour anchor', function (string $an
 test('guests can replay the portal tour, which remembers itself per browser', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Take the tour')
+        ->assertSee('Show me how')
         ->assertSee('portal-tour-done');
 });

@@ -31,6 +31,28 @@ function findAnchor(key) {
     return undefined
 }
 
+/**
+ * Find a step's element. A step with `through` covers everything from its anchor to that second anchor, such as
+ * neighbouring table cells. driver.js highlights one element and measures it with getBoundingClientRect(), so the
+ * anchor reports the box around both. It is measured live, so scrolling and resizing keep working.
+ */
+function findStepElement({ anchor, through }) {
+    const start = findAnchor(anchor)
+
+    if (!start || !through) return start
+
+    start.getBoundingClientRect = () => {
+        const from = Element.prototype.getBoundingClientRect.call(start)
+        const to = findAnchor(through)?.getBoundingClientRect() ?? from
+        const left = Math.min(from.left, to.left)
+        const top = Math.min(from.top, to.top)
+
+        return new DOMRect(left, top, Math.max(from.right, to.right) - left, Math.max(from.bottom, to.bottom) - top)
+    }
+
+    return start
+}
+
 function storageGet(key) {
     try {
         return window.localStorage.getItem(key)
@@ -85,7 +107,8 @@ async function showOnlyModal(name) {
 /**
  * x-data="onboardingTour({ steps, autoStart, storageKey, completeOnFinish })"
  *
- * steps: [{ anchor: 'receiving.add', title, description, side?, align?, modal? }]
+ * steps: [{ anchor: 'receiving.add', title, description, through?, side?, align?, modal? }]
+ *   through: a second anchor; the spotlight stretches from the first one to it (neighbouring table cells).
  *   modal: the name of a demo <flux:modal> the anchor lives in; it is opened for that step and closed after.
  * storageKey: when set, auto-start only while localStorage[storageKey] is empty, and set it once the tour ends.
  * completeOnFinish: call $wire.complete() after the last step (the staff sandbox tour).
@@ -157,7 +180,7 @@ function onboardingTour(config = {}) {
             if (stepConfigs.length === 0) return
 
             const steps = stepConfigs.map((step) => ({
-                element: () => findAnchor(step.anchor),
+                element: () => findStepElement(step),
                 popover: {
                     title: step.title ?? '',
                     description: step.description ?? '',

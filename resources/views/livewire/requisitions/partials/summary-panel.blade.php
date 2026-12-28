@@ -6,10 +6,10 @@
         <flux:table.columns>
             <flux:table.column>Item</flux:table.column>
             <flux:table.column align="end">Requested</flux:table.column>
-            <flux:table.column align="end">Available*</flux:table.column>
+            <flux:table.column align="end"><span class="inline-flex items-center gap-1">Available <x-requisition-figure-hint figure="available" /></span></flux:table.column>
             <flux:table.column align="end">Approved</flux:table.column>
             <flux:table.column align="end">Released</flux:table.column>
-            <flux:table.column align="end">Outstanding</flux:table.column>
+            <flux:table.column align="end"><span class="inline-flex items-center gap-1">Outstanding <x-requisition-figure-hint figure="outstanding-closed" /></span></flux:table.column>
         </flux:table.columns>
 
         <flux:table.rows>
@@ -22,7 +22,10 @@
                         </flux:text>
                     </flux:table.cell>
                     <flux:table.cell align="end" variant="strong">{{ number_format($line->requested_qty) }}</flux:table.cell>
-                    <flux:table.cell align="end">{{ number_format($line->available_qty) }}</flux:table.cell>
+                    <flux:table.cell align="end">
+                        {{ number_format($line->available_qty) }}
+                        <x-requisition-figure-hint figure="available" :item="$line->inventoryItem?->name" class="align-middle md:hidden" />
+                    </flux:table.cell>
                     <flux:table.cell align="end">
                         @if ($line->approved_qty === null)
                             <flux:text inline size="sm">—</flux:text>
@@ -31,13 +34,14 @@
                         @endif
                     </flux:table.cell>
                     <flux:table.cell align="end">{{ number_format($line->released_qty) }}</flux:table.cell>
-                    <flux:table.cell align="end">{{ number_format($line->outstanding_qty) }}</flux:table.cell>
+                    <flux:table.cell align="end">
+                        {{ number_format($line->outstanding_qty) }}
+                        <x-requisition-figure-hint figure="outstanding-closed" :item="$line->inventoryItem?->name" class="align-middle md:hidden" />
+                    </flux:table.cell>
                 </flux:table.row>
             @endforeach
         </flux:table.rows>
     </flux:table>
-
-    <flux:text size="sm">* Stock on hand when the request was submitted.</flux:text>
 
     @include('livewire.requisitions.partials.issuance-history', ['requisition' => $viewing, 'expanded' => true])
 

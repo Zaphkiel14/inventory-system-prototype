@@ -97,7 +97,7 @@ test('the logo falls back to its public URL when there is no message to embed in
 
     expect($html)
         ->toContain('src="'.asset(MailLogo::PATH).'"')
-        ->toContain(config('app.name').' logo');
+        ->toContain(e(config('app.name')).' logo');
 });
 
 test('by default a sent email links the public icon and attaches nothing', function () {
@@ -157,7 +157,7 @@ test('the logo can be turned off entirely', function () {
 
     expect($sent->getHtmlBody())
         ->not->toContain('<img')
-        ->toContain(config('app.name'))
+        ->toContain(e(config('app.name')))
         ->and($sent->getAttachments())->toBeEmpty();
 });
 

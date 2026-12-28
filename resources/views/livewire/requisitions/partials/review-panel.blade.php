@@ -7,7 +7,7 @@
         <flux:table.columns>
             <flux:table.column>Item</flux:table.column>
             <flux:table.column align="end">Requested</flux:table.column>
-            <flux:table.column align="end">Free to approve</flux:table.column>
+            <flux:table.column align="end"><span class="inline-flex items-center gap-1">Free to approve <x-requisition-figure-hint figure="free" /></span></flux:table.column>
             <flux:table.column align="end" class="w-36"><span class="required-mark">Approve</span></flux:table.column>
         </flux:table.columns>
 
@@ -43,10 +43,6 @@
                                     <dd class="font-medium tabular-nums">{{ number_format($line->available_qty) }}</dd>
                                 </div>
                             </dl>
-                            <p x-show="details" x-cloak class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                                Committed means approved for other requests but not yet released.
-                                Free to approve = on hand now − committed.
-                            </p>
                         </div>
                     </flux:table.cell>
 
@@ -56,6 +52,7 @@
                             class="font-medium">
                             {{ number_format($stock['free']) }}
                         </flux:text>
+                        <x-requisition-figure-hint figure="free" :item="$line->inventoryItem?->name" class="align-middle md:hidden" />
                     </flux:table.cell>
                     <flux:table.cell align="end">
                         <flux:input type="number" size="sm" min="0"

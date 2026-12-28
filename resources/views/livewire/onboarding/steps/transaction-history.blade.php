@@ -131,7 +131,7 @@
                             <span class="text-zinc-400">{{ $t['unit'] ?? '' }}</span>
                         </flux:table.cell>
 
-                        <flux:table.cell align="end" class="tabular-nums">{{ number_format((int) ($t['balance_after'] ?? 0)) }}</flux:table.cell>
+                        <flux:table.cell align="end" class="tabular-nums" :data-tour="$loop->first ? 'transaction-history.balance' : null">{{ number_format((int) ($t['balance_after'] ?? 0)) }}</flux:table.cell>
 
                         <flux:table.cell class="max-w-72" :data-tour="$loop->first ? 'transaction-history.reference' : null">
                             @if (! empty($t['reference_label']))
@@ -154,7 +154,7 @@
 
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
     ['anchor' => 'transaction-history.ledger', 'title' => 'The ledger', 'description' => 'Every receipt, issuance and adjustment writes one entry here. It is the source of truth: Reports, Stock Monitoring and Reconciliation are all built from it.', 'side' => 'top'],
-    ['anchor' => 'transaction-history.quantity', 'title' => 'Signed quantity and balance', 'description' => 'Green adds stock and red takes it away. Balance After is the item\'s total on hand right after that entry.'],
+    ['anchor' => 'transaction-history.quantity', 'through' => 'transaction-history.balance', 'title' => 'Signed quantity and balance', 'description' => 'Green adds stock and red takes it away. Balance After is the item\'s total on hand right after that entry.'],
     ['anchor' => 'transaction-history.reference', 'title' => 'Source document', 'description' => 'Each entry links back to what caused it: the delivery, the issuance and request, or the adjustment and its reason.'],
     ['anchor' => 'transaction-history.totals', 'title' => 'Totals for your filters', 'description' => 'Entries, units in, units out and the net change for whatever period and filters you have chosen.', 'side' => 'bottom'],
     ['anchor' => 'transaction-history.filters', 'title' => 'Filter the ledger', 'description' => 'Pick a period, a transaction type, stock in or out, or the person who recorded it. Export saves the filtered entries as a PDF or Excel file.'],

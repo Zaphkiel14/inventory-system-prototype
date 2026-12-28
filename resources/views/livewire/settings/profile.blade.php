@@ -54,11 +54,11 @@
 
         <div class="space-y-3">
             <div>
-                <flux:heading>{{ __('Onboarding guide') }}</flux:heading>
-                <flux:text class="mt-1">{{ __('Walk through every module again with demo data. Nothing you do in the guide is saved.') }}</flux:text>
+                <flux:heading>{{ __('System walkthrough') }}</flux:heading>
+                <flux:text class="mt-1">{{ __('See every module again with demo data. Nothing you do in the walkthrough is saved.') }}</flux:text>
             </div>
             <flux:button icon="academic-cap" wire:click="replayOnboarding" data-test="replay-onboarding-button">
-                {{ __('Replay onboarding') }}
+                {{ __('Replay the walkthrough') }}
             </flux:button>
         </div>
     </x-settings.layout>
