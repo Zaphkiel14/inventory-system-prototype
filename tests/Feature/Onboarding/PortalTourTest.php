@@ -12,7 +12,7 @@ test('the requester portal renders each guest tour anchor', function (string $an
     'tabs' => 'tabs',
     'tracking tab' => 'tab-track',
     'requester details' => 'requester',
-    'designation picker' => 'designation',
+    'requesting area picker' => 'designation',
     'item lines' => 'items',
     'add item button' => 'add-item',
     'submit button' => 'submit',

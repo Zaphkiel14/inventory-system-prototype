@@ -47,7 +47,7 @@ opens), $anchors (element => data-tour name, for chips, table, number, status an
 
     <div class="mb-4">
         <flux:input aria-label="Search requests" icon="magnifying-glass" size="sm"
-            placeholder="Search request / tracking / issuance no., purpose, item, requester, designation, receiver" />
+            placeholder="Search request / tracking / issuance no., purpose, item, requester, requesting area, receiver" />
     </div>
 
     <flux:table :data-tour="$anchors['table'] ?? null">

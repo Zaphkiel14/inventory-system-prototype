@@ -12,7 +12,7 @@ Usage:
 The value is "YYYY-MM-DD", the same format <input type="date"> sends.
 
 Props: label, badge, hint, description, description:trailing, placeholder, min, max, clearable, disabled,
-week-start (0 = Sunday), size ("sm"), align ("end"), plus aria-label when
+required, week-start (0 = Sunday), size ("sm"), align ("end"), plus aria-label when
 there is no label.
 --}}
 {{-- Taken as props: passed on through the attribute bag, their text would be escaped twice. --}}

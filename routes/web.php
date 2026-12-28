@@ -94,7 +94,9 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             Route::get('ics', InventoryCustodianSlips::class)->name('ics');
             Route::get('par', PropertyAcknowledgmentReceipts::class)->name('par');
             Route::get('register', PropertyRegister::class)->name('register');
-            Route::get('registration-requests', RegistrationRequests::class)->name('registration-requests');
+            Route::get('registration-requests', RegistrationRequests::class)
+                ->middleware('can:view-registration-requests')
+                ->name('registration-requests');
             Route::get('documents/batch-pdf', PropertyDocumentBatchPdfController::class)->name('documents.batch-pdf');
             Route::get('documents/{document}/pdf', PropertyDocumentPdfController::class)->name('documents.pdf');
             Route::get('tags', PropertyTagQueue::class)->name('tags');

@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\User;
+use App\Support\IntegrationSettings;
 
 beforeEach(function () {
     $this->actingAs(User::factory()->create());
     fakeAreaHierarchy();
+    IntegrationSettings::setRegistrationRequestsVisible(true);
 });
 
 /**

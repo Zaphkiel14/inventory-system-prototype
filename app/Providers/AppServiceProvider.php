@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Services\AdministrativeAreas\AdministrativeAreaService;
 use App\Services\Inventory\StockStatusMonitor;
+use App\Support\IntegrationSettings;
 use App\Support\InventoryCache;
 use App\Support\RaceSafeFilesystem;
 use Carbon\CarbonImmutable;
@@ -102,12 +103,17 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Only active administrators may manage user accounts. Every other staff
-     * page stays open to any authenticated user.
+     * Only active administrators may manage user accounts or switch optional
+     * features. Registration Requests is theirs too until an admin shows it to
+     * all active staff. Every other staff page stays open to any authenticated
+     * user.
      */
     protected function configureGates(): void
     {
         Gate::define('manage-users', fn (User $user): bool => $user->isAdmin());
+        Gate::define('manage-features', fn (User $user): bool => $user->isAdmin());
+        Gate::define('view-registration-requests', fn (User $user): bool => $user->is_active
+            && ($user->isAdmin() || IntegrationSettings::registrationRequestsVisible()));
     }
 
     /**

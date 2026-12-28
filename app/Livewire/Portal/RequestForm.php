@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Portal;
 
+use App\Enums\StockStatus;
 use App\Livewire\Forms\RequisitionsForm;
 use App\Models\InventoryItems;
 use App\Services\AdministrativeAreas\AdministrativeAreaService;
@@ -18,6 +19,9 @@ use Throwable;
 /**
  * Public request form: fill in details and items, review a summary, then
  * submit and receive a tracking code.
+ *
+ * @property-read Collection<int, InventoryItems> $inventoryItems active items, keyed by id
+ * @property-read array<int, array{text: string, color: string, level: string}> $stockBadges
  */
 class RequestForm extends Component
 {
@@ -50,7 +54,7 @@ class RequestForm extends Component
     }
 
     /**
-     * Designation choices from the administrative-areas API, or null when the
+     * Requesting area choices from the administrative-areas API, or null when the
      * API is unreachable (the form then shows an error and can't be submitted).
      *
      * @return Collection<int, string>|null
@@ -68,7 +72,7 @@ class RequestForm extends Component
     }
 
     /**
-     * The same designations grouped by parent for the select's option groups.
+     * The same areas grouped by parent for the select's option groups.
      * Only rendered once areaOptions loaded, so an empty list on failure is fine.
      *
      * @return Collection<int, array{label: string, options: Collection<array-key, string>}>
@@ -83,6 +87,29 @@ class RequestForm extends Component
 
             return collect();
         }
+    }
+
+    /**
+     * Availability badges by item id, for the listed (active) items: usable
+     * stock, coloured by the status Stock Monitoring would show right now.
+     * This page is public, so the thresholds behind the status stay on the
+     * server. Computed, so the browser can't call it.
+     *
+     * @return array<int, array{text: string, color: string, level: string}>
+     */
+    #[Computed]
+    public function stockBadges(): array
+    {
+        return $this->inventoryItems->map(function (InventoryItems $item): array {
+            $available = (int) $item->available_qty;
+            $status = StockStatus::for($available, $item->minimum_stock, $item->reorder_level);
+
+            return [
+                'text' => number_format($available).' x '.$item->unit.' available',
+                'color' => $status->color(),
+                'level' => $status->label(),
+            ];
+        })->all();
     }
 
     public function addItem(): void
@@ -143,7 +170,7 @@ class RequestForm extends Component
         );
 
         $this->form->initialize();
-        unset($this->inventoryItems);
+        unset($this->inventoryItems, $this->stockBadges);
     }
 
     public function track(): void

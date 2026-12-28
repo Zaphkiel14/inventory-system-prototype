@@ -281,11 +281,11 @@
 
             <flux:error name="writeOffIds" />
 
-            <flux:textarea wire:model="reason" label="Reason" rows="2" />
+            <flux:textarea wire:model="reason" label="Reason" rows="2" aria-required="true" />
 
             <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <flux:input wire:model="requestedBy" label="Requested By" />
-                <flux:input wire:model="approvedBy" label="Approved By" placeholder="Name of approver" />
+                <flux:input wire:model="requestedBy" label="Requested By" aria-required="true" />
+                <flux:input wire:model="approvedBy" label="Approved By" placeholder="Name of approver" aria-required="true" />
             </div>
 
             <div class="flex justify-end gap-2">

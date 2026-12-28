@@ -132,7 +132,7 @@
         </div>
 
         <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <flux:input label="Received By" placeholder="Person collecting the items" readonly />
+            <flux:input label="Received By" placeholder="Person collecting the items" readonly aria-required="true" />
             <flux:field class="order-1 sm:order-none">
                 <x-field-label label="Released By"
                     hint="Recorded as the signed-in user." />

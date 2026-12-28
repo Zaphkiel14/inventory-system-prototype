@@ -17,7 +17,7 @@ it('tells the requester what is missing in plain words', function () {
 
     expect($page->errors()->get('form.requester_name'))->toContain('Enter your name.')
         ->and($page->errors()->get('form.supervisor_name'))->toContain("Enter your supervisor's name.")
-        ->and($page->errors()->get('form.administrative_area_id'))->toContain('Choose your designation.')
+        ->and($page->errors()->get('form.administrative_area_id'))->toContain('Choose your requesting area.')
         ->and($page->errors()->get('form.purpose'))->toContain('Enter what the items are for.')
         ->and($page->errors()->get('form.items.0.inventory_item_id'))->toContain('Choose an item on line 1.')
         ->and($page->errors()->get('form.items.0.requested_qty'))->toContain('Enter a quantity on line 1.');
@@ -62,7 +62,7 @@ it('uses plain labels and explains what happens without an email', function () {
         ->assertSee('Without an email, your tracking number is the only way to follow the request.', false);
 });
 
-it('marks the designation and item selects invalid when they have an error', function () {
+it('marks the requesting area and item selects invalid when they have an error', function () {
     $clean = Livewire::test(RequestForm::class)->html();
     expect($clean)->not->toContain('aria-invalid="true"');
 

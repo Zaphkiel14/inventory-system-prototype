@@ -51,7 +51,7 @@
                             <flux:input type="number" size="sm" min="0"
                                 max="{{ min($line->outstanding_qty, $onHand) }}"
                                 wire:model.live.debounce.400ms="releaseForm.release.{{ $line->id }}"
-                                aria-label="Quantity to release for {{ $item?->name }}" />
+                                aria-label="Quantity to release for {{ $item?->name }}" aria-required="true" />
                         @else
                             <flux:text inline size="sm">Complete</flux:text>
                         @endif
@@ -174,7 +174,7 @@
     {{-- Row by row on sm+ so the designations line up; received pair first on phones --}}
     <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
         <flux:input wire:model="releaseForm.received_by" label="Received By"
-            placeholder="Person collecting the items" />
+            placeholder="Person collecting the items" aria-required="true" />
         <flux:field class="order-1 sm:order-none">
             <x-field-label label="Released By" hint="Recorded as the signed-in user." />
             <flux:input :value="auth()->user()?->name" readonly />

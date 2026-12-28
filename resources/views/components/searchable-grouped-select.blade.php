@@ -6,14 +6,14 @@ Single-select dropdown with a search box AND hierarchical option groups
 Flux Pro's searchable listbox.
 
 Usage:
-<x-searchable-grouped-select wire:model="form.area_id" label="Designation" :groups="$areaGroups" />
+<x-searchable-grouped-select wire:model="form.area_id" label="Requesting Area" :groups="$areaGroups" />
 
 Groups: a list of ['label' => 'Finance Office', 'options' => [value => label]].
 Prefix an option label with "— " per nesting level (e.g. "— Accounting Section")
 to indent it under its parent; the prefix is stripped and turned into padding.
 Searching matches option labels and group names (a group-name match shows the
 whole group); groups with no matches are hidden.
-Props: label, badge, hint ("?" tooltip beside the label), description, description:trailing, placeholder, empty-message, disabled.
+Props: label, badge, hint ("?" tooltip beside the label), description, description:trailing, placeholder, empty-message, disabled, required (red * after the label and aria-required on the trigger).
 --}}
 @php $descriptionTrailing = $attributes->pluck('description:trailing'); @endphp
 
@@ -26,6 +26,7 @@ Props: label, badge, hint ("?" tooltip beside the label), description, descripti
     'placeholder' => 'Select...',
     'emptyMessage' => 'No results found.',
     'disabled' => false,
+    'required' => false,
 ])
 
 @php
@@ -145,6 +146,7 @@ Props: label, badge, hint ("?" tooltip beside the label), description, descripti
             ])
             role="combobox" aria-haspopup="listbox" aria-controls="{{ $uid }}-list" x-bind:aria-expanded="open"
             aria-labelledby="{{ $uid }}-name {{ $uid }}-value" @if ($hasError) aria-invalid="true" @endif
+            @if ($required) aria-required="true" @endif
             @if ($label && $hint) aria-describedby="{{ $uid }}-hint" @endif>
             <span id="{{ $uid }}-name" class="sr-only">{{ $accessibleName }}</span>
             <span id="{{ $uid }}-value" class="min-w-0 flex-1 break-words">

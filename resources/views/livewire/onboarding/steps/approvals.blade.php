@@ -55,8 +55,8 @@
 
             <div class="mt-4 space-y-4">
                 <div class="field-row grid gap-4 sm:grid-cols-2">
-                    <flux:input label="RIS No." badge="Required" class:input="font-mono" :value="$ris['ris_number'] ?? ''" readonly />
-                    <flux:input label="Fund Cluster" badge="Required" :value="$ris['fund_cluster'] ?? ''" readonly />
+                    <flux:input label="RIS No." class:input="font-mono" :value="$ris['ris_number'] ?? ''" readonly aria-required="true" />
+                    <flux:input label="Fund Cluster" :value="$ris['fund_cluster'] ?? ''" readonly aria-required="true" />
                 </div>
 
                 <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -74,9 +74,9 @@
                 </div>
 
                 <div class="field-row grid gap-4 sm:grid-cols-3">
-                    <flux:input label="Approved By" badge="Required" :value="$ris['approver'] ?? ''" readonly />
-                    <flux:input label="Designation" badge="Required" :value="$ris['approver_designation'] ?? ''" readonly />
-                    <x-date-picker label="Date Approved" badge="Required" disabled :placeholder="$ris['date_approved'] ?? null" />
+                    <flux:input label="Approved By" :value="$ris['approver'] ?? ''" readonly aria-required="true" />
+                    <flux:input label="Designation" :value="$ris['approver_designation'] ?? ''" readonly aria-required="true" />
+                    <x-date-picker label="Date Approved" disabled :placeholder="$ris['date_approved'] ?? null" required />
                 </div>
             </div>
         </flux:fieldset>

@@ -5,7 +5,10 @@
     x-on:request-rejected.window="$flux.modal('reject-request').close(); reason = ''">
     <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-            <flux:heading size="xl" level="1">Registration Requests</flux:heading>
+            <div class="flex flex-wrap items-center gap-2">
+                <flux:heading size="xl" level="1">Registration Requests</flux:heading>
+                <flux:badge size="sm" color="amber">Experimental Feature</flux:badge>
+            </div>
             <flux:text class="mt-1">
                 ICT equipment that the maintenance system (PMSS) found without a record here. Accept a request to draft its
                 <x-term-tip term="ICS" /> or <x-term-tip term="PAR" />, or reject it with a reason.
@@ -160,7 +163,7 @@
 
             <flux:field>
                 <flux:label>Document</flux:label>
-                <flux:select x-model="choice" aria-label="Document to draft">
+                <flux:select x-model="choice" aria-label="Document to draft" aria-required="true">
                     <flux:select.option value="ics:splv">ICS · Low value (SPLV)</flux:select.option>
                     <flux:select.option value="ics:sphv">ICS · High value (SPHV)</flux:select.option>
                     <flux:select.option value="par">PAR · Property Acknowledgment Receipt</flux:select.option>
@@ -169,7 +172,7 @@
                 <flux:error name="icsClass" />
             </flux:field>
 
-            <x-searchable-select wire:model="inventoryItemId" label="Inventory item" badge="Required"
+            <x-searchable-select wire:model="inventoryItemId" label="Inventory item" required
                 placeholder="Search ICT items" :options="$this->itemOptions" />
 
             <div class="flex justify-end gap-2">
@@ -198,8 +201,8 @@
             <flux:error name="request" />
 
             <flux:field>
-                <flux:label badge="Required">Reason</flux:label>
-                <flux:textarea x-model="reason" rows="3" placeholder="Why is this request being rejected? (at least 5 characters)" />
+                <flux:label>Reason</flux:label>
+                <flux:textarea x-model="reason" rows="3" placeholder="Why is this request being rejected? (at least 5 characters)" aria-required="true" />
                 <flux:error name="reason" />
             </flux:field>
 

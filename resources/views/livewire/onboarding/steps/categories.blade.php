@@ -55,7 +55,7 @@
         </div>
 
         <div class="space-y-4" data-tour="categories.form">
-            <flux:input label="Category Name" :value="$category['name'] ?? ''" readonly />
+            <flux:input label="Category Name" :value="$category['name'] ?? ''" readonly aria-required="true" />
 
             <flux:textarea label="Description" badge="Optional" readonly>{{ $category['description'] ?? '' }}</flux:textarea>
 

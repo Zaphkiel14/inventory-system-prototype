@@ -3,6 +3,7 @@
 use App\Livewire\PropertyManagement\RegistrationRequests;
 use App\Models\PropertyRegistrationRequests;
 use App\Models\User;
+use App\Support\IntegrationSettings;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -11,6 +12,7 @@ beforeEach(function () {
     config(['services.pmss.url' => 'https://pmss.test/', 'services.pmss.token' => 'secret-token']);
     Http::preventStrayRequests();
     $this->actingAs(User::factory()->create());
+    IntegrationSettings::setRegistrationRequestsVisible(true);
 });
 
 it('asks PMSS to send its waiting requests and shows them as they arrive', function () {

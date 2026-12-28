@@ -42,6 +42,7 @@ use App\Models\StockReceipts;
 use App\Models\StorageLocations;
 use App\Models\Suppliers;
 use App\Models\User;
+use App\Support\IntegrationSettings;
 use Carbon\CarbonInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -60,6 +61,7 @@ beforeEach(function () {
 
     $this->user = User::factory()->create(['name' => 'Jane Clerk']);
     $this->actingAs($this->user);
+    IntegrationSettings::setRegistrationRequestsVisible(true);
 
     InventoryCategories::factory()->create(['is_active' => true]);
 });

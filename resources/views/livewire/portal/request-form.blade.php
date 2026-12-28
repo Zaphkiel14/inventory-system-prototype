@@ -52,7 +52,7 @@
                     <flux:text variant="strong">{{ $form->supervisor_name }}</flux:text>
                 </div>
                 <div>
-                    <flux:text size="sm">{{ __('Designation') }}</flux:text>
+                    <flux:text size="sm">{{ __('Requesting area') }}</flux:text>
                     <flux:text variant="strong">{{ $areaLabel }}</flux:text>
                 </div>
                 <div>
@@ -67,7 +67,7 @@
                 @endif
             </dl>
 
-            <flux:table>
+            <flux:table class="stack-table">
                 <flux:table.columns>
                     <flux:table.column>{{ __('Item') }}</flux:table.column>
                     <flux:table.column align="end">{{ __('Requested') }}</flux:table.column>
@@ -79,6 +79,7 @@
                         @php
                             $item = $this->inventoryItems->get($row['inventory_item_id']);
                             $available = (int) ($item?->available_qty ?? 0);
+                            $badge = $item ? ($this->stockBadges[$item->id] ?? null) : null;
                         @endphp
                         <flux:table.row :key="'summary-'.$i">
                             <flux:table.cell variant="strong">{{ $item?->name ?? '—' }}</flux:table.cell>
@@ -86,10 +87,19 @@
                                 {{ number_format((int) $row['requested_qty']) }} {{ $item?->unit }}
                             </flux:table.cell>
                             <flux:table.cell align="end">
-                                {{ number_format($available) }} {{ $item?->unit }}
-                                @if ((int) $row['requested_qty'] > $available)
-                                    <flux:badge size="sm" color="amber" class="ms-1">{{ __('More than on hand') }}</flux:badge>
-                                @endif
+                                <div class="flex flex-col items-start gap-1 md:items-end">
+                                    @if ($badge)
+                                        <x-stock-badge :badge="$badge" />
+                                    @else
+                                        —
+                                    @endif
+                                    @if ((int) $row['requested_qty'] > $available)
+                                        <flux:text size="sm" color="amber" class="flex items-center gap-1 font-medium">
+                                            <flux:icon.exclamation-triangle variant="micro" />
+                                            {{ __('More than on hand') }}
+                                        </flux:text>
+                                    @endif
+                                </div>
                             </flux:table.cell>
                         </flux:table.row>
                     @endforeach
@@ -121,8 +131,8 @@
                 </div>
 
                 <div class="field-row grid gap-4 sm:grid-cols-2" data-tour="portal.requester">
-                    <flux:input wire:model="form.requester_name" :label="__('Your name')" autocomplete="name" />
-                    <flux:input wire:model="form.supervisor_name" :label="__('Immediate supervisor\'s name')" />
+                    <flux:input wire:model="form.requester_name" :label="__('Your name')" autocomplete="name" aria-required="true" />
+                    <flux:input wire:model="form.supervisor_name" :label="__('Immediate supervisor\'s name')" aria-required="true" />
                 </div>
 
                 <flux:field>
@@ -135,19 +145,19 @@
 
                 @if ($this->areaOptions === null)
                     <flux:callout icon="exclamation-triangle" color="red">
-                        <flux:callout.heading>{{ __('Designations could not be loaded') }}</flux:callout.heading>
+                        <flux:callout.heading>{{ __('Requesting areas could not be loaded') }}</flux:callout.heading>
                         <flux:callout.text>{{ __('Please try again in a few minutes.') }}</flux:callout.text>
                     </flux:callout>
                 @else
                     <div data-tour="portal.designation">
-                        <x-searchable-grouped-select wire:model="form.administrative_area_id" :label="__('Designation')"
-                            :placeholder="__('Select your designation')"
-                            :groups="$this->areaGroups" />
+                        <x-searchable-grouped-select wire:model="form.administrative_area_id" :label="__('Requesting area')"
+                            :placeholder="__('Select your requesting area')"
+                            :groups="$this->areaGroups" required />
                     </div>
                 @endif
 
                 <flux:input wire:model="form.purpose" :label="__('Purpose')"
-                    :placeholder="__('e.g. Monthly office supplies for the records section')" />
+                    :placeholder="__('e.g. Monthly office supplies for the records section')" aria-required="true" />
 
                 {{-- Line items --}}
                 <div class="space-y-3" data-tour="portal.items">
@@ -170,18 +180,18 @@
 
                         <flux:card size="sm" wire:key="request-line-{{ $row['uid'] ?? 'index-'.$i }}" wire:transition class="space-y-3">
                             <div class="flex items-start gap-3">
-                                <div class="field-row grid flex-1 gap-4 sm:grid-cols-[1fr_10rem]">
+                                <div class="field-row grid flex-1 gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
                                     <x-searchable-select wire:model.live="form.items.{{ $i }}.inventory_item_id"
                                         :label="__('Item')" :placeholder="__('Select item')"
                                         :options="$this->inventoryItems->map(fn ($inventoryItem) => [
                                             'value' => $inventoryItem->id,
                                             'label' => $inventoryItem->name,
-                                            'description' => number_format((int) $inventoryItem->available_qty).' '.$inventoryItem->unit.' available',
-                                        ])->values()" />
+                                            'badge' => $this->stockBadges[$inventoryItem->id] ?? null,
+                                        ])->values()" required />
 
                                     <flux:input type="number" min="1"
                                         wire:model.live.debounce.300ms="form.items.{{ $i }}.requested_qty"
-                                        label="{{ __('Quantity') }}{{ $item ? ' ('.$item->unit.')' : '' }}" />
+                                        :label="__('Quantity')" aria-required="true" />
                                 </div>
 
                                 @if (count($form->items) > 1)
@@ -191,14 +201,9 @@
                                 @endif
                             </div>
 
-                            @if ($item)
-                                <flux:text size="sm">
-                                    {{ number_format($available) }} {{ $item->unit }} {{ __('currently available.') }}
-                                    @if ($requested > $available)
-                                        <flux:text inline size="sm" color="amber">
-                                            {{ __('Requesting more than is on hand — the approver may dispense less.') }}
-                                        </flux:text>
-                                    @endif
+                            @if ($item && $requested > $available)
+                                <flux:text size="sm" color="amber">
+                                    {{ __('Requesting more than is on hand — the approver may dispense less.') }}
                                 </flux:text>
                             @endif
                         </flux:card>

@@ -2,7 +2,21 @@
 
 All notable changes to the inventory system, grouped by date, newest first. Work that isn't committed yet sits under **Unreleased**. Earlier entries were rebuilt from the git history.
 
+## 2026-12-28
+
+### Added
+- Administrators can choose who sees **Registration Requests**, with a switch in Configurations → Property Settings under Experimental Features.
+- The request form shows how much of each item is available as a coloured badge, such as "33 x pieces available". The colours match Stock Monitoring: green is healthy, amber is at the reorder level, orange is critical and red is out of stock.
+
+### Changed
+- **Registration Requests** is now marked **Experimental Feature** and only administrators see it, until one of them shows it to all staff. The preventive maintenance system (PMSS) can still send requests while the page is hidden, and existing requests are kept.
+- Required fields are marked with a red asterisk (\*) in every form, instead of a "Required" label.
+- The requester's department or section is now called **Requesting Area** instead of Designation, on the request form, tracking page, request details and emails. Designation still means the job title of the people who approve, release and receive.
+
 ## 2026-12-23
+
+### Added
+- Sample ICT equipment for testing the PMSS connection: 300 computers, printers, network devices, UPS units, scanners and projectors on ICS and PAR documents across 40 offices. It is added by running `IctEquipmentSeeder` by hand, only adds records, moves no stock and refuses to run in production.
 
 ### Changed
 - Field explanations in forms and windows moved into a **?** icon beside the field's name. Point at it, tap it or reach it with Tab to read the explanation; Esc closes it. Section instructions, warnings and error messages stay on screen.

@@ -105,13 +105,13 @@ class RequisitionsForm extends Form
                     try {
                         $area = app(AdministrativeAreaService::class)->find((int) $value);
                     } catch (Throwable) {
-                        $fail('Designations could not be loaded. Please try again later.');
+                        $fail('Requesting areas could not be loaded. Please try again later.');
 
                         return;
                     }
 
                     if ($area === null) {
-                        $fail('Select a valid designation.');
+                        $fail('Select a valid requesting area.');
                     }
                 },
             ],
@@ -138,8 +138,8 @@ class RequisitionsForm extends Form
             'supervisor_name.required' => "Enter your supervisor's name.",
             'supervisor_name.max' => "Your supervisor's name is too long (255 characters at most).",
             'requester_position.max' => 'Your position is too long (255 characters at most).',
-            'administrative_area_id.required' => 'Choose your designation.',
-            'administrative_area_id.integer' => 'Choose your designation.',
+            'administrative_area_id.required' => 'Choose your requesting area.',
+            'administrative_area_id.integer' => 'Choose your requesting area.',
             'requester_email.email' => 'Enter a valid email address, or leave it blank.',
             'requester_email.max' => 'Your email address is too long (255 characters at most).',
             'purpose.required' => 'Enter what the items are for.',
@@ -174,7 +174,7 @@ class RequisitionsForm extends Form
             'supervisor_name' => "immediate supervisor's name",
             'requester_email' => 'email address',
             'requester_position' => 'position',
-            'administrative_area_id' => 'designation',
+            'administrative_area_id' => 'requesting area',
         ];
 
         $n = 0;

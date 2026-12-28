@@ -106,7 +106,7 @@ test('the welcome page shows the request and tracking tabs to guests', function 
         ->assertOk()
         ->assertSee('Submit a request')
         ->assertSee('Track a request')
-        // Designations are grouped: the parent is the group, children follow it (indented client-side).
+        // Requesting areas are grouped: the parent is the group, children follow it (indented client-side).
         ->assertSeeInOrder(['Finance Office (FO)', 'Accounting Section (AS)']);
 });
 
@@ -164,7 +164,7 @@ test('the review step shows a summary and saves nothing until confirmed', functi
 test('item choices show available totals, not batches', function () {
     Livewire::test(RequestForm::class)
         ->assertSee('A4 Copy Paper')
-        ->assertSee('50 '.$this->paper->unit.' available')
+        ->assertSee('50 x '.$this->paper->unit.' available')
         ->assertDontSee('BAT-KEEP-1')
         ->assertDontSee('BAT-OLD');
 });
@@ -186,7 +186,7 @@ test('request numbers increment and tracking codes are unique', function () {
     ])->and(Requisitions::distinct()->count('tracking_code'))->toBe(2);
 });
 
-test('a request needs names, a designation, a purpose and valid lines', function () {
+test('a request needs names, a requesting area, a purpose and valid lines', function () {
     Livewire::test(RequestForm::class)
         ->set('form.items.0.requested_qty', 0)
         ->call('review')
@@ -203,11 +203,12 @@ test('a request needs names, a designation, a purpose and valid lines', function
     expect(Requisitions::count())->toBe(0);
 });
 
-test('an unknown designation is rejected', function () {
+test('an unknown requesting area is rejected', function () {
     Livewire::test(RequestForm::class)
         ->set('form.administrative_area_id', 9999)
         ->call('review')
-        ->assertHasErrors(['form.administrative_area_id']);
+        ->assertHasErrors(['form.administrative_area_id'])
+        ->assertSee('Select a valid requesting area.');
 });
 
 test('administrative areas survive a round trip through the cache', function () {
@@ -229,14 +230,14 @@ test('administrative areas survive a round trip through the cache', function () 
     Http::assertSentCount(1);
 });
 
-test('the form explains when designations cannot be loaded', function () {
+test('the form explains when requesting areas cannot be loaded', function () {
     // Point at a host whose fake fails (the beforeEach fake would match areas.test first).
     config(['services.administrative_areas.url' => 'https://down.test/api/administrative-areas']);
     Http::fake(['down.test/*' => Http::response([], 500)]);
     cache()->flush();
 
     Livewire::test(RequestForm::class)
-        ->assertSee('Designations could not be loaded');
+        ->assertSee('Requesting areas could not be loaded');
 });
 
 test('the same item cannot be on two lines', function () {

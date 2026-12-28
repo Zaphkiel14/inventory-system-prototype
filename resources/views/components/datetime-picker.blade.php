@@ -15,6 +15,7 @@ timezone (config('app.timezone')).
 Props: label, badge (e.g. "Optional"), hint ("?" tooltip beside the label), description (above the field),
 description:trailing (below the field), placeholder, min, max (date or date-time strings),
 minute-step, time (show the time fields, default true), clearable, disabled,
+required (red * after the label and aria-required on the trigger),
 week-start (0 = Sunday), size ("sm" for filter bars), align ("end" opens the
 panel from the right edge by preference). Either way, the panel flips to the other side when it
 would spill past the open modal or the viewport.
@@ -39,6 +40,7 @@ For dates only, use <x-date-picker>, which wraps this component.
     'weekStart' => 0,
     'size' => null,
     'align' => 'start',
+    'required' => false,
 ])
 
 @php
@@ -91,6 +93,8 @@ For dates only, use <x-date-picker>, which wraps this component.
                 'cursor-not-allowed opacity-50' => $disabled,
             ])
             aria-haspopup="dialog" x-bind:aria-expanded="open"
+            {{-- aria-required is not allowed on a plain button, so a required picker is a combobox --}}
+            @if ($required) role="combobox" aria-required="true" @endif
             @if ($label && $hint) aria-describedby="{{ $hintId }}" @endif
             x-bind:aria-label="@js($ariaLabel) + (value ? ', ' + display : '')">
             <flux:icon.calendar-days variant="mini" class="size-4 shrink-0 text-zinc-400" />

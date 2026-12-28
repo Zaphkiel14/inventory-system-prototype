@@ -8,7 +8,7 @@
             <flux:table.column>Item</flux:table.column>
             <flux:table.column align="end">Requested</flux:table.column>
             <flux:table.column align="end">Free to approve</flux:table.column>
-            <flux:table.column align="end" class="w-36">Approve</flux:table.column>
+            <flux:table.column align="end" class="w-36"><span class="required-mark">Approve</span></flux:table.column>
         </flux:table.columns>
 
         <flux:table.rows>
@@ -61,7 +61,7 @@
                         <flux:input type="number" size="sm" min="0"
                             max="{{ min($line->requested_qty, $stock['free']) }}"
                             wire:model="approvalForm.approved.{{ $line->id }}"
-                            aria-label="Approved quantity for {{ $line->inventoryItem?->name }}" />
+                            aria-label="Approved quantity for {{ $line->inventoryItem?->name }}" aria-required="true" />
                     </flux:table.cell>
                 </flux:table.row>
             @endforeach
@@ -73,15 +73,15 @@
     {{-- RIS header: required to approve, ignored when rejecting --}}
     <flux:fieldset>
         <flux:legend>Requisition and Issue Slip</flux:legend>
-        <flux:description>Fields marked Required are needed to approve. Leave them blank when rejecting.</flux:description>
+        <flux:description>Fields marked * are needed to approve. Leave them blank when rejecting.</flux:description>
 
         <div class="mt-4 space-y-4">
             <div class="field-row grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model.blur="approvalForm.ris_number" label="RIS No." badge="Required" class:input="font-mono"
-                    placeholder="e.g. 26102455" />
+                <flux:input wire:model.blur="approvalForm.ris_number" label="RIS No." class:input="font-mono"
+                    placeholder="e.g. 26102455" aria-required="true" />
 
-                <flux:input wire:model="approvalForm.fund_cluster" label="Fund Cluster" badge="Required"
-                    placeholder="e.g. 05 - Internally Generated Funds" />
+                <flux:input wire:model="approvalForm.fund_cluster" label="Fund Cluster"
+                    placeholder="e.g. 05 - Internally Generated Funds" aria-required="true" />
             </div>
 
             @if ($this->risPatternMismatch)
@@ -95,7 +95,7 @@
                 </flux:callout>
 
                 <flux:textarea wire:model="approvalForm.pattern_override_reason" label="Override reason" rows="2"
-                    placeholder="Why this RIS No. is correct as typed" />
+                    placeholder="Why this RIS No. is correct as typed" aria-required="true" />
                 </div>
             @endif
 
@@ -126,11 +126,11 @@
             </div>
 
             <div class="field-row grid gap-4 sm:grid-cols-3">
-                <flux:input wire:model.blur="approvalForm.approved_by_name" label="Approved By" badge="Required" />
+                <flux:input wire:model.blur="approvalForm.approved_by_name" label="Approved By" aria-required="true" />
 
-                <flux:input wire:model="approvalForm.approved_by_designation" label="Designation" badge="Required" />
+                <flux:input wire:model="approvalForm.approved_by_designation" label="Designation" aria-required="true" />
 
-                <x-date-picker wire:model="approvalForm.approved_on" label="Date Approved" badge="Required" />
+                <x-date-picker wire:model="approvalForm.approved_on" label="Date Approved" required />
             </div>
 
             @if ($this->approverMatchesRequester)

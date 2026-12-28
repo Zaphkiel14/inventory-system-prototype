@@ -20,7 +20,7 @@
         <form wire:submit="review" class="space-y-6">
 
             <div class="space-y-4">
-                <flux:select wire:model.live="form.type" label="Adjustment Type" placeholder="Select type">
+                <flux:select wire:model.live="form.type" label="Adjustment Type" placeholder="Select type" aria-required="true">
                     @foreach (\App\Enums\AdjustmentType::cases() as $type)
                         <flux:select.option value="{{ $type->value }}">{{ $type->label() }}</flux:select.option>
                     @endforeach
@@ -37,7 +37,7 @@
                             aria-label="Search batches" wire:model.live.debounce.300ms="batchSearch" />
 
                         <flux:select wire:model.live="form.batch_id" aria-label="Batch" placeholder="Select batch"
-                            :disabled="$batchOptions->isEmpty()">
+                            :disabled="$batchOptions->isEmpty()" aria-required="true">
                             @foreach ($batchOptions as $batch)
                                 <flux:select.option value="{{ $batch->id }}" wire:key="batch-option-{{ $batch->id }}">
                                     {{ $batch->batch_number ?? 'No batch no.' }} — {{ $batch->inventoryItem?->name }}
@@ -74,7 +74,7 @@
             @endif
 
             <flux:input type="number" min="0" wire:model.live.debounce.300ms="form.quantity"
-                :label="$form->adjustmentType()?->quantityLabel() ?? 'Quantity'" />
+                :label="$form->adjustmentType()?->quantityLabel() ?? 'Quantity'" aria-required="true" />
 
             {{-- Previous / change / new preview --}}
             @if ($this->preview)
@@ -105,11 +105,11 @@
             @endif
 
             <flux:textarea wire:model="form.reason" label="Reason" rows="3"
-                placeholder="Describe what happened, e.g. carton crushed during unloading" />
+                placeholder="Describe what happened, e.g. carton crushed during unloading" aria-required="true" />
 
             <div class="field-row grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="form.requested_by" label="Requested By" />
-                <flux:input wire:model="form.approved_by" label="Approved By" placeholder="Name of approver" />
+                <flux:input wire:model="form.requested_by" label="Requested By" aria-required="true" />
+                <flux:input wire:model="form.approved_by" label="Approved By" placeholder="Name of approver" aria-required="true" />
             </div>
 
             <flux:separator variant="subtle" />

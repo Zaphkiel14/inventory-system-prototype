@@ -11,6 +11,7 @@ use App\Models\PropertyDocumentLines;
 use App\Models\PropertyDocuments;
 use App\Models\PropertyRegistrationRequests;
 use App\Models\User;
+use App\Support\IntegrationSettings;
 use Livewire\Livewire;
 
 require_once __DIR__.'/IntegrationHelpers.php';
@@ -20,6 +21,7 @@ beforeEach(function () {
     $this->travelTo('2026-12-18 10:00:00');
     $this->reviewer = User::factory()->create();
     $this->actingAs($this->reviewer);
+    IntegrationSettings::setRegistrationRequestsVisible(true);
     $this->ict = ictCategory();
     $this->item = itemIn($this->ict, ['unit' => 'Unit']);
     $this->pending = PropertyRegistrationRequests::factory()->create([

@@ -21,7 +21,7 @@
                     </flux:field>
 
                     <flux:input wire:model="form.password_confirmation" label="Confirm new password" type="password"
-                        autocomplete="new-password" viewable />
+                        autocomplete="new-password" viewable x-bind:aria-required="!! $wire.form.password" />
                 </div>
 
                 <div class="space-y-4 pt-2">

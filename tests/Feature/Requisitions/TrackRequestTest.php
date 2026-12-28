@@ -52,6 +52,7 @@ test('tracking by code shows status and quantities', function () {
         ->assertSee('TRK-ABCD2345')
         ->assertSee(RequisitionStatus::Pending->label())
         ->assertSee('Juan Dela Cruz')
+        ->assertSee('Requesting area')
         ->assertSee('Accounting Section')
         ->assertSeeInOrder(['A4 Copy Paper', '80', 'Pending', '0']);
 });

@@ -68,7 +68,7 @@
                             Corrections need a reason and are written to the audit log.
                         @else
                             {{ $isIcs ? 'Inventory Custodian Slip' : 'Property Acknowledgment Receipt' }}.
-                            Drafts can be changed freely until they're finalized.
+                            Drafts can be changed freely until they're finalized. Fields marked * are needed to finalize.
                         @endif
                     </flux:text>
                 </div>
@@ -82,12 +82,12 @@
                 {{-- Document --}}
                 <div class="field-row grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <flux:input wire:model.blur="form.document_number" label="{{ $typeLabel }} No."
-                        class:input="font-mono" placeholder="{{ $numberExample }}" />
+                        class:input="font-mono" placeholder="{{ $numberExample }}" aria-required="true" />
 
                     <flux:input wire:model="form.fund_cluster" label="Fund Cluster"
-                        placeholder="e.g. 05 - Internally Generated Funds" />
+                        placeholder="e.g. 05 - Internally Generated Funds" aria-required="true" />
 
-                    <x-date-picker wire:model="form.document_date" label="Date" />
+                    <x-date-picker wire:model="form.document_date" label="Date" required />
 
                     <flux:input wire:model="form.iar_number" label="IAR No." badge="Optional" />
                 </div>
@@ -102,7 +102,7 @@
                         </flux:callout>
 
                         <flux:textarea wire:model="form.pattern_override_reason" label="Override reason" rows="2"
-                            placeholder="Why this number is correct as typed" />
+                            placeholder="Why this number is correct as typed" aria-required="true" />
                     </div>
                 @endif
 
@@ -115,9 +115,9 @@
                         </div>
                         <flux:description sr-only>The person issuing the property.</flux:description>
                         <div class="mt-3 space-y-3">
-                            <flux:input wire:model="form.from_name" label="Name" />
+                            <flux:input wire:model="form.from_name" label="Name" aria-required="true" />
                             <div class="field-row grid gap-3 sm:grid-cols-2">
-                                <flux:input wire:model="form.from_position" label="Position/Office" />
+                                <flux:input wire:model="form.from_position" label="Position/Office" aria-required="true" />
                                 <x-date-picker wire:model="form.from_date" label="Date" clearable />
                             </div>
                         </div>
@@ -130,9 +130,9 @@
                         </div>
                         <flux:description sr-only>The accountable person.</flux:description>
                         <div class="mt-3 space-y-3">
-                            <flux:input wire:model="form.to_name" label="Name" />
+                            <flux:input wire:model="form.to_name" label="Name" aria-required="true" />
                             <div class="field-row grid gap-3 sm:grid-cols-2">
-                                <flux:input wire:model="form.to_position" label="Position/Office" />
+                                <flux:input wire:model="form.to_position" label="Position/Office" aria-required="true" />
                                 <x-date-picker wire:model="form.to_date" label="Date" clearable />
                             </div>
                         </div>
@@ -150,7 +150,7 @@
                     <div class="mt-3 grid items-start gap-3 md:grid-cols-2">
                         <div>
                             <x-searchable-grouped-select wire:model="form.location_area_id" label="Office"
-                                placeholder="Select an office..." :groups="$this->locationOptions" />
+                                placeholder="Select an office..." :groups="$this->locationOptions" :required="! ($finalized && $document?->location_area_id === null)" />
                             {{-- The saved office can drop out of the picker (areas API down, or office removed) --}}
                             @if (filled($document?->location) && ! $this->locationOptions->contains(fn ($group) => isset($group['options'][$document->location_area_id])))
                                 <flux:text size="sm" class="mt-1">Recorded as {{ $document->location }}.</flux:text>
@@ -220,7 +220,7 @@
 
                             <div class="field-row grid gap-3 md:grid-cols-2">
                                 <flux:input wire:model="form.lines.{{ $i }}.item_name" label="Item" class:input="font-semibold"
-                                    placeholder="e.g. ELECTRIC FAN" />
+                                    placeholder="e.g. ELECTRIC FAN" aria-required="true" />
                                 <flux:input wire:model="form.lines.{{ $i }}.item_type" label="Type / description"
                                     placeholder="e.g. Industrial, Ground Type" />
                             </div>
@@ -233,16 +233,16 @@
 
                             <div class="field-row grid gap-3 sm:grid-cols-2 {{ $isIcs ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }}">
                                 <flux:input wire:model.live.debounce.400ms="form.lines.{{ $i }}.quantity" type="number" min="1"
-                                    label="Quantity" :readonly="$fromIssuance" :icon:trailing="$fromIssuance ? 'lock-closed' : null" />
+                                    label="Quantity" :readonly="$fromIssuance" :icon:trailing="$fromIssuance ? 'lock-closed' : null" :aria-required="! $fromIssuance ? 'true' : null" />
                                 <flux:input wire:model="form.lines.{{ $i }}.unit" label="Unit" placeholder="unit"
-                                    :readonly="$fromIssuance" :icon:trailing="$fromIssuance ? 'lock-closed' : null" />
+                                    :readonly="$fromIssuance" :icon:trailing="$fromIssuance ? 'lock-closed' : null" :aria-required="! $fromIssuance ? 'true' : null" />
 
                                 <flux:field>
                                     <flux:label>Unit cost</flux:label>
                                     <flux:input.group>
                                         <flux:input.group.prefix>₱</flux:input.group.prefix>
                                         <flux:input wire:model.live.debounce.400ms="form.lines.{{ $i }}.unit_cost" inputmode="decimal"
-                                            placeholder="0.00" :readonly="$fromIssuance" :icon:trailing="$fromIssuance ? 'lock-closed' : null" />
+                                            placeholder="0.00" :readonly="$fromIssuance" :icon:trailing="$fromIssuance ? 'lock-closed' : null" :aria-required="! $fromIssuance ? 'true' : null" />
                                     </flux:input.group>
                                     <flux:error name="form.lines.{{ $i }}.unit_cost" />
                                 </flux:field>
@@ -253,22 +253,22 @@
                                         <flux:input.group>
                                             <flux:input.group.prefix class="font-mono">{{ $propertyNumberLead }}</flux:input.group.prefix>
                                             <flux:input wire:model="form.lines.{{ $i }}.property_number" class:input="font-mono"
-                                                placeholder="{{ $propertyNumberExample }}" />
+                                                placeholder="{{ $propertyNumberExample }}" aria-required="true" />
                                         </flux:input.group>
                                         <flux:error name="form.lines.{{ $i }}.property_number" />
                                     </flux:field>
                                 @else
                                     <flux:input wire:model="form.lines.{{ $i }}.property_number"
                                         label="{{ $isIcs ? 'Inventory Item No.' : 'Property No.' }}" class:input="font-mono"
-                                        placeholder="{{ $propertyNumberExample }}" />
+                                        placeholder="{{ $propertyNumberExample }}" aria-required="true" />
                                 @endif
 
                                 @if ($isIcs)
                                     <flux:input wire:model="form.lines.{{ $i }}.estimated_useful_life_years" type="number" min="1"
-                                        label="Useful life (years)" />
+                                        label="Useful life (years)" aria-required="true" />
                                 @endif
 
-                                <x-date-picker wire:model="form.lines.{{ $i }}.date_acquired" label="Date acquired" clearable />
+                                <x-date-picker wire:model="form.lines.{{ $i }}.date_acquired" label="Date acquired" clearable required />
                             </div>
                         </div>
                     @endforeach
@@ -283,9 +283,9 @@
                     <flux:separator variant="subtle" />
 
                     <flux:field>
-                        <x-field-label label="Reason for this correction" badge="Required"
+                        <x-field-label label="Reason for this correction"
                             hint="Needed to save changes to a finalized document. Written to the audit log." />
-                        <flux:textarea wire:model="form.change_reason" rows="2" />
+                        <flux:textarea wire:model="form.change_reason" rows="2" aria-required="true" />
                         <flux:error name="form.change_reason" />
                     </flux:field>
 
@@ -296,14 +296,14 @@
                             <flux:description>Mark the property returned, transferred, renewed or disposed. The reason is logged.</flux:description>
 
                             <div class="field-row mt-3 grid gap-3 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
-                                <flux:select x-model="status" label="New status">
+                                <flux:select x-model="status" label="New status" aria-required="true">
                                     <flux:select.option value="">Choose...</flux:select.option>
                                     @foreach ($this->statusOptions as $value => $label)
                                         <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
                                     @endforeach
                                 </flux:select>
 
-                                <flux:input x-model="reason" label="Reason" placeholder="At least 5 characters" />
+                                <flux:input x-model="reason" label="Reason" placeholder="At least 5 characters" aria-required="true" />
 
                                 <flux:button variant="filled" icon="arrow-path" class="md:col-start-3 md:-mt-1 md:[grid-row:2]!"
                                     loading wire:target="changeStatus"

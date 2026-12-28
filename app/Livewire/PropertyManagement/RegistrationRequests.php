@@ -20,6 +20,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -71,6 +72,12 @@ class RegistrationRequests extends Component
 
     /** Form object, used only to build the draft (never bound in the view). */
     public PropertyDocumentForm $form;
+
+    /** Runs on every request, so actions and polls are refused once access is lost. */
+    public function boot(): void
+    {
+        Gate::authorize('view-registration-requests');
+    }
 
     public function updatedStatus(): void
     {

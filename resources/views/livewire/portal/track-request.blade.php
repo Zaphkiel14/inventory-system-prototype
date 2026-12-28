@@ -9,7 +9,7 @@
             <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
                 <div class="flex-1" data-tour="portal.tracking">
                     <flux:input wire:model="code" :placeholder="__('e.g. TRK-7F3K9Q2M')" icon="hashtag"
-                        class="font-mono uppercase" :aria-label="__('Tracking number')" />
+                        class="font-mono uppercase" :aria-label="__('Tracking number')" aria-required="true" />
                 </div>
                 <flux:button type="submit" variant="primary" icon="magnifying-glass">{{ __('Track') }}</flux:button>
             </div>
@@ -60,7 +60,7 @@
                     <flux:text variant="strong">{{ $request->requester_name }}</flux:text>
                 </div>
                 <div class="sm:col-span-2">
-                    <flux:text size="sm">{{ __('Designation') }}</flux:text>
+                    <flux:text size="sm">{{ __('Requesting area') }}</flux:text>
                     <flux:text variant="strong">{{ $request->designation ?? '—' }}</flux:text>
                 </div>
             </dl>

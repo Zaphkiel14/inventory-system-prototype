@@ -165,7 +165,7 @@
                 </flux:text>
             </div>
 
-            <flux:textarea wire:model="closeReason" label="Reason" />
+            <flux:textarea wire:model="closeReason" label="Reason" aria-required="true" />
 
             <div class="flex justify-end gap-2">
                 <flux:modal.close>

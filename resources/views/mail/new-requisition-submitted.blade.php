@@ -7,7 +7,7 @@
 **{{ $requisition->request_number }}** is waiting for review.
 
 **Requested by:** {{ $text($requisition->requester_name) }}<br>
-**Designation:** {{ $text($requisition->designation ?: '—') }}<br>
+**Requesting Area:** {{ $text($requisition->designation ?: '—') }}<br>
 **Purpose:** {{ $text($requisition->purpose) }}
 
 <x-mail::table>

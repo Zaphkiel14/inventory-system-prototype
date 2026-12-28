@@ -5,11 +5,13 @@ Single-select dropdown with a search box (free alternative to Flux Pro's
 searchable listbox). Same Alpine pattern as x-pillbox.
 
 Usage:
-<x-searchable-select wire:model="form.area_id" label="Designation" :options="$areas" />
+<x-searchable-select wire:model="form.area_id" label="Requesting Area" :options="$areas" />
 
 Options: a [value => label] map, or a list of ['value' => ..., 'label' => ..., 'description' => ...]
-(description is an optional second line in the list).
-Props: label, badge, hint ("?" tooltip beside the label), description, description:trailing, placeholder, empty-message, disabled.
+(description is an optional second line in the list). An option may also carry
+'badge' => ['text' => ..., 'color' => 'green|amber|orange|red', 'level' => ...], shown beside the label (in the
+list and in the field once chosen); level is read to screen readers only.
+Props: label, badge, hint ("?" tooltip beside the label), description, description:trailing, placeholder, empty-message, disabled, required (red * after the label and aria-required on the trigger).
 --}}
 @php $descriptionTrailing = $attributes->pluck('description:trailing'); @endphp
 
@@ -22,6 +24,7 @@ Props: label, badge, hint ("?" tooltip beside the label), description, descripti
     'placeholder' => 'Select...',
     'emptyMessage' => 'No results found.',
     'disabled' => false,
+    'required' => false,
 ])
 
 @php
@@ -31,9 +34,12 @@ Props: label, badge, hint ("?" tooltip beside the label), description, descripti
 
     $normalized = collect($options)
         ->map(fn ($option, $key) => is_array($option)
-            ? ['value' => $option['value'], 'label' => (string) $option['label'], 'description' => $option['description'] ?? null]
+            ? ['value' => $option['value'], 'label' => (string) $option['label'], 'description' => $option['description'] ?? null, 'badge' => $option['badge'] ?? null]
             : ['value' => $key, 'label' => (string) $option])
         ->values();
+
+    // One server-rendered badge per colour in use, so Tailwind never sees class names built in JS.
+    $badgeColors = $normalized->pluck('badge.color')->filter()->unique();
 
     $hasError = $name && $errors->has($name);
 
@@ -52,7 +58,7 @@ Props: label, badge, hint ("?" tooltip beside the label), description, descripti
         <flux:description>{{ $description }}</flux:description>
     @endif
 
-    <div class="relative w-full" x-data="{
+    <div class="relative w-full min-w-0" x-data="{
             open: false,
             search: '',
             active: 0,
@@ -111,11 +117,25 @@ Props: label, badge, hint ("?" tooltip beside the label), description, descripti
             ])
             role="combobox" aria-haspopup="listbox" aria-controls="{{ $uid }}-list" x-bind:aria-expanded="open"
             aria-labelledby="{{ $uid }}-name {{ $uid }}-value" @if ($hasError) aria-invalid="true" @endif
+            @if ($required) aria-required="true" @endif
             @if ($label && $hint) aria-describedby="{{ $uid }}-hint" @endif>
             <span id="{{ $uid }}-name" class="sr-only">{{ $accessibleName }}</span>
-            <span id="{{ $uid }}-value" class="min-w-0 flex-1 break-words">
-                <span class="text-zinc-700 dark:text-zinc-100" x-show="current" x-text="current?.label"></span>
+            {{-- With badges: the name truncates from sm up so the field keeps its height; on phones it wraps instead --}}
+            <span id="{{ $uid }}-value" @class([
+                'min-w-0 flex-1 break-words',
+                'flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap' => $badgeColors->isNotEmpty(),
+            ])>
+                <span @class(['text-zinc-700 dark:text-zinc-100', 'min-w-0 sm:truncate' => $badgeColors->isNotEmpty()])
+                    x-show="current" x-text="current?.label" x-bind:title="current?.label"></span>
                 <span class="text-zinc-400 dark:text-zinc-300" x-show="! current">{{ $placeholder }}</span>
+                @foreach ($badgeColors as $color)
+                    <template x-if="current?.badge?.color === '{{ $color }}'">
+                        <flux:badge size="sm" :color="$color" class="shrink-0 whitespace-nowrap">
+                            <span x-text="current.badge.text"></span>
+                            <span class="sr-only" x-text="', ' + current.badge.level"></span>
+                        </flux:badge>
+                    </template>
+                @endforeach
             </span>
             <flux:icon.chevron-down variant="mini" class="size-4 shrink-0 text-zinc-400 transition-transform"
                 x-bind:class="open && 'rotate-180'" />
@@ -145,10 +165,24 @@ Props: label, badge, hint ("?" tooltip beside the label), description, descripti
                             <flux:icon.check variant="micro" class="size-4"
                                 x-show="current && String(current.value) === String(option.value)" />
                         </span>
-                        <span class="min-w-0 break-words">
-                            <span class="block" x-text="option.label"></span>
-                            <span class="block text-xs text-zinc-500 dark:text-zinc-400" x-show="option.description"
-                                x-text="option.description"></span>
+                        {{-- With badges: name on the left, badge at the right edge; it drops below only if it can't fit --}}
+                        <span @class([
+                            'min-w-0 break-words',
+                            'flex flex-1 flex-wrap items-center gap-x-2 gap-y-1' => $badgeColors->isNotEmpty(),
+                        ])>
+                            <span @class(['min-w-24 flex-1' => $badgeColors->isNotEmpty()])>
+                                <span class="block" x-text="option.label"></span>
+                                <span class="block text-xs text-zinc-500 dark:text-zinc-400" x-show="option.description"
+                                    x-text="option.description"></span>
+                            </span>
+                            @foreach ($badgeColors as $color)
+                                <template x-if="option.badge?.color === '{{ $color }}'">
+                                    <flux:badge size="sm" :color="$color" class="shrink-0 whitespace-nowrap">
+                                        <span x-text="option.badge.text"></span>
+                                        <span class="sr-only" x-text="', ' + option.badge.level"></span>
+                                    </flux:badge>
+                                </template>
+                            @endforeach
                         </span>
                     </li>
                 </template>

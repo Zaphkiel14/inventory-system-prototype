@@ -67,6 +67,12 @@ it('saves the RIS header on approval without an audit entry when the RIS No. mat
     $this->assertDatabaseCount('audit_logs', 0);
 });
 
+it('calls the department of the requester the requesting area and the job title of the approver designation', function () {
+    reviewing(['designation' => 'Accounting Section (AS)'])
+        ->assertSeeInOrder(['Requesting Area', 'Accounting Section (AS)'])
+        ->assertSee('Designation');
+});
+
 it('requires the RIS No., fund cluster and approver designation', function () {
     reviewing()
         ->call('approve')

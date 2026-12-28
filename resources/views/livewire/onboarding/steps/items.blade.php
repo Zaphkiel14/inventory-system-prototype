@@ -78,8 +78,8 @@
 
         <div class="space-y-4">
             <div class="space-y-4" data-tour="items.form">
-                <flux:input label="Item Code" :value="$item['item_code'] ?? ''" readonly />
-                <flux:input label="Item Name" :value="$item['name'] ?? ''" readonly />
+                <flux:input label="Item Code" :value="$item['item_code'] ?? ''" readonly aria-required="true" />
+                <flux:input label="Item Name" :value="$item['name'] ?? ''" readonly aria-required="true" />
 
                 <flux:field>
                     <flux:label>Categories</flux:label>
@@ -92,12 +92,12 @@
                     </div>
                 </flux:field>
 
-                <flux:input label="Unit" :value="$item['unit'] ?? ''" readonly />
+                <flux:input label="Unit" :value="$item['unit'] ?? ''" readonly aria-required="true" />
             </div>
 
             <div class="field-row grid grid-cols-2 gap-4">
-                <flux:input type="number" label="Minimum Stock" :value="$item['minimum_stock'] ?? 0" readonly />
-                <flux:input type="number" label="Reorder Level" :value="$item['reorder_level'] ?? 0" readonly />
+                <flux:input type="number" label="Minimum Stock" :value="$item['minimum_stock'] ?? 0" readonly aria-required="true" />
+                <flux:input type="number" label="Reorder Level" :value="$item['reorder_level'] ?? 0" readonly aria-required="true" />
             </div>
 
             <div class="grid grid-cols-2 items-start gap-4">

@@ -117,6 +117,7 @@ test('the alert shows the request and links to its review window', function () {
     expect($html)
         ->toContain($requisition->request_number)
         ->toContain('Juan Dela Cruz')
+        ->toContain('Requesting Area:')
         ->toContain('Accounting Section')
         ->toContain('A4 Copy Paper')
         ->toContain('Restock the ward')

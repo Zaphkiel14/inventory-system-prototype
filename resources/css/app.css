@@ -134,6 +134,24 @@
     @apply !mb-0 !leading-tight;
 }
 
+/* Required fields: a red * after the label, driven by the control's own aria-required / required, so the two never
+   drift apart. .required-mark is for text that isn't a field's label (column headings and the like).
+   The empty alternative text keeps screen readers from reading the "*"; the first content line is for older browsers. */
+[data-flux-field]:has([aria-required="true"], [required]) > [data-flux-label]::after,
+[data-flux-field]:has([aria-required="true"], [required]) > [data-field-label] > [data-flux-label]::after,
+.required-mark::after {
+    content: '*';
+    content: '*' / '';
+    margin-inline-start: 0.125rem;
+    color: var(--color-red-600);
+}
+
+.dark [data-flux-field]:has([aria-required="true"], [required]) > [data-flux-label]::after,
+.dark [data-flux-field]:has([aria-required="true"], [required]) > [data-field-label] > [data-flux-label]::after,
+.dark .required-mark::after {
+    color: var(--color-red-400);
+}
+
 input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {

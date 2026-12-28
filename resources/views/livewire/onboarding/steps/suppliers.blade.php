@@ -96,7 +96,7 @@
         </div>
 
         <div class="space-y-4" data-tour="suppliers.form">
-            <flux:input label="Supplier Name" :value="$supplier['name'] ?? ''" readonly />
+            <flux:input label="Supplier Name" :value="$supplier['name'] ?? ''" readonly aria-required="true" />
 
             <div class="field-row grid gap-4 sm:grid-cols-2">
                 <flux:input label="Contact Person" :value="$supplier['contact_person'] ?? ''" readonly />

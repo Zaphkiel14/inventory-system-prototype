@@ -62,7 +62,7 @@
                     <flux:field>
                         <x-field-label label="ICS Tagging"
                             hint="Which ICS items get a property tag. PAR items are always tagged." />
-                        <flux:select wire:model="form.ics_tagging">
+                        <flux:select wire:model="form.ics_tagging" aria-required="true">
                             @foreach ($this->icsTaggingOptions as $value => $label)
                                 <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
                             @endforeach
@@ -73,7 +73,7 @@
                     <flux:field>
                         <x-field-label label="Paper Size"
                             hint="Used for RIS, ICS and PAR printouts." />
-                        <flux:select wire:model="form.paper_size">
+                        <flux:select wire:model="form.paper_size" aria-required="true">
                             @foreach ($this->paperSizeOptions as $value => $label)
                                 <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
                             @endforeach
@@ -130,6 +130,22 @@
                     </flux:field>
                 </div>
             </flux:fieldset>
+
+            @can('manage-features')
+                <flux:separator variant="subtle" />
+
+                {{-- Experimental features --}}
+                <flux:fieldset>
+                    <flux:legend>Experimental Features</flux:legend>
+
+                    <flux:field variant="inline" class="mt-4">
+                        <flux:switch wire:model="form.show_registration_requests" />
+                        <x-field-label label="Show Registration Requests to all staff"
+                            hint="While this is off, only admins see the Registration Requests page. PMSS can still send requests." />
+                        <flux:error name="form.show_registration_requests" />
+                    </flux:field>
+                </flux:fieldset>
+            @endcan
 
             <div class="flex items-center justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">
                 <div wire:dirty class="me-auto">

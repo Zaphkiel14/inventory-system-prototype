@@ -193,7 +193,7 @@ test('the public portal waits on a dead API only once', function () {
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Designations could not be loaded');
+        ->assertSee('Requesting areas could not be loaded');
 
     Http::assertSentCount(1);
 });

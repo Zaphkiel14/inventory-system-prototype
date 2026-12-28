@@ -186,7 +186,7 @@
                     @if ($perSheet > 0)
                         <div class="mt-2 grid gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-2 dark:border-white/10 dark:bg-white/5"
                             style="grid-template-columns: repeat({{ $columns }}, minmax(0, 1fr));"
-                            role="radiogroup" aria-label="Start slot">
+                            role="radiogroup" aria-label="Start slot" aria-required="true">
                             @for ($slot = 1; $slot <= $perSheet; $slot++)
                                 <flux:button size="xs" wire:key="slot-{{ $slot }}"
                                     :variant="$slot === $start ? 'primary' : ($slot < $start ? 'subtle' : 'filled')"
@@ -221,7 +221,7 @@
                 @if ($summary['printed'] > 0)
                     <div wire:key="reprint-reason" wire:transition>
                         <flux:textarea wire:model="reprintReason" label="Reprint Reason" rows="2"
-                            description="{{ $summary['printed'] }} of the selected tags were printed before. Say why they're being reprinted; it's logged." />
+                            description="{{ $summary['printed'] }} of the selected tags were printed before. Say why they're being reprinted; it's logged." aria-required="true" />
                     </div>
                 @endif
 
@@ -239,9 +239,9 @@
                 <flux:separator variant="subtle" />
 
                 <div class="space-y-2">
-                    <flux:label>Blank Stickers</flux:label>
+                    <flux:label class="required-mark">Blank Stickers</flux:label>
                     <div class="flex items-start gap-2">
-                        <flux:input type="number" min="1" max="200" wire:model="blankCount" class="w-24" aria-label="Number of blank stickers" />
+                        <flux:input type="number" min="1" max="200" wire:model="blankCount" class="w-24" aria-label="Number of blank stickers" aria-required="true" />
                         <flux:button variant="filled" icon="document" wire:click="printBlank">Print blank stickers</flux:button>
                     </div>
                     <flux:error name="blankCount" />

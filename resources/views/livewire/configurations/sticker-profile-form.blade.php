@@ -46,8 +46,8 @@
                     <flux:input wire:model="form.name" label="Name" placeholder="e.g. A4 · 2 × 5" required />
 
                     <div class="field-row grid grid-cols-2 gap-4">
-                        <flux:input wire:model.live.debounce.400ms="form.columns" type="number" min="1" max="20" label="Columns" />
-                        <flux:input wire:model.live.debounce.400ms="form.rows" type="number" min="1" max="20" label="Rows" />
+                        <flux:input wire:model.live.debounce.400ms="form.columns" type="number" min="1" max="20" label="Columns" aria-required="true" />
+                        <flux:input wire:model.live.debounce.400ms="form.rows" type="number" min="1" max="20" label="Rows" aria-required="true" />
                     </div>
 
                     @foreach ($sections as $legend => $fields)
@@ -58,7 +58,7 @@
                                     <flux:field>
                                         <x-field-label :label="$input['label']" :hint="$input['description']" />
                                         <flux:input.group>
-                                            <flux:input wire:model.live.debounce.400ms="form.{{ $input['field'] }}" inputmode="decimal" placeholder="0.00" />
+                                            <flux:input wire:model.live.debounce.400ms="form.{{ $input['field'] }}" inputmode="decimal" placeholder="0.00" aria-required="true" />
                                             <flux:input.group.suffix>mm</flux:input.group.suffix>
                                         </flux:input.group>
                                         <flux:error name="form.{{ $input['field'] }}" />
@@ -79,7 +79,7 @@
                                 <flux:field>
                                     <flux:label>{{ $label }}</flux:label>
                                     <flux:input.group>
-                                        <flux:input wire:model="form.{{ $field }}" inputmode="decimal" placeholder="0.00" />
+                                        <flux:input wire:model="form.{{ $field }}" inputmode="decimal" placeholder="0.00" aria-required="true" />
                                         <flux:input.group.suffix>mm</flux:input.group.suffix>
                                     </flux:input.group>
                                     <flux:error name="form.{{ $field }}" />

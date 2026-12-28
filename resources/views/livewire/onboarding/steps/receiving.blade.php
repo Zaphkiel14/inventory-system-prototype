@@ -94,25 +94,25 @@
                     <flux:radio value="purchase" label="Purchase" :checked="empty($delivery['is_donation'])" />
                     <flux:radio value="donation" label="Donation" :checked="! empty($delivery['is_donation'])" />
                 </flux:radio.group>
-                <flux:radio.group label="Delivery status" variant="segmented" disabled>
+                <flux:radio.group label="Delivery status" variant="segmented" disabled aria-required="true">
                     <flux:radio value="complete" label="Complete" checked />
                     <flux:radio value="partial" label="Partial" />
                 </flux:radio.group>
             </div>
 
             <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <flux:select label="Supplier" disabled>
+                <flux:select label="Supplier" disabled aria-required="true">
                     <flux:select.option selected>{{ $delivery['supplier'] ?? '' }}</flux:select.option>
                 </flux:select>
-                <flux:input label="Reference Number" :value="$delivery['reference_number'] ?? ''" readonly />
+                <flux:input label="Reference Number" :value="$delivery['reference_number'] ?? ''" readonly aria-required="true" />
                 <flux:input label="PO Number" :badge="! empty($delivery['is_donation']) ? 'Optional' : null"
-                    :value="$delivery['po_number'] ?? ''" readonly />
+                    :value="$delivery['po_number'] ?? ''" readonly :aria-required="empty($delivery['is_donation']) ? 'true' : null" />
                 <x-datetime-picker label="Received Date & Time" disabled
                     hint="When the stock arrived and was received into storage."
-                    :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" />
+                    :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" required />
                 <x-datetime-picker label="Delivery Date & Time" disabled
                     hint="The date and time the supplier delivered it, as on their delivery receipt."
-                    :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" />
+                    :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" required />
             </div>
         </div>
 
@@ -132,26 +132,26 @@
                     </div>
 
                     <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <flux:select label="Item" disabled>
+                        <flux:select label="Item" disabled aria-required="true">
                             <flux:select.option selected>{{ $line['item'] ?? '' }}</flux:select.option>
                         </flux:select>
-                        <flux:select label="Storage Location" disabled>
+                        <flux:select label="Storage Location" disabled aria-required="true">
                             <flux:select.option selected>{{ $line['location'] ?? '' }}</flux:select.option>
                         </flux:select>
                         <flux:input label="Batch No." badge="Optional" :value="$line['batch_number'] ?? ''" readonly />
                         <flux:input label="Lot No." badge="Optional" :value="$line['lot_number'] ?? ''" readonly />
                         <flux:input label="Quantity{{ ! empty($line['unit']) ? ' ('.$line['unit'].')' : '' }}"
-                            :value="$line['qty'] ?? ''" readonly />
+                            :value="$line['qty'] ?? ''" readonly aria-required="true" />
                         <flux:field>
                             <flux:label>Unit cost</flux:label>
                             <flux:input.group>
                                 <flux:input.group.prefix>₱</flux:input.group.prefix>
-                                <flux:input :value="ltrim((string) ($line['unit_cost'] ?? ''), '₱')" readonly />
+                                <flux:input :value="ltrim((string) ($line['unit_cost'] ?? ''), '₱')" readonly aria-required="true" />
                             </flux:input.group>
                         </flux:field>
                         <x-date-picker label="Manufactured" badge="Optional" disabled />
                         <x-date-picker label="Expiration" disabled align="end"
-                            :placeholder="$line['expiration_date'] ?? '—'" />
+                            :placeholder="$line['expiration_date'] ?? '—'" required />
                     </div>
                 </flux:card>
             @endforeach
@@ -160,9 +160,9 @@
         <flux:textarea label="Remarks" rows="2" readonly />
 
         <flux:field>
-            <x-field-label label="Attachments" badge="Required"
+            <x-field-label label="Attachments"
                 hint="At least one file: delivery receipt, invoice or deed of donation." />
-            <flux:input type="file" disabled />
+            <flux:input type="file" disabled aria-required="true" />
         </flux:field>
 
         <div class="flex items-center justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">
