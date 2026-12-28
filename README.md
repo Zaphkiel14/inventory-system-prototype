@@ -1,4 +1,4 @@
-# GBTRGHSC INVENTORY MANAGEMENT SYSTEM
+# HOARD: Hospital Operations Asset & Resource Database
 
 A web-based supply, requisition and property management system for the **Governor Benjamin T. Romualdez General Hospital and Schistosomiasis Center** (Palo, Leyte).
 

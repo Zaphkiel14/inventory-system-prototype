@@ -10,6 +10,7 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 - A **?** beside the less obvious columns in the request windows explains what they mean, such as Free to approve, Outstanding, On Hand and Drawn From, without opening Details.
 
 ### Changed
+- The system is now named **HOARD**, short for Hospital Operations Asset & Resource Database. Browser tabs and email senders use the short name. Point at the name in the sidebar to see the full name with the letters that form HOARD highlighted; signed-out pages show it under the short name, and emails sign off with it. When this update is installed, everyone needs to sign in again once.
 - **Registration Requests** is now marked **Experimental Feature** and only administrators see it, until one of them shows it to all staff. The preventive maintenance system (PMSS) can still send requests while the page is hidden, and existing requests are kept.
 - Required fields are marked with a red asterisk (\*) in every form, instead of a "Required" label.
 - The requester's department or section is now called **Requesting Area** instead of Designation, on the request form, tracking page, request details and emails. Designation still means the job title of the people who approve, release and receive.

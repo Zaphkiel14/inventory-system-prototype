@@ -15,8 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    // Abbreviation shown in the sidebar, where the full name doesn't fit.
-    'short_name' => env('APP_SHORT_NAME', 'GIMS'),
+    // What the acronym in APP_NAME stands for. An empty value falls back to the app name.
+    'full_name' => env('APP_FULL_NAME') ?: env('APP_NAME', 'Laravel'),
 
     /*
     |--------------------------------------------------------------------------

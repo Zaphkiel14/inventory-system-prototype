@@ -22,7 +22,7 @@ Open Stock Monitoring
 </x-mail::button>
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ config('app.full_name') }}
 
 <x-slot:subcopy>
 You get these alerts because stock alerts are on for your account. You can turn them off in Settings › Profile.
