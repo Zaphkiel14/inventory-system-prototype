@@ -4,7 +4,7 @@
 
     <flux:skeleton.group animate="pulse">
         <div class="mb-4">
-            <flux:heading size="xl" level="2">Inventory Stock</flux:heading>
+            <flux:heading size="xl" level="1">Inventory Stock</flux:heading>
             <flux:text class="mt-1">Browse every received batch and its remaining quantity.</flux:text>
         </div>
 
@@ -55,7 +55,7 @@
                     <flux:separator variant="subtle" />
 
                     <div class="grid grid-cols-2 gap-x-4 gap-y-2">
-                        @foreach (['Supplier', 'Location', 'Received', 'Unit Cost', 'Manufactured', 'Expiration'] as $label)
+                        @foreach (['Supplier', 'Location', 'Received', 'Unit cost', 'Manufactured', 'Expiration'] as $label)
                             <div class="min-w-0">
                                 <flux:text size="sm">{{ $label }}</flux:text>
                                 <flux:skeleton.line class="w-2/3" aria-hidden="true" />

@@ -15,7 +15,19 @@ test('serial numbers that only differ by unicode look-alikes or hidden character
     'fullwidth letters' => 'ＳＮ-001',
     'zero-width space' => "SN-\u{200B}001",
     'non-breaking space padding' => "\u{00A0}SN-001\u{00A0}",
-])->skip('Open: normalizeSerial() only trims ASCII whitespace and lowercases, so look-alike serials bypass the per-item uniqueness check.');
+    'byte order mark' => "\u{FEFF}SN-001",
+    'soft hyphen' => "SN\u{00AD}-001",
+    'tab and newline padding' => "\tSN-001\n",
+    'upper case' => 'sn-001',
+]);
+
+test('serial normalizing keeps genuinely different serials apart and treats blanks as empty', function () {
+    expect(IssuedPropertyUnits::normalizeSerial('SN-001'))->not->toBe(IssuedPropertyUnits::normalizeSerial('SN-002'))
+        ->and(IssuedPropertyUnits::normalizeSerial('SN 001'))->not->toBe(IssuedPropertyUnits::normalizeSerial('SN001'))
+        ->and(IssuedPropertyUnits::normalizeSerial("SN \u{00A0} 001"))->toBe('sn 001')
+        ->and(IssuedPropertyUnits::normalizeSerial("  \u{200B}\u{00A0} "))->toBeNull()
+        ->and(IssuedPropertyUnits::normalizeSerial(null))->toBeNull();
+});
 
 /*
  * Batch printing of ICS/PAR documents.

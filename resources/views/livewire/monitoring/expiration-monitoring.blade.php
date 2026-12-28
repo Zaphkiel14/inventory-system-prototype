@@ -2,7 +2,7 @@
     $summary = $this->summary;
     $timeline = $this->timeline;
     $hasTimeline = collect($timeline)->contains(fn ($r) => $r['expired'] > 0 || $r['expiring'] > 0);
-    $filtered = $search !== '' || $status !== '' || $location !== '' || $sort !== 'soonest';
+    $filtered = $search !== '' || $status !== '' || $location !== '' || $sortBy !== '';
 
     $tiles = [
         'expired' => ['label' => 'Expired', 'icon' => 'exclamation-triangle', 'tone' => 'red'],
@@ -13,8 +13,8 @@
 
     $toneClasses = [
         'red' => ['ring-red-500/60 dark:ring-red-400/60', 'text-red-600 dark:text-red-400'],
-        'orange' => ['ring-orange-500/60 dark:ring-orange-400/60', 'text-orange-600 dark:text-orange-400'],
-        'amber' => ['ring-amber-500/60 dark:ring-amber-400/60', 'text-amber-600 dark:text-amber-400'],
+        'orange' => ['ring-orange-500/60 dark:ring-orange-400/60', 'text-orange-700 dark:text-orange-400'],
+        'amber' => ['ring-amber-500/60 dark:ring-amber-400/60', 'text-amber-700 dark:text-amber-400'],
         'sky' => ['ring-sky-500/60 dark:ring-sky-400/60', 'text-sky-600 dark:text-sky-400'],
     ];
 @endphp
@@ -25,7 +25,7 @@
     <flux:card variant="default">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Expiration Monitoring</flux:heading>
+                <flux:heading size="xl" level="1">Expiration Monitoring</flux:heading>
                 <flux:text class="mt-1">Track batches nearing their expiration date and write off expired stock.</flux:text>
             </div>
 
@@ -82,7 +82,7 @@
         <flux:text size="sm" class="mb-4">Value of stock already expired, and expiring in each of the next six months</flux:text>
 
         @if ($hasTimeline)
-            <x-chart :value="$timeline" stacked class="h-56">
+            <x-chart :value="$timeline" stacked class="h-56" label="Value of stock already expired and expiring by month" :columns="['month' => 'Month', 'expired' => 'Expired value', 'expiring' => 'Expiring value']">
                 <x-chart.bar field="expired" label="Expired" class="text-red-500 dark:text-red-400" />
                 <x-chart.bar field="expiring" label="Expiring" class="text-amber-500 dark:text-amber-400" />
                 <x-chart.axis axis="x" field="month" />
@@ -123,12 +123,6 @@
                     @endforeach
                 </flux:select>
 
-                <flux:select size="sm" class="w-full sm:w-44" wire:model.live="sort" aria-label="Sort">
-                    @foreach (\App\Livewire\Monitoring\ExpirationMonitoring::SORTS as $key => $label)
-                        <flux:select.option value="{{ $key }}">{{ $label }}</flux:select.option>
-                    @endforeach
-                </flux:select>
-
                 @if ($filtered)
                     <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters" tooltip="Clear filters" />
                 @endif
@@ -137,15 +131,35 @@
 
         <div wire:loading.class="opacity-60" wire:target="search,status,location,sort,filterStatus,clearFilters,gotoPage,nextPage,previousPage">
             @if ($this->batches->isNotEmpty())
-                <flux:table :paginate="$this->batches">
+                <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
+                <x-result-count :total="$this->batches->total()" />
+                <flux:table :paginate="$this->batches" class="stack-table">
                     <flux:table.columns>
                         <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
-                        <flux:table.column>Item</flux:table.column>
-                        <flux:table.column>Batch / Lot</flux:table.column>
-                        <flux:table.column>Location</flux:table.column>
-                        <flux:table.column align="end">Remaining</flux:table.column>
-                        <flux:table.column align="end">Value</flux:table.column>
-                        <flux:table.column>Expires</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'item'" :aria-sort="$sortBy === 'item' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('item')">
+                            Item
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'batch_number'" :aria-sort="$sortBy === 'batch_number' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('batch_number')">
+                            Batch / Lot
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'location'" :aria-sort="$sortBy === 'location' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('location')">
+                            Location
+                        </flux:table.column>
+                        <flux:table.column align="end" sortable :sorted="$sortBy === 'remaining_qty'" :aria-sort="$sortBy === 'remaining_qty' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('remaining_qty')">
+                            Remaining
+                        </flux:table.column>
+                        <flux:table.column align="end" sortable :sorted="$sortBy === 'value'" :aria-sort="$sortBy === 'value' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('value')">
+                            Value
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'expiration_date'" :aria-sort="$sortBy === 'expiration_date' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('expiration_date')">
+                            Expires
+                        </flux:table.column>
                         <flux:table.column>Status</flux:table.column>
                         <flux:table.column align="end"><span class="sr-only">Actions</span></flux:table.column>
                     </flux:table.columns>
@@ -232,7 +246,7 @@
     <flux:modal name="expiry-write-off" class="w-[640px] max-w-[95vw]">
         <form wire:submit="writeOff" class="space-y-6">
             <div>
-                <flux:heading size="lg">Write off expired stock</flux:heading>
+                <flux:heading size="lg" level="2">Write off expired stock</flux:heading>
                 <flux:text class="mt-1">
                     Each batch is set to zero with a permanent Expiry Write-off adjustment. This can't be undone.
                 </flux:text>
@@ -267,11 +281,11 @@
 
             <flux:error name="writeOffIds" />
 
-            <flux:textarea wire:model="reason" label="Reason" rows="2" />
+            <flux:textarea wire:model="reason" label="Reason" rows="2" aria-required="true" />
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <flux:input wire:model="requestedBy" label="Requested By" />
-                <flux:input wire:model="approvedBy" label="Approved By" placeholder="Name of approver" />
+            <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <flux:input wire:model="requestedBy" label="Requested By" aria-required="true" />
+                <flux:input wire:model="approvedBy" label="Approved By" placeholder="Name of approver" aria-required="true" />
             </div>
 
             <div class="flex justify-end gap-2">

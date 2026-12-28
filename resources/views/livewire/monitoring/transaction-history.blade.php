@@ -3,7 +3,7 @@
 
     $totals = $this->totals;
     $period = $this->period;
-    $filtered = $search !== '' || $type !== '' || $direction !== '' || $user !== '' || $range !== '30' || $order !== 'desc' || $this->item !== null;
+    $filtered = $search !== '' || $type !== '' || $direction !== '' || $user !== '' || $range !== '30' || $sortBy !== '' || $this->item !== null;
 @endphp
 
 <div class="flex flex-col gap-6">
@@ -12,7 +12,7 @@
     <flux:card variant="default">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Transaction History</flux:heading>
+                <flux:heading size="xl" level="1">Transaction History</flux:heading>
                 <flux:text class="mt-1">
                     Every receipt, issuance and adjustment in the inventory ledger
                     @if ($period)
@@ -32,16 +32,16 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([
             ['Entries', number_format($totals['entries']), 'queue-list', null],
-            ['Units in', '+'.number_format($totals['in']), 'arrow-down-tray', 'text-emerald-600 dark:text-emerald-400'],
-            ['Units out', '−'.number_format($totals['out']), 'arrow-up-tray', 'text-sky-600 dark:text-sky-400'],
-            ['Net change', ($totals['net'] > 0 ? '+' : ($totals['net'] < 0 ? '−' : '')).number_format(abs($totals['net'])), 'scale', $totals['net'] < 0 ? 'text-red-600 dark:text-red-400' : null],
+            ['Units in', '+'.number_format($totals['in']), 'arrow-down-tray', 'text-emerald-700! dark:text-emerald-400!'],
+            ['Units out', '−'.number_format($totals['out']), 'arrow-up-tray', 'text-sky-700! dark:text-sky-300!'],
+            ['Net change', ($totals['net'] > 0 ? '+' : ($totals['net'] < 0 ? '−' : '')).number_format(abs($totals['net'])), 'scale', $totals['net'] < 0 ? 'text-red-600! dark:text-red-400!' : null],
         ] as [$label, $value, $icon, $tone])
             <flux:card size="sm" class="flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                     <flux:text size="sm">{{ $label }}</flux:text>
                     <flux:icon :name="$icon" variant="micro" class="text-zinc-400" />
                 </div>
-                <flux:heading size="xl" @class(['tabular-nums', $tone ? $tone.'!' : null])>{{ $value }}</flux:heading>
+                <flux:heading size="xl" @class(['tabular-nums', $tone])>{{ $value }}</flux:heading>
             </flux:card>
         @endforeach
     </div>
@@ -93,10 +93,6 @@
                         @endforeach
                     </flux:select>
 
-                    <flux:button size="sm" variant="ghost" wire:click="toggleOrder"
-                        :icon="$order === 'asc' ? 'bars-arrow-up' : 'bars-arrow-down'"
-                        :tooltip="$order === 'asc' ? 'Oldest first' : 'Newest first'" />
-
                     @if ($filtered)
                         <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters" tooltip="Clear filters" />
                     @endif
@@ -113,17 +109,31 @@
             @endif
         </div>
 
-        <div wire:loading.class="opacity-60" wire:target="search,range,from,to,type,direction,user,toggleOrder,clearFilters,gotoPage,nextPage,previousPage">
+        <div wire:loading.class="opacity-60" wire:target="search,range,from,to,type,direction,user,sort,clearFilters,gotoPage,nextPage,previousPage">
             @if ($this->transactions->isNotEmpty())
-                <flux:table :paginate="$this->transactions">
+                <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
+                <x-result-count :total="$this->transactions->total()" />
+                <flux:table :paginate="$this->transactions" class="stack-table">
                     <flux:table.columns>
-                        <flux:table.column>Date</flux:table.column>
-                        <flux:table.column>Type</flux:table.column>
-                        <flux:table.column>Item / Batch</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'created_at'" :aria-sort="$sortBy === 'created_at' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('created_at')">
+                            Date
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'type'" :aria-sort="$sortBy === 'type' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('type')">
+                            Type
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'item'" :aria-sort="$sortBy === 'item' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('item')">
+                            Item / Batch
+                        </flux:table.column>
                         <flux:table.column align="end">Quantity</flux:table.column>
                         <flux:table.column align="end">Balance After</flux:table.column>
                         <flux:table.column>Reference</flux:table.column>
-                        <flux:table.column>Recorded by</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'user'" :aria-sort="$sortBy === 'user' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('user')">
+                            Recorded by
+                        </flux:table.column>
                     </flux:table.columns>
 
                     <flux:table.rows>
@@ -157,8 +167,8 @@
                                 <flux:table.cell align="end" class="whitespace-nowrap tabular-nums">
                                     <span @class([
                                         'font-semibold',
-                                        'text-emerald-600 dark:text-emerald-400' => $t->quantity > 0,
-                                        'text-red-600 dark:text-red-400' => $t->quantity < 0,
+                                        'text-emerald-700! dark:text-emerald-400!' => $t->quantity > 0,
+                                        'text-red-600! dark:text-red-400!' => $t->quantity < 0,
                                     ])>{{ $t->quantity > 0 ? '+' : ($t->quantity < 0 ? '−' : '') }}{{ number_format(abs($t->quantity)) }}</span>
                                     <span class="text-zinc-400">{{ $t->inventoryItem?->unit }}</span>
                                 </flux:table.cell>

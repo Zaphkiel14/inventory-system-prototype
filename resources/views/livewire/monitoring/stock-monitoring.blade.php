@@ -3,13 +3,13 @@
 
     $counts = $this->counts;
     $total = array_sum($counts);
-    $filtered = $search !== '' || $status !== '' || $category !== '' || $sort !== 'urgency';
+    $filtered = $search !== '' || $status !== '' || $category !== '' || $sortBy !== '';
 
     $tiles = [
-        StockStatus::Out->value => ['icon' => 'x-circle', 'text' => 'text-red-600 dark:text-red-400', 'ring' => 'ring-red-500/60 dark:ring-red-400/60'],
-        StockStatus::Critical->value => ['icon' => 'exclamation-triangle', 'text' => 'text-orange-600 dark:text-orange-400', 'ring' => 'ring-orange-500/60 dark:ring-orange-400/60'],
-        StockStatus::Reorder->value => ['icon' => 'shopping-cart', 'text' => 'text-amber-600 dark:text-amber-400', 'ring' => 'ring-amber-500/60 dark:ring-amber-400/60'],
-        StockStatus::Healthy->value => ['icon' => 'check-circle', 'text' => 'text-emerald-600 dark:text-emerald-400', 'ring' => 'ring-emerald-500/60 dark:ring-emerald-400/60'],
+        StockStatus::Out->value => ['icon' => 'x-circle', 'text' => 'text-red-600! dark:text-red-400!', 'ring' => 'ring-red-500/60 dark:ring-red-400/60'],
+        StockStatus::Critical->value => ['icon' => 'exclamation-triangle', 'text' => 'text-orange-700! dark:text-orange-400!', 'ring' => 'ring-orange-500/60 dark:ring-orange-400/60'],
+        StockStatus::Reorder->value => ['icon' => 'shopping-cart', 'text' => 'text-amber-700! dark:text-amber-400!', 'ring' => 'ring-amber-500/60 dark:ring-amber-400/60'],
+        StockStatus::Healthy->value => ['icon' => 'check-circle', 'text' => 'text-emerald-700! dark:text-emerald-400!', 'ring' => 'ring-emerald-500/60 dark:ring-emerald-400/60'],
     ];
 
     // Literal classes for the stock bar so Tailwind compiles them.
@@ -27,7 +27,7 @@
     <flux:card variant="default">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Stock Monitoring</flux:heading>
+                <flux:heading size="xl" level="1">Stock Monitoring</flux:heading>
                 <flux:text class="mt-1">
                     Usable, committed and free stock per item against its thresholds. Expand an item to see its batches in issue order.
                 </flux:text>
@@ -58,7 +58,7 @@
                     </div>
 
                     <div class="flex items-baseline gap-2">
-                        <flux:heading size="xl" @class(['tabular-nums', $tile['text'].'!' => $count > 0 && $case !== StockStatus::Healthy])>
+                        <flux:heading size="xl" @class(['tabular-nums', $tile['text'] => $count > 0 && $case !== StockStatus::Healthy])>
                             {{ number_format($count) }}
                         </flux:heading>
                         <flux:text size="sm">{{ Str::plural('item', $count) }} · {{ $pct }}%</flux:text>
@@ -94,12 +94,6 @@
                     @endforeach
                 </flux:select>
 
-                <flux:select size="sm" class="w-full sm:w-48" wire:model.live="sort" aria-label="Sort">
-                    @foreach (\App\Livewire\Monitoring\StockMonitoring::SORTS as $key => $label)
-                        <flux:select.option value="{{ $key }}">Sort: {{ $label }}</flux:select.option>
-                    @endforeach
-                </flux:select>
-
                 @if ($filtered)
                     <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters" tooltip="Clear filters" />
                 @endif
@@ -108,17 +102,34 @@
 
         <div wire:loading.class="opacity-60" wire:target="search,status,category,sort,filterStatus,clearFilters,gotoPage,nextPage,previousPage">
             @if ($this->items->isNotEmpty())
-                <flux:table :paginate="$this->items">
+                <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
+                <x-result-count :total="$this->items->total()" />
+                <flux:table :paginate="$this->items" class="stack-table">
                     <flux:table.columns>
                         <flux:table.column class="w-8"><span class="sr-only">Expand</span></flux:table.column>
-                        <flux:table.column>Item</flux:table.column>
-                        <flux:table.column>Status</flux:table.column>
-                        <flux:table.column class="min-w-40">Usable Stock</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('name')">
+                            Item
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('status')">
+                            Status
+                        </flux:table.column>
+                        <flux:table.column class="min-w-40" sortable :sorted="$sortBy === 'available'" :aria-sort="$sortBy === 'available' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('available')">
+                            Usable Stock
+                        </flux:table.column>
                         <flux:table.column align="end">Committed</flux:table.column>
                         <flux:table.column align="end">Free</flux:table.column>
                         <flux:table.column align="end">Usage / Day</flux:table.column>
-                        <flux:table.column align="end">Days of Cover</flux:table.column>
-                        <flux:table.column>Next Expiry</flux:table.column>
+                        <flux:table.column align="end" sortable :sorted="$sortBy === 'cover_days'" :aria-sort="$sortBy === 'cover_days' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('cover_days')">
+                            Days of Cover
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'next_expiry'" :aria-sort="$sortBy === 'next_expiry' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('next_expiry')">
+                            Next Expiry
+                        </flux:table.column>
                     </flux:table.columns>
 
                     <flux:table.rows>
@@ -192,7 +203,7 @@
                                         <span @class([
                                             'font-medium',
                                             'text-red-600 dark:text-red-400' => $item->cover_days <= 7,
-                                            'text-amber-600 dark:text-amber-400' => $item->cover_days > 7 && $item->cover_days <= 30,
+                                            'text-amber-700 dark:text-amber-400' => $item->cover_days > 7 && $item->cover_days <= 30,
                                         ])>{{ number_format($item->cover_days) }} {{ Str::plural('day', $item->cover_days) }}</span>
                                     @endif
                                 </flux:table.cell>
@@ -200,7 +211,7 @@
                                 <flux:table.cell class="whitespace-nowrap">
                                     @if ($item->next_expiry)
                                         @php $exp = \Illuminate\Support\Carbon::parse($item->next_expiry); @endphp
-                                        <span @class(['text-amber-600 dark:text-amber-400' => $exp->lte(today()->addDays(30))])>{{ $exp->format('M d, Y') }}</span>
+                                        <span @class(['text-amber-700 dark:text-amber-400' => $exp->lte(today()->addDays(30))])>{{ $exp->format('M d, Y') }}</span>
                                     @else
                                         <span class="text-zinc-400">—</span>
                                     @endif

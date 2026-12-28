@@ -7,6 +7,7 @@ use App\Enums\ExportColumnType;
 use App\Enums\PropertyDocumentType;
 use App\Livewire\Concerns\ClampsPerPage;
 use App\Livewire\Concerns\ExportsTables;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\AuditLogs as AuditLog;
 use App\Models\PropertyDocumentLines;
 use App\Models\PropertyDocuments;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Date;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -33,10 +35,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property-read array<string, string> $actionOptions
  * @property-read string|null $subjectLabel
  */
+#[Title('Audit Logs')]
 class AuditLogs extends Component
 {
     use ClampsPerPage;
     use ExportsTables;
+    use SortsTable;
     use WithPagination;
 
     /** Matches user name, record label (document/property/RIS numbers) and reason. */
@@ -68,6 +72,11 @@ class AuditLogs extends Component
     public mixed $subject = '';
 
     public int $perPage = 15;
+
+    /** '' is newest first. */
+    public string $sortBy = '';
+
+    public string $sortDirection = 'asc';
 
     public function mount(): void
     {
@@ -165,14 +174,14 @@ class AuditLogs extends Component
     }
 
     /**
-     * Every entry the filters match, newest first: what the table pages through
+     * Every entry the filters match, in the chosen order: what the table pages through
      * and the export lists.
      *
      * @return Builder<AuditLog>
      */
     protected function filteredLogs(): Builder
     {
-        return AuditLog::query()
+        return $this->applySort(AuditLog::query())
             ->with([
                 'user:id,name',
                 'auditable' => fn (MorphTo $morph) => $morph->morphWith([
@@ -197,9 +206,38 @@ class AuditLogs extends Component
                     ->where('reason', 'like', $term)
                     ->orWhere('subject_label', 'like', $term)
                     ->orWhereIn('user_id', User::query()->select('id')->where('name', 'like', $term)));
-            })
-            ->latest('created_at')
-            ->latest('id');
+            });
+    }
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'created_at' => 'When',
+            'user' => 'User',
+            'action' => 'Action',
+        ];
+    }
+
+    /**
+     * Entries that tie on a column read newest first.
+     *
+     * @param  Builder<AuditLog>  $query
+     * @return Builder<AuditLog>
+     */
+    protected function applySort(Builder $query): Builder
+    {
+        $direction = $this->sortDirection();
+
+        match ($this->sortColumn()) {
+            'user' => $query->orderBy(User::query()->select('name')->whereColumn('users.id', 'audit_logs.user_id'), $direction),
+            'action' => $this->orderByRank($query, 'action', array_column(AuditAction::cases(), 'value'), $direction),
+            default => null,
+        };
+
+        $time = $this->sortColumn() === 'created_at' ? $direction : 'desc';
+
+        return $query->orderBy('created_at', $time)->orderBy('id', $time);
     }
 
     /**
@@ -247,7 +285,7 @@ class AuditLogs extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'action', 'auditableType', 'from', 'to', 'user', 'subject');
+        $this->reset('search', 'action', 'auditableType', 'from', 'to', 'user', 'subject', 'sortBy', 'sortDirection');
         $this->resetPage();
     }
 
@@ -303,23 +341,13 @@ class AuditLogs extends Component
         ]);
     }
 
-    /** One "field: old → new" line per changed field. */
+    /** One "Field: old → new" line per changed field. */
     private function changeLines(AuditLog $log): string
     {
-        $display = fn (mixed $value): string => match (true) {
-            $value === null, $value === '' => '—',
-            is_bool($value) => $value ? 'true' : 'false',
-            is_array($value) => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '',
-            default => (string) $value,
-        };
-
-        $lines = [];
-
-        foreach ($log->changes() as $field => [$old, $new]) {
-            $lines[] = $field.': '.$display($old).' → '.$display($new);
-        }
-
-        return implode("\n", $lines);
+        return implode("\n", array_map(
+            fn (array $change): string => $change['label'].': '.$change['old'].' → '.$change['new'],
+            $log->displayChanges(),
+        ));
     }
 
     /**
@@ -339,6 +367,7 @@ class AuditLogs extends Component
             $this->subjectLabel !== null ? 'Record: '.$this->subjectLabel : null,
             $this->user !== '' ? 'User: '.($this->users[(int) $this->user] ?? '#'.(int) $this->user) : null,
             $this->searchFilterLine($this->search),
+            $this->sortColumn() === null ? null : $this->sortFilterLine('Newest first'),
         ]));
     }
 

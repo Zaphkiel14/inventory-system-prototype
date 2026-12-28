@@ -4,7 +4,7 @@
 
     {{-- Header --}}
     <flux:card variant="default">
-        <flux:heading size="xl" level="2">Stock Monitoring</flux:heading>
+        <flux:heading size="xl" level="1">Stock Monitoring</flux:heading>
         <flux:text class="mt-1">
             Usable, committed and free stock per item against its thresholds. Expand an item to see its batches in issue order.
         </flux:text>

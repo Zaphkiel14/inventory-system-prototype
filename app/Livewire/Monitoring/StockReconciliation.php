@@ -5,6 +5,7 @@ namespace App\Livewire\Monitoring;
 use App\Enums\ExportColumnType;
 use App\Livewire\Concerns\ClampsPerPage;
 use App\Livewire\Concerns\ExportsTables;
+use App\Livewire\Concerns\SortsTable;
 use App\Services\Inventory\StockReconciliation as ReconciliationService;
 use App\Support\InventoryCache;
 use Carbon\CarbonInterface;
@@ -48,6 +49,7 @@ class StockReconciliation extends Component
 {
     use ClampsPerPage;
     use ExportsTables;
+    use SortsTable;
     use WithPagination;
 
     public const RANGES = [
@@ -99,6 +101,16 @@ class StockReconciliation extends Component
     public string $status = 'all';
 
     public int $perPage = 10;
+
+    /** '' is by item name. */
+    public string $sortBy = '';
+
+    public string $sortDirection = 'asc';
+
+    /** The exceptions card's order; '' is by item, then date. */
+    public string $exceptionSortBy = '';
+
+    public string $exceptionSortDirection = 'asc';
 
     /** Paginator name and page size of the "Ledger exceptions" card. */
     public const EXCEPTIONS_PAGE_NAME = 'exceptionsPage';
@@ -154,8 +166,45 @@ class StockReconciliation extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('range', 'from', 'to', 'category', 'location', 'search', 'status');
+        $this->reset('range', 'from', 'to', 'category', 'location', 'search', 'status', 'sortBy', 'sortDirection', 'exceptionSortBy', 'exceptionSortDirection');
         $this->resetPage();
+        $this->resetPage(self::EXCEPTIONS_PAGE_NAME);
+    }
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'item' => 'Item',
+            'variance' => 'Variance',
+            'status' => 'Status',
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function exceptionSortOptions(): array
+    {
+        return [
+            'issue' => 'Issue',
+            'item' => 'Item',
+            'date' => 'Date',
+        ];
+    }
+
+    /** sort() for the exceptions card, which pages on its own. */
+    public function sortExceptions(string $column): void
+    {
+        if ($column === '') {
+            $this->reset('exceptionSortBy', 'exceptionSortDirection');
+        } elseif (! array_key_exists($column, $this->exceptionSortOptions())) {
+            return;
+        } elseif ($this->exceptionSortBy === $column) {
+            $this->exceptionSortDirection = $this->exceptionSortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->exceptionSortBy = $column;
+            $this->exceptionSortDirection = 'asc';
+        }
+
         $this->resetPage(self::EXCEPTIONS_PAGE_NAME);
     }
 
@@ -223,7 +272,58 @@ class StockReconciliation extends Component
     #[Computed]
     public function rows(): Collection
     {
-        return $this->service()->summary($this->period, $this->filters());
+        $rows = $this->service()->summary($this->period, $this->filters());
+        $column = $this->sortColumn();
+
+        if ($column === null) {
+            return $rows;
+        }
+
+        $statusRank = ['short' => 0, 'overflow' => 1, 'unverified' => 2, 'balanced' => 3];
+        $value = fn (array $row): mixed => match ($column) {
+            'variance' => $row['variance'],
+            'status' => $statusRank[$row['status']] ?? count($statusRank),
+            default => mb_strtolower($row['name']),
+        };
+        $sign = $this->sortDirection() === 'asc' ? 1 : -1;
+
+        // Unverified rows have no variance and stay last in both directions.
+        return $rows->sort(function (array $a, array $b) use ($value, $sign): int {
+            $first = $value($a);
+            $second = $value($b);
+
+            return (($first === null) <=> ($second === null))
+                ?: $sign * ($first <=> $second)
+                ?: (mb_strtolower($a['name']) <=> mb_strtolower($b['name']))
+                ?: ($a['item_id'] <=> $b['item_id']);
+        })->values();
+    }
+
+    /**
+     * The exceptions in the card's chosen order, for the card and the export.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    protected function sortedExceptions(): Collection
+    {
+        $column = array_key_exists($this->exceptionSortBy, $this->exceptionSortOptions()) ? $this->exceptionSortBy : null;
+
+        if ($column === null) {
+            return $this->exceptions;
+        }
+
+        $kindRank = array_flip(array_keys(self::EXCEPTION_KINDS));
+        $value = fn (array $exception): mixed => match ($column) {
+            'issue' => $kindRank[$exception['kind']] ?? count($kindRank),
+            'date' => $exception['occurred_at']?->getTimestamp(),
+            default => mb_strtolower((string) $exception['item_name']),
+        };
+        $sign = $this->exceptionSortDirection === 'desc' ? -1 : 1;
+
+        // Ties keep the default order (item, then date): sort() is stable.
+        return $this->exceptions
+            ->sort(fn (array $a, array $b): int => $sign * ($value($a) <=> $value($b)))
+            ->values();
     }
 
     /** @return LengthAwarePaginator<int, ReconciliationRow> */
@@ -268,7 +368,7 @@ class StockReconciliation extends Component
     #[Computed]
     public function pagedExceptions(): LengthAwarePaginator
     {
-        $exceptions = $this->exceptions;
+        $exceptions = $this->sortedExceptions();
         $current = $this->getPage(self::EXCEPTIONS_PAGE_NAME);
         $last = max(1, (int) ceil($exceptions->count() / self::EXCEPTIONS_PER_PAGE));
         $page = min(max(1, $current), $last);
@@ -416,7 +516,7 @@ class StockReconciliation extends Component
                         ['header' => 'Difference', 'type' => ExportColumnType::SignedInteger],
                         ['header' => 'Details', 'type' => ExportColumnType::Text],
                     ],
-                    'rows' => array_values($this->exceptions->map(fn (array $exception): array => [
+                    'rows' => array_values($this->sortedExceptions()->map(fn (array $exception): array => [
                         self::EXCEPTION_KINDS[$exception['kind']][0] ?? $exception['kind'],
                         $exception['item_name'],
                         $exception['batch_number'],
@@ -455,6 +555,10 @@ class StockReconciliation extends Component
             $this->category ? 'Category: '.($this->categories[$this->category] ?? '#'.$this->category) : null,
             $this->location ? 'Location: '.($this->locations[$this->location] ?? '#'.$this->location) : null,
             $this->searchFilterLine($this->search),
+            $this->sortColumn() === null ? null : $this->sortFilterLine('Item'),
+            array_key_exists($this->exceptionSortBy, $this->exceptionSortOptions())
+                ? 'Exceptions sort: '.$this->exceptionSortOptions()[$this->exceptionSortBy].($this->exceptionSortDirection === 'desc' ? ' (descending)' : ' (ascending)')
+                : null,
             $this->status !== 'all' ? 'Status: '.self::STATUSES[$this->status] : null,
             $this->asOfToday ? null : 'Actual = ledger balance recorded at end of period (batches only hold current stock)',
             $this->totals['unverified'] > 0 ? 'Unverified: no per-location balance history for past dates.' : null,

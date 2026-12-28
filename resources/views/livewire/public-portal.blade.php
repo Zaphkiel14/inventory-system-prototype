@@ -44,7 +44,7 @@
             'steps' => [
                 ['anchor' => 'portal.tabs', 'title' => 'Welcome', 'description' => 'Use this page to ask the supply office for items, then follow your request until it is released. No account is needed.', 'side' => 'bottom', 'align' => 'center'],
                 ['anchor' => 'portal.requester', 'title' => 'Who is asking', 'description' => 'Enter your name and your immediate supervisor. Add an email if you want status updates.'],
-                ['anchor' => 'portal.designation', 'title' => 'Your designation', 'description' => 'Search for your department or section. Sections are grouped under their department.'],
+                ['anchor' => 'portal.designation', 'title' => 'Your requesting area', 'description' => 'Search for your department or section. Sections are grouped under their department.'],
                 ['anchor' => 'portal.items', 'title' => 'What you need', 'description' => 'Pick an item and the quantity. The list shows how much is currently available.', 'side' => 'top'],
                 ['anchor' => 'portal.add-item', 'title' => 'More than one item', 'description' => 'Add as many lines as you need in a single request.', 'side' => 'left'],
                 ['anchor' => 'portal.submit', 'title' => 'Review, then submit', 'description' => 'You get to check everything before sending. After you submit, save the tracking number shown.', 'side' => 'top', 'align' => 'end'],

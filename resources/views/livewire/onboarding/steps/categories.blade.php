@@ -4,7 +4,7 @@
 <flux:card>
     <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl" level="2">Inventory Categories</flux:heading>
+            <flux:heading size="xl" level="2">Categories</flux:heading>
             <flux:text class="mt-1">Manage your inventory Categories.</flux:text>
         </div>
 
@@ -12,7 +12,7 @@
             <flux:input aria-label="Search categories" class="w-full sm:w-64" icon="magnifying-glass" size="sm"
                 placeholder="Search Categories" data-tour="categories.search" />
             <flux:button type="button" size="sm" icon="plus" data-tour="categories.add"
-                x-on:click="$flux.modal('demo-category-create').show()">Add Category</flux:button>
+                x-on:click="$flux.modal('demo-category-create').show()">Add category</flux:button>
         </div>
     </div>
 
@@ -45,22 +45,25 @@
     </flux:table>
 </flux:card>
 
-{{-- Replica of the Add Category modal (livewire/inventory/category-create-form.blade.php).
+{{-- Replica of the Add category modal (livewire/inventory/category-create-form.blade.php).
      No <form>, no submit: every field is disabled or read-only and Save Category is inert. --}}
 <flux:modal name="demo-category-create" class="md:w-[600px]" :dismissible="false">
     <div class="space-y-6">
         <div class="pr-8">
-            <flux:heading size="lg">Inventory Category</flux:heading>
+            <flux:heading size="lg">Add inventory category</flux:heading>
             <flux:text class="mt-1">Add a new inventory category to group your items.</flux:text>
         </div>
 
         <div class="space-y-4" data-tour="categories.form">
-            <flux:input label="Category Name" :value="$category['name'] ?? ''" readonly />
+            <flux:input label="Category Name" :value="$category['name'] ?? ''" readonly aria-required="true" />
 
             <flux:textarea label="Description" badge="Optional" readonly>{{ $category['description'] ?? '' }}</flux:textarea>
 
-            <flux:checkbox label="Active" description="Category can be assigned to items."
-                :checked="(bool) ($category['is_active'] ?? true)" disabled />
+            <flux:field variant="inline">
+                <flux:checkbox :checked="(bool) ($category['is_active'] ?? true)" disabled />
+                <x-field-label label="Active"
+                    hint="Category can be assigned to items." />
+            </flux:field>
         </div>
 
         <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">

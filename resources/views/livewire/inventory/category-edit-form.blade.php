@@ -3,7 +3,7 @@
 
         {{-- Header --}}
         <div>
-            <flux:heading size="lg">Edit Category</flux:heading>
+            <flux:heading size="lg" level="2">Edit inventory category</flux:heading>
             <flux:text class="mt-1">
                 Change the name, description or status of this category.
             </flux:text>
@@ -15,7 +15,12 @@
 
             <flux:textarea wire:model="form.description" label="Description" badge="Optional" />
 
-            <flux:checkbox wire:model="form.is_active" label="Active" description="Category can be assigned to items." />
+            <flux:field variant="inline">
+                <flux:checkbox wire:model="form.is_active" />
+                <x-field-label label="Active"
+                    hint="Category can be assigned to items." />
+                <flux:error name="form.is_active" />
+            </flux:field>
 
             {{-- Footer --}}
             <div class="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">

@@ -6,7 +6,7 @@
     <flux:card variant="default">
         <flux:skeleton.group animate="pulse" class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Reports</flux:heading>
+                <flux:heading size="xl" level="1">Reports</flux:heading>
                 <div class="mt-1 flex flex-wrap items-center gap-x-1">
                     <flux:text>Stock levels, movement and activity for</flux:text>
                     <flux:skeleton.line class="w-48" aria-hidden="true" />

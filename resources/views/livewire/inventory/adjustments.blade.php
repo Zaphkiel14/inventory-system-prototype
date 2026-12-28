@@ -1,7 +1,7 @@
 <flux:card variant="default">
 
     <div class="mb-4">
-        <flux:heading size="xl" level="2">Stock Adjustments</flux:heading>
+        <flux:heading size="xl" level="1">Adjustments</flux:heading>
         <flux:text class="mt-1">
             Permanent record of damage, losses, expiry write-offs, count corrections and returns.
         </flux:text>
@@ -23,7 +23,7 @@
             </flux:select>
 
             <flux:modal.trigger name="create-adjustment">
-                <flux:button size="sm" icon="plus">New Adjustment</flux:button>
+                <flux:button size="sm" variant="primary" icon="plus">New Adjustment</flux:button>
             </flux:modal.trigger>
         </div>
     </div>
@@ -31,19 +31,36 @@
     @livewire('inventory.adjustment-create-form')
 
     <div x-data="{ open: null, toggle(id) { this.open = this.open === id ? null : id } }">
-    <flux:table :paginate="$this->adjustments" class="transition-opacity"
-        wire:loading.delay.class="opacity-60" wire:target="search,type,gotoPage,nextPage,previousPage,setPage">
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
+    <x-result-count :total="$this->adjustments->total()" />
+    <flux:table :paginate="$this->adjustments" class="stack-table transition-opacity"
+        wire:loading.delay.class="opacity-60" wire:target="search,type,gotoPage,nextPage,previousPage,setPage,sort">
         <flux:table.columns>
             <flux:table.column class="w-8"><span class="sr-only">Details</span></flux:table.column>
-            <flux:table.column>Date</flux:table.column>
-            <flux:table.column>Type</flux:table.column>
-            <flux:table.column>Item / Batch</flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'created_at'" :aria-sort="$sortBy === 'created_at' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('created_at')">
+                Date
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'type'" :aria-sort="$sortBy === 'type' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('type')">
+                Type
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'item'" :aria-sort="$sortBy === 'item' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('item')">
+                Item / Batch
+            </flux:table.column>
             <flux:table.column align="end">Previous</flux:table.column>
             <flux:table.column align="end">Change</flux:table.column>
             <flux:table.column align="end">New</flux:table.column>
             <flux:table.column>Reason</flux:table.column>
-            <flux:table.column>Requested By</flux:table.column>
-            <flux:table.column>Approved By</flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'requested_by'" :aria-sort="$sortBy === 'requested_by' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('requested_by')">
+                Requested By
+            </flux:table.column>
+            <flux:table.column sortable :sorted="$sortBy === 'approved_by'" :aria-sort="$sortBy === 'approved_by' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                wire:click="sort('approved_by')">
+                Approved By
+            </flux:table.column>
             <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
         </flux:table.columns>
 
@@ -56,7 +73,7 @@
                         <flux:button size="xs" variant="ghost" square x-on:click="toggle({{ $adjustment->id }})"
                             x-bind:aria-expanded="open === {{ $adjustment->id }}"
                             aria-controls="adjustment-details-{{ $adjustment->id }}"
-                            aria-label="Show details for this adjustment">
+                            aria-label="Show details for {{ $adjustment->type?->label() ?? 'adjustment' }} of {{ $batch?->inventoryItem?->name }}, {{ $adjustment->created_at->format('M d, Y h:i A') }}">
                             <flux:icon.chevron-right variant="micro" class="transition-transform"
                                 x-bind:class="open === {{ $adjustment->id }} && 'rotate-90'" />
                         </flux:button>
@@ -104,7 +121,7 @@
                     <flux:table.cell align="end">
                         <flux:button size="xs" variant="ghost" icon="eye"
                             x-on:click="$flux.modal('view-adjustment').show(); $wire.view({{ $adjustment->id }})"
-                            aria-label="View adjustment of {{ $batch?->inventoryItem?->name }}">
+                            aria-label="View adjustment of {{ $batch?->inventoryItem?->name }}, {{ $adjustment->created_at->format('M d, Y h:i A') }}">
                             View
                         </flux:button>
                     </flux:table.cell>
@@ -181,7 +198,7 @@
             <div class="space-y-6" wire:key="view-adjustment-{{ $viewed->id }}">
                 <div class="pr-8">
                     <div class="flex flex-wrap items-center gap-2">
-                        <flux:heading size="lg">{{ $viewedBatch?->inventoryItem?->name ?? 'Stock adjustment' }}</flux:heading>
+                        <flux:heading size="lg" level="2">{{ $viewedBatch?->inventoryItem?->name ?? 'Stock adjustment' }}</flux:heading>
                         @if ($viewed->type)
                             <flux:badge size="sm" :color="$viewed->type->color()">{{ $viewed->type->label() }}</flux:badge>
                         @endif

@@ -19,7 +19,7 @@
     <flux:card variant="default">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Stock Reconciliation</flux:heading>
+                <flux:heading size="xl" level="1">Stock Reconciliation</flux:heading>
                 <flux:text class="mt-1">
                     Checks that opening + received − issued ± adjusted equals the stock actually on hand, and flags ledger entries that do not add up.
                 </flux:text>
@@ -33,18 +33,18 @@
     <div @class(['grid grid-cols-1 gap-4 sm:grid-cols-2', 'xl:grid-cols-5' => $totals['unverified'] === 0, 'xl:grid-cols-6' => $totals['unverified'] > 0])>
         @foreach ([
             ['Items checked', $totals['items'], 'clipboard-document-check', null],
-            ['Balanced', $totals['balanced'], 'check-circle', 'text-emerald-600 dark:text-emerald-400'],
-            ['Short', $totals['short'], 'arrow-trending-down', 'text-red-600 dark:text-red-400'],
-            ['Overflow', $totals['overflow'], 'arrow-trending-up', 'text-amber-600 dark:text-amber-400'],
-            ...($totals['unverified'] > 0 ? [['Unverified', $totals['unverified'], 'question-mark-circle', 'text-zinc-500 dark:text-zinc-400']] : []),
-            ['Exceptions', $exceptions->count(), 'exclamation-triangle', $exceptions->isNotEmpty() ? 'text-red-600 dark:text-red-400' : null],
+            ['Balanced', $totals['balanced'], 'check-circle', 'text-emerald-700! dark:text-emerald-400!'],
+            ['Short', $totals['short'], 'arrow-trending-down', 'text-red-600! dark:text-red-400!'],
+            ['Overflow', $totals['overflow'], 'arrow-trending-up', 'text-amber-700! dark:text-amber-400!'],
+            ...($totals['unverified'] > 0 ? [['Unverified', $totals['unverified'], 'question-mark-circle', 'text-zinc-500! dark:text-zinc-400!']] : []),
+            ['Exceptions', $exceptions->count(), 'exclamation-triangle', $exceptions->isNotEmpty() ? 'text-red-600! dark:text-red-400!' : null],
         ] as [$label, $value, $icon, $tone])
             <flux:card size="sm" class="flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                     <flux:text size="sm">{{ $label }}</flux:text>
                     <flux:icon :name="$icon" variant="micro" class="text-zinc-400" />
                 </div>
-                <flux:heading size="xl" @class(['tabular-nums', $tone ? $tone.'!' : null])>{{ number_format($value) }}</flux:heading>
+                <flux:heading size="xl" @class(['tabular-nums', $tone])>{{ number_format($value) }}</flux:heading>
             </flux:card>
         @endforeach
     </div>
@@ -116,19 +116,30 @@
 
     {{-- Items --}}
     <flux:card>
-        <div wire:loading.class="opacity-60" wire:target="search,range,from,to,category,location,status,clearFilters,gotoPage,nextPage,previousPage">
+        <div wire:loading.class="opacity-60" wire:target="search,range,from,to,category,location,status,clearFilters,sort,gotoPage,nextPage,previousPage">
             @if ($rows->isNotEmpty())
-                <flux:table :paginate="$this->pagedRows">
+                <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
+                <x-result-count :total="$this->pagedRows->total()" />
+                <flux:table :paginate="$this->pagedRows" class="stack-table">
                     <flux:table.columns>
-                        <flux:table.column>Item</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'item'" :aria-sort="$sortBy === 'item' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('item')">
+                            Item
+                        </flux:table.column>
                         <flux:table.column align="end">Opening</flux:table.column>
                         <flux:table.column align="end">Received (+)</flux:table.column>
                         <flux:table.column align="end">Issued (−)</flux:table.column>
                         <flux:table.column align="end">Adjusted (±)</flux:table.column>
                         <flux:table.column align="end">Expected</flux:table.column>
                         <flux:table.column align="end">Actual</flux:table.column>
-                        <flux:table.column align="end">Variance</flux:table.column>
-                        <flux:table.column>Status</flux:table.column>
+                        <flux:table.column align="end" sortable :sorted="$sortBy === 'variance'" :aria-sort="$sortBy === 'variance' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('variance')">
+                            Variance
+                        </flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                            wire:click="sort('status')">
+                            Status
+                        </flux:table.column>
                         <flux:table.column>Exceptions</flux:table.column>
                         <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
                     </flux:table.columns>
@@ -151,7 +162,7 @@
                                 <flux:table.cell align="end" @class([
                                     'tabular-nums font-medium',
                                     'text-red-600 dark:text-red-400' => $row['variance'] !== null && $row['variance'] < 0,
-                                    'text-amber-600 dark:text-amber-400' => $row['variance'] !== null && $row['variance'] > 0,
+                                    'text-amber-700 dark:text-amber-400' => $row['variance'] !== null && $row['variance'] > 0,
                                 ])>
                                     {{ $row['variance'] === null ? '—' : $signed($row['variance']) }}
                                 </flux:table.cell>
@@ -236,12 +247,23 @@
                 <flux:badge size="sm" color="red" class="shrink-0 tabular-nums">{{ number_format($pagedExceptions->total()) }}</flux:badge>
             </div>
 
-            <flux:table :paginate="$pagedExceptions">
+            <x-table-sort :options="$this->exceptionSortOptions()" :sort-by="$exceptionSortBy" :direction="$exceptionSortDirection" action="sortExceptions" property="exceptionSortBy" default-order />
+            <x-result-count :total="$pagedExceptions->total()" />
+            <flux:table :paginate="$pagedExceptions" class="stack-table">
                 <flux:table.columns>
-                    <flux:table.column>Issue</flux:table.column>
-                    <flux:table.column>Item</flux:table.column>
+                    <flux:table.column sortable :sorted="$exceptionSortBy === 'issue'" :aria-sort="$exceptionSortBy === 'issue' ? ($exceptionSortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$exceptionSortDirection"
+                        wire:click="sortExceptions('issue')">
+                        Issue
+                    </flux:table.column>
+                    <flux:table.column sortable :sorted="$exceptionSortBy === 'item'" :aria-sort="$exceptionSortBy === 'item' ? ($exceptionSortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$exceptionSortDirection"
+                        wire:click="sortExceptions('item')">
+                        Item
+                    </flux:table.column>
                     <flux:table.column>Batch</flux:table.column>
-                    <flux:table.column>Date</flux:table.column>
+                    <flux:table.column sortable :sorted="$exceptionSortBy === 'date'" :aria-sort="$exceptionSortBy === 'date' ? ($exceptionSortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$exceptionSortDirection"
+                        wire:click="sortExceptions('date')">
+                        Date
+                    </flux:table.column>
                     <flux:table.column align="end">Expected</flux:table.column>
                     <flux:table.column align="end">Actual</flux:table.column>
                     <flux:table.column align="end">Difference</flux:table.column>
@@ -280,7 +302,7 @@
 
         <div class="space-y-6">
             <div>
-                <flux:heading size="lg">Exceptions{{ $itemName ? ' — '.$itemName : '' }}</flux:heading>
+                <flux:heading size="lg" level="2">Exceptions{{ $itemName ? ' — '.$itemName : '' }}</flux:heading>
                 <flux:text size="sm" class="mt-1">
                     {{ $start->format('M j, Y') }} – {{ $end->format('M j, Y') }}
                 </flux:text>

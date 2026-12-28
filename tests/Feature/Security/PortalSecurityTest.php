@@ -5,8 +5,11 @@ use App\Livewire\Portal\TrackRequest;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
 use App\Models\Requisitions;
+use App\Notifications\NewRequisitionSubmitted;
 use App\Notifications\RequisitionReceived;
+use App\Notifications\RequisitionStatusUpdated;
 use App\Support\MailLogo;
+use Illuminate\Mail\Markdown;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
@@ -51,17 +54,34 @@ test('a guest cannot open another requisition on the tracker by setting its id',
     $tracker->assertDontSee('TRK-SECRET99')
         ->assertDontSee('Victim Requester')
         ->assertDontSee('Confidential Item');
-})->skip('Open: TrackRequest::$requisitionId is not #[Locked], so any requisition can be read by id (IDOR).');
+});
 
-test('markdown typed into a public request cannot inject links into the confirmation email', function () {
+test('markdown typed into a public request cannot inject links or images into an email', function (string $notification) {
     $this->victim->update([
         'requester_email' => 'target@example.com',
-        'requester_name' => 'there. [Verify your account](https://evil.example/login) to keep your request',
+        'requester_name' => "there. [Verify your account](https://evil.example/login) to keep your request\n\n![pixel](https://evil.example/pixel.png)\n\n<a href=\"https://evil.example/html\">here</a> <https://evil.example/auto>",
+        'purpose' => "Supplies\n\n[Open](https://evil.example/purpose)",
     ]);
 
-    $html = (string) (new RequisitionReceived($this->victim->fresh()))
+    $html = (string) (new $notification($this->victim->fresh()))
         ->toMail((new AnonymousNotifiable)->route('mail', 'target@example.com'))
         ->render();
 
-    expect($html)->not->toContain('href="https://evil.example/login"');
-})->skip('Open: requester-controlled text is parsed as Markdown in the portal emails, so a guest can send branded phishing links to any address.');
+    // Only real tags count: typed HTML may still be shown as escaped text.
+    expect($html)->not->toMatch('/<(a|img)\b[^>]*evil\.example/i')
+        ->toContain('[Verify your account](https://evil.example/login)');
+})->with([
+    'request received' => RequisitionReceived::class,
+    'status updated' => RequisitionStatusUpdated::class,
+    'new request alert to staff' => NewRequisitionSubmitted::class,
+]);
+
+test('a name with markdown characters reads normally in both parts of the email', function () {
+    $this->victim->update(['requester_name' => "Ana_Marie *Jo* O'Neil & Co"]);
+
+    $mail = (new RequisitionReceived($this->victim->fresh()))->toMail(new AnonymousNotifiable);
+    $text = (string) app(Markdown::class)->renderText($mail->markdown, $mail->data());
+
+    expect($text)->toContain("Hello Ana_Marie *Jo* O'Neil & Co,")
+        ->and(html_entity_decode((string) $mail->render(), ENT_QUOTES))->toContain("Hello Ana_Marie *Jo* O'Neil & Co,");
+});

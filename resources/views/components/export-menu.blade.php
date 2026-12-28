@@ -42,7 +42,7 @@
     <flux:modal name="export-limit" class="md:w-96">
         <div class="space-y-6">
             <div>
-                <flux:heading size="lg">Too many rows to export</flux:heading>
+                <flux:heading size="lg" level="2">Too many rows to export</flux:heading>
                 <flux:text class="mt-2">
                     This <span x-text="blocked.format"></span> export would have
                     <span class="font-medium" x-text="blocked.rows.toLocaleString()"></span> rows, and the limit for this page is

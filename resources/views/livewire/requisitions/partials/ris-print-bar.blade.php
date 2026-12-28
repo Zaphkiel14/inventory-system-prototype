@@ -22,7 +22,7 @@ Expects: $selected (the component's selected requisition ids).
 
         <div class="flex flex-wrap items-center gap-3 sm:ms-auto">
             <flux:text size="sm">Up to {{ \App\Services\Property\RisBatch::MAX_SELECTION }} requisitions or {{ number_format(\App\Services\Property\RisBatch::MAX_LINES) }} lines per batch</flux:text>
-            <flux:button size="sm" variant="primary" icon="printer" wire:click="printSelected"
+            <flux:button size="sm" icon="printer" wire:click="printSelected"
                 x-bind:disabled="$wire.selected.length === 0">
                 Print RIS (<span x-text="$wire.selected.length.toLocaleString()">{{ $selectedCount }}</span>)
             </flux:button>

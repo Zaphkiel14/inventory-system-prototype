@@ -4,7 +4,7 @@
 
     <flux:skeleton.group animate="pulse">
         <div class="mb-4">
-            <flux:heading size="xl" level="2">Users</flux:heading>
+            <flux:heading size="xl" level="1">Users</flux:heading>
             <flux:text class="mt-1">Manage who can sign in, who is an admin and who gets stock alerts.</flux:text>
         </div>
 

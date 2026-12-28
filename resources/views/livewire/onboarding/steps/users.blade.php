@@ -10,7 +10,7 @@
         <div class="md:flex-1">
             <flux:input aria-label="Search users" icon="magnifying-glass" size="sm" placeholder="Search name or email" />
         </div>
-        <flux:button type="button" size="sm" icon="plus" data-tour="users.add">Add User</flux:button>
+        <flux:button type="button" size="sm" icon="plus" data-tour="users.add">Add user</flux:button>
     </div>
 
     <flux:table data-tour="users.table">

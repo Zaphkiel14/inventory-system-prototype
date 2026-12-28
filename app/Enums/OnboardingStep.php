@@ -62,7 +62,7 @@ enum OnboardingStep: string
             self::Suppliers => 'Record who delivers or donates stock. Suppliers with deliveries can only be deactivated.',
             self::StorageLocations => 'Set up where stock is kept, such as the Main Pharmacy.',
             self::Items => 'Define each item, its unit, reorder levels, and whether it tracks expiry or is property.',
-            self::Receiving => 'Record a delivery. Each line creates a batch with its own lot and expiry.',
+            self::Receiving => 'Use Receive Stock to record a delivery. Each line creates a batch with its own lot and expiry.',
             self::Stocks => 'See available and committed quantities per item, and which batch goes out first (FEFO).',
             self::Adjustments => 'Correct a batch for damage, loss, expiry or a recount. Adjustments are append-only.',
             self::Requests => 'Offices request supplies through the public portal, and requests land here.',

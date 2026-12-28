@@ -4,15 +4,18 @@ namespace App\Livewire\Forms;
 
 use App\Enums\IcsTagging;
 use App\Enums\PaperSize;
+use App\Support\IntegrationSettings;
 use App\Support\Money;
 use App\Support\PropertySettings;
 use Closure;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
 
 /**
- * Edits the property-document settings (App\Support\PropertySettings).
+ * Edits the property-document settings (App\Support\PropertySettings) and the
+ * admin-only switch for the Registration Requests page.
  * Thresholds are kept as strings so they round-trip through inputs exactly.
  */
 class PropertySettingsForm extends Form
@@ -41,6 +44,9 @@ class PropertySettingsForm extends Form
     /** bool once loaded; junk from a hand-made request arrives as is, to be rejected by validation. */
     public bool|int|string|null $tag_qr = false;
 
+    /** Like $tag_qr. Saved only for users allowed to manage features. */
+    public bool|int|string|null $show_registration_requests = false;
+
     /**
      * Fill the form when the page opens (stored values, else the defaults).
      */
@@ -66,6 +72,7 @@ class PropertySettingsForm extends Form
         $this->ics_pattern = PropertySettings::icsPattern();
         $this->par_pattern = PropertySettings::parPattern();
         $this->tag_qr = PropertySettings::tagQrEnabled();
+        $this->show_registration_requests = IntegrationSettings::registrationRequestsVisible();
     }
 
     /**
@@ -87,6 +94,7 @@ class PropertySettingsForm extends Form
             'ics_pattern' => ['required', 'string', 'max:255', $this->validPattern()],
             'par_pattern' => ['required', 'string', 'max:255', $this->validPattern()],
             'tag_qr' => ['boolean'],
+            'show_registration_requests' => ['boolean'],
         ];
     }
 
@@ -107,6 +115,7 @@ class PropertySettingsForm extends Form
             'ics_pattern' => 'ICS number pattern',
             'par_pattern' => 'PAR number pattern',
             'tag_qr' => 'QR code on property tags',
+            'show_registration_requests' => 'show Registration Requests to staff',
         ];
     }
 
@@ -129,6 +138,10 @@ class PropertySettingsForm extends Form
             PropertySettings::setIcsPattern($this->ics_pattern);
             PropertySettings::setParPattern($this->par_pattern);
             PropertySettings::setTagQrEnabled((bool) $this->tag_qr);
+
+            if (Gate::allows('manage-features')) {
+                IntegrationSettings::setRegistrationRequestsVisible((bool) $this->show_registration_requests);
+            }
         });
     }
 

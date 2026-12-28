@@ -223,11 +223,11 @@ test('tampered filters are sanitized before exporting', function (string $page, 
         $component->call($export)->assertOk()->assertFileDownloaded();
     }
 })->with([
-    'stock' => [StockMonitoring::class, ['status' => "' OR 1=1 --", 'sort' => 'name; DROP TABLE users', 'category' => '1 OR 1=1', 'perPage' => 0]],
-    'expiration' => [ExpirationMonitoring::class, ['status' => 'bogus', 'sort' => '(select 1)', 'location' => '../../.env', 'perPage' => 0]],
-    'transactions' => [TransactionHistory::class, ['range' => 'custom', 'from' => '<script>', 'to' => "';--", 'type' => 'x', 'direction' => 'x', 'user' => '1 OR 1=1', 'order' => 'id; --', 'perPage' => 0]],
-    'reconciliation' => [StockReconciliation::class, ['range' => 'custom', 'from' => '<script>', 'to' => "';--", 'status' => 'bogus', 'category' => -1, 'location' => -1]],
-    'audit logs' => [AuditLogs::class, ['action' => 'bogus', 'auditableType' => "x' OR '1'='1", 'from' => '9999-99-99', 'to' => '<script>', 'user' => '1 OR 1=1', 'perPage' => 0]],
+    'stock' => [StockMonitoring::class, ['status' => "' OR 1=1 --", 'sortBy' => 'name; DROP TABLE users', 'sortDirection' => 'x', 'category' => '1 OR 1=1', 'perPage' => 0]],
+    'expiration' => [ExpirationMonitoring::class, ['status' => 'bogus', 'sortBy' => '(select 1)', 'sortDirection' => 'x', 'location' => '../../.env', 'perPage' => 0]],
+    'transactions' => [TransactionHistory::class, ['range' => 'custom', 'from' => '<script>', 'to' => "';--", 'type' => 'x', 'direction' => 'x', 'user' => '1 OR 1=1', 'sortBy' => 'id; --', 'sortDirection' => 'x', 'perPage' => 0]],
+    'reconciliation' => [StockReconciliation::class, ['range' => 'custom', 'from' => '<script>', 'to' => "';--", 'status' => 'bogus', 'category' => -1, 'location' => -1, 'sortBy' => 'name; --', 'sortDirection' => 'x', 'exceptionSortBy' => '1 OR 1=1']],
+    'audit logs' => [AuditLogs::class, ['action' => 'bogus', 'auditableType' => "x' OR '1'='1", 'from' => '9999-99-99', 'to' => '<script>', 'user' => '1 OR 1=1', 'sortBy' => '(select 1)', 'sortDirection' => 'x', 'perPage' => 0]],
 ]);
 
 test('paging properties cannot get more rows past the export cap', function (string $export, int $cap) {

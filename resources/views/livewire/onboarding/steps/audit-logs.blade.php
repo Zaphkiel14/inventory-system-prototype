@@ -68,9 +68,9 @@
 
     <flux:table data-tour="audit-logs.table">
         <flux:table.columns>
-            <flux:table.column>When</flux:table.column>
-            <flux:table.column>User</flux:table.column>
-            <flux:table.column>Action</flux:table.column>
+            <flux:table.column sortable>When</flux:table.column>
+            <flux:table.column sortable>User</flux:table.column>
+            <flux:table.column sortable>Action</flux:table.column>
             <flux:table.column>Record</flux:table.column>
             <flux:table.column>Reason</flux:table.column>
             <flux:table.column align="end">Changes</flux:table.column>

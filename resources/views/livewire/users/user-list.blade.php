@@ -1,7 +1,7 @@
 <flux:card>
 
     <div class="mb-4">
-        <flux:heading size="xl" level="2">Users</flux:heading>
+        <flux:heading size="xl" level="1">Users</flux:heading>
         <flux:text class="mt-1">Manage who can sign in, who is an admin and who gets stock alerts.</flux:text>
     </div>
 
@@ -12,36 +12,38 @@
                 wire:model.live.debounce.500ms="search" />
         </div>
 
-        <flux:button size="sm" icon="plus" x-on:click="$flux.modal('user-create-form').show()">
-            Add User
+        <flux:button size="sm" variant="primary" icon="plus" x-on:click="$flux.modal('user-create-form').show()">
+            Add user
         </flux:button>
     </div>
 
-    <flux:table :paginate="$this->users" class="transition-opacity"
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" />
+    <x-result-count :total="$this->users->total()" />
+    <flux:table :paginate="$this->users" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60"
         wire:target="search,sort,toggleAdmin,toggleActive,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
-            <flux:table.column sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('name')">
                 Name
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'email'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'email'" :aria-sort="$sortBy === 'email' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('email')">
                 Email
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'is_admin'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'is_admin'" :aria-sort="$sortBy === 'is_admin' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('is_admin')">
                 Role
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :aria-sort="$sortBy === 'is_active' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('is_active')">
                 Status
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'created_at'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'created_at'" :aria-sort="$sortBy === 'created_at' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('created_at')">
                 Created
             </flux:table.column>
@@ -99,16 +101,26 @@
 
                                     <flux:menu.item :icon="$user->is_admin ? 'shield-exclamation' : 'shield-check'"
                                         :disabled="$isSelf"
-                                        wire:click="toggleAdmin({{ $user->id }})"
-                                        wire:confirm="{{ $user->is_admin ? 'Remove admin access from '.$user->name.'?' : 'Make '.$user->name.' an admin?' }}">
+                                        x-on:click="$dispatch('confirm-action', {
+                                            title: {{ \Illuminate\Support\Js::from($user->is_admin ? 'Remove admin access?' : 'Make this user an admin?') }},
+                                            message: {{ \Illuminate\Support\Js::from($user->is_admin ? $user->name.' will lose access to user management.' : $user->name.' will be able to manage users.') }},
+                                            confirmLabel: {{ \Illuminate\Support\Js::from($user->is_admin ? 'Remove admin access' : 'Make admin') }},
+                                            destructive: {{ \Illuminate\Support\Js::from((bool) $user->is_admin) }},
+                                            run: () => $wire.toggleAdmin({{ \Illuminate\Support\Js::from($user->id) }}),
+                                        })">
                                         {{ $user->is_admin ? 'Remove admin' : 'Make admin' }}
                                     </flux:menu.item>
 
                                     <flux:menu.item :icon="$user->is_active ? 'no-symbol' : 'check-circle'"
                                         :variant="$user->is_active ? 'danger' : null"
                                         :disabled="$isSelf"
-                                        wire:click="toggleActive({{ $user->id }})"
-                                        wire:confirm="{{ $user->is_active ? 'Deactivate '.$user->name.'? They will no longer be able to sign in.' : 'Activate '.$user->name.'?' }}">
+                                        x-on:click="$dispatch('confirm-action', {
+                                            title: {{ \Illuminate\Support\Js::from($user->is_active ? 'Deactivate this user?' : 'Activate this user?') }},
+                                            message: {{ \Illuminate\Support\Js::from($user->is_active ? $user->name.' will no longer be able to sign in.' : $user->name.' will be able to sign in again.') }},
+                                            confirmLabel: {{ \Illuminate\Support\Js::from($user->is_active ? 'Deactivate user' : 'Activate user') }},
+                                            destructive: {{ \Illuminate\Support\Js::from((bool) $user->is_active) }},
+                                            run: () => $wire.toggleActive({{ \Illuminate\Support\Js::from($user->id) }}),
+                                        })">
                                         {{ $user->is_active ? 'Deactivate' : 'Activate' }}
                                     </flux:menu.item>
                                 </flux:menu>

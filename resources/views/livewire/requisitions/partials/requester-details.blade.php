@@ -5,7 +5,7 @@
         <flux:text variant="strong">{{ $requisition->supervisor_name ?: '—' }}</flux:text>
     </div>
     <div class="sm:col-span-2">
-        <flux:text size="sm">Designation</flux:text>
+        <flux:text size="sm">Requesting Area</flux:text>
         <flux:text variant="strong">{{ $requisition->designation ?: '—' }}</flux:text>
     </div>
     <div class="sm:col-span-3">

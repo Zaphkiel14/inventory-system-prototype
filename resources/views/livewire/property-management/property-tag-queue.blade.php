@@ -12,9 +12,9 @@
     @endphp
 
     <div class="mb-4">
-        <flux:heading size="xl" level="2">Property Tags</flux:heading>
+        <flux:heading size="xl" level="1">Property Tags</flux:heading>
         <flux:text class="mt-1">
-            Tags from finalized ICS and PAR documents. Select tags, pick the sticker sheet and the first free slot, then print and confirm which came out right.
+            Tags from finalized <x-term-tip term="ICS" /> and <x-term-tip term="PAR" /> documents. Select tags, pick the sticker sheet and the first free slot, then print and confirm which came out right.
         </flux:text>
     </div>
 
@@ -64,18 +64,35 @@
 
             <flux:error name="selected" />
 
-            <flux:table :paginate="$this->tags" class="transition-opacity"
+            <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" default-order />
+            <x-result-count :total="$this->tags->total()" />
+            <flux:table :paginate="$this->tags" class="stack-table transition-opacity"
                 wire:loading.delay.class="opacity-60"
-                wire:target="search,status,documentType,fundCluster,office,from,to,gotoPage,nextPage,previousPage,setPage">
+                wire:target="search,status,documentType,fundCluster,office,from,to,gotoPage,nextPage,previousPage,setPage,sort">
                 <flux:table.columns>
                     <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
-                    <flux:table.column>Property No.</flux:table.column>
-                    <flux:table.column>Item</flux:table.column>
-                    <flux:table.column>Accountable Person</flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'property_number'" :aria-sort="$sortBy === 'property_number' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('property_number')">
+                        Property No.
+                    </flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'item_name'" :aria-sort="$sortBy === 'item_name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('item_name')">
+                        Item
+                    </flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'to_name'" :aria-sort="$sortBy === 'to_name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('to_name')">
+                        Accountable Person
+                    </flux:table.column>
                     <flux:table.column>Document</flux:table.column>
-                    <flux:table.column>Status</flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('status')">
+                        Status
+                    </flux:table.column>
                     <flux:table.column align="end">Prints</flux:table.column>
-                    <flux:table.column>Last Printed</flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'last_printed'" :aria-sort="$sortBy === 'last_printed' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('last_printed')">
+                        Last Printed
+                    </flux:table.column>
                 </flux:table.columns>
 
                 <flux:table.rows>
@@ -169,7 +186,7 @@
                     @if ($perSheet > 0)
                         <div class="mt-2 grid gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-2 dark:border-white/10 dark:bg-white/5"
                             style="grid-template-columns: repeat({{ $columns }}, minmax(0, 1fr));"
-                            role="radiogroup" aria-label="Start slot">
+                            role="radiogroup" aria-label="Start slot" aria-required="true">
                             @for ($slot = 1; $slot <= $perSheet; $slot++)
                                 <flux:button size="xs" wire:key="slot-{{ $slot }}"
                                     :variant="$slot === $start ? 'primary' : ($slot < $start ? 'subtle' : 'filled')"
@@ -189,22 +206,22 @@
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="rounded-lg bg-zinc-50 p-2 dark:bg-white/5">
                         <div class="text-lg font-semibold tabular-nums text-zinc-800 dark:text-white">{{ number_format($summary['count']) }}</div>
-                        <flux:text size="sm">tags</flux:text>
+                        <flux:text size="sm" class="dark:text-zinc-200">tags</flux:text>
                     </div>
                     <div class="rounded-lg bg-zinc-50 p-2 dark:bg-white/5">
-                        <div class="text-lg font-semibold tabular-nums {{ $summary['printed'] > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-800 dark:text-white' }}">{{ number_format($summary['printed']) }}</div>
-                        <flux:text size="sm">printed before</flux:text>
+                        <div class="text-lg font-semibold tabular-nums {{ $summary['printed'] > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-800 dark:text-white' }}">{{ number_format($summary['printed']) }}</div>
+                        <flux:text size="sm" class="dark:text-zinc-200">printed before</flux:text>
                     </div>
                     <div class="rounded-lg bg-zinc-50 p-2 dark:bg-white/5">
                         <div class="text-lg font-semibold tabular-nums text-zinc-800 dark:text-white">{{ number_format($summary['sheets']) }}</div>
-                        <flux:text size="sm">{{ $summary['sheets'] === 1 ? 'sheet' : 'sheets' }}</flux:text>
+                        <flux:text size="sm" class="dark:text-zinc-200">{{ $summary['sheets'] === 1 ? 'sheet' : 'sheets' }}</flux:text>
                     </div>
                 </div>
 
                 @if ($summary['printed'] > 0)
                     <div wire:key="reprint-reason" wire:transition>
                         <flux:textarea wire:model="reprintReason" label="Reprint Reason" rows="2"
-                            description="{{ $summary['printed'] }} of the selected tags were printed before. Say why they're being reprinted; it's logged." />
+                            description="{{ $summary['printed'] }} of the selected tags were printed before. Say why they're being reprinted; it's logged." aria-required="true" />
                     </div>
                 @endif
 
@@ -222,9 +239,9 @@
                 <flux:separator variant="subtle" />
 
                 <div class="space-y-2">
-                    <flux:label>Blank Stickers</flux:label>
+                    <flux:label class="required-mark">Blank Stickers</flux:label>
                     <div class="flex items-start gap-2">
-                        <flux:input type="number" min="1" max="200" wire:model="blankCount" class="w-24" aria-label="Number of blank stickers" />
+                        <flux:input type="number" min="1" max="200" wire:model="blankCount" class="w-24" aria-label="Number of blank stickers" aria-required="true" />
                         <flux:button variant="filled" icon="document" wire:click="printBlank">Print blank stickers</flux:button>
                     </div>
                     <flux:error name="blankCount" />
@@ -246,7 +263,7 @@
 
             <div class="space-y-5" x-data="{ printed: @js(array_map('strval', $awaitingConfirmation)), busy: false }">
                 <div class="pr-8">
-                    <flux:heading size="lg">Did these tags print correctly?</flux:heading>
+                    <flux:heading size="lg" level="2">Did these tags print correctly?</flux:heading>
                     <flux:text class="mt-1">
                         Untick any that came out wrong. Ticked tags are marked Printed; unticked tags stay Pending so you can print them again.
                     </flux:text>

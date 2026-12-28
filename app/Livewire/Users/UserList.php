@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Users;
 
+use App\Livewire\Concerns\SortsTable;
 use App\Models\User;
 use App\Services\Users\UserAccessGuard;
 use Flux\Flux;
@@ -26,18 +27,12 @@ use Livewire\WithPagination;
 #[Title('Users')]
 class UserList extends Component
 {
+    use SortsTable {
+        sort as protected sortTable;
+    }
     use WithPagination;
 
     public string $search = '';
-
-    /** Columns the list can be sorted by; anything else falls back to name. */
-    private const SORTABLE = [
-        'name',
-        'email',
-        'is_admin',
-        'is_active',
-        'created_at',
-    ];
 
     public string $sortBy = 'name';
 
@@ -57,18 +52,7 @@ class UserList extends Component
     {
         Gate::authorize('manage-users');
 
-        if (! in_array($column, self::SORTABLE, true)) {
-            return;
-        }
-
-        if ($this->sortBy === $column) {
-            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
-        } else {
-            $this->sortBy = $column;
-            $this->sortDirection = 'asc';
-        }
-
-        $this->resetPage();
+        $this->sortTable($column);
     }
 
     public function updatedSearch(): void
@@ -115,7 +99,7 @@ class UserList extends Component
                         ->orWhere('email', 'like', "%{$this->search}%");
                 });
             })
-            ->orderBy($this->sortColumn(), $this->sortDirection === 'desc' ? 'desc' : 'asc')
+            ->orderBy($this->sortColumn() ?? 'name', $this->sortDirection())
             ->orderBy('id')
             ->paginate($this->pageSize());
     }
@@ -128,6 +112,18 @@ class UserList extends Component
     public function placeholder(array $params = []): View
     {
         return view('livewire.users.placeholders.user-list');
+    }
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'name' => 'Name',
+            'email' => 'Email',
+            'is_admin' => 'Role',
+            'is_active' => 'Status',
+            'created_at' => 'Created',
+        ];
     }
 
     public function render(): View
@@ -191,13 +187,5 @@ class UserList extends Component
     protected function pageSize(): int
     {
         return in_array($this->perPage, self::PER_PAGE_OPTIONS, true) ? $this->perPage : self::PER_PAGE_OPTIONS[0];
-    }
-
-    /**
-     * The sort column, limited to SORTABLE (sortBy is client-writable).
-     */
-    protected function sortColumn(): string
-    {
-        return in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'name';
     }
 }

@@ -21,7 +21,7 @@
             </flux:select>
 
             <flux:button type="button" size="sm" icon="plus" data-tour="suppliers.add"
-                x-on:click="$flux.modal('demo-supplier-create').show()">Add Supplier</flux:button>
+                x-on:click="$flux.modal('demo-supplier-create').show()">Add supplier</flux:button>
         </div>
     </div>
 
@@ -86,19 +86,19 @@
     </flux:table>
 </flux:card>
 
-{{-- Replica of the Add Supplier modal (livewire/inventory/supplier-form.blade.php).
+{{-- Replica of the Add supplier modal (livewire/inventory/supplier-form.blade.php).
      No <form>, no submit: every field is disabled or read-only and Save Supplier is inert. --}}
 <flux:modal name="demo-supplier-create" class="md:w-[560px]" :dismissible="false">
     <div class="space-y-6">
         <div class="pr-8">
-            <flux:heading size="lg">Add Supplier</flux:heading>
+            <flux:heading size="lg">Add supplier</flux:heading>
             <flux:text class="mt-1">Suppliers are picked when you receive stock.</flux:text>
         </div>
 
         <div class="space-y-4" data-tour="suppliers.form">
-            <flux:input label="Supplier Name" :value="$supplier['name'] ?? ''" readonly />
+            <flux:input label="Supplier Name" :value="$supplier['name'] ?? ''" readonly aria-required="true" />
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="field-row grid gap-4 sm:grid-cols-2">
                 <flux:input label="Contact Person" :value="$supplier['contact_person'] ?? ''" readonly />
                 <flux:input label="Contact Number" :value="$supplier['contact'] ?? ''" readonly />
             </div>
@@ -109,8 +109,11 @@
 
             <flux:textarea label="Notes" rows="2" readonly>{{ $supplier['notes'] ?? '' }}</flux:textarea>
 
-            <flux:switch label="Active" description="Inactive suppliers can't be picked when receiving stock."
-                :checked="(bool) ($supplier['is_active'] ?? true)" disabled />
+            <flux:field variant="inline">
+                <x-field-label label="Active"
+                    hint="Inactive suppliers can't be picked when receiving stock." />
+                <flux:switch :checked="(bool) ($supplier['is_active'] ?? true)" disabled />
+            </flux:field>
         </div>
 
         <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">

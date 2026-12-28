@@ -1,11 +1,11 @@
 {{-- Replica of livewire/inventory/items.blade.php, fed by $demo. Read-only: no wire: actions.
-     The Add Item modal below shows the property item so every field is filled. --}}
+     The Add item modal below shows the property item so every field is filled. --}}
 @php $item = collect($demo['rows'] ?? [])->firstWhere('is_property', true) ?? []; @endphp
 
 <flux:card variant="default">
     <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl" level="2">Inventory Items</flux:heading>
+            <flux:heading size="xl" level="2">Items</flux:heading>
             <flux:text class="mt-1">Manage your inventory items.</flux:text>
         </div>
 
@@ -13,13 +13,13 @@
             <flux:input aria-label="Search items" class="w-full sm:w-64" icon="magnifying-glass" size="sm"
                 placeholder="Search Items" />
             <flux:button type="button" size="sm" icon="plus" data-tour="items.add"
-                x-on:click="$flux.modal('demo-item-create').show()">Add Item</flux:button>
+                x-on:click="$flux.modal('demo-item-create').show()">Add item</flux:button>
         </div>
     </div>
 
     <flux:table data-tour="items.table">
         <flux:table.columns>
-            <flux:table.column>Item Code</flux:table.column>
+            <flux:table.column sortable>Item Code</flux:table.column>
             <flux:table.column sortable>Name</flux:table.column>
             <flux:table.column sortable>Unit</flux:table.column>
             <flux:table.column sortable>Requires Expiry</flux:table.column>
@@ -67,19 +67,19 @@
     </flux:table>
 </flux:card>
 
-{{-- Replica of the Add Item modal (livewire/inventory/item-create-form.blade.php), filled with the property item.
+{{-- Replica of the Add item modal (livewire/inventory/item-create-form.blade.php), filled with the property item.
      No <form>, no submit: every field is disabled or read-only and Save Item is inert. --}}
 <flux:modal name="demo-item-create" class="md:w-[600px]" :dismissible="false">
     <div class="space-y-6">
         <div class="pr-8">
-            <flux:heading size="lg">Inventory Item</flux:heading>
+            <flux:heading size="lg">Add inventory item</flux:heading>
             <flux:text class="mt-1">Add a new inventory item and configure its stock settings.</flux:text>
         </div>
 
         <div class="space-y-4">
             <div class="space-y-4" data-tour="items.form">
-                <flux:input label="Item Code" :value="$item['item_code'] ?? ''" readonly />
-                <flux:input label="Item Name" :value="$item['name'] ?? ''" readonly />
+                <flux:input label="Item Code" :value="$item['item_code'] ?? ''" readonly aria-required="true" />
+                <flux:input label="Item Name" :value="$item['name'] ?? ''" readonly aria-required="true" />
 
                 <flux:field>
                     <flux:label>Categories</flux:label>
@@ -92,30 +92,40 @@
                     </div>
                 </flux:field>
 
-                <flux:input label="Unit" :value="$item['unit'] ?? ''" readonly />
+                <flux:input label="Unit" :value="$item['unit'] ?? ''" readonly aria-required="true" />
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
-                <flux:input type="number" label="Minimum Stock" :value="$item['minimum_stock'] ?? 0" readonly />
-                <flux:input type="number" label="Reorder Level" :value="$item['reorder_level'] ?? 0" readonly />
+            <div class="field-row grid grid-cols-2 gap-4">
+                <flux:input type="number" label="Minimum Stock" :value="$item['minimum_stock'] ?? 0" readonly aria-required="true" />
+                <flux:input type="number" label="Reorder Level" :value="$item['reorder_level'] ?? 0" readonly aria-required="true" />
             </div>
 
             <div class="grid grid-cols-2 items-start gap-4">
-                <flux:checkbox label="Requires Expiry" description="Item has an expiration date."
-                    :checked="! empty($item['requires_expiry'])" disabled />
-                <flux:checkbox label="Active" description="Item is available for use."
-                    :checked="(bool) ($item['is_active'] ?? true)" disabled />
+                <flux:field variant="inline">
+                    <flux:checkbox :checked="! empty($item['requires_expiry'])" disabled />
+                    <x-field-label label="Requires Expiry"
+                        hint="Item has an expiration date." />
+                </flux:field>
+                <flux:field variant="inline">
+                    <flux:checkbox :checked="(bool) ($item['is_active'] ?? true)" disabled />
+                    <x-field-label label="Active"
+                        hint="Item is available for use." />
+                </flux:field>
             </div>
 
             <div class="space-y-4" data-tour="items.property-flag">
-                <flux:switch label="Is Property (Equipment / Semi-Expendable)"
-                    description="Issued units go on an ICS or PAR instead of being consumed." align="left"
-                    :checked="! empty($item['is_property'])" disabled />
+                <flux:field variant="inline">
+                    <flux:switch :checked="! empty($item['is_property'])" disabled />
+                    <x-field-label label="Is Property (Equipment / Semi-Expendable)"
+                        hint="Issued units go on an ICS or PAR instead of being consumed." />
+                </flux:field>
 
                 @if (! empty($item['is_property']))
-                    <flux:input type="number" label="Default Useful Life (Years)"
-                        :value="$item['default_useful_life_years'] ?? ''"
-                        description="Pre-filled on this item's ICS and PAR lines." readonly />
+                    <flux:field>
+                        <x-field-label label="Default Useful Life (Years)"
+                            hint="Pre-filled on this item's ICS and PAR lines." />
+                        <flux:input type="number" :value="$item['default_useful_life_years'] ?? ''" readonly />
+                    </flux:field>
                 @endif
             </div>
         </div>

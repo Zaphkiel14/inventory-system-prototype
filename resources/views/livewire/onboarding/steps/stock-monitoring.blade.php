@@ -8,10 +8,10 @@
     $total = array_sum($counts);
 
     $tiles = [
-        StockStatus::Out->value => ['icon' => 'x-circle', 'text' => 'text-red-600 dark:text-red-400'],
-        StockStatus::Critical->value => ['icon' => 'exclamation-triangle', 'text' => 'text-orange-600 dark:text-orange-400'],
-        StockStatus::Reorder->value => ['icon' => 'shopping-cart', 'text' => 'text-amber-600 dark:text-amber-400'],
-        StockStatus::Healthy->value => ['icon' => 'check-circle', 'text' => 'text-emerald-600 dark:text-emerald-400'],
+        StockStatus::Out->value => ['icon' => 'x-circle', 'text' => 'text-red-600! dark:text-red-400!'],
+        StockStatus::Critical->value => ['icon' => 'exclamation-triangle', 'text' => 'text-orange-700! dark:text-orange-400!'],
+        StockStatus::Reorder->value => ['icon' => 'shopping-cart', 'text' => 'text-amber-700! dark:text-amber-400!'],
+        StockStatus::Healthy->value => ['icon' => 'check-circle', 'text' => 'text-emerald-700! dark:text-emerald-400!'],
     ];
 
     // Literal classes for the stock bar so Tailwind compiles them.
@@ -66,7 +66,7 @@
                     </div>
 
                     <div class="flex items-baseline gap-2">
-                        <flux:heading size="xl" @class(['tabular-nums', $tile['text'].'!' => $count > 0 && $case !== StockStatus::Healthy])>
+                        <flux:heading size="xl" @class(['tabular-nums', $tile['text'] => $count > 0 && $case !== StockStatus::Healthy])>
                             {{ number_format($count) }}
                         </flux:heading>
                         <flux:text size="sm">{{ Str::plural('item', $count) }} · {{ $pct }}%</flux:text>
@@ -100,26 +100,20 @@
                         <flux:select.option value="{{ $loop->index }}">{{ $name }}</flux:select.option>
                     @endforeach
                 </flux:select>
-
-                <flux:select size="sm" class="w-full sm:w-48" aria-label="Sort">
-                    @foreach (StockMonitoring::SORTS as $key => $label)
-                        <flux:select.option value="{{ $key }}">Sort: {{ $label }}</flux:select.option>
-                    @endforeach
-                </flux:select>
             </div>
         </div>
 
         <flux:table>
             <flux:table.columns>
                 <flux:table.column class="w-8"><span class="sr-only">Expand</span></flux:table.column>
-                <flux:table.column>Item</flux:table.column>
-                <flux:table.column>Status</flux:table.column>
-                <flux:table.column class="min-w-40">Usable Stock</flux:table.column>
+                <flux:table.column sortable>Item</flux:table.column>
+                <flux:table.column sortable>Status</flux:table.column>
+                <flux:table.column class="min-w-40" sortable>Usable Stock</flux:table.column>
                 <flux:table.column align="end">Committed</flux:table.column>
                 <flux:table.column align="end">Free</flux:table.column>
                 <flux:table.column align="end">Usage / Day</flux:table.column>
-                <flux:table.column align="end">Days of Cover</flux:table.column>
-                <flux:table.column>Next Expiry</flux:table.column>
+                <flux:table.column align="end" sortable>Days of Cover</flux:table.column>
+                <flux:table.column sortable>Next Expiry</flux:table.column>
             </flux:table.columns>
 
             <flux:table.rows>
@@ -182,14 +176,14 @@
                                 <span @class([
                                     'font-medium',
                                     'text-red-600 dark:text-red-400' => $cover <= 7,
-                                    'text-amber-600 dark:text-amber-400' => $cover > 7 && $cover <= 30,
+                                    'text-amber-700 dark:text-amber-400' => $cover > 7 && $cover <= 30,
                                 ])>{{ number_format((int) $cover) }} {{ Str::plural('day', (int) $cover) }}</span>
                             @endif
                         </flux:table.cell>
 
                         <flux:table.cell class="whitespace-nowrap">
                             @if (! empty($item['next_expiry']))
-                                <span @class(['text-amber-600 dark:text-amber-400' => ! empty($item['next_expiry_soon'])])>{{ $item['next_expiry'] }}</span>
+                                <span @class(['text-amber-700 dark:text-amber-400' => ! empty($item['next_expiry_soon'])])>{{ $item['next_expiry'] }}</span>
                             @else
                                 <span class="text-zinc-400">—</span>
                             @endif
@@ -311,7 +305,7 @@
                                                                 <td @class([
                                                                     'whitespace-nowrap px-3 py-2',
                                                                     'text-red-600 dark:text-red-400' => $expired,
-                                                                    'text-amber-600 dark:text-amber-400' => $soon,
+                                                                    'text-amber-700 dark:text-amber-400' => $soon,
                                                                     'text-zinc-600 dark:text-zinc-300' => ! $expired && ! $soon,
                                                                 ])>{{ $row['expiration_date'] ?? '—' }}</td>
                                                             </tr>
@@ -347,5 +341,5 @@
     ['anchor' => 'stock-monitoring.committed', 'title' => 'Committed and free', 'description' => 'Committed is approved but not yet released. Free is usable minus committed: what you can still promise to new requests.'],
     ['anchor' => 'stock-monitoring.cover', 'title' => 'Days of cover', 'description' => 'How long the free stock lasts at the recent daily usage. Red means a week or less, amber a month or less.'],
     ['anchor' => 'stock-monitoring.batches', 'title' => 'Batches in issue order', 'description' => 'Expand an item to see the order issuance will draw from its batches: first expiring first for items that expire, otherwise first in. Expired batches are never issued.', 'side' => 'top'],
-    ['anchor' => 'stock-monitoring.filters', 'title' => 'Filter and sort', 'description' => 'Show only the items that need attention, narrow by category, or sort by urgency, days of cover, lowest stock or name.'],
+    ['anchor' => 'stock-monitoring.filters', 'title' => 'Filter and sort', 'description' => 'Show only the items that need attention or narrow by category. The most urgent items come first; sort by another column from its header, or from Sort by on a phone.'],
 ]" />

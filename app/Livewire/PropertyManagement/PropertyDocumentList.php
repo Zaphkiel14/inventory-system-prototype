@@ -2,9 +2,11 @@
 
 namespace App\Livewire\PropertyManagement;
 
+use App\Enums\PropertyClass;
 use App\Enums\PropertyDocumentStatus;
 use App\Enums\PropertyDocumentType;
 use App\Livewire\Concerns\OpensFromAddress;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\PropertyDocumentLines;
 use App\Models\PropertyDocuments;
 use App\Support\Like;
@@ -37,10 +39,11 @@ use Livewire\WithPagination;
 abstract class PropertyDocumentList extends Component
 {
     use OpensFromAddress;
+    use SortsTable;
     use WithPagination;
 
     /** Columns the list can be sorted by. */
-    public const SORTABLE = ['document_date', 'document_number', 'to_name', 'renewal_due_on', 'status'];
+    public const SORTABLE = ['document_date', 'document_number', 'to_name', 'renewal_due_on', 'status', 'classification'];
 
     /** Days ahead the "renewal due" filter looks. */
     public const RENEWAL_WINDOW_DAYS = 30;
@@ -106,20 +109,21 @@ abstract class PropertyDocumentList extends Component
         }
     }
 
-    public function sort(string $column): void
+    /**
+     * Only an ICS has a class.
+     *
+     * @return array<string, string>
+     */
+    public function sortOptions(): array
     {
-        if (! in_array($column, self::SORTABLE, true)) {
-            return;
-        }
-
-        if ($this->sortBy === $column) {
-            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
-        } else {
-            $this->sortBy = $column;
-            $this->sortDirection = 'asc';
-        }
-
-        $this->resetPage();
+        return [
+            'document_number' => 'Document No.',
+            ...($this->documentType() === PropertyDocumentType::Ics ? ['classification' => 'Class'] : []),
+            'document_date' => 'Date',
+            'to_name' => 'Received by',
+            'renewal_due_on' => 'Renewal due',
+            'status' => 'Status',
+        ];
     }
 
     public function clearIssuance(): void
@@ -278,10 +282,16 @@ abstract class PropertyDocumentList extends Component
      */
     protected function applySort(Builder $query): Builder
     {
-        $sortBy = in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'document_date';
-        $direction = $this->sortDirection === 'asc' ? 'asc' : 'desc';
+        $sortBy = $this->sortColumn() ?? 'document_date';
+        $direction = $this->sortDirection();
 
-        return $query->orderBy($sortBy, $direction)->orderBy('id', $direction);
+        match ($sortBy) {
+            'classification' => $this->orderByRank($query, 'ics_class', [PropertyClass::Splv->value, PropertyClass::Sphv->value], $direction),
+            'status' => $this->orderByRank($query, 'status', array_column(PropertyDocumentStatus::cases(), 'value'), $direction),
+            default => $query->orderBy($sortBy, $direction),
+        };
+
+        return $query->orderBy('id', $direction);
     }
 
     /**

@@ -4,14 +4,14 @@
     <flux:card variant="default">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Dashboard</flux:heading>
+                <flux:heading size="xl" level="1">Dashboard</flux:heading>
                 <flux:text class="mt-1">
                     Welcome back, {{ auth()->user()->name }} · {{ now()->format('l, M j, Y') }}
                 </flux:text>
             </div>
 
             <div class="flex flex-wrap gap-2">
-                <flux:button size="sm" icon="arrow-down-tray" :href="route('inventory.receiving')" wire:navigate>New receipt</flux:button>
+                <flux:button size="sm" icon="arrow-down-tray" :href="route('inventory.receiving')" wire:navigate>Receive Stock</flux:button>
                 <flux:button size="sm" icon="adjustments-horizontal" :href="route('inventory.adjustments')" wire:navigate>New adjustment</flux:button>
                 <flux:button size="sm" icon="clipboard-document-check" :href="route('requisitions.index', ['status' => 'pending'])" wire:navigate>Review approvals</flux:button>
                 <flux:button size="sm" variant="primary" icon="arrow-up-tray" :href="route('requisitions.index', ['status' => 'release'])" wire:navigate>Issue stock</flux:button>
@@ -33,7 +33,7 @@
                 // Literal class strings so Tailwind compiles them.
                 $toneText = [
                     'red' => 'text-red-600 dark:text-red-400',
-                    'amber' => 'text-amber-600 dark:text-amber-400',
+                    'amber' => 'text-amber-700 dark:text-amber-400',
                     'sky' => 'text-sky-600 dark:text-sky-400',
                 ];
             @endphp
@@ -95,7 +95,7 @@
                     </div>
 
                     @if ($this->queue->isNotEmpty())
-                        <flux:table>
+                        <flux:table class="stack-table">
                             <flux:table.columns>
                                 <flux:table.column>Request</flux:table.column>
                                 <flux:table.column>Requester</flux:table.column>
@@ -138,7 +138,7 @@
                     </div>
 
                     @if ($this->activeItems > 0)
-                        <x-chart :value="$healthRows" class="h-64">
+                        <x-chart :value="$healthRows" class="h-64" :label="'Stock health of '.number_format($this->activeItems).' active items'" :columns="['label' => 'Stock status', 'value' => 'Items']">
                             <x-chart.donut :colors="array_map(fn ($row) => $tone[$row['tone']] ?? $tone['green'], $healthRows)">
                                 <flux:heading size="xl" class="tabular-nums">{{ number_format($this->activeItems) }}</flux:heading>
                                 <flux:text size="sm">active items</flux:text>
@@ -176,7 +176,7 @@
 
                     @php $lowStock = $this->lowStock->take(\App\Livewire\Dashboard::LIST_LIMIT); @endphp
                     @if ($lowStock->isNotEmpty())
-                        <flux:table>
+                        <flux:table class="stack-table">
                             <flux:table.columns>
                                 <flux:table.column>Item</flux:table.column>
                                 <flux:table.column align="end">Usable</flux:table.column>
@@ -216,7 +216,7 @@
                     </div>
 
                     @if ($this->expiringSoon->isNotEmpty())
-                        <flux:table>
+                        <flux:table class="stack-table">
                             <flux:table.columns>
                                 <flux:table.column>Item</flux:table.column>
                                 <flux:table.column>Batch</flux:table.column>
@@ -286,7 +286,7 @@
                     </div>
 
                     @if ($this->hasMovement)
-                        <x-chart :value="$this->movement" class="h-64">
+                        <x-chart :value="$this->movement" class="h-64" :label="'Units received, issued and written down over the last '.\App\Livewire\Dashboard::MOVEMENT_DAYS.' days'" :columns="['date' => 'Date', 'received' => 'Received', 'issued' => 'Issued', 'written_down' => 'Written down']">
                             <x-chart.area field="received" class="{{ $tone['emerald'] }}" />
                             <x-chart.line field="received" label="Received" class="{{ $tone['emerald'] }}" />
                             <x-chart.line field="issued" label="Issued" class="{{ $tone['sky'] }}" />
@@ -324,7 +324,7 @@
                     </div>
 
                     @if ($this->recentActivity->isNotEmpty())
-                        <flux:table>
+                        <flux:table class="stack-table">
                             <flux:table.columns>
                                 <flux:table.column>When</flux:table.column>
                                 <flux:table.column>Type</flux:table.column>
@@ -344,7 +344,7 @@
                                         <flux:table.cell class="font-medium text-zinc-800 dark:text-white">{{ $entry->inventoryItem?->name ?? '—' }}</flux:table.cell>
                                         <flux:table.cell align="end" @class([
                                             'tabular-nums font-medium',
-                                            'text-emerald-600 dark:text-emerald-400' => $entry->quantity > 0,
+                                            'text-emerald-700 dark:text-emerald-400' => $entry->quantity > 0,
                                             'text-red-600 dark:text-red-400' => $entry->quantity < 0,
                                         ])>
                                             {{ $entry->quantity > 0 ? '+' : '' }}{{ number_format($entry->quantity) }}

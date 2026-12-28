@@ -6,7 +6,7 @@
     <flux:card variant="default">
         <flux:skeleton.group animate="pulse" class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <flux:heading size="xl" level="2">Transaction History</flux:heading>
+                <flux:heading size="xl" level="1">Transaction History</flux:heading>
                 <div class="mt-1 flex flex-wrap items-center gap-x-1">
                     <flux:text>Every receipt, issuance and adjustment in the inventory ledger from</flux:text>
                     <flux:skeleton.line class="w-48" aria-hidden="true" />

@@ -9,12 +9,26 @@
             <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
                 <div class="flex-1" data-tour="portal.tracking">
                     <flux:input wire:model="code" :placeholder="__('e.g. TRK-7F3K9Q2M')" icon="hashtag"
-                        class="font-mono uppercase" :aria-label="__('Tracking number')" />
+                        class="font-mono uppercase" :aria-label="__('Tracking number')" aria-required="true" />
                 </div>
                 <flux:button type="submit" variant="primary" icon="magnifying-glass">{{ __('Track') }}</flux:button>
             </div>
         </form>
     </flux:card>
+
+    {{-- Always present, so screen readers hear the lookup result when it arrives --}}
+    <div role="status" class="sr-only">
+        @if ($searched)
+            @if ($found = $this->requisition)
+                {{ __('Request :code found: :status.', [
+                    'code' => $found->tracking_code,
+                    'status' => $found->closed_at && $found->stockIssuances->isEmpty() ? __('Closed') : $found->status?->label(),
+                ]) }}
+            @else
+                {{ __('No request found for that tracking number') }}
+            @endif
+        @endif
+    </div>
 
     @if ($searched && ! $this->requisition)
         <flux:callout wire:key="track-not-found" wire:transition icon="question-mark-circle" variant="secondary">
@@ -46,7 +60,7 @@
                     <flux:text variant="strong">{{ $request->requester_name }}</flux:text>
                 </div>
                 <div class="sm:col-span-2">
-                    <flux:text size="sm">{{ __('Designation') }}</flux:text>
+                    <flux:text size="sm">{{ __('Requesting area') }}</flux:text>
                     <flux:text variant="strong">{{ $request->designation ?? '—' }}</flux:text>
                 </div>
             </dl>
@@ -162,7 +176,7 @@
                             <flux:table.cell align="end">{{ number_format($line->requested_qty) }}</flux:table.cell>
                             <flux:table.cell align="end">
                                 @if ($line->approved_qty === null)
-                                    <flux:text inline size="sm">{{ __('Pending') }}</flux:text>
+                                    <flux:text inline size="sm">{{ $status === \App\Enums\RequisitionStatus::Pending ? __('Pending') : '—' }}</flux:text>
                                 @else
                                     {{ number_format($line->approved_qty) }}
                                 @endif

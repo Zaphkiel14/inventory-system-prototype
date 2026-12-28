@@ -20,7 +20,7 @@ office, purpose).
         <flux:text variant="strong">{{ $row['supervisor'] ?? '—' }}</flux:text>
     </div>
     <div class="sm:col-span-2">
-        <flux:text size="sm">Designation</flux:text>
+        <flux:text size="sm">Requesting Area</flux:text>
         <flux:text variant="strong">{{ $row['office'] ?? '—' }}</flux:text>
     </div>
     <div class="sm:col-span-3">

@@ -1,17 +1,26 @@
 <flux:modal name="create-adjustment" class="w-[720px] max-w-[95vw]" :dismissible="false" :escapable="false">
-    <div class="space-y-6">
+    <div class="space-y-6" data-focus-first-invalid="review save"
+        x-on:adjustment-ready.window="$dispatch('confirm-action', {
+            title: 'Record this adjustment?',
+            message: $event.detail.message,
+            confirmLabel: 'Record adjustment',
+            cancelLabel: 'Go back',
+            focusCancel: true,
+            opener: $el.querySelector('button[type=submit]'),
+            run: () => $wire.save(),
+        })">
 
         <div>
-            <flux:heading size="lg">New Stock Adjustment</flux:heading>
+            <flux:heading size="lg" level="2">New Stock Adjustment</flux:heading>
             <flux:text class="mt-1">
                 Adjustments are permanent. To fix a mistake, record another adjustment.
             </flux:text>
         </div>
 
-        <form wire:submit="save" class="space-y-6">
+        <form wire:submit="review" class="space-y-6">
 
             <div class="space-y-4">
-                <flux:select wire:model.live="form.type" label="Adjustment Type" placeholder="Select type">
+                <flux:select wire:model.live="form.type" label="Adjustment Type" placeholder="Select type" aria-required="true">
                     @foreach (\App\Enums\AdjustmentType::cases() as $type)
                         <flux:select.option value="{{ $type->value }}">{{ $type->label() }}</flux:select.option>
                     @endforeach
@@ -28,7 +37,7 @@
                             aria-label="Search batches" wire:model.live.debounce.300ms="batchSearch" />
 
                         <flux:select wire:model.live="form.batch_id" aria-label="Batch" placeholder="Select batch"
-                            :disabled="$batchOptions->isEmpty()">
+                            :disabled="$batchOptions->isEmpty()" aria-required="true">
                             @foreach ($batchOptions as $batch)
                                 <flux:select.option value="{{ $batch->id }}" wire:key="batch-option-{{ $batch->id }}">
                                     {{ $batch->batch_number ?? 'No batch no.' }} — {{ $batch->inventoryItem?->name }}
@@ -65,7 +74,7 @@
             @endif
 
             <flux:input type="number" min="0" wire:model.live.debounce.300ms="form.quantity"
-                :label="$form->adjustmentType()?->quantityLabel() ?? 'Quantity'" />
+                :label="$form->adjustmentType()?->quantityLabel() ?? 'Quantity'" aria-required="true" />
 
             {{-- Previous / change / new preview --}}
             @if ($this->preview)
@@ -96,11 +105,11 @@
             @endif
 
             <flux:textarea wire:model="form.reason" label="Reason" rows="3"
-                placeholder="Describe what happened, e.g. carton crushed during unloading" />
+                placeholder="Describe what happened, e.g. carton crushed during unloading" aria-required="true" />
 
-            <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="form.requested_by" label="Requested By" />
-                <flux:input wire:model="form.approved_by" label="Approved By" placeholder="Name of approver" />
+            <div class="field-row grid gap-4 sm:grid-cols-2">
+                <flux:input wire:model="form.requested_by" label="Requested By" aria-required="true" />
+                <flux:input wire:model="form.approved_by" label="Approved By" placeholder="Name of approver" aria-required="true" />
             </div>
 
             <flux:separator variant="subtle" />

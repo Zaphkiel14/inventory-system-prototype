@@ -19,7 +19,7 @@
             @php
                 $trend = array_map(fn ($r) => [...$r, 'reorder' => $item->reorder_level], $detail['trend']);
             @endphp
-            <x-chart :value="$trend" class="h-44" wire:key="trend-{{ $item->id }}">
+            <x-chart :value="$trend" class="h-44" wire:key="trend-{{ $item->id }}" :label="'Stock on hand of '.$item->name.' over the last '.$days.' days, with its reorder level'" :columns="['date' => 'Date', 'balance' => 'On hand', 'reorder' => 'Reorder level']">
                 <x-chart.area field="balance" class="text-sky-500 dark:text-sky-400" />
                 <x-chart.line field="balance" label="On hand" curve="linear" class="text-sky-500 dark:text-sky-400" />
                 <x-chart.line field="reorder" label="Reorder level" curve="linear" :width="1" dashed class="text-amber-500 dark:text-amber-400" />
@@ -122,7 +122,7 @@
                                 <td @class([
                                     'whitespace-nowrap px-3 py-2',
                                     'text-red-600 dark:text-red-400' => $row['expired'],
-                                    'text-amber-600 dark:text-amber-400' => $soon,
+                                    'text-amber-700 dark:text-amber-400' => $soon,
                                     'text-zinc-600 dark:text-zinc-300' => ! $row['expired'] && ! $soon,
                                 ])>{{ $batch->expiration_date?->format('M d, Y') ?? '—' }}</td>
                                 <td class="px-3 py-2 text-right">

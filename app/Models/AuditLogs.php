@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use LogicException;
 
 /**
@@ -173,6 +174,65 @@ class AuditLogs extends Model
         }
 
         return $changes;
+    }
+
+    /** Field names whose Title-cased form would read badly. */
+    private const FIELD_LABELS = [
+        'ris_number' => 'RIS No.',
+        'rc_code' => 'RC code',
+        'to_name' => 'Accountable person',
+        'from_name' => 'Issued by (name)',
+        'ics_class' => 'ICS class',
+        'is_property' => 'Property item',
+        'location_area_id' => 'Location office ID',
+        'division_area_id' => 'Division ID',
+        'office_area_id' => 'Office ID',
+    ];
+
+    /** Fields stored as 0/1 that mean No/Yes. */
+    private const BOOLEAN_FIELDS = ['is_property', 'is_active', 'is_donation', 'requires_expiry'];
+
+    /**
+     * The readable name of an audited field, e.g. "property_number" is
+     * "Property Number".
+     */
+    public static function fieldLabel(string $field): string
+    {
+        return self::FIELD_LABELS[$field]
+            ?? Str::of($field)->replaceEnd('_id', ' ID')->replace('_', ' ')->title()->replaceEnd(' Id', ' ID')->toString();
+    }
+
+    /** An audited value as it is shown to people. */
+    public static function displayValue(string $field, mixed $value): string
+    {
+        return match (true) {
+            $value === null, $value === '' => '—',
+            is_bool($value) => $value ? 'Yes' : 'No',
+            in_array($field, self::BOOLEAN_FIELDS, true) && in_array($value, [0, 1, '0', '1'], true) => (int) $value === 1 ? 'Yes' : 'No',
+            is_array($value) => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '',
+            default => (string) $value,
+        };
+    }
+
+    /**
+     * changes() ready to print: readable field names and values.
+     *
+     * @return list<array{field: string, label: string, old: string, new: string}>
+     */
+    public function displayChanges(): array
+    {
+        $rows = [];
+
+        foreach ($this->changes() as $field => [$old, $new]) {
+            $rows[] = [
+                'field' => $field,
+                'label' => self::fieldLabel($field),
+                'old' => self::displayValue($field, $old),
+                'new' => self::displayValue($field, $new),
+            ];
+        }
+
+        return $rows;
     }
 
     public static function documentLabel(PropertyDocuments $document): string

@@ -148,7 +148,7 @@
                         <flux:heading size="xl" @class([
                             'tabular-nums',
                             'text-red-600! dark:text-red-400!' => ($tile['color'] ?? null) === 'red',
-                            'text-amber-600! dark:text-amber-400!' => ($tile['color'] ?? null) === 'amber',
+                            'text-amber-700! dark:text-amber-400!' => ($tile['color'] ?? null) === 'amber',
                         ])>{{ $tile['value'] }}</flux:heading>
 
                         @if ($badge = $tile['badge'] ?? null)

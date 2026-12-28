@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory;
 
+use App\Livewire\Concerns\SortsTable;
 use App\Models\InventoryCategories;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -9,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -20,42 +22,20 @@ use Livewire\WithPagination;
  * fired straight after paint.
  */
 #[Defer]
+#[Title('Categories')]
 class Categories extends Component
 {
+    use SortsTable;
     use WithPagination;
 
     #[Url(as: 'q', except: '')]
     public string $search = '';
-
-    /** Columns the list can be sorted by; anything else falls back to name. */
-    private const SORTABLE = [
-        'name',
-        'description',
-        'is_active',
-    ];
 
     public string $sortBy = 'name';
 
     public string $sortDirection = 'asc';
 
     public int $perPage = 10;
-
-    public function sort(string $column): void
-    {
-        if (! in_array($column, self::SORTABLE, true)) {
-            return;
-        }
-
-        if ($this->sortBy === $column) {
-            $this->sortDirection =
-                $this->sortDirection === 'asc' ? 'desc' : 'asc';
-        } else {
-            $this->sortBy = $column;
-            $this->sortDirection = 'asc';
-        }
-
-        $this->resetPage();
-    }
 
     #[On('inventory-category-created')]
     public function refreshItems(): void
@@ -118,7 +98,8 @@ class Categories extends Component
                 $query->where('name', 'like', "%{$this->search}%")
                     ->orWhere('description', 'like', "%{$this->search}%");
             })
-            ->orderBy($this->sortColumn(), $this->sortDirection === 'desc' ? 'desc' : 'asc')
+            ->orderBy($this->sortColumn() ?? 'name', $this->sortDirection())
+            ->orderBy('id')
             ->paginate($this->perPage);
     }
 
@@ -132,12 +113,14 @@ class Categories extends Component
         return view('livewire.inventory.placeholders.categories');
     }
 
-    /**
-     * The sort column, limited to SORTABLE (sortBy is client-writable).
-     */
-    protected function sortColumn(): string
+    /** @return array<string, string> */
+    public function sortOptions(): array
     {
-        return in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'name';
+        return [
+            'name' => 'Name',
+            'description' => 'Description',
+            'is_active' => 'Status',
+        ];
     }
 
     public function render(): View

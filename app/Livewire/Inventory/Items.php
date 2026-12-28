@@ -3,6 +3,7 @@
 namespace App\Livewire\Inventory;
 
 use App\Livewire\Concerns\OpensFromAddress;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\InventoryItems;
 use App\Support\InventoryCache;
 use Flux\Flux;
@@ -11,6 +12,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -22,9 +24,11 @@ use Livewire\WithPagination;
  * fired straight after paint.
  */
 #[Defer]
+#[Title('Items')]
 class Items extends Component
 {
     use OpensFromAddress;
+    use SortsTable;
     use WithPagination;
 
     #[Url(as: 'q', except: '')]
@@ -37,39 +41,11 @@ class Items extends Component
     #[Url(except: null)]
     public ?int $category = null;
 
-    /** Columns the list can be sorted by; anything else falls back to name. */
-    private const SORTABLE = [
-        'item_code',
-        'name',
-        'unit',
-        'requires_expiry',
-        'minimum_stock',
-        'reorder_level',
-        'is_active',
-    ];
-
     public string $sortBy = 'name';
 
     public string $sortDirection = 'asc';
 
     public int $perPage = 10;
-
-    public function sort(string $column): void
-    {
-        if (! in_array($column, self::SORTABLE, true)) {
-            return;
-        }
-
-        if ($this->sortBy === $column) {
-            $this->sortDirection =
-                $this->sortDirection === 'asc' ? 'desc' : 'asc';
-        } else {
-            $this->sortBy = $column;
-            $this->sortDirection = 'asc';
-        }
-
-        $this->resetPage();
-    }
 
     #[On('inventory-item-created')]
     public function refreshItems(): void
@@ -200,7 +176,9 @@ class Items extends Component
                 'inventoryCategory',
                 fn ($query) => $query->whereKey($this->category),
             ))
-            ->orderBy($this->sortColumn(), $this->sortDirection === 'desc' ? 'desc' : 'asc')
+            ->withAvailableQty()
+            ->orderBy($this->sortColumn() ?? 'name', $this->sortDirection())
+            ->orderBy('id')
             ->paginate($this->perPage);
     }
 
@@ -214,12 +192,19 @@ class Items extends Component
         return view('livewire.inventory.placeholders.items');
     }
 
-    /**
-     * The sort column, limited to SORTABLE (sortBy is client-writable).
-     */
-    protected function sortColumn(): string
+    /** @return array<string, string> */
+    public function sortOptions(): array
     {
-        return in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'name';
+        return [
+            'item_code' => 'Item Code',
+            'name' => 'Name',
+            'unit' => 'Unit',
+            'available_qty' => 'Current stock',
+            'requires_expiry' => 'Requires Expiry',
+            'minimum_stock' => 'Minimum Stock',
+            'reorder_level' => 'Reorder Level',
+            'is_active' => 'Status',
+        ];
     }
 
     public function render(): View

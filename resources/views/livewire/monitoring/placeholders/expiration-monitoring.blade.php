@@ -4,7 +4,7 @@
 
     {{-- Header --}}
     <flux:card variant="default">
-        <flux:heading size="xl" level="2">Expiration Monitoring</flux:heading>
+        <flux:heading size="xl" level="1">Expiration Monitoring</flux:heading>
         <flux:text class="mt-1">Track batches nearing their expiration date and write off expired stock.</flux:text>
     </flux:card>
 

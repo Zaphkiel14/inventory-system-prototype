@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\PropertyClass;
+use App\Enums\RegistrationRequestStatus;
 use App\Models\Concerns\Auditable;
+use App\Support\AuditContext;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Database\Factories\PropertyDocumentLinesFactory;
@@ -84,6 +86,21 @@ class PropertyDocumentLines extends Model
             if ($finalized) {
                 throw new LogicException('Lines of a finalized property document cannot be deleted.');
             }
+
+            // A registration request accepted into this draft line goes back to the queue.
+            PropertyRegistrationRequests::query()
+                ->where('property_document_line_id', $line->id)
+                ->where('status', RegistrationRequestStatus::Accepted)
+                ->get()
+                ->each(fn (PropertyRegistrationRequests $request) => AuditContext::withReason(
+                    'Draft line removed; request reopened',
+                    fn () => $request->forceFill([
+                        'status' => RegistrationRequestStatus::Pending,
+                        'property_document_line_id' => null,
+                        'reviewed_by' => null,
+                        'reviewed_at' => null,
+                    ])->save(),
+                ));
         });
     }
 

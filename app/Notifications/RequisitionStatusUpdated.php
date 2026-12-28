@@ -41,6 +41,8 @@ class RequisitionStatusUpdated extends Notification implements ShouldQueue
                 'requisition' => $requisition,
                 'status' => $status,
                 'decidedAt' => $requisition->latestApproval?->decided_at,
+                // Raw text: the template escapes it with MailMarkdown::text().
+                'remarks' => $requisition->latestApproval?->remarks,
                 'releasedAt' => $requisition->stockIssuances->max('released_at'),
                 'trackUrl' => url('/').'?code='.urlencode($requisition->tracking_code),
             ]);

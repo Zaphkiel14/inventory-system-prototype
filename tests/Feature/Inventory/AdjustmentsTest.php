@@ -56,7 +56,9 @@ function adjust(InventoryBatches $batch, AdjustmentType $type, int $qty)
 }
 
 test('the adjustments page renders', function () {
-    $this->get(route('inventory.adjustments'))->assertOk()->assertSee('Stock Adjustments');
+    $html = $this->get(route('inventory.adjustments'))->assertOk()->getContent();
+
+    expect(preg_match('~<h1[^>]*>\s*Adjustments\s*</h1>~', $html))->toBe(1);
 });
 
 test('damage records previous, change and new quantity and updates the batch', function () {
@@ -215,4 +217,35 @@ test('the batch picker caps the list at 50 and says when more batches match', fu
     $form = Livewire::test(AdjustmentCreateForm::class);
     expect($form->instance()->batches)->toHaveCount(50)
         ->and($form->instance()->hasMoreBatches)->toBeTrue();
+});
+
+function reviewAdjustment(InventoryBatches $batch, AdjustmentType $type, int $qty)
+{
+    return Livewire::test(AdjustmentCreateForm::class)
+        ->set('form.type', $type->value)
+        ->set('form.batch_id', $batch->id)
+        ->set('form.quantity', $qty)
+        ->set('form.reason', 'Test reason')
+        ->set('form.approved_by', 'Mark Supervisor')
+        ->call('review');
+}
+
+test('reviewing an adjustment states the before and after quantities and writes nothing', function () {
+    $item = $this->batch->inventoryItem;
+
+    reviewAdjustment($this->batch, AdjustmentType::Damage, 5)
+        ->assertHasNoErrors()
+        ->assertDispatched('adjustment-ready', message: "Batch BAT-1 ({$item->name}): 80 → 75 {$item->unit}. This can't be undone.");
+
+    expect(InventoryAdjustments::count())->toBe(0)
+        ->and(InventoryTransactions::count())->toBe(0)
+        ->and($this->batch->fresh()->remaining_qty)->toBe(80);
+});
+
+test('reviewing rejects what saving would reject, without asking to confirm', function () {
+    reviewAdjustment($this->batch, AdjustmentType::Damage, 81)
+        ->assertHasErrors('form.quantity')
+        ->assertNotDispatched('adjustment-ready');
+
+    expect(InventoryAdjustments::count())->toBe(0);
 });

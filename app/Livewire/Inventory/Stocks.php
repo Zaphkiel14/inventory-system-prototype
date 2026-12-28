@@ -3,16 +3,20 @@
 namespace App\Livewire\Inventory;
 
 use App\Livewire\Concerns\ReadsAddressIds;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\InventoryBatches;
 use App\Models\InventoryItems;
 use App\Models\StockReceipts;
+use App\Models\StorageLocations;
 use App\Support\InventoryCache;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Date;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Defer;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -29,19 +33,27 @@ use Livewire\WithPagination;
  * @property-read array<int, string> $categories
  */
 #[Defer]
+#[Title('Inventory Stock')]
 class Stocks extends Component
 {
     use ReadsAddressIds;
+    use SortsTable;
     use WithPagination;
 
     /**
-     * Sort options shown in the UI => the column they order by.
+     * Sort options shown in the UI => the column they order by (item,
+     * location and status are built in applySort()).
      */
     public const SORTABLE = [
+        'item' => ['label' => 'Item', 'column' => 'inventory_items.name'],
+        'batch_number' => ['label' => 'Batch No.', 'column' => 'inventory_batches.batch_number'],
+        'remaining' => ['label' => 'Remaining', 'column' => 'inventory_batches.remaining_qty'],
+        'expiry' => ['label' => 'Expiry', 'column' => 'inventory_batches.expiration_date'],
+        'location' => ['label' => 'Location', 'column' => 'storage_locations.name'],
+        'status' => ['label' => 'Status', 'column' => 'inventory_batches.remaining_qty'],
         'received_at' => ['label' => 'Received Date', 'column' => 'inventory_batches.received_at'],
         'purchase_order_number' => ['label' => 'PO No.', 'column' => 'stock_receipts.purchase_order_number'],
         'reference_number' => ['label' => 'Reference No.', 'column' => 'stock_receipts.reference_number'],
-        'batch_number' => ['label' => 'Batch No.', 'column' => 'inventory_batches.batch_number'],
         'lot_number' => ['label' => 'Lot No.', 'column' => 'inventory_batches.lot_number'],
     ];
 
@@ -86,11 +98,35 @@ class Stocks extends Component
 
     public string $sortDirection = 'desc';
 
-    public int $perPage = 9;
+    /** How the batches are shown: 'cards' (default) or 'table'. Remembered per browser. */
+    public string $layout = 'cards';
+
+    public const LAYOUTS = ['cards', 'table'];
+
+    public const LAYOUT_COOKIE = 'stock_layout';
 
     public function mount(): void
     {
         $this->item = $this->addressId($this->item);
+
+        $stored = request()->cookie(self::LAYOUT_COOKIE);
+        $this->layout = is_string($stored) && in_array($stored, self::LAYOUTS, true) ? $stored : 'cards';
+    }
+
+    public function updatedLayout(): void
+    {
+        if (! in_array($this->layout, self::LAYOUTS, true)) {
+            $this->layout = 'cards';
+        }
+
+        Cookie::queue(Cookie::make(self::LAYOUT_COOKIE, $this->layout, 60 * 24 * 365));
+        $this->resetPage();
+    }
+
+    /** Page size follows the layout and is never taken from the client. */
+    public function pageSize(): int
+    {
+        return $this->layout === 'table' ? 15 : 9;
     }
 
     public function updatedItem(): void
@@ -212,10 +248,7 @@ class Stocks extends Component
     #[Computed]
     public function batches(): LengthAwarePaginator
     {
-        $column = self::SORTABLE[$this->sortBy]['column'] ?? self::SORTABLE['received_at']['column'];
-        $direction = $this->sortDirection === 'asc' ? 'asc' : 'desc';
-
-        return InventoryBatches::query()
+        return $this->applySort(InventoryBatches::query())
             ->select('inventory_batches.*')
             ->join('stock_receipts', 'stock_receipts.id', '=', 'inventory_batches.stock_receipt_id')
             ->with([
@@ -244,9 +277,38 @@ class Stocks extends Component
             ->when($this->category, fn ($query) => $query->whereHas('inventoryItem.inventoryCategory', fn ($c) => $c
                 ->where('inventory_categories.id', $this->category)))
             ->when($this->expiry !== '', fn ($query) => $this->applyExpiryFilter($query))
-            ->orderBy($column, $direction)
-            ->orderBy('inventory_batches.id', $direction)
-            ->paginate($this->perPage);
+            ->paginate($this->pageSize());
+    }
+
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return array_map(fn (array $option): string => $option['label'], self::SORTABLE);
+    }
+
+    /**
+     * @param  Builder<InventoryBatches>  $query
+     * @return Builder<InventoryBatches>
+     */
+    protected function applySort(Builder $query): Builder
+    {
+        $key = $this->sortColumn() ?? 'received_at';
+        $direction = $this->sortDirection();
+
+        match ($key) {
+            'item' => $query->orderBy(InventoryItems::query()->select('name')->whereColumn('inventory_items.id', 'inventory_batches.inventory_item_id'), $direction),
+            'location' => $query->orderBy(StorageLocations::query()->select('name')->whereColumn('storage_locations.id', 'inventory_batches.storage_location_id'), $direction),
+            // Undated batches stay last in both directions.
+            'expiry' => $query->orderByRaw('inventory_batches.expiration_date is null')->orderBy('inventory_batches.expiration_date', $direction),
+            // The badge's own order: expired, expiring soon, in stock, depleted.
+            'status' => $query->orderByRaw(
+                "case when inventory_batches.remaining_qty <= 0 then 3 when inventory_batches.expiration_date < ? then 0 when inventory_batches.expiration_date < ? then 1 else 2 end {$direction}",
+                [today()->toDateString(), today()->addDays(31)->toDateString()],
+            ),
+            default => $query->orderBy(self::SORTABLE[$key]['column'], $direction),
+        };
+
+        return $query->orderBy('inventory_batches.id', $direction);
     }
 
     /**

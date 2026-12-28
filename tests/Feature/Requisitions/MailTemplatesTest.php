@@ -1,9 +1,12 @@
 <?php
 
+use App\Enums\ApprovalDecision;
 use App\Enums\RequisitionStatus;
+use App\Models\Approvals;
 use App\Models\InventoryCategories;
 use App\Models\InventoryItems;
 use App\Models\Requisitions;
+use App\Models\User;
 use App\Notifications\RequisitionReceived;
 use App\Notifications\RequisitionStatusUpdated;
 use App\Support\MailLogo;
@@ -156,4 +159,31 @@ test('the logo can be turned off entirely', function () {
         ->not->toContain('<img')
         ->toContain(config('app.name'))
         ->and($sent->getAttachments())->toBeEmpty();
+});
+
+test('the rejection email gives the approver remarks as plain text', function () {
+    $this->requisition->update(['status' => RequisitionStatus::Rejected]);
+    Approvals::create([
+        'requisition_id' => $this->requisition->id,
+        'user_id' => User::factory()->create()->id,
+        'decision' => ApprovalDecision::Rejected,
+        'remarks' => 'Over budget <script>alert(1)</script> [pay here](http://evil.test)',
+        'decided_at' => now(),
+    ]);
+
+    $html = (string) (new RequisitionStatusUpdated($this->requisition->fresh()))->toMail($this->notifiable)->render();
+
+    expect($html)
+        ->toContain('Over budget')
+        ->toContain('&lt;script&gt;')
+        ->not->toContain('<script>')
+        ->not->toContain('href="http://evil.test"');
+});
+
+test('the status email writes large quantities with a thousands separator', function () {
+    $this->requisition->items()->update(['requested_qty' => 12500, 'approved_qty' => 1500]);
+
+    $html = (string) (new RequisitionStatusUpdated($this->requisition->fresh()))->toMail($this->notifiable)->render();
+
+    expect($html)->toContain('12,500')->toContain('1,500');
 });

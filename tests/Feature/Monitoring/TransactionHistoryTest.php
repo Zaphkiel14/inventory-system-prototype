@@ -119,7 +119,7 @@ test('the default range is the last 30 days, newest first', function () {
 
     expect(historyIds($component))->toBe([$this->adjustTxn->id, $this->issueTxn->id, $this->receiptTxn->id]);
 
-    $component->call('toggleOrder');
+    $component->call('sort', 'created_at');
     expect(historyIds($component))->toBe([$this->receiptTxn->id, $this->issueTxn->id, $this->adjustTxn->id]);
 
     $component->set('range', 'all');

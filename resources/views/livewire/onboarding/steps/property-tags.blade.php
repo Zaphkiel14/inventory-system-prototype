@@ -55,13 +55,13 @@
             <flux:table data-tour="property-tags.table">
                 <flux:table.columns>
                     <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
-                    <flux:table.column>Property No.</flux:table.column>
-                    <flux:table.column>Item</flux:table.column>
-                    <flux:table.column>Accountable Person</flux:table.column>
+                    <flux:table.column sortable>Property No.</flux:table.column>
+                    <flux:table.column sortable>Item</flux:table.column>
+                    <flux:table.column sortable>Accountable Person</flux:table.column>
                     <flux:table.column>Document</flux:table.column>
-                    <flux:table.column>Status</flux:table.column>
+                    <flux:table.column sortable>Status</flux:table.column>
                     <flux:table.column align="end">Prints</flux:table.column>
-                    <flux:table.column>Last Printed</flux:table.column>
+                    <flux:table.column sortable>Last Printed</flux:table.column>
                 </flux:table.columns>
 
                 <flux:table.rows>

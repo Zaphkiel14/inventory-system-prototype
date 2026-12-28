@@ -1,7 +1,7 @@
 <flux:card>
 
     <div class="mb-4">
-        <flux:heading size="xl" level="2">Suppliers</flux:heading>
+        <flux:heading size="xl" level="1">Suppliers</flux:heading>
         <flux:text class="mt-1">Manage the suppliers you receive stock from.</flux:text>
     </div>
 
@@ -19,36 +19,38 @@
                 <flux:select.option value="inactive">Inactive</flux:select.option>
             </flux:select>
 
-            <flux:button size="sm" icon="plus" x-on:click="$flux.modal('supplier-form').show(); $dispatch('add-supplier')">
-                Add Supplier
+            <flux:button size="sm" variant="primary" icon="plus" x-on:click="$flux.modal('supplier-form').show(); $dispatch('add-supplier')">
+                Add supplier
             </flux:button>
         </div>
     </div>
 
-    <flux:table :paginate="$this->suppliers" class="transition-opacity"
+    <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" />
+    <x-result-count :total="$this->suppliers->total()" />
+    <flux:table :paginate="$this->suppliers" class="stack-table transition-opacity"
         wire:loading.delay.class="opacity-60" wire:target="search,status,sort,gotoPage,nextPage,previousPage,setPage">
         <flux:table.columns>
-            <flux:table.column sortable :sorted="$sortBy === 'name'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'name'" :aria-sort="$sortBy === 'name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('name')">
                 Name
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'contact_person'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'contact_person'" :aria-sort="$sortBy === 'contact_person' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('contact_person')">
                 Contact
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'stock_receipts_count'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'stock_receipts_count'" :aria-sort="$sortBy === 'stock_receipts_count' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('stock_receipts_count')">
                 Deliveries
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'stock_receipts_max_received_date'"
+            <flux:table.column sortable :sorted="$sortBy === 'stock_receipts_max_received_date'" :aria-sort="$sortBy === 'stock_receipts_max_received_date' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null"
                 :direction="$sortDirection" wire:click="sort('stock_receipts_max_received_date')">
                 Last Delivery
             </flux:table.column>
 
-            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :direction="$sortDirection"
+            <flux:table.column sortable :sorted="$sortBy === 'is_active'" :aria-sort="$sortBy === 'is_active' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                 wire:click="sort('is_active')">
                 Status
             </flux:table.column>
@@ -116,8 +118,14 @@
                                     <flux:menu.separator />
 
                                     <flux:menu.item icon="trash" variant="danger"
-                                        wire:click="delete({{ $supplier->id }})"
-                                        wire:confirm="Delete {{ $supplier->name }}? This cannot be undone.">
+                                        x-on:click="$dispatch('confirm-action', {
+                                            title: 'Delete this supplier?',
+                                            message: {{ \Illuminate\Support\Js::from($supplier->name.' will be deleted. This cannot be undone.') }},
+                                            confirmLabel: 'Delete supplier',
+                                            cancelLabel: 'Keep supplier',
+                                            destructive: true,
+                                            run: () => $wire.delete({{ \Illuminate\Support\Js::from($supplier->id) }}),
+                                        })">
                                         Delete
                                     </flux:menu.item>
                                 </flux:menu>

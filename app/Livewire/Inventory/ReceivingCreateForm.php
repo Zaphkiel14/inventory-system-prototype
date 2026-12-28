@@ -14,6 +14,7 @@ use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -243,20 +244,27 @@ class ReceivingCreateForm extends Component
         }
     }
 
+    /** Validates without saving, then asks the view to confirm. */
+    public function review(): void
+    {
+        $this->validateReceipt();
+
+        $received = collect($this->form->items)->filter(fn (array $row) => (int) $row['quantity'] > 0);
+        $units = (int) $received->sum(fn (array $row) => (int) $row['quantity']);
+
+        $this->dispatch('receipt-ready', message: sprintf(
+            "Supplier %s: %s %s, %s %s. A receipt can't be edited after saving.",
+            Suppliers::query()->whereKey($this->form->supplier_id)->value('name'),
+            number_format($received->count()),
+            Str::plural('line', $received->count()),
+            number_format($units),
+            Str::plural('unit', $units),
+        ));
+    }
+
     public function save(): void
     {
-        // Field errors first, so a missing attachment is the last thing reported.
-        $this->form->validateDelivery();
-
-        $file = ['file', 'max:5120', 'mimes:pdf,jpg,jpeg,png,webp'];
-
-        $this->validate(
-            $this->form->parent_receipt_id === null
-                ? ['attachments' => ['required', 'array', 'min:1'], 'attachments.*' => $file]
-                : ['attachments' => ['nullable', 'array'], 'attachments.*' => $file],
-            ['attachments.required' => 'Attach at least one file (delivery receipt, invoice or deed of donation).',
-                'attachments.min' => 'Attach at least one file (delivery receipt, invoice or deed of donation).'],
-        );
+        $this->validateReceipt();
 
         $this->form->store($this->attachments);
 
@@ -275,6 +283,23 @@ class ReceivingCreateForm extends Component
         );
 
         $this->dispatch('stock-received');
+    }
+
+    /** Every check a receipt must pass before it can be stored. */
+    private function validateReceipt(): void
+    {
+        // Field errors first, so a missing attachment is the last thing reported.
+        $this->form->validateDelivery();
+
+        $file = ['file', 'max:5120', 'mimes:pdf,jpg,jpeg,png,webp'];
+
+        $this->validate(
+            $this->form->parent_receipt_id === null
+                ? ['attachments' => ['required', 'array', 'min:1'], 'attachments.*' => $file]
+                : ['attachments' => ['nullable', 'array'], 'attachments.*' => $file],
+            ['attachments.required' => 'Attach at least one file (delivery receipt, invoice or deed of donation).',
+                'attachments.min' => 'Attach at least one file (delivery receipt, invoice or deed of donation).'],
+        );
     }
 
     /** Point the toggle at whatever the form currently holds. */

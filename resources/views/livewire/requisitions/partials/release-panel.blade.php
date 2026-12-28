@@ -1,9 +1,9 @@
 {{-- Release an Approved or Partially Issued request. Expects the releasing computed to be set. --}}
 @php $releasing = $this->releasing; @endphp
 
-<div class="space-y-6" wire:key="release-panel-{{ $releasing->id }}">
+<div class="space-y-6" wire:key="release-panel-{{ $releasing->id }}" data-focus-first-invalid="confirmRelease">
     {{-- Lines --}}
-    <flux:table>
+    <flux:table class="stack-table">
         <flux:table.columns>
             <flux:table.column>Item</flux:table.column>
             <flux:table.column align="end">Requested</flux:table.column>
@@ -51,7 +51,7 @@
                             <flux:input type="number" size="sm" min="0"
                                 max="{{ min($line->outstanding_qty, $onHand) }}"
                                 wire:model.live.debounce.400ms="releaseForm.release.{{ $line->id }}"
-                                aria-label="Quantity to release for {{ $item?->name }}" />
+                                aria-label="Quantity to release for {{ $item?->name }}" aria-required="true" />
                         @else
                             <flux:text inline size="sm">Complete</flux:text>
                         @endif
@@ -172,11 +172,13 @@
     <flux:error name="releaseForm.release" :deep="false" />
 
     {{-- Row by row on sm+ so the designations line up; received pair first on phones --}}
-    <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+    <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
         <flux:input wire:model="releaseForm.received_by" label="Received By"
-            placeholder="Person collecting the items" />
-        <flux:input :value="auth()->user()?->name" label="Released By" readonly
-            description:trailing="Recorded as the signed-in user." field:class="order-1 sm:order-none" />
+            placeholder="Person collecting the items" aria-required="true" />
+        <flux:field class="order-1 sm:order-none">
+            <x-field-label label="Released By" hint="Recorded as the signed-in user." />
+            <flux:input :value="auth()->user()?->name" readonly />
+        </flux:field>
         <flux:input wire:model="releaseForm.received_by_designation" label="Received By Designation"
             placeholder="e.g. Nurse III" />
         <flux:input wire:model="releaseForm.released_by_designation" label="Released By Designation"
@@ -197,8 +199,8 @@
             <flux:button variant="ghost">Cancel</flux:button>
         </flux:modal.close>
 
-        <flux:button variant="primary" icon="truck" wire:click="confirmRelease">
-            Release Items
+        <flux:button variant="primary" icon="truck" wire:click="confirmRelease" data-focus-return="confirm-release">
+            Release items
         </flux:button>
     </div>
 </div>

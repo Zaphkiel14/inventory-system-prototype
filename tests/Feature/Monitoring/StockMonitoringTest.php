@@ -165,9 +165,9 @@ test('the deferred load applies the URL filters from the page address', function
     $gauze = stockItem(['name' => 'Sterile Gauze']);
     stockBatch($gauze, 3, ['batch_number' => 'BATCH-GAUZE-1']);
 
-    stockDeferredLoad(['status' => StockStatus::Critical->value, 'sort' => 'name', 'expanded' => $gauze->id])
+    stockDeferredLoad(['status' => StockStatus::Critical->value, 'sortBy' => 'name', 'expanded' => $gauze->id])
         ->assertSet('status', 'critical')
-        ->assertSet('sort', 'name')
+        ->assertSet('sortBy', 'name')
         ->assertSet('expanded', $gauze->id)
         ->assertDontSee('Loading stock monitoring')
         ->assertSee('Sterile Gauze')

@@ -12,7 +12,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
     x-on:open-pdf.window="pdfUrl = $event.detail.url; pdfSelection = JSON.stringify($wire.selected); window.open($event.detail.url, '_blank')">
     <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-            <flux:heading size="xl" level="2">{{ $heading }}</flux:heading>
+            <flux:heading size="xl" level="1">{{ $heading }}</flux:heading>
             <flux:text class="mt-1">{{ $intro }}</flux:text>
         </div>
 
@@ -83,7 +83,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
 
             <div class="flex flex-wrap items-center gap-3 sm:ms-auto">
                 <flux:text size="sm">Up to {{ \App\Livewire\PropertyManagement\PropertyDocumentList::MAX_SELECTION }} documents or {{ number_format(\App\Livewire\PropertyManagement\PropertyDocumentList::MAX_BATCH_LINES) }} lines per batch</flux:text>
-                <flux:button size="sm" variant="primary" icon="printer" wire:click="printSelected"
+                <flux:button size="sm" icon="printer" wire:click="printSelected"
                     x-bind:disabled="$wire.selected.length === 0">
                     Print selected
                 </flux:button>
@@ -101,34 +101,39 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
     </div>
 
     <div x-on:document-selection-changed.debounce.400ms="$wire.$commit()">
-        <flux:table :paginate="$this->documents" class="transition-opacity"
+        <x-table-sort :options="$this->sortOptions()" :sort-by="$sortBy" :direction="$sortDirection" />
+        <x-result-count :total="$this->documents->total()" />
+        <flux:table :paginate="$this->documents" class="stack-table transition-opacity"
             wire:loading.delay.class="opacity-60"
             wire:target="search,status,renewalDue,sort,clearIssuance,gotoPage,nextPage,previousPage,setPage">
             <flux:table.columns>
                 <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
-                <flux:table.column sortable :sorted="$sortBy === 'document_number'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'document_number'" :aria-sort="$sortBy === 'document_number' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('document_number')">
                     {{ $numberLabel }}
                 </flux:table.column>
                 @if ($isIcs)
-                    <flux:table.column>Class</flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'classification'" :aria-sort="$sortBy === 'classification' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
+                        wire:click="sort('classification')">
+                        Class
+                    </flux:table.column>
                 @endif
-                <flux:table.column sortable :sorted="$sortBy === 'document_date'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'document_date'" :aria-sort="$sortBy === 'document_date' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('document_date')">
                     Date
                 </flux:table.column>
-                <flux:table.column sortable :sorted="$sortBy === 'to_name'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'to_name'" :aria-sort="$sortBy === 'to_name' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('to_name')">
                     Accountable Person
                 </flux:table.column>
                 <flux:table.column>Source</flux:table.column>
                 <flux:table.column align="end">Lines</flux:table.column>
                 <flux:table.column align="end">Total</flux:table.column>
-                <flux:table.column sortable :sorted="$sortBy === 'status'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'status'" :aria-sort="$sortBy === 'status' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('status')">
                     Status
                 </flux:table.column>
-                <flux:table.column sortable :sorted="$sortBy === 'renewal_due_on'" :direction="$sortDirection"
+                <flux:table.column sortable :sorted="$sortBy === 'renewal_due_on'" :aria-sort="$sortBy === 'renewal_due_on' ? ($sortDirection === 'asc' ? 'ascending' : 'descending') : null" :direction="$sortDirection"
                     wire:click="sort('renewal_due_on')">
                     Renewal Due
                 </flux:table.column>
@@ -220,7 +225,7 @@ Expects: $isIcs (bool), $heading, $intro, $numberLabel.
                                     <span aria-hidden="true"></span>
                                 @endif
 
-                                <flux:button size="xs" variant="ghost" icon="pencil-square" class="w-full justify-start"
+                                <flux:button size="xs" variant="ghost" icon="pencil-square" class="w-full justify-start" aria-label="{{ ($document->isFinalized() ? 'Open ' : 'Edit ').($document->document_number ?: 'Draft #'.$document->id) }}"
                                     x-on:click="$flux.modal('property-document-editor').show(); $dispatch('edit-property-document', { id: {{ $document->id }} })">
                                     {{ $document->isFinalized() ? 'Open' : 'Edit' }}
                                 </flux:button>

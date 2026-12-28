@@ -6,7 +6,7 @@
     <flux:card variant="default">
         <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
             <div>
-                <flux:heading size="xl" level="2">Receiving Inventory Stock</flux:heading>
+                <flux:heading size="xl" level="2">Receiving</flux:heading>
                 <flux:text class="mt-1">Manage incoming inventory item batches.</flux:text>
             </div>
 
@@ -18,21 +18,21 @@
                     <flux:select.option value="purchase">Purchases</flux:select.option>
                     <flux:select.option value="donation">Donations</flux:select.option>
                 </flux:select>
-                <flux:button type="button" size="sm" icon="plus" data-tour="receiving.add"
+                <flux:button type="button" size="sm" variant="primary" icon="plus" data-tour="receiving.add"
                     x-on:click="$flux.modal('demo-receive').show()">Receive Stock</flux:button>
             </div>
         </div>
 
         <flux:table data-tour="receiving.table">
             <flux:table.columns>
-                <flux:table.column>Reference No.</flux:table.column>
-                <flux:table.column>Supplier</flux:table.column>
-                <flux:table.column>PO No.</flux:table.column>
-                <flux:table.column>Received Date</flux:table.column>
-                <flux:table.column>Received By</flux:table.column>
+                <flux:table.column sortable>Reference No.</flux:table.column>
+                <flux:table.column sortable>Supplier</flux:table.column>
+                <flux:table.column sortable>PO No.</flux:table.column>
+                <flux:table.column sortable>Received Date</flux:table.column>
+                <flux:table.column sortable>Received By</flux:table.column>
                 <flux:table.column>Batches</flux:table.column>
                 <flux:table.column>Total Qty</flux:table.column>
-                <flux:table.column>Status</flux:table.column>
+                <flux:table.column sortable>Status</flux:table.column>
                 <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
             </flux:table.columns>
 
@@ -89,28 +89,30 @@
         </div>
 
         <div class="space-y-6" data-tour="receiving.form">
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <flux:radio.group label="Receipt Type" variant="segmented" disabled>
                     <flux:radio value="purchase" label="Purchase" :checked="empty($delivery['is_donation'])" />
                     <flux:radio value="donation" label="Donation" :checked="! empty($delivery['is_donation'])" />
                 </flux:radio.group>
-                <flux:radio.group label="Delivery" variant="segmented" disabled>
+                <flux:radio.group label="Delivery status" variant="segmented" disabled aria-required="true">
                     <flux:radio value="complete" label="Complete" checked />
                     <flux:radio value="partial" label="Partial" />
                 </flux:radio.group>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <flux:select label="Supplier" disabled>
+            <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <flux:select label="Supplier" disabled aria-required="true">
                     <flux:select.option selected>{{ $delivery['supplier'] ?? '' }}</flux:select.option>
                 </flux:select>
-                <flux:input label="Reference Number" :value="$delivery['reference_number'] ?? ''" readonly />
+                <flux:input label="Reference Number" :value="$delivery['reference_number'] ?? ''" readonly aria-required="true" />
                 <flux:input label="PO Number" :badge="! empty($delivery['is_donation']) ? 'Optional' : null"
-                    :value="$delivery['po_number'] ?? ''" readonly />
+                    :value="$delivery['po_number'] ?? ''" readonly :aria-required="empty($delivery['is_donation']) ? 'true' : null" />
                 <x-datetime-picker label="Received Date & Time" disabled
-                    :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" />
+                    hint="When the stock arrived and was received into storage."
+                    :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" required />
                 <x-datetime-picker label="Delivery Date & Time" disabled
-                    :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" />
+                    hint="The date and time the supplier delivered it, as on their delivery receipt."
+                    :placeholder="trim(($delivery['received_date'] ?? '').' '.($delivery['received_time'] ?? ''))" required />
             </div>
         </div>
 
@@ -129,27 +131,27 @@
                             aria-label="Remove line {{ $loop->iteration }}" />
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <flux:select label="Item" disabled>
+                    <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <flux:select label="Item" disabled aria-required="true">
                             <flux:select.option selected>{{ $line['item'] ?? '' }}</flux:select.option>
                         </flux:select>
-                        <flux:select label="Storage Location" disabled>
+                        <flux:select label="Storage Location" disabled aria-required="true">
                             <flux:select.option selected>{{ $line['location'] ?? '' }}</flux:select.option>
                         </flux:select>
                         <flux:input label="Batch No." badge="Optional" :value="$line['batch_number'] ?? ''" readonly />
                         <flux:input label="Lot No." badge="Optional" :value="$line['lot_number'] ?? ''" readonly />
                         <flux:input label="Quantity{{ ! empty($line['unit']) ? ' ('.$line['unit'].')' : '' }}"
-                            :value="$line['qty'] ?? ''" readonly />
+                            :value="$line['qty'] ?? ''" readonly aria-required="true" />
                         <flux:field>
-                            <flux:label>Unit Cost</flux:label>
+                            <flux:label>Unit cost</flux:label>
                             <flux:input.group>
                                 <flux:input.group.prefix>₱</flux:input.group.prefix>
-                                <flux:input :value="ltrim((string) ($line['unit_cost'] ?? ''), '₱')" readonly />
+                                <flux:input :value="ltrim((string) ($line['unit_cost'] ?? ''), '₱')" readonly aria-required="true" />
                             </flux:input.group>
                         </flux:field>
                         <x-date-picker label="Manufactured" badge="Optional" disabled />
                         <x-date-picker label="Expiration" disabled align="end"
-                            :placeholder="$line['expiration_date'] ?? '—'" />
+                            :placeholder="$line['expiration_date'] ?? '—'" required />
                     </div>
                 </flux:card>
             @endforeach
@@ -157,8 +159,11 @@
 
         <flux:textarea label="Remarks" rows="2" readonly />
 
-        <flux:input type="file" label="Attachments" disabled
-            description="At least one file: delivery receipt, invoice or deed of donation." />
+        <flux:field>
+            <x-field-label label="Attachments"
+                hint="At least one file: delivery receipt, invoice or deed of donation." />
+            <flux:input type="file" disabled aria-required="true" />
+        </flux:field>
 
         <div class="flex items-center justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">
             <flux:modal.close>

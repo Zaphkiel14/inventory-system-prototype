@@ -5,11 +5,13 @@ namespace App\Livewire\PropertyManagement;
 use App\Enums\PropertyClass;
 use App\Enums\PropertyDocumentType;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Title;
 
 /**
  * Inventory Custodian Slips (ICS, Appendix 59): semi-expendable property,
  * one slip per class (SPLV or SPHV).
  */
+#[Title('Inventory Custodian Slips')]
 class InventoryCustodianSlips extends PropertyDocumentList
 {
     public function documentType(): PropertyDocumentType

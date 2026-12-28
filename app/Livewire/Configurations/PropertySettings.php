@@ -8,12 +8,14 @@ use App\Livewire\Forms\PropertySettingsForm;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
  * Property document settings: entity details, classification thresholds,
  * ICS tagging, paper size, renewal period and control-number patterns.
  */
+#[Title('Property Settings')]
 class PropertySettings extends Component
 {
     public PropertySettingsForm $form;

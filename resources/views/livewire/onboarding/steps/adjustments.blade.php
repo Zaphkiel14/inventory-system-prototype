@@ -1,7 +1,7 @@
 {{-- Replica of livewire/inventory/adjustments.blade.php, fed by $demo. Read-only: no wire: actions. --}}
 <flux:card variant="default">
     <div class="mb-4">
-        <flux:heading size="xl" level="2">Stock Adjustments</flux:heading>
+        <flux:heading size="xl" level="2">Adjustments</flux:heading>
         <flux:text class="mt-1">
             Permanent record of damage, losses, expiry write-offs, count corrections and returns.
         </flux:text>
@@ -28,15 +28,15 @@
         <flux:table data-tour="adjustments.table">
             <flux:table.columns>
                 <flux:table.column class="w-8"><span class="sr-only">Details</span></flux:table.column>
-                <flux:table.column>Date</flux:table.column>
-                <flux:table.column>Type</flux:table.column>
-                <flux:table.column>Item / Batch</flux:table.column>
+                <flux:table.column sortable>Date</flux:table.column>
+                <flux:table.column sortable>Type</flux:table.column>
+                <flux:table.column sortable>Item / Batch</flux:table.column>
                 <flux:table.column align="end">Previous</flux:table.column>
                 <flux:table.column align="end">Change</flux:table.column>
                 <flux:table.column align="end">New</flux:table.column>
                 <flux:table.column>Reason</flux:table.column>
-                <flux:table.column>Requested By</flux:table.column>
-                <flux:table.column>Approved By</flux:table.column>
+                <flux:table.column sortable>Requested By</flux:table.column>
+                <flux:table.column sortable>Approved By</flux:table.column>
             </flux:table.columns>
 
             <flux:table.rows>

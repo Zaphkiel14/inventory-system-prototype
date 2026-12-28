@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 use Spatie\Onboard\Concerns\GetsOnboarded;
 use Spatie\Onboard\Concerns\Onboardable;
 
@@ -38,7 +39,7 @@ use Spatie\Onboard\Concerns\Onboardable;
 class User extends Authenticatable implements MustVerifyEmail, Onboardable
 {
     /** @use HasFactory<UserFactory> */
-    use GetsOnboarded, HasFactory, Notifiable;
+    use GetsOnboarded, HasApiTokens, HasFactory, Notifiable;
 
     protected static function booted(): void
     {

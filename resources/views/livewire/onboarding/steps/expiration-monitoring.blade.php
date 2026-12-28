@@ -16,8 +16,8 @@
 
     $toneClasses = [
         'red' => 'text-red-600 dark:text-red-400',
-        'orange' => 'text-orange-600 dark:text-orange-400',
-        'amber' => 'text-amber-600 dark:text-amber-400',
+        'orange' => 'text-orange-700 dark:text-orange-400',
+        'amber' => 'text-amber-700 dark:text-amber-400',
         'sky' => 'text-sky-600 dark:text-sky-400',
     ];
 @endphp
@@ -111,12 +111,6 @@
                         <flux:select.option value="{{ $loop->index }}">{{ $location }}</flux:select.option>
                     @endforeach
                 </flux:select>
-
-                <flux:select size="sm" class="w-full sm:w-44" aria-label="Sort">
-                    @foreach (ExpirationMonitoring::SORTS as $key => $label)
-                        <flux:select.option value="{{ $key }}">{{ $label }}</flux:select.option>
-                    @endforeach
-                </flux:select>
             </div>
         </div>
 
@@ -125,12 +119,12 @@
         <flux:table>
             <flux:table.columns>
                 <flux:table.column class="w-8"><span class="sr-only">Select</span></flux:table.column>
-                <flux:table.column>Item</flux:table.column>
-                <flux:table.column>Batch / Lot</flux:table.column>
-                <flux:table.column>Location</flux:table.column>
-                <flux:table.column align="end">Remaining</flux:table.column>
-                <flux:table.column align="end">Value</flux:table.column>
-                <flux:table.column>Expires</flux:table.column>
+                <flux:table.column sortable>Item</flux:table.column>
+                <flux:table.column sortable>Batch / Lot</flux:table.column>
+                <flux:table.column sortable>Location</flux:table.column>
+                <flux:table.column align="end" sortable>Remaining</flux:table.column>
+                <flux:table.column align="end" sortable>Value</flux:table.column>
+                <flux:table.column sortable>Expires</flux:table.column>
                 <flux:table.column>Status</flux:table.column>
                 <flux:table.column align="end"><span class="sr-only">Actions</span></flux:table.column>
             </flux:table.columns>
@@ -227,11 +221,11 @@
         </div>
 
         <div class="space-y-6" data-tour="expiration-monitoring.write-off-reason">
-            <flux:textarea label="Reason" rows="2" readonly>{{ $writeOff['reason'] ?? '' }}</flux:textarea>
+            <flux:textarea label="Reason" rows="2" readonly aria-required="true">{{ $writeOff['reason'] ?? '' }}</flux:textarea>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <flux:input label="Requested By" :value="$writeOff['requested_by'] ?? ''" readonly />
-                <flux:input label="Approved By" placeholder="Name of approver" :value="$writeOff['approved_by'] ?? ''" readonly />
+            <div class="field-row grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <flux:input label="Requested By" :value="$writeOff['requested_by'] ?? ''" readonly aria-required="true" />
+                <flux:input label="Approved By" placeholder="Name of approver" :value="$writeOff['approved_by'] ?? ''" readonly aria-required="true" />
             </div>
         </div>
 
@@ -259,5 +253,5 @@
         ['anchor' => 'expiration-monitoring.write-off-reason', 'title' => 'Reason and sign-off', 'description' => 'The reason comes filled in from your disposal policy. Add who requested and who approved the write-off.', 'side' => 'top', 'modal' => 'demo-write-off'],
         ['anchor' => 'expiration-monitoring.write-off-confirm', 'title' => 'Permanent by design', 'description' => 'Adjustments can never be edited or deleted. Writing off sets each batch to zero and records it in the ledger.', 'side' => 'top', 'align' => 'end', 'modal' => 'demo-write-off'],
     ]),
-    ['anchor' => 'expiration-monitoring.filters', 'title' => 'Filter and sort', 'description' => 'Narrow by expiry window or storage location, and sort by soonest expiry, value or units.'],
+    ['anchor' => 'expiration-monitoring.filters', 'title' => 'Filter and sort', 'description' => 'Narrow by expiry window or storage location. The soonest expiry comes first; sort by another column from its header, or from Sort by on a phone.'],
 ]" />

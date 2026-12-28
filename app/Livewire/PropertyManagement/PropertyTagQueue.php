@@ -6,6 +6,7 @@ use App\Enums\PropertyDocumentType;
 use App\Enums\PropertyTagStatus;
 use App\Enums\TagPrintKind;
 use App\Http\Controllers\Property\PropertyTagPdfController;
+use App\Livewire\Concerns\SortsTable;
 use App\Models\PropertyTagPrints;
 use App\Models\PropertyTags;
 use App\Models\StickerSheetProfiles;
@@ -26,6 +27,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -46,8 +48,10 @@ use Livewire\WithPagination;
  * @property-read array{columns: int, rows: int} $profileGrid
  * @property-read Collection<int, PropertyTags> $awaitingTags
  */
+#[Title('Property Tags')]
 class PropertyTagQueue extends Component
 {
+    use SortsTable;
     use WithPagination;
 
     /** Most tags one preview (or "select all matching") takes. */
@@ -80,6 +84,11 @@ class PropertyTagQueue extends Component
     public string $to = '';
 
     public int $perPage = 25;
+
+    /** '' is document order; the sheet always prints in document order. */
+    public string $sortBy = '';
+
+    public string $sortDirection = 'asc';
 
     /** @var array<int, int> selected tag ids, kept across pages */
     public array $selected = [];
@@ -348,6 +357,18 @@ class PropertyTagQueue extends Component
         return $page;
     }
 
+    /** @return array<string, string> */
+    public function sortOptions(): array
+    {
+        return [
+            'property_number' => 'Property No.',
+            'item_name' => 'Item',
+            'to_name' => 'Accountable Person',
+            'status' => 'Status',
+            'last_printed' => 'Last printed',
+        ];
+    }
+
     /**
      * @return array<int, string> id => name, default first
      */
@@ -423,13 +444,15 @@ class PropertyTagQueue extends Component
     }
 
     /**
-     * The filtered queue, ordered for printing (document date, document, line).
+     * The filtered queue in the chosen order; ties and '' follow document date,
+     * document and line. PropertyTagSheet::orderedTags() orders the print.
      *
      * @return Builder<PropertyTags>
      */
     protected function query(): Builder
     {
         $term = Like::contains($this->search);
+        $direction = $this->sortDirection();
 
         return PropertyTags::query()
             ->select('property_tags.*')
@@ -450,6 +473,14 @@ class PropertyTagQueue extends Component
                 ->whereRaw(Like::clause('lines.serial_number'), [$term], 'or')
                 ->whereRaw(Like::clause('documents.to_name'), [$term], 'or')
                 ->whereRaw(Like::clause('documents.document_number'), [$term], 'or')))
+            ->tap(fn (Builder $query) => match ($this->sortColumn()) {
+                'property_number' => $query->orderByRaw('lines.property_number is null')->orderBy('lines.property_number', $direction),
+                'item_name' => $query->orderBy('lines.item_name', $direction),
+                'to_name' => $query->orderBy('documents.to_name', $direction),
+                'status' => $this->orderByRank($query, 'property_tags.status', [PropertyTagStatus::Pending->value, PropertyTagStatus::Printed->value], $direction),
+                'last_printed' => $query->orderByRaw('property_tags.last_printed_at is null')->orderBy('property_tags.last_printed_at', $direction),
+                default => $query,
+            })
             ->orderBy('documents.document_date')
             ->orderBy('documents.id')
             ->orderBy('lines.id');

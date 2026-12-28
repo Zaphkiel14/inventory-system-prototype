@@ -6,6 +6,7 @@ use App\Models\Requisitions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -22,6 +23,8 @@ class TrackRequest extends Component
     #[Url(as: 'code')]
     public string $code = '';
 
+    /** Set only by a tracking code lookup; a guest must never pick it. */
+    #[Locked]
     public ?int $requisitionId = null;
 
     public bool $searched = false;

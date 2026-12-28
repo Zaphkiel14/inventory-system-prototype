@@ -3,7 +3,7 @@
     @if ($closing = $this->closing)
         <form wire:submit="closeRemaining" class="space-y-6" wire:key="close-balance-{{ $closing->id }}">
             <div class="pr-8">
-                <flux:heading size="lg">Close the balance of {{ $closing->request_number }}?</flux:heading>
+                <flux:heading size="lg" level="2">Close the balance of {{ $closing->request_number }}?</flux:heading>
                 <flux:text class="mt-1">Requested by {{ $closing->requester_name }}</flux:text>
             </div>
 
@@ -24,8 +24,12 @@
                 @endforeach
             </div>
 
-            <flux:textarea wire:model="releaseForm.close_reason" label="Reason" rows="3" maxlength="1000"
-                description="The requester sees this in the email and on the tracking page." />
+            <flux:field>
+                <x-field-label label="Reason"
+                    hint="The requester sees this in the email and on the tracking page." />
+                <flux:textarea wire:model="releaseForm.close_reason" rows="3" maxlength="1000" aria-required="true" />
+                <flux:error name="releaseForm.close_reason" />
+            </flux:field>
 
             <div class="flex justify-end gap-2">
                 <flux:modal.close>
