@@ -1,5 +1,5 @@
 <div class="space-y-4">
-    {{-- Tour header: where you are in the guide and how to move on --}}
+    {{-- Tour header: where you are in the walkthrough and how to move on --}}
     <flux:card size="sm" class="space-y-3">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="flex min-w-0 items-start gap-3">
@@ -15,7 +15,7 @@
 
             <div class="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
                 <flux:button size="sm" variant="ghost" wire:click="skip" data-test="onboarding-skip">
-                    Skip guide
+                    Skip walkthrough
                 </flux:button>
                 <flux:button size="sm" variant="ghost" icon="play-circle" x-on:click="$dispatch('onboarding-tour-replay')">
                     Show me again
@@ -35,7 +35,7 @@
 
                     <flux:menu class="w-80 max-w-[calc(100vw-2rem)]">
                         <div class="flex items-baseline justify-between gap-2 px-2 py-1.5">
-                            <flux:heading>Guide steps</flux:heading>
+                            <flux:heading>Walkthrough steps</flux:heading>
                             <flux:text size="sm" class="tabular-nums">Step {{ $position }} of {{ $total }}</flux:text>
                         </div>
 

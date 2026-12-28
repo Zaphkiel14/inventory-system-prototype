@@ -7,11 +7,16 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 ### Added
 - Administrators can choose who sees **Registration Requests**, with a switch in Configurations → Property Settings under Experimental Features.
 - The request form shows how much of each item is available as a coloured badge, such as "33 x pieces available". The colours match Stock Monitoring: green is healthy, amber is at the reorder level, orange is critical and red is out of stock.
+- A **?** beside the less obvious columns in the request windows explains what they mean, such as Free to approve, Outstanding, On Hand and Drawn From, without opening Details.
 
 ### Changed
 - **Registration Requests** is now marked **Experimental Feature** and only administrators see it, until one of them shows it to all staff. The preventive maintenance system (PMSS) can still send requests while the page is hidden, and existing requests are kept.
 - Required fields are marked with a red asterisk (\*) in every form, instead of a "Required" label.
 - The requester's department or section is now called **Requesting Area** instead of Designation, on the request form, tracking page, request details and emails. Designation still means the job title of the people who approve, release and receive.
+- The onboarding tour is now called the **walkthrough** everywhere, such as **Replay the walkthrough** in the user menu and Settings. On the public Supply Requests page, the button that starts it reads **Show me how**.
+
+### Fixed
+- The walkthrough now highlights every column a step describes. Before, "Committed and free" on Stock Monitoring lit up only Committed; steps on Adjustments, Transaction History and Stock Reconciliation had the same problem.
 
 ## 2026-12-23
 

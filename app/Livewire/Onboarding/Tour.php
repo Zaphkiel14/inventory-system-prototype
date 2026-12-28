@@ -17,7 +17,7 @@ use Livewire\Component;
  * own onboarding columns, so the tour can't touch stock, the ledger, audit
  * logs or mail.
  */
-#[Title('Onboarding')]
+#[Title('Walkthrough')]
 class Tour extends Component
 {
     /** Session flag: a tour step has been opened in this login session. */

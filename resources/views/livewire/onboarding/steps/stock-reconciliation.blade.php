@@ -146,7 +146,7 @@
                             'tabular-nums font-medium',
                             'text-red-600 dark:text-red-400' => $variance !== null && $variance < 0,
                             'text-amber-700 dark:text-amber-400' => $variance !== null && $variance > 0,
-                        ])>
+                        ]) :data-tour="$loop->first ? 'stock-reconciliation.variance' : null">
                             {{ $variance === null ? '—' : $signed($variance) }}
                         </flux:table.cell>
                         <flux:table.cell :data-tour="$loop->first ? 'stock-reconciliation.status' : null">
@@ -258,7 +258,7 @@
 
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
     ['anchor' => 'stock-reconciliation.kpis', 'title' => 'Does the stock add up?', 'description' => 'For each item, opening + received − issued ± adjusted should equal what is actually on hand. These tiles count the items that balance, come up short or overflow.', 'side' => 'bottom'],
-    ['anchor' => 'stock-reconciliation.expected', 'title' => 'Expected vs actual', 'description' => 'Expected is worked out from the ledger. Actual is the stock the batches really hold. Variance is the difference: red is short, amber is overflow.'],
+    ['anchor' => 'stock-reconciliation.expected', 'through' => 'stock-reconciliation.variance', 'title' => 'Expected vs actual', 'description' => 'Expected is worked out from the ledger. Actual is the stock the batches really hold. Variance is the difference: red is short, amber is overflow.'],
     ['anchor' => 'stock-reconciliation.status', 'title' => 'Status per item', 'description' => 'Balanced means every unit is accounted for. Short or Overflow means something moved without a matching ledger entry.'],
     $exceptionsTip,
     ['anchor' => 'stock-reconciliation.filters', 'title' => 'Pick a period', 'description' => 'Check any period, category or location, or show only the items with a problem. Export saves the result as a PDF or Excel file.'],

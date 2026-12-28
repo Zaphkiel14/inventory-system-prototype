@@ -20,7 +20,7 @@
                         <flux:heading>Getting started</flux:heading>
                         <flux:text size="sm" class="tabular-nums">{{ $done }} of {{ count($steps) }}</flux:text>
                     </div>
-                    <flux:progress :value="$this->percentage" color="emerald" aria-label="Onboarding progress" />
+                    <flux:progress :value="$this->percentage" color="emerald" aria-label="Walkthrough progress" />
                 </div>
 
                 <flux:menu.separator />
@@ -42,7 +42,7 @@
                 <flux:menu.separator />
 
                 <flux:menu.item icon="arrow-path" wire:click="replay" data-test="onboarding-replay">
-                    Replay onboarding
+                    Replay the walkthrough
                 </flux:menu.item>
             </flux:menu>
         </flux:dropdown>

@@ -77,11 +77,11 @@ return [
             ],
         ],
 
-        // The onboarding tour is one page, so the trail is Dashboard > Onboarding.
+        // The onboarding walkthrough is one page, so the trail is Dashboard > Walkthrough.
         'onboarding' => [
-            'label' => 'Onboarding',
+            'label' => 'Walkthrough',
             'pages' => [
-                'onboarding.tour' => 'Onboarding',
+                'onboarding.tour' => 'Walkthrough',
             ],
         ],
 

@@ -9,10 +9,10 @@
             <flux:table.column align="end">Requested</flux:table.column>
             <flux:table.column align="end">Approved</flux:table.column>
             <flux:table.column align="end">Released</flux:table.column>
-            <flux:table.column align="end">Outstanding</flux:table.column>
-            <flux:table.column align="end">On Hand</flux:table.column>
+            <flux:table.column align="end"><span class="inline-flex items-center gap-1">Outstanding <x-requisition-figure-hint figure="outstanding" /></span></flux:table.column>
+            <flux:table.column align="end"><span class="inline-flex items-center gap-1">On Hand <x-requisition-figure-hint figure="on-hand" /></span></flux:table.column>
             <flux:table.column align="end" class="w-36">Release Now</flux:table.column>
-            <flux:table.column>Drawn From</flux:table.column>
+            <flux:table.column><span class="inline-flex items-center gap-1">Drawn From <x-requisition-figure-hint figure="drawn-from" /></span></flux:table.column>
         </flux:table.columns>
 
         <flux:table.rows>
@@ -36,7 +36,10 @@
                     <flux:table.cell align="end">{{ number_format($line->requested_qty) }}</flux:table.cell>
                     <flux:table.cell align="end">{{ number_format((int) $line->approved_qty) }}</flux:table.cell>
                     <flux:table.cell align="end">{{ number_format($line->released_qty) }}</flux:table.cell>
-                    <flux:table.cell align="end" variant="strong">{{ number_format($line->outstanding_qty) }}</flux:table.cell>
+                    <flux:table.cell align="end" variant="strong">
+                        {{ number_format($line->outstanding_qty) }}
+                        <x-requisition-figure-hint figure="outstanding" :item="$item?->name" class="align-middle md:hidden" />
+                    </flux:table.cell>
 
                     @php $onHand = $this->onHand[$line->inventory_item_id] ?? 0; @endphp
 
@@ -44,6 +47,7 @@
                         <flux:text inline :color="$onHand < $line->outstanding_qty ? 'amber' : null">
                             {{ number_format($onHand) }}
                         </flux:text>
+                        <x-requisition-figure-hint figure="on-hand" :item="$item?->name" class="align-middle md:hidden" />
                     </flux:table.cell>
 
                     <flux:table.cell align="end">
@@ -58,6 +62,7 @@
                     </flux:table.cell>
 
                     <flux:table.cell class="min-w-44 whitespace-normal">
+                        <x-requisition-figure-hint figure="drawn-from" :item="$item?->name" class="float-end md:hidden" />
                         @if ($plan)
                             <div class="space-y-1">
                                 @foreach ($plan['allocations'] as $allocation)

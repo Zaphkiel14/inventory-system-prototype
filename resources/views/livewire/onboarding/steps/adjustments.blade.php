@@ -66,14 +66,13 @@
                             <flux:text variant="strong" class="font-medium">{{ $row['item'] ?? '—' }}</flux:text>
                             <flux:text size="sm">{{ $row['batch_number'] ?? '—' }} · {{ $row['lot_number'] ?? '—' }}</flux:text>
                         </flux:table.cell>
-                        <flux:table.cell align="end">{{ $row['previous'] ?? 0 }}</flux:table.cell>
+                        <flux:table.cell align="end" :data-tour="$loop->first ? 'adjustments.previous' : null">{{ $row['previous'] ?? 0 }}</flux:table.cell>
                         <flux:table.cell align="end">
-                            <flux:text inline :color="str_starts_with($change, '-') ? 'red' : 'green'" class="font-medium"
-                                :data-tour="$loop->first ? 'adjustments.change' : null">
+                            <flux:text inline :color="str_starts_with($change, '-') ? 'red' : 'green'" class="font-medium">
                                 {{ $change }}
                             </flux:text>
                         </flux:table.cell>
-                        <flux:table.cell align="end" variant="strong">{{ $row['new'] ?? 0 }}</flux:table.cell>
+                        <flux:table.cell align="end" variant="strong" :data-tour="$loop->first ? 'adjustments.new' : null">{{ $row['new'] ?? 0 }}</flux:table.cell>
                         <flux:table.cell class="max-w-64">
                             <flux:text class="truncate">{{ $row['reason'] ?? '' }}</flux:text>
                         </flux:table.cell>
@@ -117,6 +116,6 @@
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
     ['anchor' => 'adjustments.add', 'title' => 'Record an adjustment', 'description' => 'Use this when stock changes outside a request: damage, loss, an expiry write-off, a recount or a return. Each one changes a single batch.', 'side' => 'left'],
     ['anchor' => 'adjustments.type', 'title' => 'Adjustment type', 'description' => 'The type explains why stock changed. Here, a damaged box was written off.'],
-    ['anchor' => 'adjustments.change', 'title' => 'Before and after', 'description' => 'Previous, change and new quantities are kept for every adjustment, and each one writes a ledger entry.', 'side' => 'left'],
+    ['anchor' => 'adjustments.previous', 'through' => 'adjustments.new', 'title' => 'Before and after', 'description' => 'Previous, change and new quantities are kept for every adjustment, and each one writes a ledger entry.', 'side' => 'left'],
     ['anchor' => 'adjustments.details', 'title' => 'Append-only', 'description' => 'Adjustments can never be edited or deleted. To fix a mistake, record a new adjustment.', 'side' => 'top'],
 ]" />

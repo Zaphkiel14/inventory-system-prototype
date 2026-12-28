@@ -24,7 +24,7 @@
                 <flux:table.columns>
                     <flux:table.column>Item</flux:table.column>
                     <flux:table.column align="end">Requested</flux:table.column>
-                    <flux:table.column align="end">Free to approve</flux:table.column>
+                    <flux:table.column align="end"><span class="inline-flex items-center gap-1">Free to approve <x-requisition-figure-hint figure="free" /></span></flux:table.column>
                     <flux:table.column align="end" class="w-36">Approve</flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
@@ -51,7 +51,7 @@
 
         <flux:fieldset data-tour="approvals.ris">
             <flux:legend>Requisition and Issue Slip</flux:legend>
-            <flux:description>Fields marked Required are needed to approve. Leave them blank when rejecting.</flux:description>
+            <flux:description>Fields marked * are needed to approve. Leave them blank when rejecting.</flux:description>
 
             <div class="mt-4 space-y-4">
                 <div class="field-row grid gap-4 sm:grid-cols-2">

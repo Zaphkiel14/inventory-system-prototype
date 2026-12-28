@@ -32,7 +32,7 @@
 
         <flux:menu.item :href="route('onboarding.tour', \App\Enums\OnboardingStep::cases()[0])" icon="academic-cap"
             wire:navigate data-test="menu-take-tour-again">
-            {{ __('Take the tour again') }}
+            {{ __('Replay the walkthrough') }}
         </flux:menu.item>
 
         <flux:menu.separator />

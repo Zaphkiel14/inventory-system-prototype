@@ -234,18 +234,18 @@ bullets([
     '**Stock movement** and **Recent activity**: units received, issued and written down, and the latest ledger entries.',
 ]);
 h2('2.4 The onboarding guide');
-p('The first time you sign in, an onboarding checklist and guided tour walk you through every module using demonstration data. **Nothing you do in the guide is saved.** To take the tour again, open **Settings → Profile** and click **Replay onboarding**.');
+p('The first time you sign in, a getting started checklist and a walkthrough take you through every module using demonstration data. **Nothing you do in the walkthrough is saved.** To see it again, open your user menu or **Settings → Profile** and click **Replay the walkthrough**.');
 h2('2.5 Your settings');
 p('Open your name at the top right, then **Settings**.');
 bullets([
     '**Profile**: change your **Name** and **Email**. Changing your e-mail needs your **Current password**. Turn on **Email Me Stock Alerts** to get an e-mail when an item drops to Reorder, Critical or Out of stock.',
     '**Appearance**: choose **Light**, **Dark** or **System** (follow your computer\'s setting).',
 ]);
-figure('34-profile', 'Settings → Profile, with the stock alert switch and the Replay onboarding button.');
+figure('34-profile', 'Settings → Profile, with the stock alert switch and the Replay the walkthrough button.');
 
 // 3
 h1('3. Requester guide: the Supply Requests page');
-p('Offices request supplies on the public **Supply Requests** page, the system\'s home page. Requesters do not need an account. A short guided tour starts on the first visit and can be replayed with **Take the tour**.');
+p('Offices request supplies on the public **Supply Requests** page, the system\'s home page. Requesters do not need an account. A short walkthrough starts on the first visit and can be replayed with **Show me how**.');
 figure('02-portal', 'The public Supply Requests page.');
 h2('3.1 Submitting a request');
 steps([
@@ -417,7 +417,7 @@ steps([
     'Check **Approved By**, **Designation** and **Date Approved**, and add optional **Remarks**.',
     'Click **Approve**.',
 ]);
-figure('17-approval-review', 'Reviewing a request. Available* is the stock on hand when the request was submitted.');
+figure('17-approval-review', 'Reviewing a request. Point at a ? to see what a column means.');
 callout('note', 'If the RIS No. does not match the usual numbering pattern (set in Property Settings), the form warns you and asks for an **Override Reason**. The reason is written to the audit log.');
 h3('Rejecting a request');
 p('Open the request with **Review**, enter the reason in **Remarks** (required when rejecting; the RIS fields can be left blank), click **Reject** and confirm. Rejecting cannot be undone.');

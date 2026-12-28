@@ -7,7 +7,7 @@
         {{-- Replays the guest spotlight tour. The tour only highlights; it never types into or submits the form. --}}
         <flux:button variant="subtle" size="sm" icon="play-circle" class="mt-3"
             x-on:click="$dispatch('portal-tour-start')" data-tour="portal.tour-link" data-test="portal-tour-link">
-            {{ __('Take the tour') }}
+            {{ __('Show me how') }}
         </flux:button>
     </div>
 
@@ -49,7 +49,7 @@
                 ['anchor' => 'portal.add-item', 'title' => 'More than one item', 'description' => 'Add as many lines as you need in a single request.', 'side' => 'left'],
                 ['anchor' => 'portal.submit', 'title' => 'Review, then submit', 'description' => 'You get to check everything before sending. After you submit, save the tracking number shown.', 'side' => 'top', 'align' => 'end'],
                 ['anchor' => 'portal.tab-track', 'title' => 'Track your request', 'description' => 'Come back here with your tracking number to see whether it was approved and released.', 'side' => 'bottom', 'align' => 'end'],
-                ['anchor' => 'portal.tour-link', 'title' => 'Need a refresher?', 'description' => 'Take the tour again any time from here.', 'side' => 'bottom', 'align' => 'center'],
+                ['anchor' => 'portal.tour-link', 'title' => 'Need a refresher?', 'description' => 'Replay this walkthrough any time from here.', 'side' => 'bottom', 'align' => 'center'],
             ],
         ]))"
         x-on:portal-tour-start.window="start()"></div>

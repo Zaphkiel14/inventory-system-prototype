@@ -14,13 +14,17 @@ const ROLES = [
     ['td', 'cell'],
 ]
 
-/** Text a sighted user sees: screen-reader-only labels (a checkbox's "Select") don't count. */
-function visibleText(cell) {
+function textWithout(cell, selector) {
     const copy = cell.cloneNode(true)
 
-    copy.querySelectorAll('.sr-only').forEach((element) => element.remove())
+    copy.querySelectorAll(selector).forEach((element) => element.remove())
 
     return copy.textContent.replace(/\s+/g, ' ').trim()
+}
+
+/** Text a sighted user sees: screen-reader-only labels (a checkbox's "Select") and closed tooltips don't count. */
+function visibleText(cell) {
+    return textWithout(cell, '.sr-only, [role="tooltip"]')
 }
 
 function toggle(element, key, on) {
@@ -45,7 +49,7 @@ function enhance(table) {
     }
 
     const headerRow = table.tHead?.rows[0]
-    const labels = headerRow ? [...headerRow.cells].map((cell) => cell.textContent.replace(/\s+/g, ' ').trim()) : []
+    const labels = headerRow ? [...headerRow.cells].map((cell) => textWithout(cell, '[role="tooltip"]')) : []
 
     for (const row of table.tBodies[0]?.rows ?? []) {
         if (row.cells.length !== labels.length) {

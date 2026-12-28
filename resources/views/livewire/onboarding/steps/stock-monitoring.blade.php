@@ -165,7 +165,7 @@
                             {{ ! empty($item['committed']) ? number_format((int) $item['committed']) : '—' }}
                         </flux:table.cell>
 
-                        <flux:table.cell align="end" class="tabular-nums font-medium">{{ number_format((int) ($item['free'] ?? 0)) }}</flux:table.cell>
+                        <flux:table.cell align="end" class="tabular-nums font-medium" :data-tour="$loop->first ? 'stock-monitoring.free' : null">{{ number_format((int) ($item['free'] ?? 0)) }}</flux:table.cell>
 
                         <flux:table.cell align="end" class="tabular-nums">{{ $item['daily_usage'] ?? '—' }}</flux:table.cell>
 
@@ -338,7 +338,7 @@
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
     ['anchor' => 'stock-monitoring.tiles', 'title' => 'Stock health at a glance', 'description' => 'Every active item is Healthy, Reorder, Critical or Out against its thresholds. When an item gets worse, staff with stock alerts on get one email. Click a tile to filter the list.', 'side' => 'bottom'],
     ['anchor' => 'stock-monitoring.usable', 'title' => 'Usable stock', 'description' => 'Unexpired stock on hand. The bar fills to twice the reorder level, and the tick in the middle marks the reorder level itself.'],
-    ['anchor' => 'stock-monitoring.committed', 'title' => 'Committed and free', 'description' => 'Committed is approved but not yet released. Free is usable minus committed: what you can still promise to new requests.'],
+    ['anchor' => 'stock-monitoring.committed', 'through' => 'stock-monitoring.free', 'title' => 'Committed and free', 'description' => 'Committed is approved but not yet released. Free is usable minus committed: what you can still promise to new requests.'],
     ['anchor' => 'stock-monitoring.cover', 'title' => 'Days of cover', 'description' => 'How long the free stock lasts at the recent daily usage. Red means a week or less, amber a month or less.'],
     ['anchor' => 'stock-monitoring.batches', 'title' => 'Batches in issue order', 'description' => 'Expand an item to see the order issuance will draw from its batches: first expiring first for items that expire, otherwise first in. Expired batches are never issued.', 'side' => 'top'],
     ['anchor' => 'stock-monitoring.filters', 'title' => 'Filter and sort', 'description' => 'Show only the items that need attention or narrow by category. The most urgent items come first; sort by another column from its header, or from Sort by on a phone.'],
