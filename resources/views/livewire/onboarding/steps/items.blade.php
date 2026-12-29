@@ -79,7 +79,11 @@
         <div class="space-y-4">
             <div class="space-y-4" data-tour="items.form">
                 <flux:input label="Item Code" :value="$item['item_code'] ?? ''" readonly aria-required="true" />
-                <flux:input label="Item Name" :value="$item['name'] ?? ''" readonly aria-required="true" />
+                <flux:field>
+                    <x-field-label label="Item Name"
+                        hint='Enter the exact full name: brand, model or size, and what the product is. Example: "Epson 005 Black Ink Bottle", not "Black ink" or "Epson 005".' />
+                    <flux:input :value="$item['name'] ?? ''" readonly aria-required="true" />
+                </flux:field>
 
                 <flux:field>
                     <flux:label>Categories</flux:label>
@@ -141,7 +145,7 @@
 
 <x-onboarding.tour-steps :step="$stepEnum" :steps="[
     ['anchor' => 'items.add', 'title' => 'Add an item', 'description' => 'Define each item once: its name, unit, categories and stock thresholds. Batches are added later through Receiving.'],
-    ['anchor' => 'items.form', 'title' => 'Item details', 'description' => 'Give the item a code, a name, its categories and the unit you count it in.', 'side' => 'bottom', 'modal' => 'demo-item-create'],
+    ['anchor' => 'items.form', 'title' => 'Item details', 'description' => 'Add a code, categories, unit and the exact full name, like Epson 005 Black Ink Bottle, so similar items are not confused.', 'side' => 'bottom', 'modal' => 'demo-item-create'],
     ['anchor' => 'items.property-flag', 'title' => 'Mark equipment as property', 'description' => 'Turn this on for equipment and semi-expendable items. The default useful life is pre-filled on their ICS and PAR lines.', 'side' => 'top', 'modal' => 'demo-item-create'],
     ['anchor' => 'items.save', 'title' => 'Save the item', 'description' => 'Saving adds the item with no stock yet. In this demo the button does nothing.', 'side' => 'top', 'align' => 'end', 'modal' => 'demo-item-create'],
     ['anchor' => 'items.expiry', 'title' => 'Requires expiry', 'description' => 'Items that expire, like Paracetamol 500 mg, are issued earliest-expiry-first (FEFO). Others go out oldest-batch-first (FIFO).'],
