@@ -192,6 +192,18 @@ describe('stock movements', function () {
         expect($item->fresh()->stock_status)->toBe(StockStatus::Reorder);
     });
 
+    test('a deactivated user gets no alerts even with the switch on', function () {
+        $this->colleague->forceFill(['is_active' => false])->save();
+        $item = alertItem();
+        alertBatch($item, 30);
+        alertBaseline();
+
+        alertIssue([[$item, 15]]);
+
+        Notification::assertSentTo($this->custodian, StockStatusAlert::class);
+        Notification::assertNotSentTo($this->colleague, StockStatusAlert::class);
+    });
+
     test('each drop from reorder to critical to out alerts, and a receipt that improves the status does not', function () {
         $item = alertItem();
         alertBatch($item, 30);

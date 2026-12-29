@@ -194,7 +194,10 @@ class StockStatusMonitor
             return;
         }
 
-        $recipients = User::query()->where('notify_stock_alerts', true)->get();
+        $recipients = User::query()
+            ->where('is_active', true)
+            ->where('notify_stock_alerts', true)
+            ->get();
 
         if ($recipients->isEmpty()) {
             return;
