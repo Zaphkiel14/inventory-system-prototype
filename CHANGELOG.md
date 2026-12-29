@@ -12,6 +12,7 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 ### Changed
 - The Word manual is rewritten for the current screens and the HOARD name, with new screenshots. It now has the same guides as the manual inside the system.
 - The sign-in page no longer shows a red asterisk (\*) beside Email Address and Password. Both are still required.
+- The software packages behind the system are updated to fix known security problems. Confirming your password is now limited to 6 tries a minute.
 
 ### Fixed
 - Deactivated users no longer get stock alert emails.
