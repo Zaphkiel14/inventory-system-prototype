@@ -152,6 +152,11 @@
     color: var(--color-red-400);
 }
 
+/* The sign-in form: every field is needed, so the * says nothing. The controls stay required. */
+.no-required-marks [data-flux-label]::after {
+    content: none !important;
+}
+
 input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {

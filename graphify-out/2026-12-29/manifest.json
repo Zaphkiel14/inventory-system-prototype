@@ -3294,9 +3294,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798511891.3896596,
-    "seen": 1798511930.517657,
-    "ast_hash": "cf5b2bdf5874bd473f8ba3eec7df56fd",
+    "mtime": 1798512477.2845912,
+    "seen": 1798512539.8395276,
+    "ast_hash": "f751a15bb6126725d0b078031fa95610",
     "semantic_hash": ""
   },
   "config/boost.php": {
@@ -3534,9 +3534,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798511931.8123534,
-    "seen": 1798511947.5021448,
-    "ast_hash": "94a9030b9379e9a0dbd028c73c7e1237",
+    "mtime": 1798512477.2869482,
+    "seen": 1798512539.8395252,
+    "ast_hash": "0d8a6e442128d12c295a543a91106380",
     "semantic_hash": ""
   },
   "app/Livewire/PropertyManagement/PropertyRegister.php": {
@@ -4182,9 +4182,9 @@
     "semantic_hash": ""
   },
   "graphify-out/converted/User-Manual_0d5eff15.md": {
-    "mtime": 1798512176.4969814,
-    "seen": 1798512180.7936728,
-    "ast_hash": "b052c93fc2faad722316b7d511a21831",
+    "mtime": 1798513826.8482718,
+    "seen": 1798513832.85113,
+    "ast_hash": "4fc4e119739c4594714a6e3098f9e936",
     "semantic_hash": ""
   },
   "tests/Feature/Integration/RegistrationRequestVisibilityTest.php": {
@@ -4278,15 +4278,15 @@
     "semantic_hash": ""
   },
   "app/Livewire/Manual/UserManual.php": {
-    "mtime": 1798511175.8839765,
-    "seen": 1798511239.0332253,
-    "ast_hash": "11fc4574366825852218fab2e561e4b5",
+    "mtime": 1798512477.2711644,
+    "seen": 1798512539.8387532,
+    "ast_hash": "f52ccfb1671f35ae947600099c68baa9",
     "semantic_hash": ""
   },
   "app/Support/Manual/ManualLibrary.php": {
-    "mtime": 1798512017.8791878,
-    "seen": 1798512064.5794795,
-    "ast_hash": "1384829538eaf122f9006855ff95f2d7",
+    "mtime": 1798512477.2741897,
+    "seen": 1798512539.838883,
+    "ast_hash": "c270e84474bd67d32a662c00e9cb7b15",
     "semantic_hash": ""
   },
   "app/Support/Manual/ManualMarkdown.php": {
@@ -4308,9 +4308,9 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/manual/user-manual.blade.php": {
-    "mtime": 1798511891.892861,
-    "seen": 1798511930.5173194,
-    "ast_hash": "cbe95b0bab101afd2718bad5b722b614",
+    "mtime": 1798512477.266109,
+    "seen": 1798512539.8391485,
+    "ast_hash": "f6d301b2c31fdff4b4a74108ad6f2d8d",
     "semantic_hash": ""
   },
   "tests/Feature/Manual/ManualContentTest.php": {
@@ -4320,15 +4320,15 @@
     "semantic_hash": ""
   },
   "tests/Feature/Manual/UserManualTest.php": {
-    "mtime": 1798511986.9142456,
-    "seen": 1798512010.3927374,
-    "ast_hash": "4be2b5b9a4fbeea2fcc7ff1da9de2b83",
+    "mtime": 1798512477.2823555,
+    "seen": 1798512539.8393555,
+    "ast_hash": "0f45674bb32a48a3a552f3c418f4f22c",
     "semantic_hash": ""
   },
   "resources/manual/manual.json": {
-    "mtime": 1798511651.4909909,
-    "seen": 1798511930.517091,
-    "ast_hash": "192d23c6957865efc011034355a5897a",
+    "mtime": 1798512477.2770448,
+    "seen": 1798512539.8390248,
+    "ast_hash": "c8467e5b82587af7f8d4dc49e7a569b5",
     "semantic_hash": ""
   },
   "resources/manual/guides/add-a-category.md": {
@@ -4619,12 +4619,6 @@
     "ast_hash": "648f625e5d1e4ad20edb83862d27fae4",
     "semantic_hash": ""
   },
-  "resources/manual/guides/what-the-system-does.md": {
-    "mtime": 1798511651.3980145,
-    "seen": 1798511930.51771,
-    "ast_hash": "70cee55665427c9614bfd2bfa9f44288",
-    "semantic_hash": ""
-  },
   "resources/manual/guides/write-off-expired.md": {
     "mtime": 1798511651.4579282,
     "seen": 1798511930.5177112,
@@ -4680,9 +4674,21 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/manual/results.blade.php": {
-    "mtime": 1798511891.412694,
-    "seen": 1798511930.5173163,
-    "ast_hash": "84c005ff861e5e7bfa212ece9d06a64c",
+    "mtime": 1798512477.2688298,
+    "seen": 1798512539.8391476,
+    "ast_hash": "9224a16c906a8a2ace51e67043c050a6",
+    "semantic_hash": ""
+  },
+  "resources/manual/guides/overview.md": {
+    "mtime": 1798512477.2790325,
+    "seen": 1798512539.8395615,
+    "ast_hash": "a9bc38086a8325fed3d71e8446632822",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Security/ManualSecurityTest.php": {
+    "mtime": 1798513716.9144852,
+    "seen": 1798513832.8510952,
+    "ast_hash": "b69f966e310a171b9a361a6cb0683cdf",
     "semantic_hash": ""
   },
   "docs/user-manual/tools/package-lock.json": {

@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/auth/login.blade.php": {
-    "mtime": 1797139084.7666624,
-    "seen": 1797140017.7470307,
-    "ast_hash": "49f5c47b0e50fcc07ddd454216435e6d",
+    "mtime": 1798513875.693313,
+    "seen": 1798513987.2161994,
+    "ast_hash": "75c3cd348fcac277ea3932af114a595a",
     "semantic_hash": ""
   },
   "resources/views/livewire/auth/reset-password.blade.php": {
@@ -3120,9 +3120,9 @@
     "semantic_hash": ""
   },
   "docs/user-manual/images/01-login.png": {
-    "mtime": 1798511443.1105216,
-    "seen": 1798511643.839031,
-    "ast_hash": "ee2a2132b99be707422d08d4c8ac34e0",
+    "mtime": 1798513889.521472,
+    "seen": 1798513987.2165718,
+    "ast_hash": "e73618db452ce0509ef1423407ae41fb",
     "semantic_hash": ""
   },
   "docs/user-manual/images/02-portal.png": {
@@ -3534,9 +3534,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798512477.2869482,
-    "seen": 1798512539.8395252,
-    "ast_hash": "0d8a6e442128d12c295a543a91106380",
+    "mtime": 1798513875.6953185,
+    "seen": 1798513987.2165022,
+    "ast_hash": "1ef83f45ba8ceb65b9c66b76ef8caae5",
     "semantic_hash": ""
   },
   "app/Livewire/PropertyManagement/PropertyRegister.php": {
@@ -4182,9 +4182,9 @@
     "semantic_hash": ""
   },
   "graphify-out/converted/User-Manual_0d5eff15.md": {
-    "mtime": 1798512176.4969814,
-    "seen": 1798512180.7936728,
-    "ast_hash": "b052c93fc2faad722316b7d511a21831",
+    "mtime": 1798513980.719689,
+    "seen": 1798513987.2165067,
+    "ast_hash": "4fc4e119739c4594714a6e3098f9e936",
     "semantic_hash": ""
   },
   "tests/Feature/Integration/RegistrationRequestVisibilityTest.php": {
@@ -4683,6 +4683,12 @@
     "mtime": 1798512477.2790325,
     "seen": 1798512539.8395615,
     "ast_hash": "a9bc38086a8325fed3d71e8446632822",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Security/ManualSecurityTest.php": {
+    "mtime": 1798513716.9144852,
+    "seen": 1798513832.8510952,
+    "ast_hash": "b69f966e310a171b9a361a6cb0683cdf",
     "semantic_hash": ""
   },
   "docs/user-manual/tools/package-lock.json": {

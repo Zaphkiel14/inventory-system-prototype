@@ -11,64 +11,64 @@ Version 2.0 · December 2026
 Contents
 About this manual	1
 1. Getting started	2
-1.1 What the system does	2
-1.2 How to sign in or reset your password	2
+1.1 Overview	2
+1.2 How to sign in or reset your password	3
 1.3 How to find your way around	3
 1.4 How to read the Dashboard	4
 1.5 How to replay the walkthrough	5
 1.6 How to change your profile, password and email alerts	5
-2. Requesting supplies	7
-2.1 How to submit a supply request	7
-2.2 How to track a request	8
-2.3 What the request statuses mean	8
-3. Inventory	10
-3.1 How to add a category	10
-3.2 How to add a supplier	10
-3.3 How to add an item	11
-3.4 How to receive a delivery	14
-3.5 How to finish or close a partial delivery	15
-3.6 How to find a batch in stock	16
-3.7 How to adjust stock	16
-3.8 How to fix a wrong adjustment	17
-4. Requisitions	19
-4.1 How to find requests that need action	19
-4.2 How to approve a request	19
-4.3 How to reject a request	20
-4.4 How to release items	20
-4.5 How to close a remaining balance	21
-4.6 How to cancel a request	22
-4.7 How to print the RIS	22
-5. Property management	24
-5.1 How property is classified	24
-5.2 How to complete and finalize an ICS or PAR	24
-5.3 How to correct a finalized ICS or PAR	26
-5.4 How to record a return, transfer, renewal or disposal	26
-5.5 How to encode an ICS or PAR by hand	27
-5.6 How to find who is accountable for a property	27
-5.7 How to print property tags	28
-5.8 How to handle registration requests from PMSS	28
-6. Monitoring	30
-6.1 How to read the reports	30
-6.2 How to check stock levels	30
-6.3 How to check what is about to expire	31
-6.4 How to write off expired stock	32
-6.5 How to trace a stock movement	32
-6.6 How to check that stock adds up	33
-6.7 How to see who changed a record	34
-6.8 How to export to PDF or Excel	35
-7. Configurations	37
-7.1 How to add a storage location	37
-7.2 How to change the property settings	37
-7.3 How to set up a sticker sheet	38
-8. Administration	40
-8.1 How to add a user	40
-8.2 How to edit or deactivate a user	40
-8.3 How to show or hide Registration Requests	41
-9. Reference	42
-9.1 Key ideas: batches, FEFO and free stock	42
-9.2 Emails and automatic checks	42
-9.3 Glossary	43
-9.4 Frequently asked questions	43
+2. Requesting supplies	8
+2.1 How to submit a supply request	8
+2.2 How to track a request	9
+2.3 What the request statuses mean	9
+3. Inventory	11
+3.1 How to add a category	11
+3.2 How to add a supplier	11
+3.3 How to add an item	12
+3.4 How to receive a delivery	15
+3.5 How to finish or close a partial delivery	16
+3.6 How to find a batch in stock	17
+3.7 How to adjust stock	17
+3.8 How to fix a wrong adjustment	18
+4. Requisitions	20
+4.1 How to find requests that need action	20
+4.2 How to approve a request	20
+4.3 How to reject a request	21
+4.4 How to release items	21
+4.5 How to close a remaining balance	22
+4.6 How to cancel a request	23
+4.7 How to print the RIS	23
+5. Property management	25
+5.1 How property is classified	25
+5.2 How to complete and finalize an ICS or PAR	25
+5.3 How to correct a finalized ICS or PAR	27
+5.4 How to record a return, transfer, renewal or disposal	27
+5.5 How to encode an ICS or PAR by hand	28
+5.6 How to find who is accountable for a property	28
+5.7 How to print property tags	29
+5.8 How to handle registration requests from PMSS	29
+6. Monitoring	31
+6.1 How to read the reports	31
+6.2 How to check stock levels	31
+6.3 How to check what is about to expire	32
+6.4 How to write off expired stock	33
+6.5 How to trace a stock movement	33
+6.6 How to check that stock adds up	34
+6.7 How to see who changed a record	35
+6.8 How to export to PDF or Excel	36
+7. Configurations	38
+7.1 How to add a storage location	38
+7.2 How to change the property settings	38
+7.3 How to set up a sticker sheet	39
+8. Administration	41
+8.1 How to add a user	41
+8.2 How to edit or deactivate a user	41
+8.3 How to show or hide Registration Requests	42
+9. Reference	43
+9.1 Key ideas: batches, FEFO and free stock	43
+9.2 Emails and automatic checks	43
+9.3 Glossary	44
+9.4 Frequently asked questions	44
 
 
 # About this manual
@@ -79,8 +79,8 @@ This manual explains how to use HOARD, the hospital's inventory system. The same
 - Screenshots show demonstration data. Names, numbers and amounts on your screen will differ.
 
 # 1. Getting started
-## 1.1 What the system does
-An overview of HOARD and how a supply moves from delivery to the office that asked for it.
+## 1.1 Overview
+What HOARD does, how a supply moves from delivery to the office that asked for it, and how to use this manual.
 HOARD (Hospital Operations Asset & Resource Database) keeps track of the hospital's supplies from the moment they are delivered to the moment they are handed to an office.
 ### What it covers
 - Inventory: items, deliveries, stock on hand per batch, and corrections.
@@ -102,6 +102,11 @@ HOARD (Hospital Operations Asset & Resource Database) keeps track of the hospita
 | Requester (any office) | Submits and tracks requests on the public Supply Requests page. No account is needed. |
 | Staff | Signs in and uses the inventory, requisition, property and monitoring pages. |
 | Administrator | Staff who can also manage user accounts and experimental features. |
+
+### How to use this manual
+- Pick a guide from the list. On a phone, tap All guides to open it.
+- Type a word in Search the manual to find the guides that mention it.
+- Choose your job under All jobs to list only the guides for that work.
 
 | Note: The jobs in this manual's filter, such as Approver or Issuer, only help you find guides. They don't change what your account can do. |
 | --- |
