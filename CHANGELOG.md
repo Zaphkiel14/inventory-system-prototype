@@ -17,6 +17,9 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 ### Fixed
 - Deactivated users no longer get stock alert emails.
 
+### Removed
+- Sharing the site through Herd Expose, and the `TRUSTED_PROXIES` setting behind it. The system now always ignores forwarded headers, so faked ones can't change password reset links or get around the sign-in limit.
+
 ## 2026-12-28
 
 ### Added
