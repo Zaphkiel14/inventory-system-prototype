@@ -33,7 +33,7 @@
 
             <flux:field variant="inline">
                 <x-field-label :label="__('Email Me Stock Alerts')"
-                    :hint="__('Get an email when an item drops to Reorder, Critical or Out of stock.')" />
+                    :hint="__('Get an email when an item drops to Reorder, Critical or Out of stock, and a weekly list of batches about to expire.')" />
                 <flux:switch wire:model="notify_stock_alerts" />
                 <flux:error name="notify_stock_alerts" />
             </flux:field>

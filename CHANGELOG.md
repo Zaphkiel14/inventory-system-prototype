@@ -2,6 +2,14 @@
 
 All notable changes to the inventory system, grouped by date, newest first. Work that isn't committed yet sits under **Unreleased**. Earlier entries were rebuilt from the git history.
 
+## 2026-12-29
+
+### Added
+- A weekly expiry email. Every Monday at 07:00, staff with stock alerts on get a list of the batches that expire within 30, 60 and 90 days, soonest first, so they can be used in time. It also says how many expired batches still need a write-off. No email is sent when there is nothing to report. The same **stock alerts** switch in Settings → Profile turns it on or off.
+
+### Fixed
+- Deactivated users no longer get stock alert emails.
+
 ## 2026-12-28
 
 ### Added

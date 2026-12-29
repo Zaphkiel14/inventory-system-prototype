@@ -1104,9 +1104,9 @@
     "semantic_hash": "42be581601fd8781a93423f11b9c3234"
   },
   "resources/views/livewire/settings/profile.blade.php": {
-    "mtime": 1798435414.7404928,
-    "seen": 1798435479.3729959,
-    "ast_hash": "169b05e848f763d8a159543ca3dc3cd5",
+    "mtime": 1798508382.5471957,
+    "seen": 1798508428.267623,
+    "ast_hash": "ce303e3e39c71a0f0f89c17ee5f8d869",
     "semantic_hash": ""
   },
   "resources/views/livewire/settings/security.blade.php": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": "eee11e1ad415ff9491488054a601a1aa"
   },
   "routes/console.php": {
-    "mtime": 1795737824.7883542,
-    "seen": 1795740217.2068243,
-    "ast_hash": "49bfb1f894caee3ae43812c6ae28a0b9",
+    "mtime": 1798508382.4907708,
+    "seen": 1798508428.2676744,
+    "ast_hash": "c6783d35db4c1b589f41e532b07145e3",
     "semantic_hash": ""
   },
   "routes/settings.php": {
@@ -1566,9 +1566,9 @@
     "semantic_hash": ""
   },
   "app/Services/Inventory/StockStatusMonitor.php": {
-    "mtime": 1795595142.4448032,
-    "seen": 1795740217.2066205,
-    "ast_hash": "6fcfcb5ddf7b4862a06f46dfaa790e8a",
+    "mtime": 1798509205.185705,
+    "seen": 1798509235.8785508,
+    "ast_hash": "a38dd939351825db09c87ae433dc4c06",
     "semantic_hash": ""
   },
   "resources/views/mail/stock-status-alert.blade.php": {
@@ -1578,9 +1578,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/StockStatusAlertsTest.php": {
-    "mtime": 1797237336.32934,
-    "seen": 1797382447.8159914,
-    "ast_hash": "723f6da75daa466dbdb93dd283e7e76d",
+    "mtime": 1798509212.7479773,
+    "seen": 1798509235.879017,
+    "ast_hash": "2799a76d7774c7ef2462d44d9c671e20",
     "semantic_hash": ""
   },
   "tests/Feature/Inventory/ReceivingTest.php": {
@@ -2700,15 +2700,15 @@
     "semantic_hash": ""
   },
   "resources/views/livewire/users/user-create-form.blade.php": {
-    "mtime": 1798427747.34812,
-    "seen": 1798435077.3365679,
-    "ast_hash": "898647363f62315262410c2826b36674",
+    "mtime": 1798508382.55471,
+    "seen": 1798508428.2676263,
+    "ast_hash": "d14b5a42a87f23eaf6abe924ad7f1ba2",
     "semantic_hash": ""
   },
   "resources/views/livewire/users/user-edit-form.blade.php": {
-    "mtime": 1798427747.3496242,
-    "seen": 1798435077.3365688,
-    "ast_hash": "afc036f34675bf7ae5cb44290a927f12",
+    "mtime": 1798508382.561229,
+    "seen": 1798508428.2676272,
+    "ast_hash": "baac08e0f0c7a160d0e62a3b37bc26f6",
     "semantic_hash": ""
   },
   "resources/views/livewire/users/user-list.blade.php": {
@@ -3318,9 +3318,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798443748.1722045,
-    "seen": 1798443771.0469666,
-    "ast_hash": "2d1cca17b08a796d78082ddf27b351c4",
+    "mtime": 1798508394.3471737,
+    "seen": 1798508428.267819,
+    "ast_hash": "56a79f24085daf1f98978e0b82cd7296",
     "semantic_hash": ""
   },
   "config/boost.php": {
@@ -3558,9 +3558,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798443748.5806239,
-    "seen": 1798443771.0469637,
-    "ast_hash": "6c518c3b8e40a6c368e38636fec07f33",
+    "mtime": 1798509212.9214318,
+    "seen": 1798509235.8791296,
+    "ast_hash": "af07753272dcd2b96c43c7ca9a9f9564",
     "semantic_hash": ""
   },
   "app/Livewire/PropertyManagement/PropertyRegister.php": {
@@ -4263,6 +4263,30 @@
     "mtime": 1798443859.7065494,
     "seen": 1798444065.4830685,
     "ast_hash": "5f5c4e570de89ec61cea712fc7006a82",
+    "semantic_hash": ""
+  },
+  "app/Console/Commands/SendExpiryDigest.php": {
+    "mtime": 1798508381.2468586,
+    "seen": 1798508428.2670696,
+    "ast_hash": "6ccc2c5de115eda8073abf1c1ff30088",
+    "semantic_hash": ""
+  },
+  "app/Notifications/ExpiringStockDigest.php": {
+    "mtime": 1798508381.200728,
+    "seen": 1798508428.26724,
+    "ast_hash": "91cf0b478c4456ba220b67ea82e4e69f",
+    "semantic_hash": ""
+  },
+  "resources/views/mail/expiring-stock-digest.blade.php": {
+    "mtime": 1798508394.0900283,
+    "seen": 1798508428.2676294,
+    "ast_hash": "972cfce01c5892b1fb64a8f95206ce80",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Inventory/ExpiryDigestTest.php": {
+    "mtime": 1798508382.6142268,
+    "seen": 1798508428.2677128,
+    "ast_hash": "b733829cf85897ae665e114b9977b693",
     "semantic_hash": ""
   },
   "docs/user-manual/tools/package-lock.json": {

@@ -56,6 +56,7 @@ It tracks supplies from the moment they are delivered to the moment they are han
 - Transaction History (the stock ledger), Stock Reconciliation and Audit Logs.
 - PDF and Excel (.xlsx) export on Stock Monitoring, Expiration Monitoring, Transaction History, Stock Reconciliation and Audit Logs.
 - E-mail stock alerts when an item drops to Reorder, Critical or Out of stock, plus a daily 06:00 expiry check.
+- A weekly expiry e-mail every Monday at 07:00: batches expiring within 30, 60 and 90 days, plus expired stock still to be written off.
 
 **Administration**
 - Staff accounts with an admin flag. Only admins manage users.
@@ -130,7 +131,7 @@ E-mail notifications are **queued**, and the stock check runs on a **schedule**.
 
 ```bash
 php artisan queue:work        # sends stock alerts and requisition e-mails
-php artisan schedule:work     # local: runs inventory:check-stock-status daily at 06:00
+php artisan schedule:work     # local: runs the daily 06:00 stock check and the Monday 07:00 expiry e-mail
 ```
 
 In production, keep a queue worker running as a service, and call `php artisan schedule:run` every minute (cron, or Windows Task Scheduler).
@@ -140,6 +141,7 @@ In production, keep a queue worker running as a service, and call `php artisan s
 | Command | What it does |
 | --- | --- |
 | `php artisan inventory:check-stock-status` | Rechecks every item's stock status and e-mails alerts for items that got worse (also runs daily at 06:00). |
+| `php artisan inventory:send-expiry-digest` | E-mails users with stock alerts on a list of batches expiring within 90 days (also runs Mondays at 07:00). |
 | `php artisan property:draft-pending` | One-off backfill: drafts ICS and PAR documents for property issued without them. Safe to run twice; never moves stock. |
 
 ## Configuration
