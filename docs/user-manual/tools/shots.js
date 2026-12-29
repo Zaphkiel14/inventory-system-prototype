@@ -2,7 +2,8 @@
 // as the seeded admin (ADMIN_EMAIL / ADMIN_PASSWORD from the project's .env).
 //
 // Usage (from this folder):  node shots.js [onlyName]
-//   onlyName  recapture only the shots whose name contains this text, e.g. 22-document
+//   onlyName  recapture only the shots whose name contains this text, e.g. 22-document.
+//             Separate several with commas (27-,33-) so one sign-in covers them all.
 //
 // Environment:
 //   MANUAL_BASE_URL  site to capture (default: APP_URL from .env)
@@ -16,7 +17,7 @@ const path = require('path');
 
 const repoDir = path.resolve(__dirname, '../../..');
 const outDir = path.resolve(__dirname, '../images');
-const only = process.argv[2];
+const only = process.argv[2]?.split(',').filter(Boolean);
 const env = fs.readFileSync(path.join(repoDir, '.env'), 'utf8');
 const envVal = (k) => (env.match(new RegExp('^' + k + '=(.*)$', 'm')) || [])[1]?.replace(/^"|"$/g, '').trim();
 const EMAIL = envVal('ADMIN_EMAIL') || 'inventory.system.admin@example.com';
@@ -86,10 +87,29 @@ async function mask(page) {
     }, MASKS, INITIAL_SWAPS);
 }
 
+/** The local PMSS sample row holds only placeholder text; show readable demo values instead. */
+async function relabelRegistrationRequest(page) {
+    await page.evaluate(() => {
+        const row = document.querySelector('tbody tr');
+        if (!row || !/\btest\b/.test(row.textContent)) return;
+        const values = [null, 'Network Switch, 24-port', '2026-07-0012', 'Maria Santos', 'Accounting Section, Room 2'];
+        values.forEach((value, i) => {
+            const cell = row.children[i];
+            if (!value || !cell) return;
+            const texts = [];
+            const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) if (node.nodeValue.trim()) texts.push(node);
+            if (texts[0]) texts[0].nodeValue = value;
+            if (i === 1 && texts[1]) { texts[1].nodeValue = 'Cisco · CBS250-24T-4G · SN FOC100045'; }
+            texts.slice(i === 1 ? 2 : 1).forEach((t) => { t.nodeValue = ''; });
+        });
+    });
+}
+
 const shots = [
     { name: '01-login', url: '/login', guest: true },
     { name: '02-portal', url: '/', guest: true },
-    { name: '03-portal-request', url: '/', guest: true, act: async (p) => { await clickText(p, 'Submit a request'); } },
     { name: '04-portal-track', url: '/', guest: true, act: async (p) => { await clickText(p, 'Track a request'); } },
     { name: '05-dashboard', url: '/dashboard' },
     { name: '06-categories', url: '/inventory/categories' },
@@ -101,11 +121,10 @@ const shots = [
     { name: '12-stocks', url: '/inventory/stocks' },
     { name: '13-adjustments', url: '/inventory/adjustments' },
     { name: '14-adjustment-create', url: '/inventory/adjustments', act: async (p) => { await p.evaluate(() => window.Flux.modal('create-adjustment').show()); await sleep(1500); } },
-    { name: '15-requests', url: '/requisitions/requests' },
-    { name: '16-approvals', url: '/requisitions/approvals' },
-    { name: '17-approval-review', url: '/requisitions/approvals', act: async (p) => { try { await clickText(p, 'Review'); } catch { await clickText(p, 'View'); } await sleep(1000); } },
-    { name: '18-issuances', url: '/requisitions/issuances' },
-    { name: '19-issuance-release', url: '/requisitions/issuances', act: async (p) => { try { await clickText(p, 'Release'); } catch { await clickText(p, 'View'); } await sleep(1000); } },
+    { name: '15-requisitions', url: '/requisitions' },
+    { name: '17-approval-review', url: '/requisitions?status=pending', act: async (p) => { await clickText(p, 'Review'); await sleep(1000); } },
+    { name: '19-issuance-release', url: '/requisitions?status=approved', act: async (p) => { await clickText(p, 'Release'); await sleep(1000); } },
+    { name: '20-close-balance', url: '/requisitions?status=approved', act: async (p) => { await clickText(p, 'Release'); await sleep(1000); await clickText(p, 'Close remaining balance'); } },
     { name: '21-par', url: '/property-management/par' },
     { name: '22-document-editor', url: '/property-management/par', act: async (p) => { await clickText(p, 'Open'); await sleep(1000); } },
     { name: '23-tags', url: '/property-management/tags' },
@@ -120,6 +139,17 @@ const shots = [
     { name: '32-sticker-profiles', url: '/configurations/sticker-profiles' },
     { name: '33-users', url: '/users', confirm: true },
     { name: '34-profile', url: '/settings/profile' },
+    { name: '35-ics', url: '/property-management/ics' },
+    { name: '36-property-register', url: '/property-management/register' },
+    { name: '37-registration-requests', url: '/property-management/registration-requests', act: relabelRegistrationRequest },
+    { name: '38-security', url: '/settings/security', confirm: true },
+    { name: '39-export-menu', url: '/monitoring/stock-monitoring', act: async (p) => { await clickText(p, 'Export', 'button'); } },
+    { name: '40-item-name-hint', url: '/inventory/items', act: async (p) => {
+        await p.evaluate(() => window.Flux.modal('create-item').show());
+        await sleep(1500);
+        await p.hover('dialog[open] [data-field-hint][aria-label="About Item Name"]');
+        await sleep(800);
+    } },
 ];
 
 (async () => {
@@ -151,7 +181,7 @@ const shots = [
     await guestPage.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1.5 });
 
     for (const s of shots) {
-        if (only && !s.name.includes(only)) continue;
+        if (only && !only.some((part) => s.name.includes(part))) continue;
         const page = s.guest ? guestPage : authPage;
         try {
             await page.goto(BASE + s.url, { waitUntil: 'networkidle2', timeout: 60000 });
@@ -159,9 +189,12 @@ const shots = [
                 await page.type('input[name=password]', PASSWORD);
                 await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.keyboard.press('Enter')]);
             }
+            if (!s.guest && new URL(page.url()).pathname === '/login') throw new Error('Not signed in (wrong password, or too many sign-ins; wait a minute)');
             await sleep(1500);
             if (s.act) await s.act(page);
             await mask(page);
+            // An open window locks scrolling and leaves an empty strip where the scrollbar was.
+            await page.addStyleTag({ content: 'html, body { padding-right: 0 !important; scrollbar-gutter: auto !important; }' });
             await page.screenshot({ path: path.join(outDir, s.name + '.png'), fullPage: !!s.full });
             console.log('ok', s.name, page.url());
         } catch (e) {

@@ -87,3 +87,10 @@ test('header shows breadcrumbs, theme toggle and profile menu', function () {
         ->assertSee('Jane Clerk')
         ->assertDontSee('data-test="sidebar-menu-button"', false);
 });
+
+test('app pages have a header button that opens the user manual', function (string $route) {
+    $this->get(route($route))
+        ->assertOk()
+        ->assertSee('data-test="header-manual-button"', false)
+        ->assertSee('href="'.route('manual.index').'"', false);
+})->with(['dashboard', 'inventory.stocks', 'requisitions.index']);

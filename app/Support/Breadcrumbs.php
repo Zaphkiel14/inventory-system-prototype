@@ -27,6 +27,11 @@ class Breadcrumbs
     {
         $home = config('navigation.home');
 
+        // One guide of the User Manual is still the User Manual page.
+        if ($routeName === 'manual.show') {
+            $routeName = 'manual.index';
+        }
+
         $trail = [static::crumb(
             label: $home['label'],
             url: $routeName === $home['route'] ? null : static::url($home['route']),

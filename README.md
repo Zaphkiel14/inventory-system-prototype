@@ -4,7 +4,7 @@ A web-based supply, requisition and property management system for the **Governo
 
 It tracks supplies from the moment they are delivered to the moment they are handed to an office. Offices request items through a public page without an account. Staff approve and release stock through a full ledger, and equipment issued to people is documented on the government's COA property forms (RIS, ICS, PAR), with printable property tags.
 
-> **New to the system?** Read the [User Manual](docs/user-manual/User-Manual.docx). It walks through every module with screenshots.
+> **New to the system?** Click the book icon in the app header, or read the Word copy of the [User Manual](docs/user-manual/User-Manual.docx). It covers every module with screenshots.
 
 ---
 
@@ -56,6 +56,7 @@ It tracks supplies from the moment they are delivered to the moment they are han
 - Transaction History (the stock ledger), Stock Reconciliation and Audit Logs.
 - PDF and Excel (.xlsx) export on Stock Monitoring, Expiration Monitoring, Transaction History, Stock Reconciliation and Audit Logs.
 - E-mail stock alerts when an item drops to Reorder, Critical or Out of stock, plus a daily 06:00 expiry check.
+- A weekly expiry e-mail every Monday at 07:00: batches expiring within 30, 60 and 90 days, plus expired stock still to be written off.
 
 **Administration**
 - Staff accounts with an admin flag. Only admins manage users.
@@ -130,7 +131,7 @@ E-mail notifications are **queued**, and the stock check runs on a **schedule**.
 
 ```bash
 php artisan queue:work        # sends stock alerts and requisition e-mails
-php artisan schedule:work     # local: runs inventory:check-stock-status daily at 06:00
+php artisan schedule:work     # local: runs the daily 06:00 stock check and the Monday 07:00 expiry e-mail
 ```
 
 In production, keep a queue worker running as a service, and call `php artisan schedule:run` every minute (cron, or Windows Task Scheduler).
@@ -140,6 +141,7 @@ In production, keep a queue worker running as a service, and call `php artisan s
 | Command | What it does |
 | --- | --- |
 | `php artisan inventory:check-stock-status` | Rechecks every item's stock status and e-mails alerts for items that got worse (also runs daily at 06:00). |
+| `php artisan inventory:send-expiry-digest` | E-mails users with stock alerts on a list of batches expiring within 90 days (also runs Mondays at 07:00). |
 | `php artisan property:draft-pending` | One-off backfill: drafts ICS and PAR documents for property issued without them. Safe to run twice; never moves stock. |
 
 ## Configuration
@@ -195,11 +197,15 @@ Receiving ─► batches ─► Approval (commits qty) ─► Issuance (deducts 
 
 ## User manual
 
-The end-user manual lives in [`docs/user-manual/`](docs/user-manual):
+Staff open the manual from the **book icon** in the app header (`/manual`). It opens on the first guide in `manual.json`, the Overview, beside the list of guides by section, with search and a filter by job. The same text also builds a Word copy.
 
-- `User-Manual.docx`: the manual (about 44 pages). It covers the requester portal and every staff module, with step-by-step tasks, screenshots, a glossary, status reference tables and an FAQ.
-- `images/`: the screenshots embedded in it.
-- `tools/`: scripts that regenerate it after the UI changes.
+- `resources/manual/manual.json`: the sections and guides, in order, with each guide's summary, jobs, search keywords, related guides, the page it opens and an optional `gate` that hides it from users who can't use that page.
+- `resources/manual/guides/<slug>.md`: the text of each guide. **Edit the manual here.** The app shows changes right away; rebuild the Word file afterwards.
+- `docs/user-manual/images/`: the screenshots, used by both.
+- `docs/user-manual/User-Manual.docx`: the Word copy, including the administrator guides.
+- `docs/user-manual/tools/`: scripts that retake the screenshots and rebuild the Word copy.
+
+Guides use a small part of Markdown: `##` headings, paragraphs, **bold**, bullets, numbered steps, tables, a screenshot on its own line (`![Caption](08-items.png)`), links to other guides (`[text](guide:add-an-item)`) and boxes that start with `> **Note:**`, `> **Tip:**` or `> **Important:**`. Each paragraph, bullet and box stays on one line.
 
 ### Regenerating the manual
 
@@ -221,8 +227,8 @@ npm run all       # = shots + build + toc
 
 | Step | Command | What it does |
 | --- | --- | --- |
-| Screenshots | `npm run shots` or `node shots.js [name]` | Signs in as the seeded admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`), captures every page in light mode at 1440 × 900, removes dev overlays (Debugbar, Blaze, Herd) and applies `MANUAL_MASK`. Pass part of a shot name, such as `22-document`, to recapture just that one. |
-| Document | `npm run build` or `node build-manual.js [output.docx]` | Writes the manual from the content in `build-manual.js` and the images. Edit the text there. |
+| Screenshots | `npm run shots` or `node shots.js [name,name]` | Signs in as the seeded admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`), captures every page in light mode at 1440 × 900, removes dev overlays (Debugbar, Blaze, Herd) and applies `MANUAL_MASK`. Pass part of a shot name, such as `22-document`, to recapture just that one, or several separated by commas. |
+| Document | `npm run build` or `node build-manual.js [output.docx]` | Writes the Word copy from `resources/manual` and the images. |
 | Contents | `npm run toc` or `powershell -File word.ps1 [-Pdf out.pdf]` | Opens the file in Word, refreshes the table of contents and page numbers, saves it, and can export a PDF. |
 
 Optional environment variables: `MANUAL_BASE_URL` (defaults to `APP_URL`) and `CHROME_PATH` (defaults to the standard Windows Chrome path).
@@ -274,7 +280,8 @@ app/
 resources/views/livewire/  Blade views, one folder per area
 routes/web.php             Routes (portal, inventory.*, requisitions.*, property-management.*, monitoring.*, configurations.*, users.*)
 routes/console.php         Scheduled tasks
-docs/user-manual/          The user manual and the tools that regenerate it
+docs/user-manual/          The Word manual, the screenshots and the tools that regenerate them
+resources/manual/          The user manual's text, shared by the app and the Word copy
 tests/Feature/             Pest feature tests, including Security/
 ```
 

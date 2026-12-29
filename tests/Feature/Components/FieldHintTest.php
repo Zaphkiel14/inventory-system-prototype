@@ -1,6 +1,9 @@
 <?php
 
 use App\Livewire\Inventory\ItemCreateForm;
+use App\Livewire\Inventory\ItemEditForm;
+use App\Livewire\Onboarding\Tour;
+use App\Models\InventoryItems;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -82,4 +85,55 @@ it('keeps the hints on the add item form after a failed save', function () {
         ->assertSeeHtml('aria-label="About Is Property (Equipment / Semi-Expendable)"')
         ->assertSee('Issued units go on an ICS or PAR instead of being consumed.')
         ->assertSeeHtml('aria-label="About Default Useful Life (Years)"');
+});
+
+function itemNameHint(): string
+{
+    return 'Enter the exact full name: brand, model or size, and what the product is. Example: "Epson 005 Black Ink Bottle", not "Black ink" or "Epson 005".';
+}
+
+function assertItemNameIsHinted(string $html): DOMElement
+{
+    $xpath = hintXPath($html);
+    $field = '//ui-field[.//button[@aria-label="About Item Name"]]';
+
+    expect($xpath->query($field))->toHaveCount(1)
+        ->and(trim($xpath->query($field.'//*[@role="tooltip"]')->item(0)->textContent))->toBe(itemNameHint())
+        ->and(trim($xpath->query($field.'//ui-description')->item(0)->textContent))->toBe(itemNameHint())
+        ->and($xpath->query($field.'//input'))->toHaveCount(1);
+
+    return $xpath->query($field.'//input')->item(0);
+}
+
+it('explains the item name on the add item form and still requires it', function () {
+    $this->actingAs(User::factory()->create());
+
+    $page = Livewire::test(ItemCreateForm::class)
+        ->call('save')
+        ->assertHasErrors(['form.name' => 'required'])
+        ->assertSee('The name field is required.');
+
+    expect(assertItemNameIsHinted($page->html())->hasAttribute('required'))->toBeTrue();
+});
+
+it('explains the item name on the edit item form and still requires it', function () {
+    $this->actingAs(User::factory()->create());
+
+    $page = Livewire::test(ItemEditForm::class)
+        ->call('edit', InventoryItems::factory()->create()->id)
+        ->set('form.name', '')
+        ->call('save')
+        ->assertHasErrors(['form.name' => 'required'])
+        ->assertSee('The name field is required.');
+
+    expect(assertItemNameIsHinted($page->html())->hasAttribute('required'))->toBeTrue();
+});
+
+it('explains the item name in the walkthrough copy of the add item window', function () {
+    fakeAreaHierarchy();
+
+    $page = Livewire::actingAs(User::factory()->needsOnboarding()->create())
+        ->test(Tour::class, ['step' => 'items']);
+
+    expect(assertItemNameIsHinted($page->html())->getAttribute('aria-required'))->toBe('true');
 });

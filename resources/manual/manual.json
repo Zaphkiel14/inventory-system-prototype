@@ -1,0 +1,505 @@
+{
+    "sections": [
+        {
+            "key": "getting-started",
+            "title": "Getting started",
+            "guides": [
+                {
+                    "slug": "overview",
+                    "title": "Overview",
+                    "summary": "What HOARD does, how a supply moves from delivery to the office that asked for it, and how to use this manual.",
+                    "roles": ["requester", "stock", "approver", "issuer", "property", "administrator"],
+                    "keywords": ["overview", "introduction", "hoard", "about", "modules", "cycle", "flow"],
+                    "related": ["find-your-way-around", "key-ideas", "sign-in"]
+                },
+                {
+                    "slug": "sign-in",
+                    "title": "How to sign in or reset your password",
+                    "summary": "Sign in to your staff account, or get a link to set a new password.",
+                    "roles": ["stock", "approver", "issuer", "property", "administrator"],
+                    "keywords": ["login", "log in", "forgot password", "cannot sign in", "locked out", "account", "inactive"],
+                    "related": ["profile-and-alerts", "find-your-way-around"]
+                },
+                {
+                    "slug": "find-your-way-around",
+                    "title": "How to find your way around",
+                    "summary": "The sidebar, header, lists and ? hints that every page shares.",
+                    "roles": ["stock", "approver", "issuer", "property", "administrator"],
+                    "keywords": ["sidebar", "menu", "navigation", "dark mode", "theme", "search", "sort", "filter", "breadcrumb", "hint", "question mark"],
+                    "route": "dashboard",
+                    "related": ["read-the-dashboard", "replay-the-walkthrough"]
+                },
+                {
+                    "slug": "read-the-dashboard",
+                    "title": "How to read the Dashboard",
+                    "summary": "See what needs attention today and jump straight to it.",
+                    "roles": ["stock", "approver", "issuer", "property", "administrator"],
+                    "keywords": ["home", "tiles", "overview", "low stock", "expiring soon", "queue", "recent activity"],
+                    "route": "dashboard",
+                    "related": ["find-requests", "stock-monitoring", "expiration-monitoring"]
+                },
+                {
+                    "slug": "replay-the-walkthrough",
+                    "title": "How to replay the walkthrough",
+                    "summary": "Take the guided walkthrough of every module again, using demo data.",
+                    "roles": ["stock", "approver", "issuer", "property", "administrator"],
+                    "keywords": ["tour", "onboarding", "tutorial", "training", "demo", "getting started"],
+                    "related": ["find-your-way-around"]
+                },
+                {
+                    "slug": "profile-and-alerts",
+                    "title": "How to change your profile, password and email alerts",
+                    "summary": "Update your name, email and password, and choose which emails you get.",
+                    "roles": ["stock", "approver", "issuer", "property", "administrator"],
+                    "keywords": ["settings", "change password", "change email", "notifications", "stock alert", "new request alert", "appearance", "dark mode", "light mode"],
+                    "route": "profile.edit",
+                    "related": ["emails-and-checks", "sign-in"]
+                }
+            ]
+        },
+        {
+            "key": "requesting",
+            "title": "Requesting supplies",
+            "guides": [
+                {
+                    "slug": "submit-a-request",
+                    "title": "How to submit a supply request",
+                    "summary": "Ask for supplies on the public page. No account is needed.",
+                    "roles": ["requester"],
+                    "keywords": ["request items", "order supplies", "portal", "public page", "tracking number", "requesting area", "office"],
+                    "route": "home",
+                    "related": ["track-a-request", "request-statuses"]
+                },
+                {
+                    "slug": "track-a-request",
+                    "title": "How to track a request",
+                    "summary": "Check the status of a request with its tracking number.",
+                    "roles": ["requester"],
+                    "keywords": ["tracking number", "follow up", "where is my request", "status", "lost tracking number"],
+                    "route": "home",
+                    "related": ["request-statuses", "submit-a-request"]
+                },
+                {
+                    "slug": "request-statuses",
+                    "title": "What the request statuses mean",
+                    "summary": "What Pending Approval, Partially Issued and the other statuses tell you.",
+                    "roles": ["requester", "approver", "issuer"],
+                    "keywords": ["pending", "approved", "partially issued", "issued", "rejected", "cancelled", "closed with balance"],
+                    "related": ["track-a-request", "find-requests"]
+                }
+            ]
+        },
+        {
+            "key": "inventory",
+            "title": "Inventory",
+            "guides": [
+                {
+                    "slug": "add-a-category",
+                    "title": "How to add a category",
+                    "summary": "Group items so lists, filters and reports stay tidy.",
+                    "roles": ["stock"],
+                    "keywords": ["category", "group items", "deactivate category", "edit category"],
+                    "route": "inventory.categories",
+                    "related": ["add-an-item"]
+                },
+                {
+                    "slug": "add-a-supplier",
+                    "title": "How to add a supplier",
+                    "summary": "Record who delivers or donates stock.",
+                    "roles": ["stock"],
+                    "keywords": ["vendor", "donor", "deactivate supplier", "delete supplier", "contact"],
+                    "route": "inventory.suppliers",
+                    "related": ["receive-a-delivery", "faq"]
+                },
+                {
+                    "slug": "add-an-item",
+                    "title": "How to add an item",
+                    "summary": "Define an item once, with its exact full name, unit and stock levels.",
+                    "roles": ["stock"],
+                    "keywords": ["item name", "full name", "exact name", "brand", "model", "size", "duplicate", "similar items", "confusing", "vague", "new item", "edit item", "reorder level", "minimum stock", "expiry", "property", "unit"],
+                    "route": "inventory.items",
+                    "related": ["receive-a-delivery", "add-a-category", "classify-property"]
+                },
+                {
+                    "slug": "receive-a-delivery",
+                    "title": "How to receive a delivery",
+                    "summary": "Record what arrived. Every line becomes a batch in stock.",
+                    "roles": ["stock"],
+                    "keywords": ["receiving", "receipt", "new stock", "purchase", "donation", "donated", "batch", "lot", "expiration", "po number", "attachment", "invoice", "restock", "add stock"],
+                    "route": "inventory.receiving",
+                    "related": ["partial-delivery", "add-a-supplier", "find-a-batch"]
+                },
+                {
+                    "slug": "partial-delivery",
+                    "title": "How to finish or close a partial delivery",
+                    "summary": "Receive the rest of a delivery, or close it when the rest won't come.",
+                    "roles": ["stock"],
+                    "keywords": ["remaining", "incomplete delivery", "short delivery", "outstanding", "close delivery", "follow-up"],
+                    "route": "inventory.receiving",
+                    "related": ["receive-a-delivery"]
+                },
+                {
+                    "slug": "find-a-batch",
+                    "title": "How to find a batch in stock",
+                    "summary": "See what is on the shelves, where it is and where it came from.",
+                    "roles": ["stock", "issuer"],
+                    "keywords": ["inventory stock", "lot number", "where is it stored", "storage location", "expiry date", "remaining quantity", "cards", "table"],
+                    "route": "inventory.stocks",
+                    "related": ["adjust-stock", "expiration-monitoring", "key-ideas"]
+                },
+                {
+                    "slug": "adjust-stock",
+                    "title": "How to adjust stock",
+                    "summary": "Record damage, loss, a recount, a return or an expiry write-off.",
+                    "roles": ["stock"],
+                    "keywords": ["adjustment", "damage", "loss", "lost", "broken", "count correction", "recount", "physical count", "return", "write-off", "wrong quantity"],
+                    "route": "inventory.adjustments",
+                    "related": ["fix-an-adjustment", "write-off-expired", "stock-reconciliation"]
+                },
+                {
+                    "slug": "fix-an-adjustment",
+                    "title": "How to fix a wrong adjustment",
+                    "summary": "Adjustments can't be edited or deleted. Record a new one to correct the mistake.",
+                    "roles": ["stock"],
+                    "keywords": ["delete adjustment", "edit adjustment", "undo", "reverse", "mistake", "correct"],
+                    "route": "inventory.adjustments",
+                    "related": ["adjust-stock", "transaction-history"]
+                }
+            ]
+        },
+        {
+            "key": "requisitions",
+            "title": "Requisitions",
+            "guides": [
+                {
+                    "slug": "find-requests",
+                    "title": "How to find requests that need action",
+                    "summary": "Every request is on one page. Use the status chips to see what is waiting.",
+                    "roles": ["approver", "issuer"],
+                    "keywords": ["requisitions", "queue", "status chips", "needs action", "search request", "view request", "lost tracking number"],
+                    "route": "requisitions.index",
+                    "related": ["approve-a-request", "release-items", "request-statuses"]
+                },
+                {
+                    "slug": "approve-a-request",
+                    "title": "How to approve a request",
+                    "summary": "Decide how much of each item to give and record the RIS details.",
+                    "roles": ["approver"],
+                    "keywords": ["approval", "review", "ris number", "fund cluster", "free to approve", "fill maximum", "override reason"],
+                    "route": "requisitions.index",
+                    "related": ["reject-a-request", "release-items", "print-the-ris"]
+                },
+                {
+                    "slug": "reject-a-request",
+                    "title": "How to reject a request",
+                    "summary": "Turn down a request and tell the requester why.",
+                    "roles": ["approver"],
+                    "keywords": ["decline", "deny", "refuse", "remarks"],
+                    "route": "requisitions.index",
+                    "related": ["approve-a-request", "cancel-a-request"]
+                },
+                {
+                    "slug": "release-items",
+                    "title": "How to release items",
+                    "summary": "Hand over approved items. This is the step that takes stock off the shelves.",
+                    "roles": ["issuer"],
+                    "keywords": ["issue", "issuance", "dispense", "hand over", "drawn from", "serial number", "brand", "model", "partial release", "short", "cannot release"],
+                    "route": "requisitions.index",
+                    "related": ["close-a-balance", "finalize-a-document", "print-the-ris", "key-ideas"]
+                },
+                {
+                    "slug": "close-a-balance",
+                    "title": "How to close a remaining balance",
+                    "summary": "Free the stock set aside for a request when the rest will never be released.",
+                    "roles": ["issuer", "approver"],
+                    "keywords": ["outstanding", "closed with balance", "will not be released", "free up stock", "uncommit"],
+                    "route": "requisitions.index",
+                    "related": ["release-items", "request-statuses"]
+                },
+                {
+                    "slug": "cancel-a-request",
+                    "title": "How to cancel a request",
+                    "summary": "Withdraw a pending request that you submitted while signed in.",
+                    "roles": ["requester", "approver"],
+                    "keywords": ["withdraw", "cancel"],
+                    "route": "requisitions.index",
+                    "related": ["reject-a-request", "request-statuses"]
+                },
+                {
+                    "slug": "print-the-ris",
+                    "title": "How to print the RIS",
+                    "summary": "Print the Requisition and Issue Slip for one request or many.",
+                    "roles": ["approver", "issuer"],
+                    "keywords": ["requisition and issue slip", "appendix 63", "pdf", "print several", "batch print"],
+                    "route": "requisitions.index",
+                    "related": ["approve-a-request", "release-items"]
+                }
+            ]
+        },
+        {
+            "key": "property",
+            "title": "Property management",
+            "guides": [
+                {
+                    "slug": "classify-property",
+                    "title": "How property is classified",
+                    "summary": "Unit cost decides whether an item goes on an ICS or a PAR.",
+                    "roles": ["property", "issuer"],
+                    "keywords": ["splv", "sphv", "ppe", "threshold", "semi-expendable", "equipment", "unit cost", "ics or par"],
+                    "route": "configurations.property-settings",
+                    "related": ["finalize-a-document", "property-settings"]
+                },
+                {
+                    "slug": "finalize-a-document",
+                    "title": "How to complete and finalize an ICS or PAR",
+                    "summary": "Fill in a draft made from a release, then lock it as the custody record.",
+                    "roles": ["property"],
+                    "keywords": ["custodian slip", "acknowledgment receipt", "draft", "finalize", "property number", "accountable person", "location"],
+                    "route": "property-management.par",
+                    "related": ["correct-a-document", "print-property-tags", "encode-by-hand"]
+                },
+                {
+                    "slug": "correct-a-document",
+                    "title": "How to correct a finalized ICS or PAR",
+                    "summary": "Change a finalized document and record why.",
+                    "roles": ["property"],
+                    "keywords": ["edit finalized", "change reason", "mistake", "wrong name", "correction"],
+                    "route": "property-management.ics",
+                    "related": ["change-document-status", "audit-logs"]
+                },
+                {
+                    "slug": "change-document-status",
+                    "title": "How to record a return, transfer, renewal or disposal",
+                    "summary": "Update a finalized ICS or PAR when the property changes hands.",
+                    "roles": ["property"],
+                    "keywords": ["returned", "transferred", "renewed", "disposed", "change status", "renewal due"],
+                    "route": "property-management.par",
+                    "related": ["correct-a-document", "property-register"]
+                },
+                {
+                    "slug": "encode-by-hand",
+                    "title": "How to encode an ICS or PAR by hand",
+                    "summary": "Add property that was issued before the system was in use.",
+                    "roles": ["property"],
+                    "keywords": ["old property", "existing equipment", "manual entry", "hand-encoded", "legacy"],
+                    "route": "property-management.ics",
+                    "related": ["finalize-a-document"]
+                },
+                {
+                    "slug": "property-register",
+                    "title": "How to find who is accountable for a property",
+                    "summary": "Search every item on a finalized ICS or PAR by person, place or number.",
+                    "roles": ["property"],
+                    "keywords": ["register", "accountable person", "custodian", "location", "serial number", "where is", "equipment list"],
+                    "route": "property-management.register",
+                    "related": ["correct-a-document", "change-document-status"]
+                },
+                {
+                    "slug": "print-property-tags",
+                    "title": "How to print property tags",
+                    "summary": "Print the tags of finalized documents on sticker sheets.",
+                    "roles": ["property"],
+                    "keywords": ["sticker", "qr code", "label", "reprint", "blank stickers", "calibration", "misaligned"],
+                    "route": "property-management.tags",
+                    "related": ["sticker-profiles", "finalize-a-document"]
+                },
+                {
+                    "slug": "registration-requests",
+                    "title": "How to handle registration requests from PMSS",
+                    "summary": "Accept or reject equipment that the maintenance system found without a record here.",
+                    "roles": ["property"],
+                    "keywords": ["pmss", "maintenance system", "ict equipment", "accept", "reject", "experimental", "get new requests"],
+                    "route": "property-management.registration-requests",
+                    "related": ["finalize-a-document", "encode-by-hand"],
+                    "gate": "view-registration-requests"
+                }
+            ]
+        },
+        {
+            "key": "monitoring",
+            "title": "Monitoring",
+            "guides": [
+                {
+                    "slug": "reports",
+                    "title": "How to read the reports",
+                    "summary": "Stock value, movement, health and activity for the period you choose.",
+                    "roles": ["stock", "approver", "administrator"],
+                    "keywords": ["charts", "stock value", "period", "top issued", "summary", "monthly report", "received", "issued"],
+                    "route": "monitoring.reports",
+                    "related": ["export-pdf-excel", "stock-monitoring"]
+                },
+                {
+                    "slug": "stock-monitoring",
+                    "title": "How to check stock levels",
+                    "summary": "See which items are running low and how long the stock will last.",
+                    "roles": ["stock", "approver", "issuer"],
+                    "keywords": ["low stock", "reorder", "critical", "out of stock", "days of cover", "committed", "free", "usable", "healthy"],
+                    "route": "monitoring.stock-monitoring",
+                    "related": ["key-ideas", "receive-a-delivery", "export-pdf-excel"]
+                },
+                {
+                    "slug": "expiration-monitoring",
+                    "title": "How to check what is about to expire",
+                    "summary": "Find batches near their expiry date while there is still time to use them.",
+                    "roles": ["stock"],
+                    "keywords": ["expiry", "expiring", "expired", "value at risk", "shelf life"],
+                    "route": "monitoring.expiration-monitoring",
+                    "related": ["write-off-expired", "find-a-batch", "emails-and-checks"]
+                },
+                {
+                    "slug": "write-off-expired",
+                    "title": "How to write off expired stock",
+                    "summary": "Take expired batches out of stock, one or many at a time.",
+                    "roles": ["stock"],
+                    "keywords": ["dispose", "disposal", "remove expired", "expired batches", "expiry write-off"],
+                    "route": "monitoring.expiration-monitoring",
+                    "related": ["expiration-monitoring", "adjust-stock"]
+                },
+                {
+                    "slug": "transaction-history",
+                    "title": "How to trace a stock movement",
+                    "summary": "Search every receipt, issuance and adjustment, with its source.",
+                    "roles": ["stock", "issuer", "administrator"],
+                    "keywords": ["ledger", "history", "who issued", "movement", "balance after", "transaction", "reference"],
+                    "route": "monitoring.transaction-history",
+                    "related": ["stock-reconciliation", "export-pdf-excel"]
+                },
+                {
+                    "slug": "stock-reconciliation",
+                    "title": "How to check that stock adds up",
+                    "summary": "Compare what the ledger says with what the batches hold.",
+                    "roles": ["stock", "administrator"],
+                    "keywords": ["reconcile", "variance", "short", "overflow", "mismatch", "discrepancy", "audit", "balance"],
+                    "route": "monitoring.stock-reconciliation",
+                    "related": ["adjust-stock", "transaction-history"]
+                },
+                {
+                    "slug": "audit-logs",
+                    "title": "How to see who changed a record",
+                    "summary": "Every change to ICS, PAR and RIS records, with the reason and the old values.",
+                    "roles": ["property", "administrator"],
+                    "keywords": ["audit", "trail", "who changed", "old value", "new value", "history", "override"],
+                    "route": "monitoring.audit-logs",
+                    "related": ["correct-a-document", "export-pdf-excel"]
+                },
+                {
+                    "slug": "export-pdf-excel",
+                    "title": "How to export to PDF or Excel",
+                    "summary": "Download a Monitoring page or the Property Register, with the filters you have set.",
+                    "roles": ["stock", "approver", "property", "administrator"],
+                    "keywords": ["download", "xlsx", "spreadsheet", "print list", "too many rows", "save"],
+                    "route": "monitoring.reports",
+                    "related": ["reports", "transaction-history"]
+                }
+            ]
+        },
+        {
+            "key": "configurations",
+            "title": "Configurations",
+            "guides": [
+                {
+                    "slug": "storage-locations",
+                    "title": "How to add a storage location",
+                    "summary": "Set up the rooms, shelves and cabinets where stock is kept.",
+                    "roles": ["stock"],
+                    "keywords": ["shelf", "cabinet", "room", "rack", "where stock is kept", "warehouse"],
+                    "route": "configurations.storage-locations",
+                    "related": ["receive-a-delivery"]
+                },
+                {
+                    "slug": "property-settings",
+                    "title": "How to change the property settings",
+                    "summary": "The letterhead, cost limits, tagging and number patterns of the RIS, ICS and PAR.",
+                    "roles": ["property", "administrator"],
+                    "keywords": ["threshold", "letterhead", "entity name", "paper size", "ris pattern", "number pattern", "renewal period", "qr code", "ics tagging"],
+                    "route": "configurations.property-settings",
+                    "related": ["classify-property", "print-property-tags"]
+                },
+                {
+                    "slug": "sticker-profiles",
+                    "title": "How to set up a sticker sheet",
+                    "summary": "Match property tags to the sticker sheets you use.",
+                    "roles": ["property"],
+                    "keywords": ["calibration", "offset", "margins", "label sheet", "misaligned", "tags do not line up", "a4"],
+                    "route": "configurations.sticker-profiles",
+                    "related": ["print-property-tags"]
+                }
+            ]
+        },
+        {
+            "key": "administration",
+            "title": "Administration",
+            "guides": [
+                {
+                    "slug": "add-a-user",
+                    "title": "How to add a user",
+                    "summary": "Create a staff account and share its password.",
+                    "roles": ["administrator"],
+                    "keywords": ["new account", "create user", "staff account", "password", "admin", "invite"],
+                    "route": "users.index",
+                    "related": ["edit-a-user", "emails-and-checks"],
+                    "gate": "manage-users"
+                },
+                {
+                    "slug": "edit-a-user",
+                    "title": "How to edit or deactivate a user",
+                    "summary": "Change someone's details or access, or stop them from signing in.",
+                    "roles": ["administrator"],
+                    "keywords": ["remove user", "delete user", "left the hospital", "make admin", "remove admin", "reset staff password", "role"],
+                    "route": "users.index",
+                    "related": ["add-a-user"],
+                    "gate": "manage-users"
+                },
+                {
+                    "slug": "show-registration-requests",
+                    "title": "How to show or hide Registration Requests",
+                    "summary": "Choose whether all staff or only administrators see this experimental page.",
+                    "roles": ["administrator"],
+                    "keywords": ["experimental features", "pmss", "hide page", "switch"],
+                    "route": "configurations.property-settings",
+                    "related": ["registration-requests"],
+                    "gate": "manage-features"
+                }
+            ]
+        },
+        {
+            "key": "reference",
+            "title": "Reference",
+            "guides": [
+                {
+                    "slug": "key-ideas",
+                    "title": "Key ideas: batches, FEFO and free stock",
+                    "summary": "The few ideas that explain how the system counts and releases stock.",
+                    "roles": ["stock", "approver", "issuer", "property", "administrator"],
+                    "keywords": ["fefo", "fifo", "first expiry first out", "first in first out", "committed", "free", "usable", "batch", "ledger", "stock status"],
+                    "related": ["stock-monitoring", "release-items", "glossary"]
+                },
+                {
+                    "slug": "emails-and-checks",
+                    "title": "Emails and automatic checks",
+                    "summary": "Which emails the system sends, to whom and when.",
+                    "roles": ["requester", "stock", "approver", "administrator"],
+                    "keywords": ["notification", "email not received", "stock alert", "weekly digest", "monday", "schedule", "no emails"],
+                    "route": "profile.edit",
+                    "related": ["profile-and-alerts", "expiration-monitoring"]
+                },
+                {
+                    "slug": "glossary",
+                    "title": "Glossary",
+                    "summary": "What the terms and abbreviations mean.",
+                    "roles": ["requester", "stock", "approver", "issuer", "property", "administrator"],
+                    "keywords": ["terms", "abbreviations", "acronyms", "meaning", "definition", "what is"],
+                    "related": ["key-ideas", "faq"]
+                },
+                {
+                    "slug": "faq",
+                    "title": "Frequently asked questions",
+                    "summary": "Quick answers to common problems.",
+                    "roles": ["requester", "stock", "approver", "issuer", "property", "administrator"],
+                    "keywords": ["help", "problem", "troubleshooting", "why", "two items look the same", "duplicate item", "supplier missing", "error"],
+                    "related": ["fix-an-adjustment", "release-items", "glossary"]
+                }
+            ]
+        }
+    ]
+}

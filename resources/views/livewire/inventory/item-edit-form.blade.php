@@ -15,7 +15,12 @@
 
             <flux:input wire:model="form.item_code" label="Item Code" placeholder="e.g. MED-001" required />
 
-            <flux:input wire:model="form.name" label="Item Name" placeholder="Enter item name" required />
+            <flux:field>
+                <x-field-label label="Item Name"
+                    hint='Enter the exact full name: brand, model or size, and what the product is. Example: "Epson 005 Black Ink Bottle", not "Black ink" or "Epson 005".' />
+                <flux:input wire:model="form.name" placeholder="e.g. Epson 005 Black Ink Bottle" required />
+                <flux:error name="form.name" />
+            </flux:field>
 
             {{-- Categories --}}
             <x-pillbox wire:model="form.category_ids" label="Categories" placeholder="Select categories..."

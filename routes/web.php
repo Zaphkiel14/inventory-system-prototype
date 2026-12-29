@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ManualImageController;
 use App\Http\Controllers\Property\PropertyDocumentBatchPdfController;
 use App\Http\Controllers\Property\PropertyDocumentPdfController;
 use App\Http\Controllers\Property\PropertyTagPdfController;
@@ -16,6 +17,7 @@ use App\Livewire\Inventory\Items;
 use App\Livewire\Inventory\Receiving;
 use App\Livewire\Inventory\Stocks;
 use App\Livewire\Inventory\Suppliers;
+use App\Livewire\Manual\UserManual;
 use App\Livewire\Monitoring\AuditLogs;
 use App\Livewire\Monitoring\ExpirationMonitoring;
 use App\Livewire\Monitoring\Reports;
@@ -41,6 +43,15 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 
     // Onboarding tour: read-only demo replicas of each module, fed by DemoScenario.
     Route::get('onboarding/tour/{step}', Tour::class)->name('onboarding.tour');
+
+    // User Manual: how-to guides, open to every signed-in user.
+    Route::prefix('manual')
+        ->name('manual.')
+        ->group(function () {
+            Route::get('/', UserManual::class)->name('index');
+            Route::get('images/{image}', ManualImageController::class)->where('image', '[A-Za-z0-9_.-]+')->name('image');
+            Route::get('{guide}', UserManual::class)->where('guide', '[a-z0-9-]+')->name('show');
+        });
 
     // Chart demo page, local development only.
     if (app()->environment('local')) {
