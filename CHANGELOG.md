@@ -5,7 +5,12 @@ All notable changes to the inventory system, grouped by date, newest first. Work
 ## 2026-12-29
 
 ### Added
+- A **User Manual** inside the system. Click the book icon at the top of any signed-in page for 50 short guides, such as "How to receive a delivery", with current screenshots you can enlarge. It opens on an **Overview** page, with every guide listed beside it. Search them by keyword, or filter them by job: Requester, Receiving & stock, Approver, Issuer, Property officer or Administrator. Guides for administrators only show to administrators.
+- A **?** beside **Item Name** when adding or editing an item, asking for the exact full name: brand, model or size, and what the product is, such as "Epson 005 Black Ink Bottle". The walkthrough and both manuals say the same, so similar items aren't mixed up.
 - A weekly expiry email. Every Monday at 07:00, staff with stock alerts on get a list of the batches that expire within 30, 60 and 90 days, soonest first, so they can be used in time. It also says how many expired batches still need a write-off. No email is sent when there is nothing to report. The same **stock alerts** switch in Settings → Profile turns it on or off.
+
+### Changed
+- The Word manual is rewritten for the current screens and the HOARD name, with new screenshots. It now has the same guides as the manual inside the system.
 
 ### Fixed
 - Deactivated users no longer get stock alert emails.

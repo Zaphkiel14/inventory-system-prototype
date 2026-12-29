@@ -85,6 +85,14 @@ return [
             ],
         ],
 
+        // Guides are at manual.show, which Breadcrumbs reads as this page.
+        'manual' => [
+            'label' => 'User Manual',
+            'pages' => [
+                'manual.index' => 'User Manual',
+            ],
+        ],
+
         'settings' => [
             'label' => 'Settings',
             'pages' => [

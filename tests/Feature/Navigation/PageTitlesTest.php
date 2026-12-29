@@ -75,3 +75,11 @@ test('the sidebar links to all three Configurations pages', function () {
         ->assertSee('Property Settings')
         ->assertSee('Sticker Profiles');
 });
+
+test('the user manual has its own title and one h1', function () {
+    $html = $this->get(route('manual.index'))->assertOk()->getContent();
+
+    expect(preg_match('~<title>\s*(.*?)\s*</title>~s', $html, $m))->toBe(1)
+        ->and(trim($m[1]))->toStartWith('User Manual')
+        ->and(preg_match_all('~<h1[\s>]~i', $html))->toBe(1);
+});

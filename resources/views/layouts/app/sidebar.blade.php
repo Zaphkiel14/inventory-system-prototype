@@ -166,6 +166,7 @@
 
         <div class="flex items-center gap-2">
             <livewire:onboarding.checklist />
+            <x-manual-button />
             <x-theme-toggle />
             <x-header-user-menu />
         </div>
